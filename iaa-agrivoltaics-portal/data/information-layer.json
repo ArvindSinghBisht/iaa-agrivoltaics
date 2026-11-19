@@ -10,19 +10,32 @@
       "state": "Madhya Pradesh",
       "city": "Sagar",
       "capacityMw": 4.5,
+      "crops": "Capsicum, Tomato , garlic , onion, mustard, wheat, maize, spinach, strawberries, lettuce, brocolli, baby corn",
+      "cropClasses": [
+        "vegetables",
+        "grains"
+      ],
+      "description": "Adarsh Jeevan Solar Farm, Khare Energy Private Limited- 4.5 MW- Sagar, Madhya Pradesh- 2025- Grid Export under PM KUSUM- Fruits and Seasonal Vegetable Crops",
+      "remarks": "",
       "lat": 23.78725,
-      "lon": 78.72831,
-      "source": "IAA AgriPV_Sites_India.kml"
+      "lon": 78.728306,
+      "source": "Agripv_sites_with_latlon.xlsx"
     },
     {
       "id": "APV-002",
-      "name": "Talf Solar India- 4.25 MW- Delhi- Agrivoltaics project supplying power to leading educational institutions, including Hi",
+      "name": "Talf Solar India- 4.25 MW- Delhi- Agrivoltaics project supplying power to leading educational institutions, including Hindu College, Miranda House, Hansraj College, St. Stephens College",
       "state": "Delhi",
       "city": "Harewali",
       "capacityMw": 4.25,
-      "lat": 28.83197,
-      "lon": 76.99756,
-      "source": "IAA AgriPV_Sites_India.kml"
+      "crops": "Grains",
+      "cropClasses": [
+        "grains"
+      ],
+      "description": "Talf Solar India- 4.25 MW- Delhi -April 2024- Grid for Non-profit Educational Institutes - Grains Crops",
+      "remarks": "",
+      "lat": 28.831972,
+      "lon": 76.997556,
+      "source": "Agripv_sites_with_latlon.xlsx"
     },
     {
       "id": "APV-003",
@@ -30,9 +43,17 @@
       "state": "Kerala",
       "city": "Cochin",
       "capacityMw": 4.0,
+      "crops": "20 Different vegetables-yam, drumstick, mountain ginger, turmeric, cabbage, cauliflower, cucumber, eggplants, tomato, pumpkin, okra;",
+      "cropClasses": [
+        "vegetables",
+        "spices",
+        "flowers"
+      ],
+      "description": "Bosch Limited- 4 MW- Cochin International Airport Limited, Kerala- August, 2015- Bosch Limited- Vegetable Crops",
+      "remarks": "Edges beautified by drumstick, curry leaf trees, buddha bamboo & small mango trees as well as eugenea & alamanda flowers",
       "lat": 10.15667,
       "lon": 76.38253,
-      "source": "IAA AgriPV_Sites_India.kml"
+      "source": "Agripv_sites_with_latlon.xlsx"
     },
     {
       "id": "APV-004",
@@ -40,9 +61,17 @@
       "state": "Delhi",
       "city": "Mundela",
       "capacityMw": 4.0,
-      "lat": 28.6005,
-      "lon": 76.89443,
-      "source": "IAA AgriPV_Sites_India.kml"
+      "crops": "Ragi, brocolli, folkstale millet, cauliflower, asfargus, french beans, potatoes, mushroom , cheery tomatoes, onions, spring onions, spinach , lettuce, carrots , beet roots,",
+      "cropClasses": [
+        "vegetables",
+        "millets",
+        "flowers"
+      ],
+      "description": "Sunmaster Private Limited- 4 MW- Mundela, Delhi- May, 2025- Local Consumption with Grid Export- Millet, Vegetable Crops",
+      "remarks": "",
+      "lat": 28.600498,
+      "lon": 76.894432,
+      "source": "Agripv_sites_with_latlon.xlsx"
     },
     {
       "id": "APV-005",
@@ -50,9 +79,15 @@
       "state": "Delhi",
       "city": "Issapur",
       "capacityMw": 2.8,
+      "crops": "Brinjal, lettuce, spinach, aldies fingers, tomatoes, potatoes, fenugreek, corrinader, cucumber",
+      "cropClasses": [
+        "vegetables"
+      ],
+      "description": "Sunmaster Private Limited- 2. 8 MW- Delhi- March, 2021- Fruits, Spice and Vegetables Crops",
+      "remarks": "Mango, turmeric, pomegranate",
       "lat": 28.58209,
       "lon": 76.86706,
-      "source": "IAA AgriPV_Sites_India.kml"
+      "source": "Agripv_sites_with_latlon.xlsx"
     },
     {
       "id": "APV-006",
@@ -60,9 +95,17 @@
       "state": "Delhi",
       "city": "Issapur",
       "capacityMw": 2.5,
-      "lat": 28.57186,
-      "lon": 76.85639,
-      "source": "IAA AgriPV_Sites_India.kml"
+      "crops": "Ragi, Brocolli, folkstale millet, cauliflower, asfargus french beans, potatoes, mushroom",
+      "cropClasses": [
+        "vegetables",
+        "millets",
+        "flowers"
+      ],
+      "description": "Sunmaster Private Limited- 2.5 MW- Issapur, Delhi- October, 2023- Local Consumption with Grid Export- Millets and Cole Crops",
+      "remarks": "",
+      "lat": 28.571861,
+      "lon": 76.856389,
+      "source": "Agripv_sites_with_latlon.xlsx"
     },
     {
       "id": "APV-007",
@@ -70,9 +113,16 @@
       "state": "Delhi",
       "city": "Qutabgarh",
       "capacityMw": 2.4,
-      "lat": 28.79687,
-      "lon": 76.96301,
-      "source": "IAA AgriPV_Sites_India.kml"
+      "crops": "Spinanch, Cilatntro, Fenugreek, lettuce, carrot, turnip, sweet potato, beet root, ginger, raddish, onion",
+      "cropClasses": [
+        "vegetables",
+        "spices"
+      ],
+      "description": "Sunmaster Private Limited- 2.4 MW- Qutabgarh, Delhi- April, 2024- Local Consumption with Grid Export- Vegetables (Leafy and Root) Crops",
+      "remarks": "",
+      "lat": 28.796869,
+      "lon": 76.963013,
+      "source": "Agripv_sites_with_latlon.xlsx"
     },
     {
       "id": "APV-008",
@@ -80,9 +130,15 @@
       "state": "Delhi",
       "city": "Issapur",
       "capacityMw": 2.25,
-      "lat": 28.56639,
-      "lon": 76.84597,
-      "source": "IAA AgriPV_Sites_India.kml"
+      "crops": "Grains",
+      "cropClasses": [
+        "grains"
+      ],
+      "description": "Talf Solar India- 2.25 MW- Issapur, Delhi- March, 2024- Grids for Hospital and Schools- Grains",
+      "remarks": "",
+      "lat": 28.566389,
+      "lon": 76.845972,
+      "source": "Agripv_sites_with_latlon.xlsx"
     },
     {
       "id": "APV-009",
@@ -90,9 +146,18 @@
       "state": "Madhya Pradesh",
       "city": "Khargapur, Tikamgarh",
       "capacityMw": 2.0,
-      "lat": 24.8186,
-      "lon": 79.16142,
-      "source": "IAA AgriPV_Sites_India.kml"
+      "crops": "Agri- wheat, barley, shorghum, mustard, groundnut, green gram Fodder- Napier Grass Horticulture- toamto, potatoes, brinjal, ginger, chilli, spinach",
+      "cropClasses": [
+        "vegetables",
+        "grains",
+        "spices",
+        "fodder"
+      ],
+      "description": "Khare Energy Private Limited- 2 MW- Kargapur, Madhya Pradesh- November, 2022- Grid Export under PM-KUSUM- Cereal and Vegetable Crops",
+      "remarks": "",
+      "lat": 24.818603,
+      "lon": 79.161423,
+      "source": "Agripv_sites_with_latlon.xlsx"
     },
     {
       "id": "APV-010",
@@ -100,9 +165,18 @@
       "state": "Maharashtra",
       "city": "Manwath",
       "capacityMw": 1.4,
+      "crops": "Section 1: Cherry Tomato, Capscicum , cucumber , bitter leaves, turmeric, ginger, basil, spinach, fenugreek, corinader, mint ,rose, chrysanthemun, tuberose, hibiscus, marigold,water melon , muskmelon section 2: muskmelon , coriander, spinach, fenugreek Section 3: marigold, basil section 4: water melon",
+      "cropClasses": [
+        "vegetables",
+        "fruits",
+        "spices",
+        "flowers"
+      ],
+      "description": "Sunseed APV Private Limited & GIZ- 1.4 MW- Parbhani, Maharashtra- November, 2022- Mixed Crops",
+      "remarks": "",
       "lat": 19.31373,
       "lon": 76.45862,
-      "source": "IAA AgriPV_Sites_India.kml"
+      "source": "Agripv_sites_with_latlon.xlsx"
     },
     {
       "id": "APV-011",
@@ -110,289 +184,469 @@
       "state": "Maharashtra",
       "city": "BAIF campus, Urulikanchan, Pune",
       "capacityMw": 1.2,
-      "lat": 18.52167,
+      "crops": "Aster, bittergourd, brinjal, beans, beetroot, cucumber, chilly, cauliflower, corinader, cabbage, carrot, capscicum , chrysanthemum, garlic, ginger, lettuce, marigold, okra, onion, palma rosa, raddish, ridge gourd, sunflower, sweet corn, spinach, turmeric, tomato",
+      "cropClasses": [
+        "vegetables",
+        "spices",
+        "flowers"
+      ],
+      "description": "BAIF Development Research Foundation- 1.2 MW- Pune, Maharashtra- June, 2025- Flower, Spice and Vegetable Crops",
+      "remarks": "",
+      "lat": 18.521667,
       "lon": 74.155,
-      "source": "IAA AgriPV_Sites_India.kml"
+      "source": "Agripv_sites_with_latlon.xlsx"
     },
     {
       "id": "APV-012",
-      "name": ". BAIF Agrivoltaics - Karimnagar Dairy, Padmanagar, Karimnagar ,",
-      "state": "Telangana",
-      "city": "Karimnagar Dairy, Padmanagar, Karimnagar ,",
-      "capacityMw": null,
-      "lat": 18.30331,
-      "lon": 79.22472,
-      "source": "IAA AgriPV_Sites_India.kml"
-    },
-    {
-      "id": "APV-013",
-      "name": ". BAIF Agrivoltaics - BAIF campus, Lakkihalli, Hassan",
-      "state": "Karnataka",
-      "city": "BAIF campus, Lakkihalli, Hassan",
-      "capacityMw": null,
-      "lat": 13.20028,
-      "lon": 76.395,
-      "source": "IAA AgriPV_Sites_India.kml"
-    },
-    {
-      "id": "APV-014",
       "name": "Sunmaster Agri PV Plant Surakpur",
       "state": "Delhi",
       "city": "Surakpur",
       "capacityMw": 1.0,
-      "lat": 28.62033,
-      "lon": 76.94573,
-      "source": "IAA AgriPV_Sites_India.kml"
+      "crops": "Spinach, Cilantro, Fenugreek, lettuce, carrot, turnip, sweet potato, beet root, ginger, raddish, onion",
+      "cropClasses": [
+        "vegetables",
+        "spices"
+      ],
+      "description": "Sunmaster Private Limited- 1 MW- Surakpur, Delhi- April, 2025- Grid export with Local consumption- Vegetables (Leafy and Tuber) Crops",
+      "remarks": "",
+      "lat": 28.620331,
+      "lon": 76.945732,
+      "source": "Agripv_sites_with_latlon.xlsx"
     },
     {
-      "id": "APV-015",
+      "id": "APV-013",
       "name": "GroSolar APV",
       "state": "Maharashtra",
       "city": "Sindakhede",
       "capacityMw": 1.0,
+      "crops": "Geaenium, Guava, lemon grass",
+      "cropClasses": [
+        "fruits",
+        "spices",
+        "flowers"
+      ],
+      "description": "GroSolar Agrivoltaics Interspace System- 1MW- Sindakhede, Maharashtra- Flower and Aromatic Crops",
+      "remarks": "",
       "lat": 21.17731,
       "lon": 74.56914,
-      "source": "IAA AgriPV_Sites_India.kml"
+      "source": "Agripv_sites_with_latlon.xlsx"
     },
     {
-      "id": "APV-016",
+      "id": "APV-014",
       "name": "Amrol Distributed Solar Power Project",
       "state": "Gujarat",
       "city": "Amrol",
       "capacityMw": 1.0,
+      "crops": "Kharif: Groundnut, soyabean, pearl millet, cotton, green gram, pigeon pea, maize, cluster beans Rabi: Chikpea, Wheat, Mustard, Lucerne and Vegetables Summer: Seasme, fodder, black gram",
+      "cropClasses": [
+        "vegetables",
+        "grains",
+        "millets",
+        "fodder"
+      ],
+      "description": "Gujarat Industry Solar Power Limited- 1MW- Amrol, Gujarat- April, 2016- Millet, Legume and Seed Crops",
+      "remarks": "",
       "lat": 22.37903,
       "lon": 73.05033,
-      "source": "IAA AgriPV_Sites_India.kml"
+      "source": "Agripv_sites_with_latlon.xlsx"
     },
     {
-      "id": "APV-017",
+      "id": "APV-015",
       "name": "1MW GSECL STPS Solar",
       "state": "Gujarat",
       "city": "Sikka",
       "capacityMw": 1.0,
+      "crops": "Lady Finger, bottle gourd, coriander, cluster beans Winter: Tomato, cucumber, zucchini, chilli Summer: Moongdal",
+      "cropClasses": [
+        "vegetables",
+        "grains",
+        "spices"
+      ],
+      "description": "Gujarat State Electricity Company Limited- Harsha Abakus- 1MW- Sikka, Gujarat- May, 2016- Vegetables and Legumes Crops",
+      "remarks": "",
       "lat": 22.42277,
       "lon": 69.84348,
-      "source": "IAA AgriPV_Sites_India.kml"
+      "source": "Agripv_sites_with_latlon.xlsx"
     },
     {
-      "id": "APV-018",
+      "id": "APV-016",
       "name": "1 MW Agri Base Solar Power Plant",
       "state": "Gujarat",
       "city": "Kutch, Pandhro",
       "capacityMw": 1.0,
+      "crops": "Vegetables: Brinjal , cluster beans, corinader, lady finger , bottle guards , zucchini Pulses: Green Gram, seasme, split black Grams, peas",
+      "cropClasses": [
+        "vegetables",
+        "grains"
+      ],
+      "description": "Gujarat State Electricity Company Limited – Harsha Abakus- 1MW- Pandhro, Gujarat- May, 2016- Government Owned Grid Consumption- Vegetables and Legumes Crops",
+      "remarks": "",
       "lat": 23.66482,
       "lon": 68.77906,
-      "source": "IAA AgriPV_Sites_India.kml"
+      "source": "Agripv_sites_with_latlon.xlsx"
     },
     {
-      "id": "APV-019",
+      "id": "APV-017",
       "name": "Abellon Energy plant in Aravalli District, Gujarat - 1 MW",
       "state": "Gujarat",
       "city": "Aravali, Sardoi, Modasa Taluka",
       "capacityMw": 1.0,
+      "crops": "Vegetables: Lady finger, bottle gaourd Fruits: Watermelon Spices: Turmeric, Ginger, Chilli",
+      "cropClasses": [
+        "vegetables",
+        "fruits",
+        "spices"
+      ],
+      "description": "Abellon Clean Energy Limited- 1 MW- Aravalli, Gujarat- January, 2012- Fruit, Vegetable and Spices Crops",
+      "remarks": "",
       "lat": 23.55983,
       "lon": 73.28684,
-      "source": "IAA AgriPV_Sites_India.kml"
+      "source": "Agripv_sites_with_latlon.xlsx"
     },
     {
-      "id": "APV-020",
+      "id": "APV-018",
       "name": "Clean Solar Private Limited, Tandur",
       "state": "Telangana",
       "city": "Tandur",
       "capacityMw": 0.4,
+      "crops": "Main: Lemongrass Other crops: Annatto dye, brinjals, lady finger, chillies, onions",
+      "cropClasses": [
+        "vegetables",
+        "spices"
+      ],
+      "description": "Mahindra Susten- 400kW- Tandur, Telangana- 2016- Crops include Vegetable and Aromatic",
+      "remarks": "",
       "lat": 17.36825,
       "lon": 77.54105,
-      "source": "IAA AgriPV_Sites_India.kml"
+      "source": "Agripv_sites_with_latlon.xlsx"
     },
     {
-      "id": "APV-021",
+      "id": "APV-019",
       "name": "Jain Irrigation Pilot",
       "state": "Maharashtra",
       "city": "Jalgaon",
       "capacityMw": 0.29,
+      "crops": "Banana, Rice, Cooton, Okra",
+      "cropClasses": [
+        "vegetables",
+        "grains",
+        "fruits"
+      ],
+      "description": "Jain Irrigation- 290 kW- Jalgaon, Maharashtra- 2014- Cereal, Fruit, Fibre and Spice Crops",
+      "remarks": "14-34.5 Tonnes per Acre(140%) , -55% Water Use for Bananas, 3.1-3.8 tonnes per acre(22.5%), water use (-33.7%) for rice",
       "lat": 20.99146,
       "lon": 75.50704,
-      "source": "IAA AgriPV_Sites_India.kml"
+      "source": "Agripv_sites_with_latlon.xlsx"
     },
     {
-      "id": "APV-022",
+      "id": "APV-020",
       "name": "Sunseed APV, Kanoda Energy and GIZ",
       "state": "Maharashtra",
       "city": "Nashik",
       "capacityMw": 0.25,
+      "crops": "Grapes, orange, raspberry, tomatoes, strawberries",
+      "cropClasses": [
+        "vegetables",
+        "fruits"
+      ],
+      "description": "Sunseed Private Limited, Kanoda Energy and GIZ- 250kW- Nashik, Maharashtra- August, 2023- Citrus Fruits",
+      "remarks": "",
       "lat": 20.16144,
       "lon": 73.8791,
-      "source": "IAA AgriPV_Sites_India.kml"
+      "source": "Agripv_sites_with_latlon.xlsx"
     },
     {
-      "id": "APV-023",
+      "id": "APV-021",
       "name": "Sandhwani Solar Power Plant",
       "state": "Himachal Pradesh",
       "city": "Jahu",
       "capacityMw": 0.25,
+      "crops": "Brinjal , Cabbage, Onion , Chilli, Lady Finger, turmeric",
+      "cropClasses": [
+        "vegetables",
+        "spices"
+      ],
+      "description": "Farmer (Owned)– 250 kW- Jahu, Himachal Pradesh- Vegetables Crops",
+      "remarks": "",
       "lat": 31.57869,
       "lon": 76.73662,
-      "source": "IAA AgriPV_Sites_India.kml"
+      "source": "Agripv_sites_with_latlon.xlsx"
     },
     {
-      "id": "APV-024",
+      "id": "APV-022",
       "name": "Dayalbagh Agriculture University plant in Agra, Uttar Pradesh",
       "state": "Uttar Pradesh",
       "city": "Agra",
       "capacityMw": 0.2,
+      "crops": "Grams, Brinjal, Tomato, wheat, spinach, cauliflower, carrot",
+      "cropClasses": [
+        "vegetables",
+        "grains",
+        "flowers"
+      ],
+      "description": "Dayalbagh Agriculture University- 200 kW- Agra, Uttar Pradesh- January 2020- Legumes and Vegetables Crops",
+      "remarks": "",
       "lat": 27.22671,
       "lon": 78.01072,
-      "source": "IAA AgriPV_Sites_India.kml"
+      "source": "Agripv_sites_with_latlon.xlsx"
     },
     {
-      "id": "APV-025",
+      "id": "APV-023",
       "name": "AgriVolta - New Tehri, Uttarakhand, 200 kW",
       "state": "Uttarakhand",
       "city": "Garh, Chamba, New Tehri",
       "capacityMw": 0.2,
-      "lat": 30.34051,
-      "lon": 78.44648,
-      "source": "IAA AgriPV_Sites_India.kml"
+      "crops": "Rosemary & Geranium",
+      "cropClasses": [
+        "spices",
+        "flowers"
+      ],
+      "description": "AgriVolta- 200 kW- New Tehri, Uttarakhand- June, 2025- Grid Connected through PPA- Aromatic and Herb Crops",
+      "remarks": "",
+      "lat": 30.340511,
+      "lon": 78.446482,
+      "source": "Agripv_sites_with_latlon.xlsx"
     },
     {
-      "id": "APV-026",
+      "id": "APV-024",
       "name": "Krishi Vigyan Kendra Ujwa Solar Farm",
       "state": "Delhi",
       "city": "Ujwa",
       "capacityMw": 0.11,
+      "crops": "Okra, tomato, brinjal, capsicum, leafy vegetables, root vegetables",
+      "cropClasses": [
+        "vegetables"
+      ],
+      "description": "Krishi Vigyan Kendra (NHRDF)- 110 kW- Ujwa, Delhi- February 2021- Crops include Vegetables",
+      "remarks": "",
       "lat": 28.57134,
       "lon": 76.89579,
-      "source": "IAA AgriPV_Sites_India.kml"
+      "source": "Agripv_sites_with_latlon.xlsx"
+    },
+    {
+      "id": "APV-025",
+      "name": "National Institute of Solar Energy (NISE)",
+      "state": "Haryana",
+      "city": "Gurugram",
+      "capacityMw": 0.1,
+      "crops": "Tomato, chiili, flowers, kufri, lima, potato",
+      "cropClasses": [
+        "vegetables",
+        "spices",
+        "flowers"
+      ],
+      "description": "National Institute Solar Energy- 100 kW- Gurgaon, Haryana- Vegetables Crops",
+      "remarks": "",
+      "lat": 28.42754,
+      "lon": 77.16071,
+      "source": "Agripv_sites_with_latlon.xlsx"
+    },
+    {
+      "id": "APV-026",
+      "name": "CAZRI plants in Jodhpur",
+      "state": "Rajasthan",
+      "city": "Jodhpur",
+      "capacityMw": 0.1,
+      "crops": "Moongbean, Mothbean, cluster bean, isabgol, cumin, chickpea, allovera, sonamukhi, sankhpuspi, chilli, cabbage, onion, garlic",
+      "cropClasses": [
+        "vegetables",
+        "grains",
+        "spices"
+      ],
+      "description": "Central Arid Zone Research Institute- 100 kW- Jodhpur, Rajasthan- August 2017- Legumes and Vegetables Crops",
+      "remarks": "",
+      "lat": 26.25793,
+      "lon": 72.99297,
+      "source": "Agripv_sites_with_latlon.xlsx"
     },
     {
       "id": "APV-027",
-      "name": "National Institute of Solar Energy (NISE)",
-      "state": "Haryana",
-      "city": "Haryana",
-      "capacityMw": 0.1,
-      "lat": 28.42754,
-      "lon": 77.16071,
-      "source": "IAA AgriPV_Sites_India.kml"
+      "name": "Hailakandi Agrivoltaics project",
+      "state": "Assam",
+      "city": "Hailakandi",
+      "capacityMw": 0.05,
+      "crops": "Aswagandha, roselle, basil",
+      "cropClasses": [
+        "spices",
+        "flowers"
+      ],
+      "description": "IIT Guwahati, IndiaHub- 50 kW- Hailakandi, Assam- May, 2025- Net Metering- Medicinal Crops",
+      "remarks": "",
+      "lat": 24.689078,
+      "lon": 92.566437,
+      "source": "Agripv_sites_with_latlon.xlsx"
     },
     {
       "id": "APV-028",
-      "name": "CAZRI plants in Jodhpur",
-      "state": "Rajasthan",
-      "city": "Rajasthan",
-      "capacityMw": 0.1,
-      "lat": 26.25793,
-      "lon": 72.99297,
-      "source": "IAA AgriPV_Sites_India.kml"
-    },
-    {
-      "id": "APV-029",
-      "name": "Hailakandi Agrivoltaics project",
-      "state": "Assam",
-      "city": "Assam",
-      "capacityMw": 0.05,
-      "lat": 24.68908,
-      "lon": 92.56644,
-      "source": "IAA AgriPV_Sites_India.kml"
-    },
-    {
-      "id": "APV-030",
       "name": "Odisha University of Agriculture and Technology",
       "state": "Odisha",
       "city": "Bhubaneshwar",
       "capacityMw": 0.04,
-      "lat": 20.27823,
-      "lon": 85.78749,
-      "source": "IAA AgriPV_Sites_India.kml"
+      "crops": "Pineapples, dragon fruits, leafy vegetables",
+      "cropClasses": [
+        "vegetables",
+        "fruits"
+      ],
+      "description": "Odisha University of Agriculture and Technology- 40Kw- Bhubaneshwar, Odisha- April, 2024- Power Consumption with Grid Export- Exotic Fruit and Leafy Vegetable Crops",
+      "remarks": "",
+      "lat": 20.278231,
+      "lon": 85.787494,
+      "source": "Agripv_sites_with_latlon.xlsx"
     },
     {
-      "id": "APV-031",
+      "id": "APV-029",
       "name": "Fish Pond Agrivoltaics",
       "state": "Rajasthan",
       "city": "Bhaloji",
       "capacityMw": 0.03,
+      "crops": "",
+      "cropClasses": [
+        "unrecorded"
+      ],
+      "description": "Farmer (Owned)- 30 kW- Bhaloji, Rajasthan- Pisciculture",
+      "remarks": "",
       "lat": 27.64157,
       "lon": 76.15659,
-      "source": "IAA AgriPV_Sites_India.kml"
+      "source": "Agripv_sites_with_latlon.xlsx"
     },
     {
-      "id": "APV-032",
+      "id": "APV-030",
       "name": "Tata-Cornell Institute Community-Based Agrivoltaics Model",
       "state": "Bihar",
       "city": "Nawada",
       "capacityMw": 0.02,
-      "lat": 24.54266,
+      "crops": "kharif: ginger, turmeric, bittergourd, bottle gourd, banana, sugarcane Rabi: Onion, leafy vegetables, potato, banana, sugarcane Zaid: Ginger, turmeric, bitter gourd, bottle gourd, banana, maize",
+      "cropClasses": [
+        "vegetables",
+        "grains",
+        "fruits",
+        "spices"
+      ],
+      "description": "Tata-Cornell Institute Jain Irrigation Systems Limited and NGO PRAN- 20 kW-Nawada, Bihar- April, 2025- Spice and Vegetable Crops",
+      "remarks": "",
+      "lat": 24.542658,
       "lon": 84.76422,
-      "source": "IAA AgriPV_Sites_India.kml"
+      "source": "Agripv_sites_with_latlon.xlsx"
     },
     {
-      "id": "APV-033",
+      "id": "APV-031",
       "name": "Ruvexa: Patented Pole-mounted Agrivoltaics Technology",
       "state": "Delhi",
       "city": "Pusa",
       "capacityMw": 0.018,
-      "lat": 28.63497,
-      "lon": 77.15536,
-      "source": "IAA AgriPV_Sites_India.kml"
+      "crops": "Rice & Wheat",
+      "cropClasses": [
+        "grains"
+      ],
+      "description": "Ruvexa Enterprises- 18 kW- Pusa, New Delhi- February, 2025- Cereal Crops",
+      "remarks": "",
+      "lat": 28.634973,
+      "lon": 77.155359,
+      "source": "Agripv_sites_with_latlon.xlsx"
     },
     {
-      "id": "APV-034",
+      "id": "APV-032",
       "name": "Agritech Innovation Pilot 2.0",
       "state": "Telangana",
       "city": "Rajendranagar, Hyderabad",
       "capacityMw": 0.01,
+      "crops": "Multiple Crops",
+      "cropClasses": [
+        "other"
+      ],
+      "description": "Renkube Private Limited- 10 kW- Hyderabad, Telangana- November, 2022- Vegetable Crops",
+      "remarks": "",
       "lat": 17.33065,
       "lon": 78.41036,
-      "source": "IAA AgriPV_Sites_India.kml"
+      "source": "Agripv_sites_with_latlon.xlsx"
     },
     {
-      "id": "APV-035",
+      "id": "APV-033",
       "name": "Agrivoltaics project at Amity University",
       "state": "Uttar Pradesh",
       "city": "Gautam Buddh Nagar District, Noida",
       "capacityMw": 0.01,
+      "crops": "Maize, Potato, brinjal, mustard",
+      "cropClasses": [
+        "vegetables",
+        "grains"
+      ],
+      "description": "Amity University- 10 kW- Noida, Uttar Pradesh- 2017- Seed and Vegetable Crops",
+      "remarks": "Crops yield unchanged",
       "lat": 28.54162,
       "lon": 77.33241,
-      "source": "IAA AgriPV_Sites_India.kml"
+      "source": "Agripv_sites_with_latlon.xlsx"
     },
     {
-      "id": "APV-036",
+      "id": "APV-034",
       "name": "Junagadh Agriculture University plant",
       "state": "Gujarat",
       "city": "Junagadh",
       "capacityMw": 0.0072,
+      "crops": "Tomato, capscicum, cotton",
+      "cropClasses": [
+        "vegetables",
+        "grains"
+      ],
+      "description": "Junagadh Agriculture University- 7.2 kW- Junagadh, Gujarat 2017- Vegetable Crops",
+      "remarks": "",
       "lat": 21.50109,
       "lon": 70.44758,
-      "source": "IAA AgriPV_Sites_India.kml"
+      "source": "Agripv_sites_with_latlon.xlsx"
     },
     {
-      "id": "APV-037",
+      "id": "APV-035",
       "name": "Agrivoltaics method of agriculture using coal-ash",
       "state": "West Bengal",
       "city": "Durgapur",
       "capacityMw": 0.0052,
-      "lat": 23.58096,
-      "lon": 87.20035,
-      "source": "IAA AgriPV_Sites_India.kml"
+      "crops": "Vegetables, flowers, spices",
+      "cropClasses": [
+        "vegetables",
+        "spices",
+        "flowers"
+      ],
+      "description": "Indian Institute of Social Welfare and Business Management- 5.22 kW- Durgapur, West Bengal- January, 2025- Flower, Spice and Vegetable Crops",
+      "remarks": "",
+      "lat": 23.580961,
+      "lon": 87.200351,
+      "source": "Agripv_sites_with_latlon.xlsx"
     },
     {
-      "id": "APV-038",
+      "id": "APV-036",
       "name": "Vertically Installed Bifacial PV Modules Pilot",
       "state": "Haryana",
       "city": "Gurgaon, Gwal Pahari",
       "capacityMw": 0.005,
+      "crops": "",
+      "cropClasses": [
+        "unrecorded"
+      ],
+      "description": "National Institute of Solar Energy (NISE)- 5 kW- Gurgaon, Haryana- Vegetables (Leafy and Legumes) Crops",
+      "remarks": "",
       "lat": 28.42679,
       "lon": 77.15838,
-      "source": "IAA AgriPV_Sites_India.kml"
+      "source": "Agripv_sites_with_latlon.xlsx"
     },
     {
-      "id": "APV-039",
+      "id": "APV-037",
       "name": "Residential Agrivoltaics Rooftop",
       "state": "Karnataka",
       "city": "Bangalore",
       "capacityMw": 0.003,
+      "crops": "Best performing: Cauliflower, tomato Not successful: Ragi & Rice Under Experiment : Rosemary, Papaya, Pomegrante, lemon",
+      "cropClasses": [
+        "vegetables",
+        "grains",
+        "millets",
+        "spices",
+        "flowers"
+      ],
+      "description": "Hinren Engineering Private Limited- 3 kW- Bangalore, Karnataka- October, 2019- Fruit, Herb and Vegetable Crops",
+      "remarks": "",
       "lat": 12.9089,
       "lon": 77.59428,
-      "source": "IAA AgriPV_Sites_India.kml"
+      "source": "Agripv_sites_with_latlon.xlsx"
     }
   ],
   "mandis": [
@@ -3089,7 +3343,7 @@
     {
       "state": "Andhra Pradesh",
       "nodal": "NREDCAP",
-      "policy": "Andhra Pradesh Solar Power Policy-2018 \u2013 Orders \u2013 Issued.",
+      "policy": "Andhra Pradesh Solar Power Policy-2018 – Orders – Issued.",
       "source": "IAA_Layer1_Data_Tracker"
     },
     {
@@ -3149,13 +3403,13 @@
     {
       "state": "Manipur",
       "nodal": "MANIREDA",
-      "policy": "Solar Energy \u2013 Official Website Manireda",
+      "policy": "Solar Energy – Official Website Manireda",
       "source": "IAA_Layer1_Data_Tracker"
     },
     {
       "state": "Mizoram",
       "nodal": "ZEDA",
-      "policy": "The Mizoram Gazette Wub[isfted b\ufffd AutftOl'it\ufffd",
+      "policy": "The Mizoram Gazette Wub[isfted b� AutftOl'it�",
       "source": "IAA_Layer1_Data_Tracker"
     },
     {
@@ -8392,7 +8646,7 @@
     },
     {
       "id": "nan",
-      "name": "220 KV N P KUNTA\u00a0 SOLAR PSS-1_ AZURE",
+      "name": "220 KV N P KUNTA  SOLAR PSS-1_ AZURE",
       "state": "Andhra Pradesh",
       "district": null,
       "voltage": null,
@@ -8743,7 +8997,7 @@
     },
     {
       "id": "nan",
-      "name": "CHOWTKUR\u00a0 33/11KV",
+      "name": "CHOWTKUR  33/11KV",
       "state": "Andhra Pradesh",
       "district": null,
       "voltage": null,
@@ -9042,7 +9296,7 @@
     },
     {
       "id": "nan",
-      "name": "400 KV TALCHER\u00a0 NTPC",
+      "name": "400 KV TALCHER  NTPC",
       "state": "Andhra Pradesh",
       "district": null,
       "voltage": null,
@@ -9055,7 +9309,7 @@
     },
     {
       "id": "nan",
-      "name": "220KV KUDGI\u00a0 NTPC",
+      "name": "220KV KUDGI  NTPC",
       "state": "Andhra Pradesh",
       "district": null,
       "voltage": null,
@@ -9068,7 +9322,7 @@
     },
     {
       "id": "nan",
-      "name": "400 KV SIMHADRI\u00a0\u00a0 NTPC",
+      "name": "400 KV SIMHADRI   NTPC",
       "state": "Andhra Pradesh",
       "district": null,
       "voltage": null,
@@ -9081,7 +9335,7 @@
     },
     {
       "id": "nan",
-      "name": "400 KV RAMAGUNDAM\u00a0 NTPC",
+      "name": "400 KV RAMAGUNDAM  NTPC",
       "state": "Andhra Pradesh",
       "district": null,
       "voltage": null,
@@ -9094,7 +9348,7 @@
     },
     {
       "id": "nan",
-      "name": "220 KV VALLUR\u00a0 NTPC",
+      "name": "220 KV VALLUR  NTPC",
       "state": "Andhra Pradesh",
       "district": null,
       "voltage": null,
@@ -22726,7 +22980,7 @@
         },
         {
           "id": "tiltDeg",
-          "label": "Panel tilt (\u00b0)"
+          "label": "Panel tilt (°)"
         },
         {
           "id": "rowPitchM",
@@ -22756,7 +23010,7 @@
     "Uttarakhand"
   ],
   "counts": {
-    "agripvSites": 39,
+    "agripvSites": 37,
     "mandis": 85,
     "substations": 499,
     "feeders": 804,
