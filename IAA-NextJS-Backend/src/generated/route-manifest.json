@@ -274,7 +274,7 @@
     "path": "wp2/assessments",
     "domain": "planning",
     "name": "createAssessment",
-    "access": "public",
+    "access": "authenticated",
     "body": true,
     "status": 201,
     "limit": true

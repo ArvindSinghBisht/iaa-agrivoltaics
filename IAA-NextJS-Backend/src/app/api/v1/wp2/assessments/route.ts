@@ -4,6 +4,6 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const OPTIONS = options;
 export const POST = route(
-  { access: "public", status: 201, body: "json", planningLimit: true },
+  { access: "authenticated", status: 201, body: "json", planningLimit: true },
   planning.createAssessment,
 );
