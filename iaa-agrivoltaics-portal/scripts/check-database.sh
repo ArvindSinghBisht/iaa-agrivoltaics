@@ -65,7 +65,7 @@ check_local() {
   fi
   echo "Local Postgres: up (127.0.0.1:5432)"
   print_mode "LOCAL (loopback)" "Only on that VM"
-  if PGPASSWORD=iaa_dev_only psql -h 127.0.0.1 -U iaa -d iaa -v ON_ERROR_STOP=1 -c "SELECT current_database() AS db, version();"; then
+  if sudo -u postgres psql -d iaa -v ON_ERROR_STOP=1 -c "SELECT current_database() AS db, version();"; then
     return 0
   fi
   # Peer/auth may differ; still report local is listening
@@ -103,7 +103,7 @@ check_effective() {
     print_mode "UNSET" "No cloud URL configured"
     if pg_isready -h 127.0.0.1 -q 2>/dev/null; then
       echo "Local Postgres: up — start script would fall back to LOCAL"
-      PGPASSWORD=iaa_dev_only psql -h 127.0.0.1 -U iaa -d iaa -c "SELECT current_database() AS db, version();" || true
+      sudo -u postgres psql -d iaa -c "SELECT current_database() AS db, version();" || true
     else
       echo "Local Postgres: down"
     fi

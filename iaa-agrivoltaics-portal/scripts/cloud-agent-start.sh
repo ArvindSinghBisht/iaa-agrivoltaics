@@ -36,13 +36,17 @@ ensure_local_postgres() {
 
   local role=iaa
   local db=iaa
-  local pass=iaa_dev_only
+  # Generated each boot and kept only in this process. Never write a password into the script.
+  local pass
+  pass="$(python3 -c 'import secrets; print(secrets.token_hex(24))')"
 
   sudo -u postgres psql -v ON_ERROR_STOP=1 <<SQL
 DO \$\$
 BEGIN
   IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = '${role}') THEN
     CREATE ROLE ${role} LOGIN PASSWORD '${pass}';
+  ELSE
+    ALTER ROLE ${role} WITH LOGIN PASSWORD '${pass}';
   END IF;
 END
 \$\$;
@@ -61,7 +65,7 @@ SQL
 
   export DATABASE_URL="postgresql://${role}:${pass}@127.0.0.1:5432/${db}"
   PGPASSWORD="${pass}" psql -h 127.0.0.1 -U "${role}" -d "${db}" -v ON_ERROR_STOP=1 -c 'SELECT 1 AS ok;' >/dev/null
-  echo "cloud-agent-start: DATABASE_URL not set — using LOCAL fallback ${DATABASE_URL%%:*}://…@127.0.0.1:5432/${db}"
+  echo "cloud-agent-start: DATABASE_URL not set — using LOCAL Postgres on 127.0.0.1:5432/${db}"
 }
 
 if ! check_cloud_db; then
