@@ -696,7 +696,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 #map-search-card{display:none!important}#layer-switch{top:155px}#project-map-toolbar .universal-chip{border:1px solid #e4e9f0;background:white;border-radius:18px;padding:7px 11px;font-size:11px;color:#52657a}#universal-search-go{border:0;border-radius:5px;background:#eff3ff;color:#345ae8;font-size:15px;padding:3px 9px}.universal-label{font-size:8px;letter-spacing:.8px;color:#9ba8b7;margin-left:auto}#universal-search-results:not(:empty){max-height:300px;overflow:auto;margin:0 0 10px;border-bottom:1px solid #e7ecf3;padding-bottom:7px}#universal-search-results>button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:9px 5px;border-radius:5px;color:#33485f}#universal-search-results>button:hover{background:#f1f5fd}#universal-search-results strong{display:block;font-size:11px;font-weight:400}#universal-search-results small{display:block;margin-top:3px;font-size:9px;color:#8898ac}#universal-search-results p{font-size:11px;color:#8595aa}.universal-toolbar .project-popover-body select+label{margin-top:12px}.floating-map #universal-filter-dock{max-width:1200px;margin:auto}.floating-map #layer-switch{display:none}@media(max-width:760px){#layer-switch{top:117px}#project-map-toolbar .universal-chip{font-size:9px;padding:5px 8px}.universal-label{display:none}.universal-toolbar .project-popover-body{top:170px}}
 #project-cross-search-results:not(:empty){border-bottom:1px solid #edf0f5;margin-bottom:9px;padding-bottom:8px}#project-cross-search-results>small{font-size:9px;color:#91a0b2}#project-cross-search-results button{display:block;width:100%;background:transparent;border:0;padding:8px 2px;text-align:left;font-size:11px;color:#425a75}#project-cross-search-results button small{display:block;font-size:9px;color:#95a0b0;margin-top:2px}
 .plan-layout{display:grid;grid-template-columns:minmax(200px,240px) minmax(0,1fr);gap:14px;align-items:start}
-.plan-aside .plan-nav{display:flex;flex-direction:column;gap:6px}
+.plan-aside .plan-nav{display:flex;flex-direction:column;gap:6px}.adam-design .adam-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}.adam-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}.adam-metrics div{background:#f4f7f6;border-radius:8px;padding:8px 10px}.adam-metrics b{display:block;font-size:16px}.adam-metrics span{display:block;font-size:11px;color:#52687c;margin-top:2px}.adam-sketch{width:100%;height:auto;background:#f7faf8;border-radius:8px;margin-top:8px}@media(max-width:760px){.adam-design .adam-grid,.adam-metrics{grid-template-columns:1fr 1fr}}
 .plan-aside .plan-nav .btn{justify-content:flex-start;text-align:left}
 .plan-aside .field{display:flex;flex-direction:column;gap:4px;margin-top:8px;font-size:12px}
 .plan-aside .field select,.plan-aside .field input{width:100%}
@@ -2151,6 +2151,69 @@ function planFarmerAdviceHtml(ctx, bundle, hasRun, dirty=false){
   </div>`;
 }
 
+function adamRowSketch(layout){
+  const pitch=Math.max(+planState.shade.rowPitchM||8,1);
+  const foot=Math.max(0.3,+layout.pvFootprintM||1);
+  const gap=Math.max(0,pitch-foot);
+  const rows=4,w=320,h=92,pad=12;
+  const span=w-pad*2;
+  const unit=span/(rows*pitch);
+  let x=pad,shapes='';
+  for(let i=0;i<rows;i++){
+    const fw=Math.max(3,foot*unit);
+    shapes+='<rect x="'+x.toFixed(1)+'" y="28" width="'+fw.toFixed(1)+'" height="36" rx="2" fill="#1f4e79"/>';
+    if(i<rows-1){
+      const gx=x+fw,gw=Math.max(2,gap*unit);
+      shapes+='<rect x="'+gx.toFixed(1)+'" y="40" width="'+gw.toFixed(1)+'" height="12" fill="#b7d7a8"/>';
+      x=gx+gw;
+    }
+  }
+  return '<svg viewBox="0 0 '+w+' '+h+'" class="adam-sketch" role="img" aria-label="Four panel rows and the crop gap between them"><text x="12" y="16" fill="#52687c" font-size="11">Dark bars are panels. Green is the crop gap.</text>'+shapes+'</svg>';
+}
+function adamLiveInner(){
+  let r;
+  try{r=planAdamCompute(resolvePlanPlace(),planState.adam);}catch(err){return '<p class="small">This layout could not be calculated. Widen the row gap or reduce the buffer.</p>';}
+  const L=r.geometry,En=r.energy,F=r.finance;if(!L||!En||!F)return '<p class="small">This layout could not be calculated. Widen the row gap or reduce the buffer.</p>';
+  const be=F.breakEvenYear==null?'After 25 years':('Year '+F.breakEvenYear);
+  const metrics=[
+    [L.equipmentClearanceM+' m','Widest machine that fits'],
+    [L.farmablePct+'%','Land still farmable'],
+    [String(L.gcr),'Ground coverage ratio'],
+    [En.capacityMw+' MW','Solar capacity'],
+    [Number(En.annualKwh).toLocaleString('en-IN')+' kWh','Energy per year'],
+    [En.capacityFactor+'%','Capacity factor'],
+    [adamMoney(F.npv),'Rough net present value'],
+    [be,'Break-even']
+  ].map(function(pair){return '<div><b>'+E(pair[0])+'</b><span>'+E(pair[1])+'</span></div>';}).join('');
+  const rev=table(['Output','Agriculture only','Agrivoltaics'],[
+    ['Farm revenue (₹/yr)',adamMoney(F.agFarmOnly),adamMoney(F.agAgrivoltaics)],
+    ['Solar revenue (₹/yr)','—',adamMoney(F.solarRevenueY1)],
+    ['Policy incentive (₹/yr, year 1)','—',adamMoney(F.incentiveY1)],
+    ['Total revenue (₹/yr)',adamMoney(F.totalRevFarmY1),adamMoney(F.totalRevAgriY1)]
+  ]);
+  return adamRowSketch(L)+'<div class="adam-metrics">'+metrics+'</div><h3>Year 1 revenue</h3>'+rev+'<p class="small muted">'+L.nRows+' rows · '+L.tablesPerRow+' tables along each '+L.rowLengthM+' m row · '+L.farmableAcres+' acres still farmed of '+L.farmAcres+'. Indicative India screening. OpenEI ADAM sends the same kind of layout to NREL SAM; this page keeps the layout sums here.</p>';
+}
+function refreshAdamLive(){
+  const box=document.getElementById('adam-live');
+  if(box)box.innerHTML=adamLiveInner();
+  const acres=document.getElementById('adam-acres');
+  if(acres&&document.activeElement!==acres)acres.value=planState.adam.farmAcres;
+}
+function adamDesignPanelHtml(){
+  const s=planState.shade,a=planState.adam;
+  const layouts=['1P','2P','3P','4P','1L','2L','3L','4L'].map(function(c){return '<option value="'+c+'" '+(s.arrayConfig===c?'selected':'')+'>'+c+'</option>';}).join('');
+  return '<section class="panel section adam-design"><div class="panelhead"><h2>Design the rows</h2><span class="badge info">layout</span></div><p class="small muted">Set tracking, row gap, and buffers the way the InSPIRE ADAM screen does. Clearance and farmable land update as you move the controls.</p><div class="adam-grid">'+
+    '<label class="field">Tracking<select id="plan-track"><option value="fixed" '+(s.tracking==='fixed'?'selected':'')+'>Fixed tilt</option><option value="single_axis" '+(s.tracking==='single_axis'?'selected':'')+'>One-axis tracker</option><option value="vertical" '+(s.tracking==='vertical'?'selected':'')+'>Vertical</option></select></label>'+
+    '<label class="field">Panels per row segment<select id="plan-array">'+layouts+'</select><span class="small muted">P portrait, L landscape</span></label>'+
+    '<label class="field">Farm size (acres)<input id="adam-acres" type="number" min="0.5" step="0.1" value="'+a.farmAcres+'"></label>'+
+    '<label class="field">Row length (m)<input id="adam-rowLength" type="number" min="20" max="152" step="1" value="'+a.rowLengthM+'"></label>'+
+    '<label class="field">Gap between rows (m)<input id="plan-pitch" type="range" min="4" max="14" step="0.5" value="'+s.rowPitchM+'"><span class="small" id="plan-pitch-v">'+s.rowPitchM+'</span></label>'+
+    '<label class="field">Panel height (m)<input id="plan-h" type="range" min="1.5" max="6" step="0.1" value="'+s.arrayHeightM+'"><span class="small" id="plan-h-v">'+s.arrayHeightM+'</span></label>'+
+    '<label class="field">Tilt (°)<input id="plan-tilt" type="range" min="0" max="40" step="1" value="'+s.tiltDeg+'"><span class="small" id="plan-tilt-v">'+s.tiltDeg+'</span></label>'+
+    '<label class="field">Farming buffer each side (m)<input id="adam-farmBuffer" type="number" min="-1" max="3" step="0.1" value="'+a.farmingBufferM+'"></label>'+
+    '<label class="field">Array edge buffer (m)<input id="adam-edgeBuffer" type="number" min="0" max="20" step="0.5" value="'+a.edgeBufferM+'"></label>'+
+    '</div><div id="adam-live">'+adamLiveInner()+'</div></section>';
+}
 function plan(){
   ensureInfoLayer();
   const draft=buildPlanBundle();
@@ -2195,14 +2258,9 @@ function plan(){
       <p class="small muted">Five simple answers + your district. We pull knowledge from the raw area data pack.</p>
       ${planLocationInputsHtml()}
       <details class="section" id="plan-advanced">
-        <summary><strong>Expert settings</strong> — ignore for normal use</summary>
-        <p class="small muted">Facilitators only. Farmers can leave this closed.</p>
-        <label class="field">Panel height (m)<input id="plan-h" type="range" min="1.5" max="6" step="0.1" value="${planState.shade.arrayHeightM}"><span class="small" id="plan-h-v">${planState.shade.arrayHeightM}</span></label>
-        <label class="field">Gap between rows (m)<input id="plan-pitch" type="range" min="4" max="14" step="0.5" value="${planState.shade.rowPitchM}"><span class="small" id="plan-pitch-v">${planState.shade.rowPitchM}</span></label>
-        <label class="field">Tilt (°)<input id="plan-tilt" type="range" min="0" max="40" step="1" value="${planState.shade.tiltDeg}"><span class="small" id="plan-tilt-v">${planState.shade.tiltDeg}</span></label>
+        <summary><strong>Money assumptions</strong></summary>
+        <p class="small muted">Sale rate, build cost, and the shade month. Row layout is in Design the rows.</p>
         <label class="field">Month to check shade<select id="plan-month">${PLAN_MONTHS.map((m,i)=>`<option value="${i}" ${planState.shade.monthIndex===i?'selected':''}>${m}</option>`).join('')}</select></label>
-        <label class="field">Tracking<select id="plan-track"><option value="fixed" ${planState.shade.tracking==='fixed'?'selected':''}>Fixed</option><option value="single_axis" ${planState.shade.tracking==='single_axis'?'selected':''}>Tracker</option><option value="vertical" ${planState.shade.tracking==='vertical'?'selected':''}>Vertical</option></select></label>
-        <label class="field">Panel layout<select id="plan-array">${['1P','2P','3P','4P','1L','2L','3L','4L'].map(c=>`<option value="${c}" ${planState.shade.arrayConfig===c?'selected':''}>${c}</option>`).join('')}</select></label>
         <p class="small muted section">Money screen numbers</p>
         <label class="field">Farm earning without solar (₹/acre/yr)<input id="adam-agProfit" type="number" step="500" value="${planState.adam.agProfitPerAcreYr}"></label>
         <label class="field">Electricity sale rate (₹/kWh)<input id="adam-ppa" type="number" step="0.1" value="${planState.adam.ppaInrPerKwh}"></label>
@@ -2217,6 +2275,7 @@ function plan(){
       ${hasRun?`<div class="small muted section">More detail (optional)</div><div class="plan-nav section">${PLAN_META.filter(m=>m.id!=='techno'||planState.assessment==='techno').map(m=>`<button class="btn ${planState.assessment===m.id?'primary':''}" data-plan-assess="${m.id}">${m.label}</button>`).join('')}</div>`:`<p class="small muted section">Detailed tabs appear after you run planning.</p>`}
     </aside>
     <div class="plan-main">
+      ${adamDesignPanelHtml()}
       ${statusBanner}
       ${planFarmerAdviceHtml(hasRun?bundle:draft, bundle, hasRun, dirty)}
       <p class="small muted">${E(draft.state)}${draft.districtName?' / '+E(draft.districtName):''}</p>
@@ -2289,6 +2348,13 @@ function bindPlan(){
   bindAdam('adam-shadeImpact','shadingYieldImpactPct',v=>+v);
   bindAdam('adam-moduleWatts','moduleWatts',v=>+v);
   bindAdam('adam-bifacial','bifacial');
+  const bindAdamNum=(id,key,after)=>{const el=document.getElementById(id);if(!el)return;const apply=()=>{planState.adam[key]=+el.value;if(after)after(+el.value);markDirty();refreshAdamLive();};el.oninput=apply;el.onchange=apply;};
+  bindAdamNum('adam-rowLength','rowLengthM');
+  bindAdamNum('adam-farmBuffer','farmingBufferM');
+  bindAdamNum('adam-edgeBuffer','edgeBufferM');
+  bindAdamNum('adam-acres','farmAcres',function(acres){planState.adam.sizeBy='acres';planState.params.farmHa=planRound(acres/2.47105,2);const ha=document.getElementById('plan-farm-ha');if(ha)ha.value=planState.params.farmHa;});
+  ['plan-h','plan-pitch','plan-tilt','plan-track','plan-array','plan-farm-ha','adam-agProfit','adam-ppa','adam-capex','adam-om','adam-pbi','adam-shadeImpact','adam-moduleWatts','adam-bifacial'].forEach(function(id){const el=document.getElementById(id);if(!el)return;el.addEventListener('input',refreshAdamLive);el.addEventListener('change',refreshAdamLive);});
+  refreshAdamLive();
 }
 
 function downloadPlanJson(){
