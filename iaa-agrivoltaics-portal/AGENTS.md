@@ -2,8 +2,9 @@
 
 ## Stack
 
-- Single-file SPA: `index.html`
-- Static server: `npm run dev` → `http://127.0.0.1:43123/`
+- SPA in `public/index.html`, served by Next.js with admin API routes
+- Dev server: `ADMIN_PASSWORD=… npm run dev` → `http://127.0.0.1:43123/`
+- Admin username defaults to `admin` (`ADMIN_USERNAME` optional)
 - **Shared cloud Postgres:** Neon (connection in `.env` as `DATABASE_URL`)
 
 ## Cloud database

@@ -2,9 +2,15 @@
   "name": "iaa-agrivoltaics-portal",
   "version": "0.1.0",
   "private": true,
-  "description": "IAA Agrivoltaics Portal — single-file WP1 explorer + WP2 planning SPA",
+  "description": "IAA Agrivoltaics Portal — explorer, farm planning, and admin tools",
   "scripts": {
-    "dev": "npx --yes serve -l 43123 .",
-    "start": "npx --yes serve -l 43123 ."
+    "dev": "next dev -H 127.0.0.1 -p 43123",
+    "build": "next build",
+    "start": "next start -H 127.0.0.1 -p 43123"
+  },
+  "dependencies": {
+    "next": "^15.5.4",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1"
   }
 }

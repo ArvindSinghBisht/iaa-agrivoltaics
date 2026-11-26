@@ -2,8 +2,9 @@
 
 One development file, one link.
 
-**File:** [`index.html`](./index.html)  
-**Local:** [IAA Agrivoltaics Portal](http://127.0.0.1:43123/)  
+**File:** [`public/index.html`](./public/index.html)  
+**Local:** [IAA Agrivoltaics Portal](http://127.0.0.1:43123/) — run with `ADMIN_PASSWORD` set so admin sign-in works  
+
 **Raw Information Layer (Drive):** [Information Layer pack](https://drive.google.com/file/d/1_TNz5FvDH5QF0wl2V-nuqAewZ3W7-dxe/view)
 
 ## Project path (WP1 → WP2 → WP3)

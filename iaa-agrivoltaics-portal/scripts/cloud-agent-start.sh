@@ -74,5 +74,8 @@ fi
 
 # Keep the portal available on the team port.
 if ! curl -sf --max-time 2 http://127.0.0.1:43123/ >/dev/null 2>&1; then
-  exec npx --yes serve -l 43123 .
+  if [[ -z "${ADMIN_PASSWORD:-}" ]]; then
+    echo "cloud-agent-start: ADMIN_PASSWORD is unset — admin sign-in will stay unavailable until it is set"
+  fi
+  exec npm run dev
 fi

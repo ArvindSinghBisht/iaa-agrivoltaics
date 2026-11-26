@@ -47,7 +47,7 @@ npm run dev
 
 Open http://127.0.0.1:43123/. Routes inside the page: the explorer, `#plan` for farm planning, and admin screens behind the gear menu.
 
-Admin activities (Data administration and Monitoring) ask for a username and password. Local sample credentials are `admin` / `iaa-admin`. The session lasts for the browser tab only. Explore and Plan stay open without signing in.
+Admin activities (Data administration and Monitoring) ask for a username and password. The server checks them and sets an HttpOnly session cookie. Set `ADMIN_PASSWORD` (and optionally `ADMIN_USERNAME`, default `admin`) in the environment before starting. Explore and Plan stay open without signing in.
 
 ## Notes
 
