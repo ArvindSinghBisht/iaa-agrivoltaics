@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: iaa-wp1-fullstack
+    runtime: node
+    buildCommand: npm ci && npm run build
+    startCommand: node .next/standalone/server.js
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOSTNAME
+        value: 0.0.0.0
+      - key: AUTH_MODE
+        value: local
+      - key: DATABASE_URL
+        sync: false

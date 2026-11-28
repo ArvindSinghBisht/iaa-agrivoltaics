@@ -1,0 +1,66 @@
+{
+  "reference": {
+    "organisations": "core.organisations",
+    "units": "core.units",
+    "models": "core.models",
+    "crops": "core.crops",
+    "seasons": "core.seasons",
+    "practices": "core.practices",
+    "locales": "core.locales",
+    "translations": "core.translations",
+    "areas": "geo.areas"
+  },
+  "data": {
+    "sources": "data.sources",
+    "datasets": "data.datasets",
+    "versions": "data.dataset_versions",
+    "coverage": "data.coverage",
+    "collection-tasks": "data.collection_tasks"
+  },
+  "infrastructure": {
+    "facilities": "wp1.facilities",
+    "facility-records": "wp1.facility_versions",
+    "substations": "wp1.substations",
+    "substation-records": "wp1.substation_versions",
+    "feeders": "wp1.feeders",
+    "feeder-records": "wp1.feeder_versions",
+    "feeder-loads": "wp1.feeder_load_readings",
+    "solar-installations": "wp1.solar_installations",
+    "solar-records": "wp1.solar_installation_versions"
+  },
+  "geography": {
+    "boundaries": "geo.boundaries",
+    "layers": "geo.layers",
+    "features": "geo.features",
+    "land-parcels": "wp1.land_parcels",
+    "agro-zones": "wp1.agro_zones"
+  },
+  "agriculture": {
+    "land-statistics": "wp1.land_statistics",
+    "crop-production": "wp1.crop_production",
+    "environment": "wp1.environment_observations",
+    "crop-suitability": "wp1.crop_suitability",
+    "irrigation": "wp1.irrigation_statistics"
+  },
+  "knowledge": {
+    "resources": "content.resources",
+    "resource-versions": "content.resource_versions",
+    "resource-areas": "content.resource_areas",
+    "policies": "content.policies",
+    "policy-versions": "content.policy_versions",
+    "policy-areas": "content.policy_areas"
+  },
+  "planning": {
+    "methods": "plan.methods",
+    "method-versions": "plan.method_versions",
+    "criteria": "plan.criteria"
+  },
+  "monitoring": {
+    "periods": "mon.periods",
+    "indicators": "mon.indicators",
+    "indicator-versions": "mon.indicator_versions",
+    "forms": "mon.form_versions",
+    "form-fields": "mon.form_fields",
+    "beneficiaries": "mon.beneficiaries"
+  }
+}
