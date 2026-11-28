@@ -12,7 +12,7 @@ npm run dev
 
 Setup applies internal database updates, creates the first administrator if needed, and imports the seven CSVs into PostgreSQL. It does not require you to run SQL. Choose your administrator email and a password of at least 12 characters. Existing administrators and passwords are retained; an existing global administrator without a local password can initialize local sign-in once.
 
-Open **http://localhost:3000/** for the WP1 dashboard. Public data does not require login. Use **http://localhost:3000/backend/** for administration.
+Open **http://localhost:3000/** for the merged IAA app (Farm planning UI). Use **Atlas** in the rail or **http://localhost:3000/portal/** for the WP1 Field Atlas. Public data does not require login. Use **http://localhost:3000/backend/** for administration.
 
 The dashboard reads `/api/v1/wp1/dashboard/*`. Its project cards, filters, source values, map coordinates, counts, details and comparisons all come from those APIs. If a live database is unavailable, the same APIs fall back to the bundled WP1 snapshot (`data/wp1-dashboard-snapshot.json`) so the map and counts still load.
 
