@@ -1,6 +1,6 @@
 # WP1 premium map workspace
 
-This visual update retains the guided public WP1 flow and its PostgreSQL-backed data. The map fills the workspace, with an ivory information panel above it, a deep forest navigation shell, editorial headings, bundled local fonts, custom line icons, restrained motion, and separate map/layer controls. Detailed records and filter controls remain available on demand. All original uploaded source files are retained.
+The portal and administration UIs use the open-source [Tabler](https://github.com/tabler/tabler) kit (vendored under `public/*/vendor/tabler/`) with an IAA field-atlas skin: forest primary, Field Sans, map-first workbench. The guided WP1 flow and PostgreSQL-backed data are unchanged.
 
 The map-click handler now wraps longitude before nearby requests. A click in another wrapped world copy therefore sends a valid longitude between -180 and 180, resolving the reported -279-degree request. Backend coordinate validation remains strict.
 

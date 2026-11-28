@@ -5,16 +5,18 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>IAA • WP1 Information Explorer</title>
     <link rel="stylesheet" href="/portal/vendor/leaflet.css" />
+    <link rel="stylesheet" href="/portal/vendor/tabler/tabler.min.css" />
     <link rel="stylesheet" href="/portal/dashboard.css" />
     <link rel="stylesheet" href="/portal/field-atlas.css" />
+    <link rel="stylesheet" href="/portal/iaa-tabler.css" />
   </head>
-  <body class="field-workbench">
-    <header>
+  <body class="field-workbench" data-bs-theme="light">
+    <header class="navbar d-print-none">
       <a class="brand" href="/portal/index.html"
         ><span class="logo">IAA</span
         ><span
           >India Agrivoltaics Alliance<small
-            >AGRIVOLTAICS INFORMATION SYSTEM · WP1</small
+            >Field atlas · WP1</small
           ></span
         ></a
       >
@@ -24,10 +26,10 @@
           aria-label="Search all source records"
           placeholder="Search a place, project or crop"
           maxlength="200"
-        /><button>Search</button>
+        /><button type="submit" class="btn btn-primary">Search</button>
       </form>
-      <button id="choose-location" class="quiet">Choose location</button
-      ><button id="help-toggle" class="quiet">Help</button
+      <button type="button" id="choose-location" class="btn btn-outline-secondary quiet">Choose location</button
+      ><button type="button" id="help-toggle" class="btn btn-outline-secondary quiet">Help</button
       ><a href="/backend/" class="admin-link">Administration →</a>
     </header>
     <nav id="tabs" aria-label="WP1 screens">
