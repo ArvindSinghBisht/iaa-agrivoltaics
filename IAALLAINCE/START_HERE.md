@@ -14,7 +14,7 @@ Setup applies internal database updates, creates the first administrator if need
 
 Open **http://localhost:3000/** for the WP1 dashboard. Public data does not require login. Use **http://localhost:3000/backend/** for administration.
 
-The dashboard reads `/api/v1/wp1/dashboard/*`. Its project cards, filters, source values, map coordinates, counts, details and comparisons all come from those APIs. If the database is unavailable, it shows an error instead of sample data.
+The dashboard reads `/api/v1/wp1/dashboard/*`. Its project cards, filters, source values, map coordinates, counts, details and comparisons all come from those APIs. If a live database is unavailable, the same APIs fall back to the bundled WP1 snapshot (`data/wp1-dashboard-snapshot.json`) so the map and counts still load.
 
 To update the supplied data:
 

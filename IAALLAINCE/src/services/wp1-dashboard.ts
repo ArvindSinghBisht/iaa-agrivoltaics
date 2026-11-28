@@ -1,6 +1,8 @@
 import { z } from "zod";
-import { ApiError } from "@/lib/http";
+import { ApiError, InfrastructureError } from "@/lib/errors";
 import * as repository from "@/repositories/wp1-data.repository";
+import * as snapshot from "@/repositories/wp1-snapshot.repository";
+
 const schema = z.object({
   dataset: z.string().max(80).optional(),
   state: z.string().max(150).optional(),
@@ -13,52 +15,100 @@ const schema = z.object({
   limit: z.coerce.number().int().min(1).max(200).default(50),
   offset: z.coerce.number().int().min(0).max(1000000).default(0),
 });
+
+type DataSource = typeof repository | typeof snapshot;
+
+function isDbUnavailable(error: unknown) {
+  if (error instanceof InfrastructureError && error.code === "DATABASE_NOT_CONFIGURED")
+    return true;
+  const code = (error as { code?: string })?.code;
+  return (
+    code === "ECONNREFUSED" ||
+    code === "ENOTFOUND" ||
+    code === "57P01" ||
+    code === "3D000" ||
+    code === "42P01"
+  );
+}
+
+async function withData<T>(
+  run: (source: DataSource, mode: "database" | "snapshot") => Promise<T>,
+): Promise<T> {
+  try {
+    return await run(repository, "database");
+  } catch (error) {
+    if (!isDbUnavailable(error)) throw error;
+    return run(snapshot, "snapshot");
+  }
+}
+
 export async function overview(query: Record<string, string>) {
   const f = schema.parse(query);
-  const [datasets, facets, counts] = await Promise.all([
-    repository.datasets(),
-    repository.facets(f),
-    repository.counts(f),
-  ]);
-  return {
-    datasets,
-    facets,
-    counts,
-    total: counts.reduce((a, x) => a + x.records, 0),
-    mapped: counts.reduce((a, x) => a + x.mapped, 0),
-    source: "User-supplied CSV upload",
-    reviewStatus:
-      "Imported source records; not an IAA approval or publication decision.",
-    gaps: [
-      "No feeder, substation, weather, soil temperature, crop-yield response or policy/document source was included in this upload.",
-      "National food-grain estimates are not district statistics.",
-      "Nearby results use straight-line distance only where coordinates are supplied.",
-    ],
-  };
+  return withData(async (source, mode) => {
+    const [datasets, facets, counts] = await Promise.all([
+      source.datasets(),
+      source.facets(f),
+      source.counts(f),
+    ]);
+    const meta =
+      mode === "snapshot" && "meta" in source
+        ? await snapshot.meta()
+        : {
+            source: "User-supplied CSV upload",
+            reviewStatus:
+              "Imported source records; not an IAA approval or publication decision.",
+          };
+    return {
+      datasets,
+      facets,
+      counts,
+      total: counts.reduce((a, x) => a + x.records, 0),
+      mapped: counts.reduce((a, x) => a + x.mapped, 0),
+      source: meta.source,
+      reviewStatus: meta.reviewStatus,
+      dataMode: mode,
+      gaps: [
+        "No feeder, substation, weather, soil temperature, crop-yield response or policy/document source was included in this upload.",
+        "National food-grain estimates are not district statistics.",
+        "Nearby results use straight-line distance only where coordinates are supplied.",
+        ...(mode === "snapshot"
+          ? [
+              "Showing the bundled WP1 import packaged with the app because a live database is not configured here.",
+            ]
+          : []),
+      ],
+    };
+  });
 }
+
 export async function records(query: Record<string, string>) {
-  return repository.records(schema.parse(query));
+  return withData((source) => source.records(schema.parse(query)));
 }
+
 export async function detail(id: string) {
   z.uuid().parse(id);
-  const row = await repository.record(id);
-  if (!row) throw new ApiError(404, "NOT_FOUND", "Record not found");
-  return row;
+  return withData(async (source) => {
+    const row = await source.record(id);
+    if (!row) throw new ApiError(404, "NOT_FOUND", "Record not found");
+    return row;
+  });
 }
+
 export async function features(query: Record<string, string>) {
-  const rows = await repository.points(schema.parse(query));
-  return {
-    type: "FeatureCollection",
-    truncated: rows.length > 10000,
-    features: rows
-      .slice(0, 10000)
-      .map(({ latitude, longitude, ...properties }) => ({
+  return withData(async (source) => {
+    const rows = await source.points(schema.parse(query));
+    return {
+      type: "FeatureCollection",
+      truncated: rows.length > 10000,
+      features: rows.slice(0, 10000).map(({ latitude, longitude, ...properties }) => ({
         type: "Feature",
         geometry: { type: "Point", coordinates: [longitude, latitude] },
         properties,
       })),
-  };
+    };
+  });
 }
+
 export async function nearby(query: Record<string, string>) {
   const p = z
     .object({
@@ -67,8 +117,8 @@ export async function nearby(query: Record<string, string>) {
       radius: z.coerce.number().min(0.1).max(500).default(25),
     })
     .parse(query);
-  return {
-    items: await repository.nearby(p.lat, p.lng, p.radius),
+  return withData(async (source) => ({
+    items: await source.nearby(p.lat, p.lng, p.radius),
     radiusKm: p.radius,
     method: "Great-circle, straight-line distance; no driving-distance claim.",
     unavailable: [
@@ -76,8 +126,9 @@ export async function nearby(query: Record<string, string>) {
       "Livestock feeders: no geocoded data supplied.",
       "Cold-chain and mandi distances: coordinates not supplied.",
     ],
-  };
+  }));
 }
+
 export async function profile(query: Record<string, string>) {
   const p = z
     .object({
@@ -86,16 +137,19 @@ export async function profile(query: Record<string, string>) {
       year: z.string().max(30).optional(),
     })
     .parse(query);
-  const counts = await repository.counts(p);
-  const data = await repository.records({ ...p, limit: 200, offset: 0 });
-  return {
-    location: p,
-    counts,
-    records: data,
-    notice:
-      "Only exact source location names are matched. Historical districts are not silently merged. National estimates are excluded from district claims.",
-  };
+  return withData(async (source) => {
+    const counts = await source.counts(p);
+    const data = await source.records({ ...p, limit: 200, offset: 0 });
+    return {
+      location: p,
+      counts,
+      records: data,
+      notice:
+        "Only exact source location names are matched. Historical districts are not silently merged. National estimates are excluded from district claims.",
+    };
+  });
 }
+
 export async function compare(query: Record<string, string>) {
   const ids = z
     .array(z.uuid())
@@ -113,6 +167,7 @@ export async function compare(query: Record<string, string>) {
         : "Different dataset types: descriptive comparison only; no cross-unit ranking.",
   };
 }
+
 export async function shading(input: unknown) {
   const p = z
     .object({
