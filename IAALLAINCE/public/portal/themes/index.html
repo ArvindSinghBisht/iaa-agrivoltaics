@@ -1,0 +1,756 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>IAA · Choose a UI direction</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.bunny.net/css?family=sora:500,600,700|manrope:400,500,600|ibm-plex-sans:500,600|ibm-plex-mono:500|libre-franklin:500,600|source-serif-4:700"
+    />
+    <style>
+      :root {
+        --ink: #152019;
+        --muted: #5a6b62;
+        --line: #d5ddd6;
+        --bg: #eef2ef;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: Manrope, "Segoe UI", sans-serif;
+        color: var(--ink);
+        background:
+          radial-gradient(900px 420px at 8% -10%, #d5ebe0 0%, transparent 55%),
+          linear-gradient(180deg, #f5f8f6 0%, #e7ede9 100%);
+        min-height: 100dvh;
+      }
+      .wrap {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 40px 24px 80px;
+      }
+      header.hero {
+        display: grid;
+        gap: 12px;
+        margin-bottom: 36px;
+        max-width: 640px;
+      }
+      .eyebrow {
+        font-family: Sora, sans-serif;
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #1b6b45;
+      }
+      h1 {
+        margin: 0;
+        font-family: Sora, sans-serif;
+        font-size: clamp(1.8rem, 4vw, 2.6rem);
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        line-height: 1.1;
+      }
+      .lede {
+        margin: 0;
+        color: var(--muted);
+        font-size: 1.05rem;
+        line-height: 1.55;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 8px;
+      }
+      .actions a {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+        padding: 10px 16px;
+        border-radius: 999px;
+        font-weight: 600;
+        font-size: 0.9rem;
+      }
+      .actions .primary {
+        background: #1b6b45;
+        color: #fff;
+      }
+      .actions .ghost {
+        background: rgba(255, 255, 255, 0.7);
+        color: var(--ink);
+        border: 1px solid var(--line);
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px;
+      }
+      @media (max-width: 900px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      article.option {
+        display: flex;
+        flex-direction: column;
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        overflow: hidden;
+        min-height: 100%;
+      }
+      .preview {
+        position: relative;
+        height: 220px;
+        overflow: hidden;
+        border-bottom: 1px solid var(--line);
+      }
+      .preview-inner {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        grid-template-rows: 40px 28px 1fr;
+        font-size: 10px;
+        transform: scale(1);
+      }
+      .meta {
+        padding: 18px 20px 22px;
+        display: grid;
+        gap: 10px;
+        flex: 1;
+      }
+      .meta h2 {
+        margin: 0;
+        font-family: Sora, sans-serif;
+        font-size: 1.15rem;
+        letter-spacing: -0.02em;
+      }
+      .tag {
+        display: inline-flex;
+        width: fit-content;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 0.68rem;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+      .meta p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.5;
+        font-size: 0.92rem;
+      }
+      .traits {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .traits li {
+        padding: 5px 10px;
+        border-radius: 999px;
+        background: #f1f4f2;
+        color: #3d4f45;
+        font-size: 0.75rem;
+        font-weight: 500;
+      }
+      .meta .cta {
+        margin-top: 6px;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .meta .cta a {
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.86rem;
+        padding: 9px 14px;
+        border-radius: 999px;
+      }
+      .meta .cta .use {
+        background: #152019;
+        color: #fff;
+      }
+      .meta .cta .open {
+        background: #eef2ef;
+        color: #152019;
+      }
+
+      /* —— Preview skins —— */
+      .p-field {
+        background: linear-gradient(180deg, #f4f7f5, #e8eee9);
+        font-family: Manrope, sans-serif;
+      }
+      .p-field .bar {
+        background: #fff;
+        border-bottom: 1px solid #d5ddd6;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 12px;
+      }
+      .p-field .mark {
+        width: 22px;
+        height: 22px;
+        border-radius: 7px;
+        background: linear-gradient(145deg, #1f7a4d, #0f3f2a);
+        color: #fff;
+        display: grid;
+        place-items: center;
+        font-weight: 700;
+        font-size: 8px;
+      }
+      .p-field .nav {
+        background: #fff;
+        border-bottom: 1px solid #e2e8e3;
+        display: flex;
+        gap: 4px;
+        padding: 4px 10px;
+        align-items: center;
+      }
+      .p-field .chip {
+        padding: 3px 8px;
+        border-radius: 999px;
+        background: #e8f0eb;
+        color: #1b6b45;
+        font-weight: 600;
+      }
+      .p-field .chip.dim {
+        background: transparent;
+        color: #6a7b71;
+      }
+      .p-field .body {
+        display: grid;
+        grid-template-columns: 1.4fr 1fr;
+        gap: 8px;
+        padding: 8px;
+      }
+      .p-field .map {
+        background:
+          linear-gradient(135deg, #c5d9cc 0%, #9bb8a6 40%, #7a9a86 100%);
+        border-radius: 10px;
+        position: relative;
+      }
+      .p-field .map::after {
+        content: "";
+        position: absolute;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #c9852a;
+        top: 42%;
+        left: 48%;
+        box-shadow:
+          18px -22px 0 #1b6b45,
+          -24px 16px 0 #1b6b45,
+          36px 28px 0 #c9852a;
+      }
+      .p-field .sheet {
+        background: #fbfcfb;
+        border-radius: 10px;
+        border: 1px solid #d5ddd6;
+        padding: 10px;
+      }
+      .p-field .sheet .line {
+        height: 6px;
+        border-radius: 3px;
+        background: #dfe6e1;
+        margin-bottom: 6px;
+      }
+      .p-field .sheet .line.w60 {
+        width: 60%;
+      }
+      .p-field .sheet .line.accent {
+        background: #1b6b45;
+        width: 40%;
+        height: 8px;
+      }
+
+      .p-carto {
+        background:
+          linear-gradient(90deg, rgba(21, 32, 25, 0.05) 1px, transparent 1px),
+          linear-gradient(0deg, rgba(21, 32, 25, 0.05) 1px, transparent 1px),
+          #d6ddd8;
+        background-size: 16px 16px, 16px 16px, auto;
+        font-family: "IBM Plex Sans", sans-serif;
+      }
+      .p-carto .bar {
+        background: #1a2420;
+        color: #e8efe9;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 10px;
+        border-bottom: 2px solid #2f6f4e;
+      }
+      .p-carto .mark {
+        width: 18px;
+        height: 18px;
+        background: #2f6f4e;
+        color: #fff;
+        display: grid;
+        place-items: center;
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 7px;
+        font-weight: 600;
+      }
+      .p-carto .nav {
+        background: #222c27;
+        display: flex;
+        gap: 0;
+        padding: 0 6px;
+      }
+      .p-carto .chip {
+        padding: 8px 10px;
+        color: #9aada2;
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 8px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        border-bottom: 2px solid transparent;
+      }
+      .p-carto .chip.on {
+        color: #e8efe9;
+        border-bottom-color: #c9a227;
+      }
+      .p-carto .body {
+        display: grid;
+        grid-template-columns: 1.5fr 1fr;
+        gap: 0;
+        padding: 0;
+      }
+      .p-carto .map {
+        background: linear-gradient(160deg, #3a5246, #2a3d34 50%, #1f2d26);
+        position: relative;
+      }
+      .p-carto .map::before {
+        content: "";
+        position: absolute;
+        inset: 12px;
+        border: 1px dashed rgba(201, 162, 39, 0.35);
+      }
+      .p-carto .map::after {
+        content: "28.61°N  77.20°E";
+        position: absolute;
+        left: 10px;
+        bottom: 10px;
+        background: rgba(26, 36, 32, 0.9);
+        color: #d4e0d8;
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 8px;
+        padding: 3px 6px;
+      }
+      .p-carto .sheet {
+        background: #f3f5f3;
+        border-left: 1px solid #b8c4bc;
+        padding: 10px;
+      }
+      .p-carto .sheet .line {
+        height: 5px;
+        background: #c5d0c8;
+        margin-bottom: 5px;
+      }
+      .p-carto .sheet .line.accent {
+        width: 55%;
+        background: #2f6f4e;
+        height: 7px;
+      }
+
+      .p-ledger {
+        background: linear-gradient(180deg, #f0eadc, #e3d9c6);
+        font-family: "Libre Franklin", sans-serif;
+      }
+      .p-ledger .bar {
+        background: #f7f2e8;
+        border-bottom: 3px solid #1a1712;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0 14px;
+      }
+      .p-ledger .mark {
+        color: #8a5a12;
+        font-family: "Source Serif 4", Georgia, serif;
+        font-weight: 700;
+        font-size: 14px;
+      }
+      .p-ledger .title {
+        font-family: "Source Serif 4", Georgia, serif;
+        font-weight: 700;
+        font-size: 11px;
+      }
+      .p-ledger .nav {
+        border-bottom: 1px solid #1a1712;
+        display: flex;
+        gap: 0;
+        padding: 0 10px;
+        background: transparent;
+      }
+      .p-ledger .chip {
+        padding: 8px 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        font-size: 7px;
+        font-weight: 600;
+        color: #6b6356;
+        border-bottom: 3px solid transparent;
+      }
+      .p-ledger .chip.on {
+        color: #1a1712;
+        border-bottom-color: #8a5a12;
+      }
+      .p-ledger .body {
+        display: grid;
+        grid-template-columns: 1.3fr 1fr;
+        gap: 10px;
+        padding: 10px 12px;
+      }
+      .p-ledger .map {
+        background: linear-gradient(145deg, #c9b896, #a89068);
+        border: 1.5px solid #1a1712;
+        box-shadow: 4px 4px 0 #d2c6b0;
+      }
+      .p-ledger .sheet {
+        background: #f7f2e8;
+        border: 1.5px solid #1a1712;
+        box-shadow: 4px 4px 0 #d2c6b0;
+        padding: 10px;
+      }
+      .p-ledger .sheet .line {
+        height: 5px;
+        background: #d2c6b0;
+        margin-bottom: 6px;
+      }
+      .p-ledger .sheet .line.accent {
+        width: 70%;
+        height: 10px;
+        background: #1a1712;
+      }
+
+      .p-day {
+        background:
+          radial-gradient(500px 240px at 15% 0%, #b8dff0 0%, transparent 60%),
+          radial-gradient(400px 200px at 90% 20%, #c8ebd8 0%, transparent 55%),
+          #e8f1f4;
+        font-family: Manrope, sans-serif;
+      }
+      .p-day .bar {
+        margin: 8px 10px 0;
+        background: rgba(255, 255, 255, 0.75);
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 10px;
+        border: 1px solid #c5d5dc;
+      }
+      .p-day .mark {
+        width: 22px;
+        height: 22px;
+        border-radius: 9px;
+        background: linear-gradient(145deg, #1aa88a, #0e7c66);
+        color: #fff;
+        display: grid;
+        place-items: center;
+        font-family: Sora, sans-serif;
+        font-size: 8px;
+        font-weight: 700;
+      }
+      .p-day .nav {
+        display: flex;
+        gap: 6px;
+        padding: 8px 12px 4px;
+        background: transparent;
+        border: 0;
+      }
+      .p-day .chip {
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.55);
+        color: #5a717c;
+        font-family: Sora, sans-serif;
+        font-size: 8px;
+      }
+      .p-day .chip.on {
+        background: #0f1c22;
+        color: #fff;
+      }
+      .p-day .body {
+        display: grid;
+        grid-template-columns: 1.35fr 1fr;
+        gap: 8px;
+        padding: 4px 10px 10px;
+      }
+      .p-day .map {
+        background: linear-gradient(160deg, #8ec5b0, #5ea38d 45%, #3d7f6c);
+        border-radius: 16px;
+        box-shadow: 0 10px 24px rgba(15, 28, 34, 0.12);
+        position: relative;
+      }
+      .p-day .map::after {
+        content: "";
+        position: absolute;
+        right: 12px;
+        bottom: 12px;
+        width: 48px;
+        height: 14px;
+        border-radius: 999px;
+        background: rgba(15, 28, 34, 0.7);
+      }
+      .p-day .sheet {
+        background: rgba(255, 255, 255, 0.9);
+        border-radius: 16px;
+        box-shadow: 0 10px 24px rgba(15, 28, 34, 0.08);
+        padding: 12px;
+      }
+      .p-day .sheet .line {
+        height: 6px;
+        border-radius: 999px;
+        background: #d7e4ea;
+        margin-bottom: 7px;
+      }
+      .p-day .sheet .line.accent {
+        width: 48%;
+        background: #0e7c66;
+        height: 9px;
+      }
+
+      .note {
+        margin-top: 28px;
+        padding: 16px 18px;
+        border: 1px dashed var(--line);
+        border-radius: 14px;
+        color: var(--muted);
+        font-size: 0.9rem;
+        line-height: 1.5;
+        max-width: 720px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hero">
+        <div class="eyebrow">India Agrivoltaics Alliance · WP1</div>
+        <h1>Pick a UI direction, then improvise on it.</h1>
+        <p class="lede">
+          Four live skins for the same map workbench. Open any option on the
+          real portal with your data, switch anytime from the header, and tell
+          me which one to refine.
+        </p>
+        <div class="actions">
+          <a class="primary" href="/portal/index.html">Open live portal</a>
+          <a class="ghost" href="/backend/">Administration</a>
+        </div>
+      </header>
+
+      <div class="grid">
+        <article class="option">
+          <div class="preview">
+            <div class="preview-inner p-field">
+              <div class="bar">
+                <span class="mark">IAA</span>
+                <strong>Field Atlas</strong>
+              </div>
+              <div class="nav">
+                <span class="chip">Map</span>
+                <span class="chip dim">Projects</span>
+                <span class="chip dim">Compare</span>
+              </div>
+              <div class="body">
+                <div class="map"></div>
+                <div class="sheet">
+                  <div class="line accent"></div>
+                  <div class="line"></div>
+                  <div class="line w60"></div>
+                  <div class="line"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="meta">
+            <span class="tag" style="background: #e5f2ea; color: #1b6b45"
+              >A · Current</span
+            >
+            <h2>Field Atlas</h2>
+            <p>
+              Soft forest workbench. Rounded Tabler chrome, calm greens, map and
+              sheet side by side — closest to today’s portal.
+            </p>
+            <ul class="traits">
+              <li>Forest green</li>
+              <li>Rounded panels</li>
+              <li>Familiar layout</li>
+            </ul>
+            <div class="cta">
+              <a class="use" href="/portal/index.html?theme=field">Use Field Atlas</a>
+              <a class="open" href="/portal/index.html?theme=field" target="_blank"
+                >Open →</a
+              >
+            </div>
+          </div>
+        </article>
+
+        <article class="option">
+          <div class="preview">
+            <div class="preview-inner p-carto">
+              <div class="bar">
+                <span class="mark">IAA</span>
+                <strong>Cartograph</strong>
+              </div>
+              <div class="nav">
+                <span class="chip on">Map</span>
+                <span class="chip">Projects</span>
+                <span class="chip">Compare</span>
+              </div>
+              <div class="body">
+                <div class="map"></div>
+                <div class="sheet">
+                  <div class="line accent"></div>
+                  <div class="line"></div>
+                  <div class="line"></div>
+                  <div class="line"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="meta">
+            <span class="tag" style="background: #e2ebe6; color: #1a3d2c"
+              >B · GIS console</span
+            >
+            <h2>Cartograph</h2>
+            <p>
+              Dark utility header, mono labels, sharp edges. Feels like a field
+              GIS tool — coordinates and layers first.
+            </p>
+            <ul class="traits">
+              <li>Slate + moss</li>
+              <li>Mono type</li>
+              <li>Map-first</li>
+            </ul>
+            <div class="cta">
+              <a class="use" href="/portal/index.html?theme=cartograph"
+                >Use Cartograph</a
+              >
+              <a
+                class="open"
+                href="/portal/index.html?theme=cartograph"
+                target="_blank"
+                >Open →</a
+              >
+            </div>
+          </div>
+        </article>
+
+        <article class="option">
+          <div class="preview">
+            <div class="preview-inner p-ledger">
+              <div class="bar">
+                <span class="mark">IAA</span>
+                <span class="title">Solar Ledger</span>
+              </div>
+              <div class="nav">
+                <span class="chip on">Map</span>
+                <span class="chip">Projects</span>
+                <span class="chip">Guide</span>
+              </div>
+              <div class="body">
+                <div class="map"></div>
+                <div class="sheet">
+                  <div class="line accent"></div>
+                  <div class="line"></div>
+                  <div class="line"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="meta">
+            <span class="tag" style="background: #efe4cf; color: #8a5a12"
+              >C · Research desk</span
+            >
+            <h2>Solar Ledger</h2>
+            <p>
+              Serif brand, ink rules, harvest gold accents. Reads like an
+              alliance briefing room — institutional, not playful.
+            </p>
+            <ul class="traits">
+              <li>Serif headlines</li>
+              <li>Ink borders</li>
+              <li>Warm paper</li>
+            </ul>
+            <div class="cta">
+              <a class="use" href="/portal/index.html?theme=ledger">Use Solar Ledger</a>
+              <a class="open" href="/portal/index.html?theme=ledger" target="_blank"
+                >Open →</a
+              >
+            </div>
+          </div>
+        </article>
+
+        <article class="option">
+          <div class="preview">
+            <div class="preview-inner p-day">
+              <div class="bar">
+                <span class="mark">IAA</span>
+                <strong>Daylight Lab</strong>
+              </div>
+              <div class="nav">
+                <span class="chip on">Map</span>
+                <span class="chip">Projects</span>
+                <span class="chip">Compare</span>
+              </div>
+              <div class="body">
+                <div class="map"></div>
+                <div class="sheet">
+                  <div class="line accent"></div>
+                  <div class="line"></div>
+                  <div class="line"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="meta">
+            <span class="tag" style="background: #d8eef5; color: #0e7c66"
+              >D · Open lab</span
+            >
+            <h2>Daylight Lab</h2>
+            <p>
+              Sky wash, soft glass panels, pill navigation. Airy research tool
+              for demos and first-time explorers.
+            </p>
+            <ul class="traits">
+              <li>Sky + teal</li>
+              <li>Soft glass</li>
+              <li>Friendly CTA</li>
+            </ul>
+            <div class="cta">
+              <a class="use" href="/portal/index.html?theme=daylight"
+                >Use Daylight Lab</a
+              >
+              <a
+                class="open"
+                href="/portal/index.html?theme=daylight"
+                target="_blank"
+                >Open →</a
+              >
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <p class="note">
+        On the live portal, use the <strong>Theme</strong> control in the header
+        to switch without leaving the map. Reply with a letter (A–D) plus what to
+        change — denser map, bigger brand, fewer pills, different accent — and
+        I’ll improvise on that skin.
+      </p>
+    </div>
+  </body>
+</html>

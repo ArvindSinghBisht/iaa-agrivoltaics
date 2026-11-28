@@ -437,6 +437,41 @@ dialog h1 {
   padding: 0;
 }
 
+/* Theme switcher */
+.theme-switcher {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--iaa-muted);
+  white-space: nowrap;
+}
+.theme-switcher span {
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 10px;
+}
+.theme-switcher select {
+  border: 1px solid var(--iaa-line) !important;
+  border-radius: 8px !important;
+  background: #fff !important;
+  color: var(--iaa-ink) !important;
+  font: 600 12px/1.2 Field Sans, sans-serif !important;
+  padding: 6px 10px !important;
+  max-width: 148px;
+}
+.theme-gallery-link {
+  color: var(--iaa-muted) !important;
+  text-decoration: none !important;
+  font-weight: 600;
+  font-size: 11px;
+}
+.theme-gallery-link:hover {
+  color: var(--iaa-field) !important;
+}
+
 @media (max-width: 900px) {
   body.field-workbench > header {
     flex-wrap: wrap;
@@ -450,5 +485,10 @@ dialog h1 {
   }
   .brand span small {
     display: none;
+  }
+  .theme-switcher {
+    margin-left: 0;
+    order: 4;
+    width: 100%;
   }
 }

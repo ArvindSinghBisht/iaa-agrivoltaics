@@ -1,4 +1,5 @@
 import { api, escape as e, label, value } from "./api.js";
+import { mountThemeSwitcher } from "./theme-switcher.js";
 const $ = (id) => document.getElementById(id);
 const content = $("content"),
   notice = $("notice");
@@ -1106,3 +1107,4 @@ function mapControl(id,text){let button=$(id);if(!button){button=document.create
 mapControl('map-india','India view').onclick=fitIndiaReference;
 mapControl('map-basemap','Satellite').onclick=()=>{indiaSatelliteVisible=!indiaSatelliteVisible;if(indiaSatelliteVisible){tiles.addTo(map);indiaReferenceLayer?.setStyle({fillOpacity:.08});$('map-basemap').textContent='Boundary map';}else{map.removeLayer(tiles);indiaReferenceLayer?.setStyle({fillOpacity:1});$('map-basemap').textContent='Satellite';}};
 fetchIndiaReference();
+mountThemeSwitcher();
