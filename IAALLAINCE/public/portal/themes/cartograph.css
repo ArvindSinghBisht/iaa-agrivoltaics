@@ -1,155 +1,291 @@
-/* Theme B — Cartograph: map-first GIS console, slate + moss */
+/* Theme B — Cartograph: field survey desk, paper map, human ink.
+   Avoids the dark “GIS console” look that reads as AI chrome. */
 
-@import url("https://fonts.bunny.net/css?family=ibm-plex-sans:400,500,600,700|ibm-plex-mono:500");
+@import url("https://fonts.bunny.net/css?family=fraunces:500,600,700|public-sans:400,500,600,700");
 
 body.field-workbench[data-theme="cartograph"] {
-  --tblr-font-sans-serif: "IBM Plex Sans", "Segoe UI", sans-serif;
-  --tblr-primary: #2f6f4e;
-  --tblr-primary-rgb: 47, 111, 78;
-  --tblr-body-bg: #dce3df;
-  --tblr-body-color: #152019;
-  --tblr-border-color: #b8c4bc;
-  --tblr-border-radius: 2px;
-  --tblr-border-radius-lg: 4px;
-  --iaa-sheet: #f3f5f3;
-  --iaa-ink: #152019;
-  --iaa-muted: #4a5c52;
-  --iaa-line: #b8c4bc;
-  --iaa-field: #2f6f4e;
-  --iaa-field-deep: #1a3d2c;
-  --iaa-sun: #b7791f;
-  font-family: "IBM Plex Sans", "Segoe UI", sans-serif !important;
+  --tblr-font-sans-serif: "Public Sans", "Segoe UI", sans-serif;
+  --tblr-primary: #3a5f4a;
+  --tblr-primary-rgb: 58, 95, 74;
+  --tblr-body-bg: #dde3db;
+  --tblr-body-color: #242820;
+  --tblr-border-color: #c3ccc0;
+  --tblr-border-radius: 3px;
+  --tblr-border-radius-lg: 5px;
+  --iaa-sheet: #f4f1ea;
+  --iaa-ink: #242820;
+  --iaa-muted: #5c6558;
+  --iaa-line: #c3ccc0;
+  --iaa-field: #3a5f4a;
+  --iaa-field-deep: #24382c;
+  --iaa-sun: #8b6a3a;
+  --carto-paper: #f3efe6;
+  --carto-rule: #9aa394;
+  font-family: "Public Sans", "Segoe UI", sans-serif !important;
   background:
-    linear-gradient(90deg, rgba(21, 32, 25, 0.04) 1px, transparent 1px),
-    linear-gradient(0deg, rgba(21, 32, 25, 0.04) 1px, transparent 1px),
-    #d6ddd8 !important;
-  background-size: 24px 24px, 24px 24px, auto !important;
+    radial-gradient(ellipse 70% 45% at 0% 0%, rgba(120, 140, 118, 0.18), transparent 55%),
+    radial-gradient(ellipse 50% 40% at 100% 100%, rgba(160, 140, 100, 0.12), transparent 50%),
+    #d5dbd3 !important;
   color: var(--iaa-ink) !important;
 }
 
 body.field-workbench[data-theme="cartograph"] > header {
-  background: #1a2420 !important;
-  border-bottom: 2px solid #2f6f4e !important;
-  box-shadow: none;
-  backdrop-filter: none;
-  min-height: 56px;
-  padding: 8px 16px !important;
+  background: var(--carto-paper) !important;
+  border-bottom: 1px solid var(--carto-rule) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  min-height: 58px;
+  padding: 10px 22px !important;
+  gap: 16px !important;
 }
 
 body.field-workbench[data-theme="cartograph"] .brand {
-  color: #e8efe9 !important;
+  color: var(--iaa-ink) !important;
+  gap: 10px !important;
+}
+
+body.field-workbench[data-theme="cartograph"] .brand > span:last-child {
+  font-family: Fraunces, Georgia, serif !important;
+  font-weight: 600 !important;
+  font-size: 1.05rem !important;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
 }
 
 body.field-workbench[data-theme="cartograph"] .brand small {
-  color: #8fa398 !important;
+  font-family: "Public Sans", sans-serif !important;
+  font-weight: 500 !important;
+  font-size: 0.68rem !important;
+  letter-spacing: 0.04em;
+  text-transform: none !important;
+  color: var(--iaa-muted) !important;
 }
 
 body.field-workbench[data-theme="cartograph"] .brand .logo {
-  width: 36px;
-  height: 36px;
-  border-radius: 2px !important;
-  background: #2f6f4e !important;
+  width: auto !important;
+  height: auto !important;
+  min-width: 0;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
   background-image: none !important;
-  box-shadow: none;
-  font-family: "IBM Plex Mono", monospace !important;
-  font-size: 12px !important;
+  box-shadow: none !important;
+  color: #3a5f4a !important;
+  font-family: Fraunces, Georgia, serif !important;
+  font-size: 1.45rem !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.03em !important;
+  border-bottom: 2px solid #8b6a3a !important;
+  line-height: 1 !important;
 }
 
-body.field-workbench[data-theme="cartograph"] #search input {
-  background: #121a17 !important;
-  border: 1px solid #3a4a42 !important;
-  color: #e8efe9 !important;
+body.field-workbench[data-theme="cartograph"] #search {
+  border: 1px solid #a8b2a4 !important;
   border-radius: 2px !important;
+  background: #fffdf8 !important;
+  box-shadow: none !important;
+  overflow: hidden;
 }
 
-body.field-workbench[data-theme="cartograph"] #search input::placeholder {
-  color: #7a8c82 !important;
+body.field-workbench[data-theme="cartograph"] #search input,
+body.field-workbench[data-theme="cartograph"] #query {
+  background: transparent !important;
+  color: var(--iaa-ink) !important;
+  border-radius: 0 !important;
+  font-size: 0.92rem !important;
+}
+
+body.field-workbench[data-theme="cartograph"] #search input::placeholder,
+body.field-workbench[data-theme="cartograph"] #query::placeholder {
+  color: #7a8476 !important;
 }
 
 body.field-workbench[data-theme="cartograph"] .btn-primary,
 body.field-workbench[data-theme="cartograph"] #search button {
-  background: #2f6f4e !important;
-  border-color: #2f6f4e !important;
-  border-radius: 2px !important;
+  background: #3a5f4a !important;
+  border-color: #3a5f4a !important;
+  border-radius: 0 !important;
+  color: #f7f4ec !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.01em !important;
+  text-transform: none !important;
 }
 
 body.field-workbench[data-theme="cartograph"] .btn-outline-secondary,
-body.field-workbench[data-theme="cartograph"] .quiet {
+body.field-workbench[data-theme="cartograph"] .quiet,
+body.field-workbench[data-theme="cartograph"] #choose-location,
+body.field-workbench[data-theme="cartograph"] #help-toggle {
   background: transparent !important;
-  border: 1px solid #3a4a42 !important;
-  color: #c5d4cb !important;
+  border: 1px solid #9aa394 !important;
+  color: #2f382c !important;
   border-radius: 2px !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  font-weight: 550 !important;
 }
 
 body.field-workbench[data-theme="cartograph"] .admin-link {
-  color: #8fa398 !important;
+  color: var(--iaa-muted) !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  font-size: 0.8rem !important;
+}
+
+body.field-workbench[data-theme="cartograph"] .theme-switcher span,
+body.field-workbench[data-theme="cartograph"] .theme-switcher.theme-locked .theme-lock-label {
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  border-radius: 2px !important;
+  font-family: "Public Sans", sans-serif !important;
 }
 
 body.field-workbench[data-theme="cartograph"] #tabs {
-  background: #222c27 !important;
-  border-bottom: 1px solid #2f3b35 !important;
-  gap: 0 !important;
-  padding: 0 8px !important;
+  background: transparent !important;
+  border-bottom: 1px solid var(--carto-rule) !important;
+  gap: 4px !important;
+  padding: 0 18px !important;
 }
 
 body.field-workbench[data-theme="cartograph"] #tabs button {
   border-radius: 0 !important;
   border: 0 !important;
   border-bottom: 2px solid transparent !important;
-  color: #9aada2 !important;
-  font-family: "IBM Plex Mono", monospace !important;
-  font-size: 11px !important;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  padding: 12px 14px !important;
+  color: #5c6558 !important;
+  font-family: "Public Sans", sans-serif !important;
+  font-size: 0.84rem !important;
+  font-weight: 500 !important;
+  letter-spacing: 0;
+  text-transform: none !important;
+  padding: 11px 12px !important;
   background: transparent !important;
 }
 
 body.field-workbench[data-theme="cartograph"] #tabs button.active {
-  color: #e8efe9 !important;
-  border-bottom-color: #c9a227 !important;
+  color: #242820 !important;
+  border-bottom-color: #8b6a3a !important;
+  font-weight: 650 !important;
   background: transparent !important;
 }
 
 body.field-workbench[data-theme="cartograph"] #location-context {
-  background: #eef1ef !important;
-  border-bottom: 1px solid var(--iaa-line) !important;
-  font-family: "IBM Plex Mono", monospace !important;
-  font-size: 11px !important;
+  background: transparent !important;
+  border-bottom: 1px dashed #b7c0b4 !important;
+  font-family: "Public Sans", sans-serif !important;
+  font-size: 0.82rem !important;
+  color: var(--iaa-muted) !important;
+  padding: 8px 22px !important;
+}
+
+body.field-workbench[data-theme="cartograph"] #workspace {
+  padding: 12px 16px 18px;
+  gap: 14px;
 }
 
 body.field-workbench[data-theme="cartograph"] #map-shell {
-  border: 1px solid #2f3b35 !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
+  border: 1px solid #8f9a8c !important;
+  border-radius: 2px !important;
+  box-shadow: 3px 3px 0 rgba(60, 70, 55, 0.08) !important;
+  background: #eef1eb !important;
+  overflow: hidden;
 }
 
 body.field-workbench[data-theme="cartograph"] #map-toolbar {
-  background: #1a2420 !important;
-  color: #c5d4cb !important;
+  background: #ebe6da !important;
+  color: #3a4236 !important;
+  border-bottom: 1px solid #c3ccc0 !important;
   border-radius: 0 !important;
-  font-family: "IBM Plex Mono", monospace !important;
-  font-size: 11px !important;
+  font-family: "Public Sans", sans-serif !important;
+  font-size: 0.78rem !important;
+  font-weight: 500 !important;
+  letter-spacing: 0;
+  text-transform: none !important;
+}
+
+body.field-workbench[data-theme="cartograph"] #map-toolbar button {
+  border: 1px solid #aeb7a9 !important;
+  background: #f7f4ec !important;
+  color: #2f382c !important;
+  border-radius: 2px !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  font-weight: 550 !important;
 }
 
 body.field-workbench[data-theme="cartograph"] #panel {
-  background: var(--iaa-sheet) !important;
-  border: 1px solid var(--iaa-line) !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
+  background: var(--carto-paper) !important;
+  border: 1px solid #8f9a8c !important;
+  border-radius: 2px !important;
+  box-shadow: 3px 3px 0 rgba(60, 70, 55, 0.08) !important;
 }
 
 body.field-workbench[data-theme="cartograph"] #panel h1,
 body.field-workbench[data-theme="cartograph"] #content h1 {
-  font-family: "IBM Plex Sans", sans-serif !important;
+  font-family: Fraunces, Georgia, serif !important;
   font-weight: 600 !important;
   letter-spacing: -0.02em;
-  font-size: 1.35rem !important;
+  font-size: 1.55rem !important;
+  line-height: 1.2 !important;
+  color: #1f241c !important;
+}
+
+body.field-workbench[data-theme="cartograph"] #content h2,
+body.field-workbench[data-theme="cartograph"] #content h3 {
+  font-family: Fraunces, Georgia, serif !important;
+  font-weight: 600 !important;
+}
+
+body.field-workbench[data-theme="cartograph"] #content p,
+body.field-workbench[data-theme="cartograph"] #content .muted {
+  color: #4a5346 !important;
 }
 
 body.field-workbench[data-theme="cartograph"] .map-coordinates {
-  font-family: "IBM Plex Mono", monospace !important;
-  background: rgba(26, 36, 32, 0.88) !important;
-  color: #d4e0d8 !important;
-  border-radius: 0 !important;
+  font-family: "Public Sans", sans-serif !important;
+  background: #f7f4ec !important;
+  color: #3a4236 !important;
+  border: 1px solid #aeb7a9 !important;
+  border-radius: 2px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.02em;
+  box-shadow: none !important;
+}
+
+body.field-workbench[data-theme="cartograph"] #layer-control,
+body.field-workbench[data-theme="cartograph"] .map-foot {
+  font-family: "Public Sans", sans-serif !important;
+}
+
+body.field-workbench[data-theme="cartograph"] #content .question-card,
+body.field-workbench[data-theme="cartograph"] #content article,
+body.field-workbench[data-theme="cartograph"] #content .card {
+  border: 1px solid #c9d0c4 !important;
+  border-radius: 2px !important;
+  background: #fffdf8 !important;
+  box-shadow: none !important;
+}
+
+body.field-workbench[data-theme="cartograph"] dialog {
+  border-radius: 2px !important;
+  border: 1px solid #8f9a8c !important;
+  background: var(--carto-paper) !important;
+  box-shadow: 6px 6px 0 rgba(60, 70, 55, 0.1) !important;
+}
+
+body.field-workbench[data-theme="cartograph"] .sheet-section-title {
+  font-family: Fraunces, Georgia, serif !important;
+  font-weight: 600 !important;
+  font-size: 0.95rem !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  color: #3a4236 !important;
+  border-bottom: 1px dashed #b7c0b4 !important;
+  padding-bottom: 6px !important;
+  margin: 14px 0 10px !important;
+}
+
+body.field-workbench[data-theme="cartograph"] .location-picker {
+  border: 1px solid #9aa394 !important;
+  border-radius: 2px !important;
+  background: #fffdf8 !important;
+  box-shadow: none !important;
 }

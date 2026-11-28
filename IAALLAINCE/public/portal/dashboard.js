@@ -374,20 +374,20 @@ async function render(generation = state.request) {
   if (state.view === "home") {
     content.innerHTML =
       heading(
-        "Location",
+        "Looking at",
         filters.district || filters.state || "India",
-        "Select a place on the map or choose a state and district.",
+        "Pick a state, a district, or a point on the map to narrow the files.",
       ) +
       '<button class="location-picker" data-action="choose"><span>State / district</span><strong>' +
       e(
         [filters.district, filters.state].filter(Boolean).join(", ") ||
           "Choose a location",
       ) +
-      '</strong><b aria-hidden="true">⌄</b></button><div class="sheet-section-title">INFORMATION AT THIS LOCATION</div>' +
+      '</strong><b aria-hidden="true">⌄</b></button><div class="sheet-section-title">What’s on file here</div>' +
       locationSections(s.counts, s.datasets) +
       '<div class="sheet-note">' +
       e(s.reviewStatus) +
-      '</div><div class="sheet-links"><button class="quiet" data-goto="catalogue">Sources & coverage</button><button class="quiet" data-goto="explore">All source records →</button></div>';
+      '</div><div class="sheet-links"><button class="quiet" data-goto="catalogue">Sources & coverage</button><button class="quiet" data-goto="explore">Browse every record →</button></div>';
   }
   if (["explore", "projects"].includes(state.view)) {
     content.innerHTML =

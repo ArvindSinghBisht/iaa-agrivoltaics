@@ -2,5 +2,6 @@
   "theme": "cartograph",
   "label": "Cartograph",
   "slug": "iaa-cartograph",
-  "publish_batch": "compare-3"
+  "publish_batch": "humanize-1",
+  "note": "Survey desk, paper map \u2014 not GIS console chrome"
 }

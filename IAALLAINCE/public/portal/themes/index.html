@@ -276,92 +276,86 @@
 
       .p-carto {
         background:
-          linear-gradient(90deg, rgba(21, 32, 25, 0.05) 1px, transparent 1px),
-          linear-gradient(0deg, rgba(21, 32, 25, 0.05) 1px, transparent 1px),
-          #d6ddd8;
-        background-size: 16px 16px, 16px 16px, auto;
-        font-family: "IBM Plex Sans", sans-serif;
+          radial-gradient(ellipse 70% 50% at 0% 0%, rgba(120, 140, 118, 0.22), transparent 55%),
+          #d5dbd3;
+        font-family: "Public Sans", Manrope, sans-serif;
       }
       .p-carto .bar {
-        background: #1a2420;
-        color: #e8efe9;
+        background: #f3efe6;
+        color: #242820;
         display: flex;
         align-items: center;
         gap: 8px;
-        padding: 0 10px;
-        border-bottom: 2px solid #2f6f4e;
+        padding: 0 12px;
+        border-bottom: 1px solid #9aa394;
       }
       .p-carto .mark {
-        width: 18px;
-        height: 18px;
-        background: #2f6f4e;
-        color: #fff;
-        display: grid;
-        place-items: center;
-        font-family: "IBM Plex Mono", monospace;
-        font-size: 7px;
-        font-weight: 600;
+        color: #3a5f4a;
+        font-family: Fraunces, Georgia, serif;
+        font-size: 13px;
+        font-weight: 700;
+        border-bottom: 2px solid #8b6a3a;
+        line-height: 1;
       }
       .p-carto .nav {
-        background: #222c27;
+        background: transparent;
         display: flex;
         gap: 0;
-        padding: 0 6px;
+        padding: 0 8px;
+        border-bottom: 1px solid #b7c0b4;
       }
       .p-carto .chip {
         padding: 8px 10px;
-        color: #9aada2;
-        font-family: "IBM Plex Mono", monospace;
-        font-size: 8px;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
+        color: #5c6558;
+        font-size: 9px;
+        font-weight: 500;
         border-bottom: 2px solid transparent;
+        text-transform: none;
+        letter-spacing: 0;
       }
       .p-carto .chip.on {
-        color: #e8efe9;
-        border-bottom-color: #c9a227;
+        color: #242820;
+        border-bottom-color: #8b6a3a;
+        font-weight: 650;
       }
       .p-carto .body {
         display: grid;
-        grid-template-columns: 1.5fr 1fr;
-        gap: 0;
-        padding: 0;
+        grid-template-columns: 1.45fr 1fr;
+        gap: 8px;
+        padding: 8px;
       }
       .p-carto .map {
-        background: linear-gradient(160deg, #3a5246, #2a3d34 50%, #1f2d26);
+        background: linear-gradient(160deg, #c5d0c0, #9aaf9a 45%, #7d947c);
+        border: 1px solid #8f9a8c;
+        box-shadow: 3px 3px 0 rgba(60, 70, 55, 0.08);
         position: relative;
       }
-      .p-carto .map::before {
-        content: "";
-        position: absolute;
-        inset: 12px;
-        border: 1px dashed rgba(201, 162, 39, 0.35);
-      }
       .p-carto .map::after {
-        content: "28.61°N  77.20°E";
+        content: "28.61°N · 77.20°E";
         position: absolute;
-        left: 10px;
-        bottom: 10px;
-        background: rgba(26, 36, 32, 0.9);
-        color: #d4e0d8;
-        font-family: "IBM Plex Mono", monospace;
+        left: 8px;
+        bottom: 8px;
+        background: #f7f4ec;
+        color: #3a4236;
+        border: 1px solid #aeb7a9;
         font-size: 8px;
         padding: 3px 6px;
       }
       .p-carto .sheet {
-        background: #f3f5f3;
-        border-left: 1px solid #b8c4bc;
+        background: #f3efe6;
+        border: 1px solid #8f9a8c;
+        box-shadow: 3px 3px 0 rgba(60, 70, 55, 0.08);
         padding: 10px;
       }
       .p-carto .sheet .line {
         height: 5px;
-        background: #c5d0c8;
+        background: #c9d0c4;
         margin-bottom: 5px;
       }
       .p-carto .sheet .line.accent {
         width: 55%;
-        background: #2f6f4e;
-        height: 7px;
+        background: #3a5f4a;
+        height: 8px;
       }
 
       .p-ledger {
@@ -625,18 +619,18 @@
             </div>
           </div>
           <div class="meta">
-            <span class="tag" style="background: #e2ebe6; color: #1a3d2c"
-              >B · GIS console</span
+            <span class="tag" style="background: #e8ebe3; color: #3a5f4a"
+              >B · Survey desk</span
             >
             <h2>Cartograph</h2>
             <p>
-              Dark utility header, mono labels, sharp edges. Feels like a field
-              GIS tool — coordinates and layers first.
+              Paper-map desk with serif brand marks and quiet olive ink. Built
+              to feel like a surveyor’s table, not a software console.
             </p>
             <ul class="traits">
-              <li>Slate + moss</li>
-              <li>Mono type</li>
-              <li>Map-first</li>
+              <li>Map paper</li>
+              <li>Serif brand</li>
+              <li>Quiet ink</li>
             </ul>
             <div class="cta">
               <a class="use" href="/portal/index.html?theme=cartograph"
