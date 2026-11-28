@@ -1,5 +1,6 @@
 {
   "theme": "daylight",
   "label": "Daylight Lab",
-  "slug": "iaa-daylight-lab"
+  "slug": "iaa-daylight-lab",
+  "publish_batch": "compare-2"
 }

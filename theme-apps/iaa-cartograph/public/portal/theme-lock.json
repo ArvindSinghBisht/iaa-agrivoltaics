@@ -1,5 +1,6 @@
 {
   "theme": "cartograph",
   "label": "Cartograph",
-  "slug": "iaa-cartograph"
+  "slug": "iaa-cartograph",
+  "publish_batch": "compare-2"
 }
