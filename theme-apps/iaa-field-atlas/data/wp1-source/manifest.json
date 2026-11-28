@@ -1,0 +1,58 @@
+[
+  {
+    "filename": "agripv_sites_cleaned (4).csv",
+    "key": "agrivoltaics",
+    "title": "Agrivoltaic sites",
+    "theme": "Projects",
+    "unit": "MW",
+    "note": "Supplied site register; status and quality notes retained."
+  },
+  {
+    "filename": "cold_chain_projects_schema_ready.csv",
+    "key": "cold-chain",
+    "title": "Cold-chain projects",
+    "theme": "Markets",
+    "unit": "INR",
+    "note": "No coordinates supplied; searchable by source state and district."
+  },
+  {
+    "filename": "Estimate of Production of Food Grains.csv",
+    "key": "food-grains",
+    "title": "Food-grain production",
+    "theme": "Agriculture",
+    "unit": "Lakh Tonnes",
+    "note": "National production by crop, season and agricultural year. Not district-level data."
+  },
+  {
+    "filename": "fpo_hubs_schema_ready (2).csv",
+    "key": "fpos",
+    "title": "Farmer producer organisations",
+    "theme": "Markets",
+    "unit": null,
+    "note": "Coordinate accuracy is retained exactly as provided."
+  },
+  {
+    "filename": "icrisat_egg_production_cleaned.csv",
+    "key": "egg-production",
+    "title": "Egg production",
+    "theme": "Livestock",
+    "unit": "lakh eggs",
+    "note": "Historical district names and source totals retained; calculated component checks are separate quality notes."
+  },
+  {
+    "filename": "Irrigation typology.csv",
+    "key": "irrigation-typology",
+    "title": "Irrigation typology \u2014 source label",
+    "theme": "Source review",
+    "unit": "km",
+    "note": "Filename says irrigation, but columns describe surfaced/unsurfaced road length. Do not interpret these as irrigation coverage."
+  },
+  {
+    "filename": "mandis_schema_ready.csv",
+    "key": "mandis",
+    "title": "Agricultural markets / mandis",
+    "theme": "Markets",
+    "unit": "acres / ha",
+    "note": "No coordinates supplied. No approximate location is invented."
+  }
+]

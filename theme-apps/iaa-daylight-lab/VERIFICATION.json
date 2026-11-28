@@ -1,0 +1,81 @@
+{
+  "version": "0.5.0",
+  "verified_on": "2026-11-26",
+  "source_csvs_byte_identical_to_upload": true,
+  "source_records": 7052,
+  "source_datasets": 7,
+  "mapped_records": 879,
+  "source_collections": [
+    {
+      "key": "agrivoltaics",
+      "records": 39,
+      "mapped": 39,
+      "filename": "agripv_sites_cleaned (4).csv"
+    },
+    {
+      "key": "cold-chain",
+      "records": 394,
+      "mapped": 0,
+      "filename": "cold_chain_projects_schema_ready.csv"
+    },
+    {
+      "key": "food-grains",
+      "records": 495,
+      "mapped": 0,
+      "filename": "Estimate of Production of Food Grains.csv"
+    },
+    {
+      "key": "fpos",
+      "records": 903,
+      "mapped": 840,
+      "filename": "fpo_hubs_schema_ready (2).csv"
+    },
+    {
+      "key": "egg-production",
+      "records": 5099,
+      "mapped": 0,
+      "filename": "icrisat_egg_production_cleaned.csv"
+    },
+    {
+      "key": "irrigation-typology",
+      "records": 37,
+      "mapped": 0,
+      "filename": "Irrigation typology.csv"
+    },
+    {
+      "key": "mandis",
+      "records": 85,
+      "mapped": 0,
+      "filename": "mandis_schema_ready.csv"
+    }
+  ],
+  "tests_passed": 54,
+  "production_http_checks_passed": 27,
+  "frontend_http_postgresql_dom_checks_passed": 13,
+  "native_chrome_browser_checks_executed": true,
+  "database_edit_reflected_in_frontend": true,
+  "no_frontend_record_fallback": true,
+  "typecheck": "passed",
+  "production_build": "passed",
+  "production_dependency_vulnerabilities": 0,
+  "prior_migrations_unchanged": [
+    "001_baseline.sql",
+    "002_workflow_guards.sql",
+    "003_api_foundation.sql",
+    "004_planning_summaries.sql",
+    "005_complete_workflows.sql",
+    "006_map_and_scoped_support.sql",
+    "007_application_accounts.sql"
+  ],
+  "live_neon_modified": false,
+  "live_neon_tested": false,
+  "ui_release": "India-first field-atlas workbench",
+  "native_browser_review": [
+    "1500x1000 desktop overview",
+    "Desktop projects navigation",
+    "390x844 mobile overview"
+  ],
+  "native_browser_javascript_errors": 0,
+  "longitude_wrapping_fixed": true,
+  "basemap_network_note": "OpenStreetMap tiles were blocked in the review environment. Source coordinates and source records remained available."
+}

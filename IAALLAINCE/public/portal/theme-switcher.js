@@ -16,9 +16,27 @@ function validTheme(id) {
   return THEMES.some((t) => t.id === id) ? id : "field";
 }
 
-function readInitialTheme() {
+async function readThemeLock() {
+  try {
+    const res = await fetch("/portal/theme-lock.json", { cache: "no-store" });
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (!data?.theme) return null;
+    return {
+      theme: validTheme(data.theme),
+      label: data.label || THEMES.find((t) => t.id === data.theme)?.label,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function readQueryTheme() {
   const fromQuery = new URLSearchParams(location.search).get("theme");
-  if (fromQuery) return validTheme(fromQuery);
+  return fromQuery ? validTheme(fromQuery) : null;
+}
+
+function readStoredTheme() {
   try {
     return validTheme(localStorage.getItem(STORAGE_KEY) || "field");
   } catch {
@@ -53,16 +71,23 @@ export function applyTheme(id) {
   }
   const select = document.getElementById("theme-select");
   if (select && select.value !== theme.id) select.value = theme.id;
+  document.title = `IAA · ${theme.label}`;
   return theme.id;
 }
 
-export function mountThemeSwitcher() {
-  const initial = readInitialTheme();
-  applyTheme(initial);
+function mountLockedBadge(header, lock) {
+  if (document.getElementById("theme-switcher")) return;
+  const wrap = document.createElement("div");
+  wrap.id = "theme-switcher";
+  wrap.className = "theme-switcher theme-locked";
+  wrap.innerHTML = `<span>Theme</span><strong class="theme-lock-label">${lock.label}</strong>`;
+  const admin = header.querySelector(".admin-link");
+  if (admin) header.insertBefore(wrap, admin);
+  else header.appendChild(wrap);
+}
 
-  const header = document.querySelector("body.field-workbench > header");
-  if (!header || document.getElementById("theme-switcher")) return;
-
+function mountSwitcher(header, initial) {
+  if (document.getElementById("theme-switcher")) return;
   const wrap = document.createElement("label");
   wrap.id = "theme-switcher";
   wrap.className = "theme-switcher";
@@ -83,4 +108,16 @@ export function mountThemeSwitcher() {
     url.searchParams.set("theme", select.value);
     history.replaceState({}, "", url);
   });
+}
+
+export async function mountThemeSwitcher() {
+  const lock = await readThemeLock();
+  const initial = lock?.theme || readQueryTheme() || readStoredTheme();
+  applyTheme(initial);
+
+  const header = document.querySelector("body.field-workbench > header");
+  if (!header) return;
+
+  if (lock) mountLockedBadge(header, lock);
+  else mountSwitcher(header, initial);
 }

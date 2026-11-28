@@ -1,0 +1,395 @@
+source_serial,project_name,phase,agency_name,sector,source_state,source_district,approval_date,project_cost_inr,approved_grant_inr,released_grant_inr,status
+1,Synthite Industries Ltd,II,IL&FS,"F&V (F&V, Spices)",Andhra Pradesh,Prakasam,2011-05-26,294300000.00,58200000.00,58200000.00,Completed
+2,Nekkanti Sea Foods Ltd,V,GT,Marine & Fishery,Andhra Pradesh,East Godavari,2015-05-22,483200000.00,100000000.00,100000000.00,Completed
+3,Farm Gate Agro Milch Pvt Ltd,VI,IL&FS,Dairy,Andhra Pradesh,Chittoor,2017-04-17,554400000.00,98400000.00,98400000.00,Completed
+4,Devi Aqua Tech Private Limited,VI,IL&FS,Marine & Fishery,Andhra Pradesh,East Godavari,2017-04-17,637000000.00,100000000.00,100000000.00,Completed
+5,Sandhya Marines Ltd.,VI,PwC,Marine & Fishery,Andhra Pradesh,West Godavari,2017-04-19,134300000.00,42200000.00,42200000.00,Completed
+6,Tirumala Milk Products Pvt Ltd,VI,PwC,Dairy,Andhra Pradesh,Nellore,2017-04-24,318700000.00,72300000.00,25000000.00,Ongoing
+7,Sai Marine Exports Pvt Ltd,VII,GT,Marine & Fishery,Andhra Pradesh,Visakhapatnam,2018-10-12,632500000.00,89300000.00,89300000.00,Completed
+8,Mourya Aquex Pvt ltd,VII,PwC,Marine & Fishery,Andhra Pradesh,West Godavari,2018-10-29,447700000.00,98300000.00,98300000.00,Completed
+9,Sandhya Aqua Exports Pvt Ltd.,VII,PwC,Marine & Fishery,Andhra Pradesh,East Godavari,2018-10-22,550400000.00,96000000.00,96000000.00,Completed
+10,Sangam Milk Producer Company Limited,VII,GT,Dairy,Andhra Pradesh,Chittoor,2018-11-09,280000000.00,100000000.00,100000000.00,Completed
+11,Three Seasons Exim Limited,VII,PwC,Marine & Fishery,Andhra Pradesh,East Godavari,2018-12-27,860000000.00,100000000.00,63000000.00,Ongoing
+12,Fedora Sea Foods Private Limited,VII,IL&FS,Marine & Fishery,Andhra Pradesh,Nellore,2019-01-07,384800000.00,89400000.00,89400000.00,Completed
+13,N K Marine Exports LLP,VII,IL&FS,Marine & Fishery,Andhra Pradesh,West Godavari,2019-01-02,525000000.00,92800000.00,92800000.00,Completed
+14,Srichakra Milk Products LLP,IX,GT,Dairy,Andhra Pradesh,Anantpur,2020-09-22,220500000.00,69500000.00,69500000.00,Completed
+15,Veerabhadra Exports Pvt. Ltd.,IX,IL&FS,Marine & Fishery,Andhra Pradesh,East Godavari,2020-09-28,363800000.00,98800000.00,98800000.00,Completed
+16,Naturade Foods Private Limited Project,IX,PwC,F&V Sector,Andhra Pradesh,Visakhapatnam,2020-09-28,155700000.00,37900000.00,23400000.00,Ongoing
+17,Jaya Lakshmi Sea Foods Pvt Ltd,IX,GT,Marine & Fishery,Andhra Pradesh,Krishna,2020-11-23,742300000.00,100000000.00,96300000.00,Completed
+18,Castlerock Fisheries Private Limited,IX,SIL,Marine & Fishery,Andhra Pradesh,Nellore,2020-11-24,408500000.00,100000000.00,23700000.00,Ongoing
+19,Coastal Corporation Limited,IX,SIL,Marine & Fishery,Andhra Pradesh,East Godavari,2020-11-24,711600000.00,99500000.00,99500000.00,Completed
+20,Varma Marine,IX,PwC,Marine & Fishery,Andhra Pradesh,West Godavari,2020-11-23,264400000.00,99000000.00,98300000.00,Completed
+21,Aparna Marine Exports,X,GT,Marine & Fishery,Andhra Pradesh,Guntur,2021-03-31,406700000.00,95300000.00,95300000.00,Completed
+22,Mekworld Marines and Exports Pvt Ltd,X,PwC,Marine & Fishery,Andhra Pradesh,West Godavari,2021-03-31,282200000.00,100000000.00,62700000.00,Ongoing
+23,Vaisakhi Bio Marine Pvt. Ltd.,X,SIL,Marine & Fishery,Andhra Pradesh,Visakhapatnam,2021-03-31,441600000.00,100000000.00,0.00,Ongoing
+24,The Krishna District Milk Producers’ Mutually Aided Co-operative Union Limited,X,PwC,Dairy,Andhra Pradesh,Krishna,2021-03-31,804800000.00,95700000.00,22700000.00,Ongoing
+25,Sukshma Gamma LLP,X,GT,Irradiation,Andhra Pradesh,Krishna,2021-03-31,247700000.00,83800000.00,53900000.00,Ongoing
+26,Mulpuri Aqua Processors,X,GT,Marine & Fishery,Andhra Pradesh,Krishna,2021-03-31,370700000.00,100000000.00,95800000.00,Completed
+27,Krishna Coastal Foods Pvt. Ltd,X,GT,Marine & Fishery,Andhra Pradesh,Krishna,2021-05-31,66500000.00,16900000.00,16200000.00,Completed
+28,Gayatri Marine Products,X,SIL,Marine & Fishery,Andhra Pradesh,Nellore,2022-05-25,315800000.00,84000000.00,51900000.00,Ongoing
+29,Aadhya Sea Foods Pvt Ltd,X,SIL,Marine & Fishery,Andhra Pradesh,,2022-05-25,397200000.00,100000000.00,61800000.00,Ongoing
+30,SAM Aqua Exports LLP,X,GT,Marine & Fishery,Andhra Pradesh,Krishna,2022-05-25,434900000.00,100000000.00,95600000.00,Completed
+31,GSR Nirmaan,X,PwC,Marine,Andhra Pradesh,Guntur,2022-05-25,443300000.00,100000000.00,23800000.00,Ongoing
+32,Crest Foods Project,XI,GT,Poultry Sector,Andhra Pradesh,Chittooor,2022-12-08,302000000.00,65100000.00,23800000.00,Ongoing
+33,Suryas Exports Private Limited,XIII,GT,RTE/RTC,Andhra Pradesh,Guntur,2024-02-29,73500000.00,14200000.00,0.00,Ongoing
+34,Andman Cold Chain,VI,PwC,Marine & Fishery,Andaman and Nicobar Islands,Port Blair,2017-05-04,50000000.00,28100000.00,28100000.00,Completed
+35,Gangri Food Products,VI,IL&FS,Meat,Arunachal Pradesh,Tawang,2017-04-17,153200000.00,64600000.00,64600000.00,Completed
+36,DOUBLE SEVEN Corporation (ST ),XIII,GT,RTE/RTC,Arunachal Pradesh,Papumpare,2024-02-29,267500000.00,91300000.00,0.00,Ongoing
+37,Global Entrade,III,IL&FS,F&V,Assam,Guwahati,2012-08-06,242800000.00,90900000.00,90900000.00,Completed
+38,E-appliances,IV,IL&FS,F&V,Assam,Guwahati,2013-12-24,140000000.00,82800000.00,82800000.00,Completed
+39,Ganga Dairy Ltd.,I,SIL,Dairy,Bihar,Begusarai,2009-03-27,226000000.00,93500000.00,93500000.00,Completed
+40,RK Agri Biz LLP,VI,PwC,F&V,Bihar,Muzaffarpur,2017-05-04,227900000.00,74800000.00,74800000.00,Completed
+41,Shalimar Cold Storage,VIII,PwC,F&V,Bihar,Patna,2019-07-22,298700000.00,99700000.00,61500000.00,Ongoing
+42,ABZ Agro Pvt Ltd,VIII,IL&FS,Meat,Bihar,Kishanganj,2019-07-24,433400000.00,100000000.00,100000000.00,Completed
+43,Saran Dairy Producer Company Limited,IX,PwC,Dairy,Bihar,Gopalganj,2020-09-28,121300000.00,30500000.00,18800000.00,Ongoing
+44,L.L. Logistics Pvt. Ltd,III,IL&FS,F&V,Chhattisgarh,Raipur,2012-07-25,186800000.00,55000000.00,55000000.00,Completed
+45,Utsav Organic & Cold Chain Project,III,IL&FS,F&V Sector,Chhattisgarh,Raipur,2012-08-22,206500000.00,60200000.00,60200000.00,Completed
+46,Hi-Tech Frozen Facilities Pvt Ltd.,I,SIL,F&V,Gujarat,Surat,2009-03-27,168300000.00,71900000.00,71900000.00,Completed
+47,Sabarkantha Dist. Co-op Society,II,IL&FS,Dairy,Gujarat,Sabarkantha,2011-05-25,238000000.00,57200000.00,57200000.00,Completed
+48,Natural Frozen & Dehydrated Foods,II,IL&FS,F&V,Gujarat,Bhavnagar,2011-05-26,125000000.00,29000000.00,29000000.00,Completed
+49,Gayatri Dairy Products Pvt. Ltd,III,IL&FS,Dairy,Gujarat,Mehsana,2012-07-04,151500000.00,45000000.00,45000000.00,Completed
+50,Asandas & Sons,IV,IL&FS,F&V,Gujarat,Mehsana,2013-09-20,461200000.00,76700000.00,76700000.00,Completed
+51,Innovative Cuisine Pvt. Ltd.,IV,IL&FS,F&V,Gujarat,Vadodara,2013-09-20,207200000.00,74600000.00,74600000.00,Completed
+52,Panchmahal Dist Co- Operative Milk Producers' Union Ltd.,IV,IL&FS,Dairy,Gujarat,Panchmhal,2013-10-04,288000000.00,81200000.00,81200000.00,Completed
+53,Vimal Dairy Pvt. Ltd,V,GT,Dairy,Gujarat,Mehsana,2015-05-22,288600000.00,100000000.00,100000000.00,Completed
+54,Mehsana Dairy & Food Products Ltd,VI,GT,Dairy,Gujarat,Mehsana,2017-04-17,344500000.00,85700000.00,85700000.00,Completed
+55,Kitchen Xpress Overseas Ltd.,VI,GT,RTE/RTC,Gujarat,Mehsana,2017-04-17,262000000.00,85900000.00,85900000.00,Completed
+56,Sabarkantha District Co- operative Milk Producers' Union Limited,VI,PwC,Dairy,Gujarat,Sabarkantha,2017-04-17,333200000.00,96100000.00,96100000.00,Completed
+57,Ahmedabad District Co – operative Milk Producer’s Union Limited,VI,GT,Dairy,Gujarat,Ahmedabad,2017-04-20,1767400000.00,98200000.00,98200000.00,Completed
+58,Saraf Foods Ltd,VI,PwC,F&V,Gujarat,Vadodara,2017-04-25,449700000.00,100000000.00,100000000.00,Completed
+59,Teknofine Foods Pvt Ltd,VI,PwC,F&V,Gujarat,Banaskantha,2017-04-26,460000000.00,100000000.00,100000000.00,Completed
+60,Wholesome Foods,VI,PwC,F&V,Gujarat,Kheda,2017-04-27,348000000.00,99600000.00,99600000.00,Completed
+61,Instafarm Products Pvt. Ltd.,VI,GT,RTE,Gujarat,Mehsana,2018-01-24,335100000.00,93600000.00,93600000.00,Completed
+62,Asandas & Sons Project,VII,PwC,F&V Sector,Gujarat,Mehsana,2018-11-06,930100000.00,98300000.00,98300000.00,Completed
+63,Phoenix Frozen foods,VII,PwC,F&V,Gujarat,Anand,2018-12-27,226900000.00,79800000.00,79800000.00,Completed
+64,Lions Foods Pvt Ltd,IX,IL&FS,Irradiation,Gujarat,Gir Somnath,2020-09-28,224500000.00,64700000.00,39900000.00,Ongoing
+65,MCFROST India,IX,IL&FS,F&V,Gujarat,Surat,2020-09-28,276800000.00,86700000.00,52500000.00,Ongoing
+66,Foods and Inns Limited,IX,GT,F&V,Gujarat,Valsad,2020-11-23,236600000.00,88900000.00,54900000.00,Ongoing
+67,Funwave Foods LLP,IX,GT,RTE,Gujarat,Morbi,2020-11-23,309000000.00,98000000.00,98000000.00,Completed
+68,Bizz Corporation,X,GT,RTE,Gujarat,Morbi,2021-03-31,432000000.00,100000000.00,95300000.00,Completed
+69,PEP Foods,XI,GT,Dairy,Gujarat,Mehsana,2022-12-08,447100000.00,84000000.00,56000000.00,Ongoing
+70,Jackwin Foods Private Limited,XI,GT,Dairy,Gujarat,Mehsana,2022-12-08,404300000.00,68800000.00,45800000.00,Ongoing
+71,Suzaina Foods Irradiation & Cold Chain LLP,XIII,GT,Irradiation,Gujarat,Navsari,2024-02-29,274900000.00,59100000.00,0.00,Ongoing
+72,Minaz Exports,XIII,GT,Fishery,Gujarat,Gir Somnath,2024-02-29,98800000.00,11800000.00,0.00,Ongoing
+73,Suri Agro Fresh Pvt. Ltd.,I,SIL,F&V,Haryana,Sonepat,2009-03-27,235200000.00,98400000.00,98400000.00,Completed
+74,Aligned Industries Ltd,III,IL&FS,Irradiation,Haryana,Rewari,2012-07-04,220200000.00,72100000.00,72100000.00,Completed
+75,M J Logistic Services Ltd.,III,IL&FS,F&V,Haryana,Palwal,2012-08-01,213800000.00,42100000.00,42100000.00,Completed
+76,Fresh Food Processing,IV,IL&FS,F&V,Haryana,Hissar,2014-01-30,159200000.00,68800000.00,68800000.00,Completed
+77,Hind Terminals Pvt. Ltd,V,GT,"Mixed (Dairy, Meat, F&V)",Haryana,Palwal,2015-05-22,386900000.00,88000000.00,88000000.00,Completed
+78,Transport Corporation of India Ltd,V,GT,F&V,Haryana,Gurugram,2015-05-22,369200000.00,25000000.00,25000000.00,Completed
+79,Skylark Foods Pvt Ltd,VI,PwC,Meat,Haryana,Sonepat,2017-04-19,128000000.00,40000000.00,40000000.00,Completed
+80,VSM Food Cold Chain & Processors LLP,VI,PwC,F&V,Haryana,Mewat,2017-04-26,298000000.00,83200000.00,83200000.00,Completed
+81,Shell Mount Fresh,VI,PwC,F&V,Haryana,Sonepat,2017-04-27,240800000.00,86400000.00,86400000.00,Completed
+82,Sterling Agro Industries Limited Project,VI,PwC,Dairy Sector,Haryana,Sonepat,2017-04-17,219000000.00,45900000.00,45900000.00,Completed
+83,Microtrol Sterilisation Services,VII,PwC,Irradiation,Haryana,Bawal,2018-12-18,174700000.00,65800000.00,65800000.00,Completed
+84,Jivo Wellness Private Limited,IX,PwC,F&V,Haryana,Sonepat,2020-09-28,483300000.00,100000000.00,61700000.00,Ongoing
+85,Zanders Resorts Private Limited,IX,GT,Dairy,Haryana,Sirsa,2020-09-22,268100000.00,100000000.00,96100000.00,Completed
+86,Beejapuri Dairy Private Limited,IX,IL&FS,Dairy,Haryana,Jhajjar,2020-09-28,288900000.00,100000000.00,62600000.00,Ongoing
+87,Nutrimed Dairy LLP,IX,IL&FS,Dairy,Haryana,Faridabad,2020-09-28,304400000.00,88900000.00,88900000.00,Completed
+88,Ambrozia Frozen Foods,IX,PwC,RTE,Haryana,Panchkula,2021-02-03,128800000.00,35900000.00,34700000.00,Completed
+89,BVEG Foods Pvt. Ltd.,X,SIL,RTE,Haryana,Sonepat,2021-03-31,336700000.00,95100000.00,92500000.00,Completed
+90,RM Delicious Foods,X,SIL,Meat,Haryana,Panipat,2021-03-31,184000000.00,70000000.00,38500000.00,Ongoing
+91,Choudhery Cheese Bazar Pvt.Ltd,XI,GT,Dairy,Haryana,Hissar,2022-12-08,724800000.00,92300000.00,61400000.00,Ongoing
+92,M/S VS Anand Food Processing,XI,GT,Dairy,Haryana,Sonepat,2023-06-28,545100000.00,100000000.00,0.00,Ongoing
+93,S M Foods,XIII,GT,Dairy,Haryana,Gannaur,2024-02-29,389000000.00,100000000.00,0.00,Ongoing
+94,ASTER Cargo Private Limited,XIII,GT,Meat,Haryana,"Nuh, Mewat",2024-02-29,721000000.00,100000000.00,0.00,Ongoing
+95,Sunrise Victuals Private Limited,XIII,GT,Dairy,Haryana,Sonipat,2024-02-29,388600000.00,72900000.00,0.00,Ongoing
+96,Dev Bhumi Cold Chain Ltd,II,IL&FS,F&V,Himachal Pradesh,Shimla,2011-05-23,142500000.00,80500000.00,80500000.00,Completed
+97,Aromatrix Flora Pvt Ltd,II,IL&FS,F&V,Himachal Pradesh,Solan,2011-05-25,156500000.00,97500000.00,97500000.00,Completed
+98,Hillcrest Foods,II,IL&FS,F&V,Himachal Pradesh,Solan,2011-05-25,156100000.00,76900000.00,76900000.00,Completed
+99,Canvas Integrated Cold Chain Project,II,IL&FS,F&V Sector,Himachal Pradesh,Una,2011-05-26,146300000.00,74200000.00,74200000.00,Completed
+100,Fresh Produce Impex,IV,IL&FS,F&V,Himachal Pradesh,Shimla,2013-09-20,133000000.00,82100000.00,82100000.00,Completed
+101,Himalaya Cotton Yarn Ltd.,IV,IL&FS,F&V,Himachal Pradesh,Solan,2013-09-20,123000000.00,49900000.00,49900000.00,Completed
+102,Adani Agri Fresh Ltd.,IV,IL&FS,F&V,Himachal Pradesh,Shimla,2013-10-04,263100000.00,76800000.00,76800000.00,Completed
+103,Him Fresh Produce Co.,IV,IL&FS,F&V,Himachal Pradesh,Shimla,2013-10-04,164900000.00,91000000.00,91000000.00,Completed
+104,Paonta Sahib Food Corporation,IV,IL&FS,F&V,Himachal Pradesh,Solan,2013-10-04,208900000.00,71700000.00,71700000.00,Completed
+105,Pulkit Fresh & Healthy,V,GT,F&V,Himachal Pradesh,Solan,2016-08-31,154000000.00,100000000.00,100000000.00,Completed
+106,Sai All Season Fruits & Vegetable,VII,GT,F&V,Himachal Pradesh,Solan,2018-10-12,169400000.00,99100000.00,99100000.00,Completed
+107,"Om CA Store, a Unit of Om Hospitalities and Resorts",VII,PwC,F&V,Himachal Pradesh,Solan,2018-10-30,150000000.00,95600000.00,62100000.00,Ongoing
+108,Vision Fresh and Frozen,VII,PwC,Dairy,Himachal Pradesh,Una,2019-01-08,211300000.00,96400000.00,91500000.00,Completed
+109,ANGD Fruit Ranch Pvt. Ltd.,VIII,GT,F&V,Himachal Pradesh,Shimla,2019-07-16,582300000.00,95400000.00,61900000.00,Ongoing
+110,Bija Agrifresh Private Limited,IX,PwC,F&V,Himachal Pradesh,Kullu,2020-11-23,350000000.00,98800000.00,98800000.00,Completed
+111,Shiva Agri Fresh,IX,SIL,F&V,Himachal Pradesh,Shimla,2020-11-24,220200000.00,100000000.00,63400000.00,Ongoing
+112,Himachal Pradesh State Agriculture Marketing Board (HPSAMB),IX,GT,F&V,Himachal Pradesh,Shimla,2020-09-22,592500000.00,100000000.00,61700000.00,Ongoing
+113,Kachroo Integrated Cold Chain Project,IV,IL&FS,F&V Sector,Jammu and Kashmir,Baramula,2013-09-20,142600000.00,99500000.00,99500000.00,Completed
+114,Mir Agro Industries,IV,IL&FS,F&V,Jammu and Kashmir,Pulwama,2013-09-20,163800000.00,92100000.00,92100000.00,Completed
+115,FIL Industries Ltd,IV,IL&FS,F&V,Jammu and Kashmir,Rangreth,2014-01-30,138000000.00,62100000.00,62100000.00,Completed
+116,Safe & Fresh,V,GT,F&V,Jammu and Kashmir,Samba,2015-05-22,168800000.00,100000000.00,75000000.00,Ongoing
+117,Khyber Agro Farms Pvt. Ltd,VI,GT,Dairy,Jammu and Kashmir,Pulwama,2017-04-19,102600000.00,50000000.00,50000000.00,Completed
+118,Hyacinth Product,VI,GT,Mixed,Jammu and Kashmir,Srinagar,2017-05-09,78900000.00,24600000.00,24600000.00,Completed
+119,Atharvass Traders Pvt. Ltd.,I,SIL,F&V,Karnataka,"Hassan, Belgam, Bangalore",2009-10-30,286100000.00,75000000.00,75000000.00,Completed
+120,Innova Agri Bio Park Ltd.,II,IL&FS,Irradiation,Karnataka,Kolar,2011-06-07,140000000.00,33600000.00,33600000.00,Completed
+121,Vijaykant Dairy & Food Products Ltd.,IV,IL&FS,Dairy,Karnataka,Belgaum,2013-09-20,86600000.00,28000000.00,28000000.00,Completed
+122,Basweshwar Industry,IV,IL&FS,F&V,Karnataka,Belgaum,2013-10-04,182000000.00,78000000.00,78000000.00,Completed
+123,Namdhari Animal Genetics Private Limited,VI,GT,Dairy,Karnataka,Tumkur,2017-04-17,183800000.00,39200000.00,39200000.00,Completed
+124,Dairy Classic Ice Creams Pvt Ltd,VI,IL&FS,Dairy,Karnataka,Ramnagara,2017-04-20,298100000.00,76100000.00,76100000.00,Completed
+125,Srikrishna Milks Private Limited,VI,PwC,Dairy,Karnataka,Uttar Kannada,2017-04-24,269600000.00,56700000.00,56700000.00,Completed
+126,Malpefresh Marine Exports Private Limited.,VI,GT,Marine & Fishery,Karnataka,Udipi,2017-08-08,181000000.00,43700000.00,43700000.00,Completed
+127,Hitech Food Process (SC),VII,IL&FS,F&V,Karnataka,Bijapur,2018-11-05,150000000.00,84600000.00,84600000.00,Completed
+128,Ideal Icecream Project,VII,IL&FS,Dairy Sector,Karnataka,Dakshin Kannada,2018-11-05,365400000.00,98600000.00,98600000.00,Completed
+129,Yashaswi Fish Meal & Oil Company,VII,IL&FS,Marine & Fishery,Karnataka,Dakshin Kannada,2018-11-12,730500000.00,100000000.00,100000000.00,Completed
+130,BAMUL,VII,IL&FS,Dairy,Karnataka,Ramnagara,2019-01-16,494500000.00,72600000.00,72600000.00,Completed
+131,Agro Tech (ST),IX,IL&FS,F&V,Karnataka,Belgaum,2020-09-28,153800000.00,100000000.00,65000000.00,Ongoing
+132,Square Meal Private Limited,IX,PwC,Meat,Karnataka,Bangalore,2020-09-28,99700000.00,37600000.00,35700000.00,Completed
+133,Golden Hatcheries,IX,PwC,Meat,Karnataka,Haveri,2020-09-28,380300000.00,98800000.00,93800000.00,Completed
+134,PROVIT FOODS PVT LTD,XIII,GT,Poultry,Karnataka,Dakshin Kannada,2024-02-29,554000000.00,99100000.00,0.00,Ongoing
+135,Inkal Ventures Private Limited,II,IL&FS,Dairy,Kerala,Pattanamthitta,2011-05-26,158500000.00,23600000.00,23600000.00,Completed
+136,S H Cold Storage Pvt. Ltd.,II,IL&FS,F&V,Kerala,Alappuzha,2011-05-26,239700000.00,69800000.00,69800000.00,Completed
+137,Abad Fisheries Pvt. Ltd,VI,IL&FS,Marine & Fishery,Kerala,Kochi,2017-04-17,103600000.00,22200000.00,22200000.00,Completed
+138,Sun Aquatic Products Pvt. Ltd,VI,PwC,Marine & Fishery,Kerala,Alappuzha,2017-04-17,273100000.00,100000000.00,96300000.00,Completed
+139,Grand Marine Exim,XI,GT,Fishery,Kerala,Alappuzha,2023-03-23,384500000.00,98000000.00,0.00,Ongoing
+140,Cedar Integrated Food Tech Private Limited,XIII,GT,Poultry/ Meat (RTE),Kerala,Thirssur,2024-02-29,665800000.00,100000000.00,0.00,Ongoing
+141,FOWL Fusion Kerala Private Limited,XIII,GT,Poultry,Kerala,Idduki,2024-02-29,291100000.00,92900000.00,0.00,Ongoing
+142,RCC Nutra Fill Private Limited,XIII,GT,Irradiation,Kerala,Ernakulam,2024-02-29,541800000.00,100000000.00,0.00,Ongoing
+143,Om Agro Products,III,IL&FS,F&V,Madhya Pradesh,Jabalpur,2012-07-25,172200000.00,39700000.00,39700000.00,Completed
+144,Bhanu Farms Ltd.,IV,IL&FS,F&V,Madhya Pradesh,Jabalpur,2013-09-20,395000000.00,94800000.00,94800000.00,Completed
+145,Brij Dairy Project,IV,IL&FS,Dairy Sector,Madhya Pradesh,Betul,2013-10-18,80600000.00,24300000.00,24300000.00,Completed
+146,Shree Uttam Food Products (India) Pvt. Ltd.,V,GT,F&V,Madhya Pradesh,Jhabua,2015-05-22,322500000.00,85000000.00,75000000.00,Ongoing
+147,Sahara Frozen Foods,VII,GT,F&V,Madhya Pradesh,Morena,2018-10-12,238800000.00,100000000.00,100000000.00,Completed
+148,Jamnadas Industries,VII,GT,Irradiation,Madhya Pradesh,Indore,2018-12-17,308000000.00,88600000.00,88600000.00,Completed
+149,Vardhman Agrofresh Products,VIII,GT,F&V,Madhya Pradesh,Bhopal,2019-07-19,130400000.00,44900000.00,44000000.00,Completed
+150,Furozun Fruits and Vegetables,IX,IL&FS,F&V,Madhya Pradesh,Betul,2020-10-09,221400000.00,100000000.00,61700000.00,Ongoing
+151,Ariba Foods Pvt. Ltd.,X,SIL,RTE,Madhya Pradesh,Ujjain,2021-03-31,312200000.00,98900000.00,95300000.00,Completed
+152,Lichchhwi Foods India Pvt Ltd,X,GT,F&V,Madhya Pradesh,Dhar,2021-03-31,170000000.00,100000000.00,23700000.00,Ongoing
+153,Triveni Food Processors,X,PwC,F&V,Madhya Pradesh,Barwani,2021-03-31,116100000.00,61000000.00,58600000.00,Completed
+154,Narmada Amrit Food Private Limited,XI,GT,Dairy,Madhya Pradesh,Jabalpur,2023-03-23,99400000.00,34800000.00,0.00,Ongoing
+155,Freshtrop Fruits Ltd.,I,SIL,F&V,Maharashtra,Nashik,2009-03-27,327500000.00,84700000.00,84700000.00,Completed
+156,I.G. International,II,IL&FS,F&V,Maharashtra,Amravati,2011-05-25,222500000.00,89600000.00,89600000.00,Completed
+157,Saastha Warehousing Ltd,II,IL&FS,F&V,Maharashtra,Raigad,2011-05-25,428100000.00,92100000.00,92100000.00,Completed
+158,Savla Foods & Cold Storage Pvt Ltd,II,IL&FS,F&V,Maharashtra,Mumbai,2011-05-25,270000000.00,72000000.00,72000000.00,Completed
+159,Warana Dairy & Agro Industries Ltd,II,IL&FS,Dairy,Maharashtra,Sholapur,2011-06-01,433100000.00,91500000.00,91500000.00,Completed
+160,Blue Fin Frozen Pvt. Ltd.,III,IL&FS,Marine & Fishery,Maharashtra,Raigad,2012-07-04,254600000.00,61600000.00,61600000.00,Completed
+161,B. Y. Agro & Infra Pvt. Ltd.,III,IL&FS,"Mixed (Dairy, F&V)",Maharashtra,Nagpur,2012-07-05,349400000.00,72500000.00,72500000.00,Completed
+162,Western Hill Foods Ltd Project,III,IL&FS,F&V Sector,Maharashtra,Pune,2012-07-31,209600000.00,74200000.00,74200000.00,Completed
+163,Haldiram Foods Intl. Limited,III,IL&FS,F&V,Maharashtra,Nagpur,2012-08-28,280000000.00,61100000.00,61100000.00,Completed
+164,Cold Star Logistics Pvt. Ltd.,III,IL&FS,F&V,Maharashtra,Raigad,2012-09-05,232600000.00,92400000.00,92400000.00,Completed
+165,Baramati Agro Limited,IV,IL&FS,Meat & Poultry,Maharashtra,Pune,2013-09-20,91100000.00,38900000.00,38900000.00,Completed
+166,Elaf Cold Storage,IV,IL&FS,"Mixed (Meat, F&V)",Maharashtra,Raigad,2013-09-20,175600000.00,71600000.00,71600000.00,Completed
+167,Indapur Dairy & Milk Products Ltd,IV,IL&FS,Dairy,Maharashtra,Pune,2013-09-20,160300000.00,70700000.00,70700000.00,Completed
+168,Mhetre Foods Pvt. Ltd,IV,IL&FS,F&V,Maharashtra,Pune,2013-09-20,125100000.00,47800000.00,47800000.00,Completed
+169,Omni Fresh Agro,IV,IL&FS,F&V,Maharashtra,Nashik,2013-09-20,196300000.00,56500000.00,56500000.00,Completed
+170,Saikrupa Industries,IV,IL&FS,Dairy,Maharashtra,Nashik,2013-09-20,54400000.00,20600000.00,20600000.00,Completed
+171,Satec Envir Engineering (I) Pvt. Ltd,IV,IL&FS,F&V,Maharashtra,Nashik,2013-09-20,226200000.00,74100000.00,54700000.00,Ongoing
+172,Shivtirth Dairy & Agro Producers Company Ltd,IV,IL&FS,Dairy,Maharashtra,Sangli,2013-09-20,82000000.00,24500000.00,24500000.00,Completed
+173,Sunfresh Agro Industries Pvt. Ltd,IV,IL&FS,Dairy,Maharashtra,Ahmednagar,2013-09-20,461800000.00,95500000.00,95500000.00,Completed
+174,Tirupati Balaji Agro Products Pvt. Ltd.,IV,IL&FS,F&V,Maharashtra,Pune,2013-09-20,504100000.00,76600000.00,76600000.00,Completed
+175,D.J. Exports Pvt.Ltd.,IV,IL&FS,F&V,Maharashtra,"Thane, Pune",2013-10-04,183100000.00,51900000.00,51900000.00,Completed
+176,Forstar Frozen Food Pvt. Ltd.,IV,IL&FS,Marine & Fishery,Maharashtra,Navi Mumbai,2013-10-04,366800000.00,100000000.00,100000000.00,Completed
+177,Global Foods,IV,IL&FS,"F&V (Pulses, F&V, Spices)",Maharashtra,Nagpur,2013-10-04,242800000.00,95500000.00,95500000.00,Completed
+178,VaishVik Foods Pvt.LTd.,IV,IL&FS,F&V,Maharashtra,Satara,2013-10-04,265300000.00,73900000.00,73900000.00,Completed
+179,Swaraj India Industries Ltd. Project,IV,IL&FS,Dairy Sector,Maharashtra,Satara District,2013-11-20,262100000.00,84600000.00,84600000.00,Completed
+180,Gonglu Agro Pvt Ltd,V,PwC,F&V,Maharashtra,Nashik,2015-05-22,204700000.00,76900000.00,76900000.00,Completed
+181,Western Superfresh Corporation,V,GT,"Mixed (Meat, Poultry & Dairy)",Maharashtra,Raigad,2015-05-22,387000000.00,84600000.00,84600000.00,Completed
+182,Rishi Ice and Cold Storage Pvt. Ltd.,V,GT,F&V,Maharashtra,Navi Mumbai,2016-09-30,248700000.00,78500000.00,78500000.00,Completed
+183,Farmico Cold Chain & Logistics Limited,VI,IL&FS,F&V,Maharashtra,Nagpur,2017-04-17,312900000.00,62400000.00,62400000.00,Completed
+184,Anant Dudh Pvt Ltd,VI,IL&FS,Dairy,Maharashtra,Pune,2017-04-17,274100000.00,72500000.00,72500000.00,Completed
+185,Prabhat Dairy Ltd,VI,GT,Dairy,Maharashtra,Srirampur,2017-04-17,296600000.00,84400000.00,84400000.00,Completed
+186,P.D. Shah and Sons Cold Storage Pvt. Ltd.,VI,GT,F&V,Maharashtra,Satara,2017-04-17,270900000.00,40500000.00,40500000.00,Completed
+187,Manganga Dairy Industries,VI,GT,Dairy,Maharashtra,Solapur,2017-04-17,60700000.00,15300000.00,15300000.00,Completed
+188,Kisan Mitra Cold Storage Private Limited,VI,GT,F&V,Maharashtra,Latur,2017-04-17,179600000.00,37500000.00,37500000.00,Completed
+189,Balmer Lawrie & Co. Ltd.,VI,IL&FS,F&V,Maharashtra,Raigad,2017-04-19,572700000.00,67100000.00,67100000.00,Completed
+190,Vaishno Devi Food Products Pvt Ltd,VI,PwC,Dairy,Maharashtra,Osmanabad,2017-04-19,238000000.00,100000000.00,65000000.00,Ongoing
+191,Seasaga Enterprises Pvt. Ltd,VI,PwC,Marine & Fishery,Maharashtra,Raigad,2017-04-19,514600000.00,100000000.00,100000000.00,Completed
+192,Swapnapurti Food Products Pvt. Ltd.,VI,PwC,Dairy,Maharashtra,Chandrapur,2017-04-19,75900000.00,25300000.00,25300000.00,Completed
+193,Sri Sri Milk and Food Product,VI,PwC,Dairy,Maharashtra,Pune,2017-04-19,106600000.00,33500000.00,33500000.00,Completed
+194,Nature Delight Dairy & Dairy Products Private Limited Project,VI,GT,Dairy Sector,Maharashtra,Pune,2017-04-20,376100000.00,95400000.00,95400000.00,Completed
+195,Kool Solutions India Pvt. Ltd.,VI,GT,Mixed,Maharashtra,Mumbai,2017-04-20,649000000.00,92500000.00,92500000.00,Completed
+196,RGA Fresh Fruits Pvt. Ltd.,VI,GT,F&V,Maharashtra,Thane,2017-04-25,379000000.00,81900000.00,81900000.00,Completed
+197,Siva Sai Exports,VI,PwC,F&V,Maharashtra,Nashik,2017-04-25,278400000.00,100000000.00,100000000.00,Completed
+198,Royal Cold Chain,VI,PwC,F&V,Maharashtra,Solapur,2017-04-25,274900000.00,62000000.00,40300000.00,Ongoing
+199,Varun Agro Processing Foods Private Limited,VI,PwC,F&V,Maharashtra,Nashik,2017-04-25,290600000.00,69600000.00,69600000.00,Completed
+200,Fortune Dairy Industries Pvt Ltd,VI,IL&FS,Dairy,Maharashtra,Pune,2017-04-17,318100000.00,77400000.00,77400000.00,Completed
+201,Vaishnavi Grape & Pomegranate Processing Pvt Ltd,VI,PwC,F&V,Maharashtra,Solapur,2017-05-03,243200000.00,99600000.00,64700000.00,Ongoing
+202,Icee Box Integrated Cold Chain,VI,PwC,F&V,Maharashtra,Nagpur,2018-01-29,142600000.00,30300000.00,29500000.00,Completed
+203,Taksh Cold Chain,VI,PwC,F&V,Maharashtra,Amravati,2018-02-15,225600000.00,99900000.00,64900000.00,Ongoing
+204,VKM Foods Private Limited,VI,PwC,Marine & Fishery,Maharashtra,Thane,2018-04-12,162500000.00,42200000.00,42200000.00,Completed
+205,Polisetty Somasundaram Agro Exports,VII,PwC,F&V,Maharashtra,Nashik,2018-10-30,303600000.00,100000000.00,98200000.00,Completed
+206,Healthy Foods,VII,PwC,Dairy,Maharashtra,Nashik,2018-10-31,101100000.00,35400000.00,35400000.00,Completed
+207,DJ Exports Pvt. Ltd.,VII,IL&FS,F&V,Maharashtra,Nashik,2018-11-05,148700000.00,36400000.00,36400000.00,Completed
+208,Sam Agri Fresh Pvt Ltd,VII,IL&FS,F&V,Maharashtra,Nashik,2018-11-06,189000000.00,58300000.00,39100000.00,Ongoing
+209,Dairy Power Limited,VII,IL&FS,Dairy,Maharashtra,Nashik,2018-11-08,448000000.00,94500000.00,94500000.00,Completed
+210,Heritage Foods Limited Project,VII,IL&FS,Dairy Sector,Maharashtra,Palghar,2018-11-13,460600000.00,98200000.00,98200000.00,Completed
+211,Yashganga Cold Storage and Food Processing,VII,PwC,F&V,Maharashtra,Pune,2018-12-11,210000000.00,73100000.00,72300000.00,Completed
+212,PMD Milk and Foods,VII,PwC,Dairy,Maharashtra,Pune,2018-12-27,156100000.00,43400000.00,43400000.00,Completed
+213,Elaf Cold Storage,VII,PwC,Marine & Fishery,Maharashtra,Navi Mumbai,2019-01-18,299900000.00,100000000.00,98300000.00,Completed
+214,Kalya Exports,VII,IL&FS,F&V,Maharashtra,Nashik,2019-01-07,241500000.00,39300000.00,39300000.00,Completed
+215,Indapur Dairy & Milk Products Ltd.,VII,GT,Dairy,Maharashtra,Pune,2019-01-23,500000000.00,83800000.00,83800000.00,Completed
+216,Trimurti Dairy Farm,VII,GT,Dairy,Maharashtra,Pune,2019-03-18,53900000.00,8800000.00,8800000.00,Completed
+217,Japfa Comfeed India Private Limited,XI,GT,Poultry,Maharashtra,Pune,2022-12-08,1050700000.00,84600000.00,28200000.00,Ongoing
+218,Shramik Milk and Food Processing Industry,XI,GT,Dairy,Maharashtra,Ahmednagar,2022-12-08,364900000.00,80200000.00,26500000.00,Ongoing
+219,Bharat Dairy Foods LLP,XI,GT,Dairy,Maharashtra,Kolhapur,2022-12-08,380000000.00,90400000.00,90300000.00,Completed
+220,Sadguru Milk and Milk Products,XI,GT,Dairy,Maharashtra,Ahmednagar,2022-12-08,355000000.00,71500000.00,0.00,Ongoing
+221,Hamma Foods Private Limited (SC),XI,GT,Dairy,Maharashtra,Aurangabad,2022-12-08,321300000.00,70000000.00,0.00,Ongoing
+222,M/S Greenrad Ventures Private Limited,XI,GT,Irradiation,Maharashtra,Aurgangabad,2023-06-28,198100000.00,54300000.00,36200000.00,Ongoing
+223,Chhayalaxmi Milk Planet Pvt. Ltd.,XI,GT,Dairy,Maharashtra,Solapur,2023-06-28,486000000.00,95200000.00,31800000.00,Ongoing
+224,Krushi Foods,XI,GT,Dairy,Maharashtra,Nashik,2023-07-07,370500000.00,82900000.00,0.00,Ongoing
+225,Yash Agro Dairy Food Park Private Limited,XIII,GT,Dairy,Maharashtra,Beed,2024-02-29,415700000.00,100000000.00,0.00,Ongoing
+226,SR Thorat Milk Producers Private Limited Project,XIII,GT,Dairy Sector,Maharashtra,Ahmednagar,2024-02-29,990000000.00,100000000.00,0.00,Ongoing
+227,Shivganga Milk and Milk Products,XIII,GT,Dairy,Maharashtra,Beed,2024-02-29,360000000.00,100000000.00,0.00,Ongoing
+228,Solapur District Cooperative Milk Producers Process Union Limited,XIII,GT,Dairy,Maharashtra,Solapur,2024-02-29,352500000.00,90800000.00,0.00,Ongoing
+229,VISHVESH AGROMED Private Limited,XIII,GT,Irradiation,Maharashtra,Nagpur,2024-02-29,251200000.00,50000000.00,33400000.00,Ongoing
+230,Milky More Industries,XIII,GT,Dairy,Maharashtra,Nashik,2024-02-29,136800000.00,40000000.00,13300000.00,Ongoing
+231,Agrani Foods and Agro Corporation Pvt. Ltd.,XIII,GT,Dairy,Maharashtra,Sangli,2024-02-29,177700000.00,50000000.00,0.00,Ongoing
+232,Associate Action for Progressive Dev. Society,II,IL&FS,F&V,Manipur,Senapati,2011-05-26,184900000.00,99600000.00,99600000.00,Completed
+233,Mizofa Fish Seed Farm,II,IL&FS,Marine & Fishery,Mizoram,Aizawal,2011-11-11,52000000.00,30300000.00,30300000.00,Completed
+234,Zoram Fish Seeds Production Centre,III,IL&FS,Marine & Fishery,Mizoram,Aizawal,2012-07-30,172600000.00,97400000.00,97400000.00,Completed
+235,Nagaland Integrated Cold Chain (ST),VI,GT,"Mixed (F&V, Meat & Fishery)",Nagaland,Dimapur,2017-04-17,185900000.00,69800000.00,69800000.00,Completed
+236,T J Foods (ST),IX,SIL,Meat & Poultry,Nagaland,Dimapur,2021-01-08,128000000.00,55000000.00,14100000.00,Ongoing
+237,Mountain Fruits and Vegetables (ST),X,PwC,F&V,Nagaland,Dimapur,2021-03-31,157200000.00,99100000.00,0.00,Ongoing
+238,Om Oil & Flour Mills Ltd.,IV,IL&FS,RTE,Odisha,Cuttak,2013-09-20,134500000.00,20800000.00,20800000.00,Completed
+239,Falcon Marine Exports Limited,VI,IL&FS,Marine & Fishery,Odisha,Balasore,2017-04-17,771800000.00,100000000.00,100000000.00,Completed
+240,Highland Agro,VIII,GT,Marine & Fishery,Odisha,Balasore,2019-07-19,530800000.00,100000000.00,93000000.00,Completed
+241,Sabri Food Products Pvt. Ltd.,IX,PwC,Marine & Fishery,Odisha,Khurda,2021-03-31,493900000.00,100000000.00,95000000.00,Completed
+242,Maa Shakambhari Foods,X,PwC,Dairy,Odisha,Sambalpur,2022-05-25,274100000.00,100000000.00,62000000.00,Ongoing
+243,B One Business House Pvt Ltd,X,SIL,Marine & Fishery,Odisha,Khorda,2022-06-13,337900000.00,99000000.00,23500000.00,Ongoing
+244,SAARAS Allied Agro and Food Private Limited,XIII,GT,Poultry,Odisha,Balangir,2024-02-29,363000000.00,55000000.00,0.00,Ongoing
+245,OVO Farm Private Limited,XIII,GT,Poultry,Odisha,Balangir,2024-02-29,544200000.00,56600000.00,0.00,Ongoing
+246,B.D. Agro,II,IL&FS,F&V,Punjab,Kapurthala,2011-05-25,226400000.00,98400000.00,98400000.00,Completed
+247,Alchemist Foods Ltd,II,IL&FS,Meat,Punjab,Ropar,2012-02-27,407100000.00,30500000.00,30500000.00,Completed
+248,International Fresh Farm Products (India) Ltd.,III,IL&FS,F&V,Punjab,Sangrur,2012-07-20,288100000.00,72600000.00,72600000.00,Completed
+249,Kool Tech Infra & Logistics,IV,IL&FS,F&V,Punjab,Kapurthala,2013-10-04,249000000.00,93800000.00,93800000.00,Completed
+250,Pagro Frozen Foods Pvt. Ltd.,IV,IL&FS,F&V,Punjab,Fatehgarh Sahib,2013-10-04,400000000.00,100000000.00,100000000.00,Completed
+251,Supreme Agro Foods Pvt. Ltd.,IV,IL&FS,Dairy,Punjab,Ludhiana,2013-10-04,311700000.00,80700000.00,80700000.00,Completed
+252,Resource Foods Pvt Ltd,IV,IL&FS,F&V,Punjab,Patiala,2013-12-06,215600000.00,73000000.00,73000000.00,Completed
+253,Chanakya Dairy Products Limited,V,GT,Dairy,Punjab,Fatehgarh Sahib,2015-05-22,310000000.00,100000000.00,100000000.00,Completed
+254,K.F. Milk Foods,V,GT,Dairy,Punjab,Jalandhar,2015-05-22,268300000.00,38300000.00,38300000.00,Completed
+255,Sangha Refrigeration Project,V,GT,F&V Sector,Punjab,Jalandhar District,2015-05-22,262100000.00,100000000.00,100000000.00,Completed
+256,Goyal Farm Fresh,VI,GT,F&V,Punjab,Mohali,2017-04-11,262000000.00,95000000.00,95000000.00,Completed
+257,Asianlak Health Foods Ltd.,VI,IL&FS,F&V,Punjab,Ludhiana,2017-04-17,227700000.00,75900000.00,75900000.00,Completed
+258,Kathpal Dairies Unit-II,VI,GT,Dairy,Punjab,Moga,2017-04-19,113100000.00,35600000.00,35600000.00,Completed
+259,Siberian Tiger Foods,VI,PwC,F&V,Punjab,Amritsar,2017-04-25,129600000.00,46600000.00,46600000.00,Completed
+260,Pagro Frozen Foods Pvt. Ltd.,VI,GT,F&V,Punjab,Fatehgarh Sahib,2017-05-02,120000000.00,39800000.00,39800000.00,Completed
+261,Hargur Milk Products Private Limited,VI,GT,Dairy,Punjab,Patiala,2018-03-09,109400000.00,26200000.00,26200000.00,Completed
+262,A.S.Frozen Foods,VII,PwC,F&V,Punjab,Nawansher,2018-10-29,173100000.00,63500000.00,63500000.00,Completed
+263,PRS Milk Products Pvt Ltd,VII,IL&FS,Dairy,Punjab,Fatehgarh Sahib,2018-11-05,39000000.00,9100000.00,9100000.00,Completed
+264,Native Farm Food (SC),VIII,GT,Dairy,Punjab,Fazilka,2019-07-19,14700000.00,7100000.00,7100000.00,Completed
+265,P. Star Agro Products,IX,GT,F&V,Punjab,Hoshiarpur,2020-11-23,161200000.00,52400000.00,51100000.00,Completed
+266,Gurdev Agro Farm Fresh (SC),VIII,GT,RTE,Punjab,Muktsar Sahib,2021-03-31,174300000.00,100000000.00,23700000.00,Ongoing
+267,Arrk Enterprises,X,GT,Fruits and Vegetables,Punjab,Mohali,2022-05-25,263100000.00,84600000.00,20100000.00,Ongoing
+268,MC Foods,XI,GT,Dairy,Punjab,Patiala,2022-12-08,465100000.00,70800000.00,70800000.00,Completed
+269,Golden Foods Specialities Private Limited,XIII,GT,Poultry,Punjab,S.A.S Nagar,2024-02-29,337300000.00,41600000.00,0.00,Ongoing
+270,Jhunsons Chemicals Pvt. Ltd.,I,SIL,Irradiation,Rajasthan,Alwar,2009-01-20,177300000.00,70600000.00,70600000.00,Completed
+271,Shiv Health Foods LLP,IV,IL&FS,Dairy,Rajasthan,Kota,2013-10-04,330000000.00,65900000.00,65900000.00,Completed
+272,Shree Shubham Logistics Ltd,IV,IL&FS,F&V,Rajasthan,Kota,2013-11-27,284100000.00,84800000.00,84800000.00,Completed
+273,Fidelo Farms Private Limited,V,GT,Dairy,Rajasthan,Jaipur,2015-05-22,25000000.00,8300000.00,8300000.00,Completed
+274,B.L.Agro Industries,VI,IL&FS,F&V,Rajasthan,Bikaner,2017-04-11,142900000.00,43500000.00,43500000.00,Completed
+275,Dev Milk Foods Pvt. Ltd.,VI,IL&FS,Dairy,Rajasthan,Jaipur,2017-04-17,292100000.00,59400000.00,59400000.00,Completed
+276,Friends Agro Industries,VI,IL&FS,F&V,Rajasthan,Bundi,2017-04-20,234300000.00,79600000.00,79600000.00,Completed
+277,Nokha Agrotech Pvt. Ltd Project,VI,GT,"F&V (F&V, Spices) Sector",Rajasthan,Bikaner,2017-04-20,321100000.00,76600000.00,76600000.00,Completed
+278,Raghunandan Cold Chember LLP,VI,PwC,F&V,Rajasthan,Dholpur,2017-04-26,200600000.00,54700000.00,54700000.00,Completed
+279,Rajendra & Ursula Joshi Food Industries Pvt. Ltd.,VI,GT,Dairy,Rajasthan,Jaipur,2018-01-24,537300000.00,92800000.00,92800000.00,Completed
+280,Satyam Food Processing Company,VIII,PwC,Dairy,Rajasthan,Hanumangarh,2019-07-22,107900000.00,33400000.00,33400000.00,Completed
+281,Mewar Foods Private Limited,IX,GT,Dairy,Rajasthan,Jaipur,2020-09-22,158400000.00,61900000.00,61900000.00,Completed
+282,Manorama Gavya Food Industries,X,GT,Dairy,Rajasthan,Bikaner,2021-03-31,98900000.00,30600000.00,7500000.00,Ongoing
+283,Bhagirath Dairy Private Limited,XIII,GT,Dairy,Rajasthan,Barmer,2024-02-29,311600000.00,72600000.00,0.00,Ongoing
+284,Farm Fresh Banana,I,SIL,F&V,Tamil Nadu,Theni,2009-02-02,155400000.00,60600000.00,60600000.00,Completed
+285,Frozen Fruits & Vegetables,II,IL&FS,F&V,Tamil Nadu,Theni,2011-05-25,253400000.00,71700000.00,71700000.00,Completed
+286,SKM Animal Feeds and Foods (India) Limited,V,GT,Meat,Tamil Nadu,"Chennai, Coimbatore, Madurai, Hosur, Trichy, Tuticorin, Salem",2015-05-22,247500000.00,48500000.00,48500000.00,Completed
+287,Marble Valley Foods and Beverages Private Limited,VI,PwC,Marine & Fishery,Tamil Nadu,Tirunilveli,2017-04-19,324700000.00,82400000.00,82400000.00,Completed
+288,ABT Industries Limited,VI,IL&FS,Dairy,Tamil Nadu,Coimbatore,2017-04-20,389300000.00,63000000.00,63000000.00,Ongoing
+289,Hatsun Agro Product Ltd,VI,GT,Dairy,Tamil Nadu,Kanchipuram & Palacode,2017-05-02,476700000.00,100000000.00,100000000.00,Completed
+290,Aachi Masala Foods Pvt. Ltd.,VI,IL&FS,F&V,Tamil Nadu,Thiruvallur,2017-05-04,455700000.00,81400000.00,81400000.00,Completed
+291,Monsoon Bounty Foods Manufacturing Pvt. Ltd. Project,VI,GT,Marine & Fishery Sector,Tamil Nadu,Thiruvallur District,2017-08-18,113700000.00,34200000.00,34200000.00,Completed
+292,Cocoland Agro Pvt. Ltd.,VI,IL&FS,Dairy,Tamil Nadu,Coimbatore,2018-04-17,96600000.00,29400000.00,24300000.00,Completed
+293,The Salem District Cooperative Milk Producers Union Ltd.,VII,GT,Dairy,Tamil Nadu,Salem,2018-11-13,47400000.00,14300000.00,3600000.00,Ongoing
+294,Swami Chickens Pvt Ltd,VIII,IL&FS,Meat,Tamil Nadu,Dindigul,2019-07-24,485600000.00,98200000.00,98200000.00,Completed
+295,Shanthi Feeds Pvt Ltd,VIII,IL&FS,Meat,Tamil Nadu,Dindigul,2019-07-24,467000000.00,99000000.00,99000000.00,Completed
+296,Sivasakthi Milk Dairy,IX,IL&FS,Dairy,Tamil Nadu,Erode,2020-09-28,167500000.00,49600000.00,48000000.00,Completed
+297,GRB Dairy Foods Private Limited,IX,GT,Dairy,Tamil Nadu,Dindigul,2020-09-22,242400000.00,63000000.00,59900000.00,Completed
+298,Gamma Tech India Private Limited,IX,IL&FS,Irradiation,Tamil Nadu,Tuticorin,2020-09-28,201100000.00,57300000.00,57300000.00,Completed
+299,ABC Fruits,X,GT,F&V,Tamil Nadu,Krishnagiri,2021-03-31,285900000.00,100000000.00,62500000.00,Ongoing
+300,The Namakkal District Cooperative Milk Producers Union Ltd,XI,GT,Dairy,Tamil Nadu,Namakkal,2023-03-23,892900000.00,68900000.00,0.00,Ongoing
+301,Kuppanna Poultry Farm,XIII,GT,Poultry,Tamil Nadu,Tiruppur,2024-02-29,522800000.00,100000000.00,0.00,Ongoing
+302,Kasturi Poultry Farm,XIII,GT,Poultry,Tamil Nadu,Dindigul,2024-02-29,778300000.00,96600000.00,0.00,Ongoing
+303,Vijay Dairy and Farm Products Pvt Ltd,XIII,GT,Dairy,Tamil Nadu,Tirucharipalli,2024-02-29,358100000.00,98500000.00,0.00,Ongoing
+304,Lion Dates Impex Private Limited,XIII,GT,RTE/ Dairy,Tamil Nadu,Trichy,2024-02-29,450000000.00,100000000.00,0.00,Ongoing
+305,VISNUKUMAR Global Private Limited,XIII,GT,RTE/RTC,Tamil Nadu,Kancheepuram,2024-02-29,187200000.00,32800000.00,0.00,Ongoing
+306,K KUPPUSAMY (SC),XIII,GT,Dairy,Tamil Nadu,Trichy,2024-02-29,100000000.00,37400000.00,24900000.00,Ongoing
+307,Creamline Dairy Products Ltd.,I,SIL,Dairy,Telangana,Hyderabad,2009-01-28,238600000.00,97500000.00,97500000.00,Completed
+308,Dodla Dairy Ltd.,III,IL&FS,Dairy,Telangana,Rangareddy,2012-07-13,320000000.00,40800000.00,40800000.00,Completed
+309,Prasad Seeds Pvt. Ltd. Project,IV,IL&FS,F&V Sector,Telangana,Medak District,2013-09-20,308200000.00,97200000.00,97200000.00,Completed
+310,Gubba Cold Private Limited,VI,GT,F&V,Telangana,Rangareddy,2017-04-11,249900000.00,74100000.00,73000000.00,Completed
+311,Prima Foodtech Private Limited,VI,GT,F&V,Telangana,Medak,2017-04-12,293700000.00,69500000.00,69500000.00,Completed
+312,Srinivasa Farms Pvt. Ltd.,VI,PwC,Poultry,Telangana,Medak,2018-01-24,349900000.00,52400000.00,52400000.00,Completed
+313,Chandana Milk Products,VII,PwC,Dairy,Telangana,Vikarabad,2018-11-06,289600000.00,87900000.00,87900000.00,Completed
+314,Karimnagar Milk Prodiucer Company Ltd,VII,PwC,Dairy,Telangana,Karimnagar,2018-11-06,630600000.00,100000000.00,98200000.00,Completed
+315,Vallhabha Milk Products Pvt Ltd,VII,IL&FS,Dairy,Telangana,Yadadari Bhavanagiri,2018-11-09,319400000.00,78800000.00,60500000.00,Completed
+316,Sneha Farms Private Limited,VIII,PwC,Meat & Poultry,Telangana,Mehboobnagar,2019-07-22,640900000.00,100000000.00,94400000.00,Completed
+317,Sri Krupa RGR Agrogatros,X,PwC,F&V,Telangana,Nalgonda,2021-03-31,362200000.00,93600000.00,22200000.00,Ongoing
+318,VNR Dairy Products,XI,GT,Dairy,Telangana,Nalagonda,2022-12-08,262000000.00,68400000.00,45600000.00,Ongoing
+319,Dadus,XI,GT,Dairy,Telangana,Malkajgiri,2022-12-08,773100000.00,73500000.00,49000000.00,Ongoing
+320,Almond House Private Limited,XI,GT,Dairy,Telangana,Hyderabad,2022-12-08,568100000.00,76200000.00,25400000.00,Ongoing
+321,Manjeera Dairy Products,XI,GT,Dairy,Telangana,Sangareddy,2023-03-23,227100000.00,65100000.00,0.00,Ongoing
+322,AL QAWI Frozen Foods Pvt Ltd,XIII,GT,Meat,Telangana,Sangareddy,2024-02-29,327100000.00,86800000.00,0.00,Ongoing
+323,Impartial Agrotech (P) Ltd.,II,IL&FS,Irradiation,Uttar Pradesh,Unnao,2011-05-25,147900000.00,63100000.00,63100000.00,Completed
+324,Imperial Frozen Food,II,IL&FS,F&V,Uttar Pradesh,Agra,2011-06-01,99300000.00,36000000.00,36000000.00,Completed
+325,Rajshree Integrated Cold Chain Projects,II,IL&FS,F&V,Uttar Pradesh,Gautam Buddh Nagar,2011-06-01,225700000.00,100000000.00,100000000.00,Completed
+326,Akashdeep Cold Storage Pvt. Ltd. Project,III,IL&FS,Dairy Sector,Uttar Pradesh,Kanpur Dehat,2012-08-22,270600000.00,28500000.00,28500000.00,Completed
+327,MKC Agro Fresh Ltd.,IV,IL&FS,F&V,Uttar Pradesh,Gautam Buddh Nagar,2013-09-20,365500000.00,100000000.00,100000000.00,Completed
+328,Gopaljee Dairy ProdcutsPvt. Ltd.,IV,IL&FS,Dairy,Uttar Pradesh,Panchsheel Nagar,2013-10-04,412000000.00,98000000.00,98000000.00,Completed
+329,S.R. Food Chain,V,GT,F&V,Uttar Pradesh,Shahjahanpur,2015-05-22,199500000.00,85300000.00,84000000.00,Completed
+330,Shri Balaji Foods,V,GT,F&V,Uttar Pradesh,Agra,2015-05-22,234700000.00,100000000.00,100000000.00,Completed
+331,Vedant Edible Products (P) Ltd.,V,GT,F&V,Uttar Pradesh,Auraiya,2015-05-22,184700000.00,79800000.00,79800000.00,Completed
+332,AOV Exports Pvt Ltd,VI,IL&FS,Meat,Uttar Pradesh,Unnao,2017-04-11,335900000.00,74500000.00,74500000.00,Completed
+333,R.C Foods,VI,GT,F&V,Uttar Pradesh,Badaun,2017-04-17,271500000.00,97400000.00,97400000.00,Completed
+334,Manglam Milk India Pvt. Ltd,VI,GT,Dairy,Uttar Pradesh,Allahabad,2017-04-17,189700000.00,76100000.00,76100000.00,Completed
+335,Shiva and Sons Agro Products,VI,PwC,Dairy,Uttar Pradesh,Ballia,2017-04-19,142300000.00,52100000.00,33800000.00,Ongoing
+336,Mrs Bectors Food Speciality Ltd,VI,IL&FS,F&V,Uttar Pradesh,Gautam Buddh Nagar,2017-04-20,261000000.00,75500000.00,74800000.00,Completed
+337,NUFARM Foods,VI,GT,F&V,Uttar Pradesh,Amroha,2017-04-20,256200000.00,91900000.00,91900000.00,Completed
+338,SPY Frozen Foods Private Limited,VI,PwC,F&V,Uttar Pradesh,Etawah,2017-04-25,239700000.00,96700000.00,62800000.00,Ongoing
+339,Shanti Sheet Grah Private Limited,VI,PwC,F&V,Uttar Pradesh,Jalaun,2017-04-27,262400000.00,84800000.00,84800000.00,Completed
+340,Raj Frozen Products,VII,GT,F&V,Uttar Pradesh,Jalaun,2018-10-12,235300000.00,91300000.00,57700000.00,Ongoing
+341,Solas Industries,VII,GT,Irradiation,Uttar Pradesh,Mathura,2018-12-28,227600000.00,72600000.00,70800000.00,Completed
+342,Arvind Dairy Private Ltd.,IX,IL&FS,Dairy,Uttar Pradesh,Hapur,2020-09-28,245900000.00,57700000.00,36900000.00,Ongoing
+343,Sunshine Vegetables Private Limited,X,GT,F&V,Uttar Pradesh,Bulandshar,2021-03-31,260100000.00,83700000.00,51700000.00,Ongoing
+344,Shree Laxmi Frozen Foods,X,GT,Fruits and Vegetables,Uttar Pradesh,Farukhhabad,2022-05-25,149300000.00,56100000.00,56000000.00,Completed
+345,Brijwasi Keshav Milk Product Project,XI,GT,Dairy Sector,Uttar Pradesh,Mathura,2022-12-08,474300000.00,84300000.00,56200000.00,Ongoing
+346,CP Milk and food products private limited,XI,GT,Dairy,Uttar Pradesh,Gorakhpur,2022-12-08,505000000.00,90500000.00,90500000.00,Completed
+347,MI Food Industries Pvt Ltd,XI,GT,Dairy,Uttar Pradesh,Unnao,2023-03-23,247400000.00,62600000.00,0.00,Ongoing
+348,M/S Basera Dairy Projects,XI,GT,Dairy,Uttar Pradesh,Aligarh,2023-06-28,376600000.00,100000000.00,66600000.00,Ongoing
+349,M/S Q Line Healthcare Private Limited,XI,GT,Irradiation,Uttar Pradesh,Lucknow,2023-06-28,360000000.00,100000000.00,33300000.00,Ongoing
+350,Bio Life Foods Pvt. Ltd.,I,SIL,F&V,Uttarakhand,Nainital,2009-02-13,177100000.00,98100000.00,98100000.00,Completed
+351,Brar Frozen Foods,II,IL&FS,F&V,Uttarakhand,Udham Singh Nagar,2011-05-25,148000000.00,70700000.00,70700000.00,Completed
+352,Sharda Agri Foods (P) Ltd.,III,IL&FS,F&V,Uttarakhand,Udham Singh Nagar,2012-07-26,174000000.00,98200000.00,98200000.00,Completed
+353,Aalishan International Pvt Ltd,IV,IL&FS,F&V,Uttarakhand,Udham Singh Nagar,2013-09-20,168300000.00,100000000.00,100000000.00,Completed
+354,Bajpai Refrigerating and Bakers Co,IV,IL&FS,F&V,Uttarakhand,Udham Singh Nagar,2013-09-20,155400000.00,88500000.00,88500000.00,Completed
+355,Cheema Frozen Foods,IV,IL&FS,F&V,Uttarakhand,Udham Singh Nagar,2013-09-20,140000000.00,86900000.00,86900000.00,Completed
+356,Rajshree Milk Products,IV,IL&FS,Dairy,Uttarakhand,Udham Singh Nagar,2013-10-04,183900000.00,75800000.00,75800000.00,Completed
+357,Rana Frozen Foods,IV,IL&FS,F&V,Uttarakhand,Haridwar,2013-10-04,168800000.00,100000000.00,100000000.00,Completed
+358,Shri Ram Solvent Extraction Pvt. Ltd.,IV,IL&FS,F&V,Uttarakhand,Udham Singh Nagar,2013-10-07,123800000.00,75600000.00,75600000.00,Completed
+359,Konark Industries,IV,IL&FS,F&V,Uttarakhand,Udham Singh Nagar,2013-10-18,199700000.00,89800000.00,89800000.00,Completed
+360,Gupta Agro Products,V,GT,F&V,Uttarakhand,Haridwar,2015-05-22,264200000.00,100000000.00,100000000.00,Completed
+361,Aveena Milk Products Project,V,GT,Dairy Sector,Uttarakhand,Haridwar,2015-05-22,219800000.00,100000000.00,75000000.00,Ongoing
+362,B.P. Frozen Foods,V,GT,F&V,Uttarakhand,Udham Singh Nagar,2015-05-22,172500000.00,100000000.00,100000000.00,Completed
+363,Neutrons Agri Produce,V,GT,F&V,Uttarakhand,Udham Singh Nagar,2015-05-22,162600000.00,97100000.00,97100000.00,Completed
+364,Powercon Industries Limited,V,GT,F&V,Uttarakhand,Udham Singh Nagar,2015-05-22,169800000.00,79400000.00,79400000.00,Completed
+365,Pal Frozen Foods,V,GT,F&V,Uttarakhand,Nainital,2016-09-05,161200000.00,100000000.00,100000000.00,Completed
+366,Mohyal Foods Private Limited,VI,GT,F&V,Uttarakhand,Haridwar,2018-02-15,164600000.00,95500000.00,95500000.00,Completed
+367,S. K. Frozen Foods,VI,PwC,F&V,Uttarakhand,Udham Singh Nagar,2018-02-16,156000000.00,92900000.00,92900000.00,Completed
+368,Shanti Frozen Foods,VI,PwC,F&V,Uttarakhand,Udham Singh Nagar,2018-02-16,175400000.00,98100000.00,98100000.00,Completed
+369,Stellar Cold Chain Inc.,VI,PwC,RTE,Uttarakhand,Kashipur,2018-02-16,180300000.00,96500000.00,96500000.00,Completed
+370,Agarwal Frozen Foods,VI,IL&FS,F&V,Uttarakhand,Udham Singh Nagar,2018-03-09,167500000.00,61400000.00,61400000.00,Completed
+371,Anand Foods,VII,PwC,F&V,Uttarakhand,Udham Singh Nagar,2018-10-26,231400000.00,100000000.00,100000000.00,Completed
+372,Shri Ram Solvent Extractions Pvt. Ltd,VII,IL&FS,RTE,Uttarakhand,Udham Singh Nagar,2018-11-05,140000000.00,70900000.00,70900000.00,Completed
+373,Jai Kissan Foods,VII,GT,F&V,Uttarakhand,Udham Singh Nagar,2018-12-17,230100000.00,100000000.00,100000000.00,Completed
+374,RK Food Products,IX,GT,F&V,Uttarakhand,Udham Singh Nagar,2020-11-23,183300000.00,100000000.00,96900000.00,Completed
+375,Nature Frozen Foods,IX,PwC,F&V,Uttarakhand,Udham Singh Nagar,2020-11-23,149200000.00,96700000.00,91700000.00,Completed
+376,Always Fresh Fruits CA Store Project,IX,PwC,F&V Sector,Uttarakhand,Nainital,2020-11-23,215000000.00,99700000.00,23700000.00,Ongoing
+377,Kiran Foods,X,GT,F&V,Uttarakhand,Udham Singh Nagar,2021-03-31,176000000.00,100000000.00,99400000.00,Completed
+378,Zippy Edible Products Pvt. Ltd.,X,PwC,RTE,Uttarakhand,Udham Singh Nagar,2021-03-31,261300000.00,98600000.00,93600000.00,Completed
+379,SOLSTRALE INDIA Private Limited,XIII,GT,Irradiation,Uttarakhand,Haridwar,2024-02-29,262100000.00,94300000.00,0.00,Ongoing
+380,Ascon Agro Products Exporters & Builders Pvt. Ltd.,I,SIL,F&V,West Bengal,Hooghly,2009-03-27,212700000.00,64400000.00,64400000.00,Completed
+381,Keventer Agro Ltd.,II,IL&FS,F&V,West Bengal,North 24 Paragnas,2011-05-25,311100000.00,73000000.00,73000000.00,Completed
+382,Prime Cold Stores Pvt. Ltd.,II,IL&FS,F&V,West Bengal,Howrah,2011-05-24,200200000.00,44400000.00,44400000.00,Completed
+383,Basukinath Food Processors (P) Ltd,II,IL&FS,F&V,West Bengal,Paschim Medinipur,2011-06-08,339200000.00,50900000.00,50900000.00,Completed
+384,Shimla Horticulture,II,IL&FS,F&V,West Bengal,Howrah,2011-12-05,148000000.00,42700000.00,42700000.00,Completed
+385,Amicus Healthcare Services and Solution Pvt. Ltd.,III,IL&FS,F&V,West Bengal,South 24 Paragnas,2012-07-25,162800000.00,44500000.00,44500000.00,Completed
+386,Revati Commercial Pvt. Ltd,V,GT,F&V,West Bengal,Hooghly,2015-05-28,174100000.00,71600000.00,71600000.00,Completed
+387,Megaa Moda Pvt. Ltd.,VI,GT,Marine & Fishery,West Bengal,Howrah,2017-04-20,352800000.00,82700000.00,82700000.00,Completed
+388,NDM Sea Food Processors and Exporters Private Limited,VII,PwC,Marine & Fishery,West Bengal,Hooghly,2018-10-29,360800000.00,96500000.00,96500000.00,Completed
+389,Shalimar Hatcheries Limited,VII,PwC,Meat,West Bengal,Barddhaman,2018-11-05,287800000.00,68000000.00,68000000.00,Completed
+390,Sagar Multipurpose Storage Pvt. Ltd.,VIII,GT,Marine & Fishery,West Bengal,Howrah,2019-07-19,154600000.00,46000000.00,44300000.00,Completed
+391,Pasupati Aquatics Pvt Ltd Project,VIII,PwC,Marine & Fishery Sector,West Bengal,Medinipur,2019-07-22,495000000.00,98200000.00,98200000.00,Completed
+392,Poddar Projects Limited,XI,GT,Fishery,West Bengal,South 24 Parganas,2022-12-08,378200000.00,78800000.00,0.00,Ongoing
+393,Mathurapur Agro India Private Limited (SC),XI,GT,Fishery,West Bengal,South 24 Parganas,2022-12-08,199500000.00,46500000.00,15300000.00,Ongoing
+394,FOOD LOVERS Private Limited,XIII,GT,Poultry,West Bengal,North 24 Parganas,2024-02-29,370400000.00,73000000.00,0.00,Ongoing

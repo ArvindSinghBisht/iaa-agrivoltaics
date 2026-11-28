@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>IAA · Live theme comparison</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.bunny.net/css?family=sora:500,600,700|manrope:400,500,600"
+    />
+    <style>
+      :root {
+        --ink: #152019;
+        --muted: #5a6b62;
+        --line: #d0d8d2;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: Manrope, "Segoe UI", sans-serif;
+        color: var(--ink);
+        background: #e8eeea;
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+      }
+      .top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px 18px;
+        padding: 14px 18px;
+        background: #fff;
+        border-bottom: 1px solid var(--line);
+        position: sticky;
+        top: 0;
+        z-index: 5;
+      }
+      .top h1 {
+        margin: 0;
+        font-family: Sora, sans-serif;
+        font-size: 1rem;
+        letter-spacing: -0.02em;
+      }
+      .top p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.88rem;
+        flex: 1;
+        min-width: 200px;
+      }
+      .top a,
+      .top button {
+        font: 600 0.82rem/1 Manrope, sans-serif;
+        text-decoration: none;
+        border-radius: 999px;
+        padding: 9px 14px;
+        border: 1px solid var(--line);
+        background: #f4f7f5;
+        color: var(--ink);
+        cursor: pointer;
+      }
+      .top a.primary,
+      .top button.primary {
+        background: #1b6b45;
+        border-color: #1b6b45;
+        color: #fff;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        padding: 12px;
+        flex: 1;
+      }
+      @media (max-width: 1100px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .pane {
+        display: flex;
+        flex-direction: column;
+        min-height: 62vh;
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        overflow: hidden;
+      }
+      .pane header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--line);
+        background: #fafcfb;
+      }
+      .pane header strong {
+        font-family: Sora, sans-serif;
+        font-size: 0.88rem;
+      }
+      .pane header span {
+        color: var(--muted);
+        font-size: 0.75rem;
+      }
+      .pane header a {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: #1b6b45;
+        text-decoration: none;
+      }
+      .pane iframe {
+        flex: 1;
+        width: 100%;
+        min-height: 560px;
+        border: 0;
+        background: #dfe6e1;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="top">
+      <h1>Live theme comparison</h1>
+      <p>
+        All four skins on your real WP1 data. Pick one, then open it full-screen
+        to improvise.
+      </p>
+      <a href="/portal/themes/">← Gallery</a>
+      <button type="button" class="primary" id="open-tabs">
+        Open each in its own tab
+      </button>
+    </div>
+    <div class="grid">
+      <section class="pane">
+        <header>
+          <div>
+            <strong>A · Field Atlas</strong>
+            <span>Current forest workbench</span>
+          </div>
+          <a href="/portal/index.html?theme=field" target="_blank"
+            >Open full →</a
+          >
+        </header>
+        <iframe
+          title="Field Atlas"
+          src="/portal/index.html?theme=field"
+          loading="eager"
+        ></iframe>
+      </section>
+      <section class="pane">
+        <header>
+          <div>
+            <strong>B · Cartograph</strong>
+            <span>GIS console</span>
+          </div>
+          <a href="/portal/index.html?theme=cartograph" target="_blank"
+            >Open full →</a
+          >
+        </header>
+        <iframe
+          title="Cartograph"
+          src="/portal/index.html?theme=cartograph"
+          loading="eager"
+        ></iframe>
+      </section>
+      <section class="pane">
+        <header>
+          <div>
+            <strong>C · Solar Ledger</strong>
+            <span>Research desk</span>
+          </div>
+          <a href="/portal/index.html?theme=ledger" target="_blank"
+            >Open full →</a
+          >
+        </header>
+        <iframe
+          title="Solar Ledger"
+          src="/portal/index.html?theme=ledger"
+          loading="lazy"
+        ></iframe>
+      </section>
+      <section class="pane">
+        <header>
+          <div>
+            <strong>D · Daylight Lab</strong>
+            <span>Open lab</span>
+          </div>
+          <a href="/portal/index.html?theme=daylight" target="_blank"
+            >Open full →</a
+          >
+        </header>
+        <iframe
+          title="Daylight Lab"
+          src="/portal/index.html?theme=daylight"
+          loading="lazy"
+        ></iframe>
+      </section>
+    </div>
+    <script>
+      document.getElementById("open-tabs").onclick = () => {
+        for (const theme of ["field", "cartograph", "ledger", "daylight"]) {
+          window.open("/portal/index.html?theme=" + theme, "_blank");
+        }
+      };
+    </script>
+  </body>
+</html>

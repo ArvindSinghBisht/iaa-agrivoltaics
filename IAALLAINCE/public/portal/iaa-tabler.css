@@ -471,6 +471,14 @@ dialog h1 {
 .theme-gallery-link:hover {
   color: var(--iaa-field) !important;
 }
+.theme-switcher.theme-locked .theme-lock-label {
+  font: 600 12px/1.2 Field Sans, sans-serif;
+  color: var(--iaa-ink);
+  padding: 6px 10px;
+  border: 1px solid var(--iaa-line);
+  border-radius: 8px;
+  background: #fff;
+}
 
 @media (max-width: 900px) {
   body.field-workbench > header {

@@ -1,0 +1,3422 @@
+[
+  {
+    "method": "GET",
+    "path": "health",
+    "domain": "system",
+    "name": "health",
+    "access": "public",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "ready",
+    "domain": "system",
+    "name": "ready",
+    "access": "public",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "wp1/home",
+    "domain": "explorer",
+    "name": "wp1_home",
+    "access": "public",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "wp1/search",
+    "domain": "explorer",
+    "name": "wp1_search",
+    "access": "public",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "wp1/areas",
+    "domain": "explorer",
+    "name": "wp1_areas",
+    "access": "public",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "wp1/features",
+    "domain": "explorer",
+    "name": "wp1_features",
+    "access": "public",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "wp1/nearby",
+    "domain": "explorer",
+    "name": "wp1_nearby",
+    "access": "public",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "wp1/projects",
+    "domain": "explorer",
+    "name": "wp1_projects",
+    "access": "public",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "wp1/projects/[id]",
+    "domain": "explorer",
+    "name": "wp1_projects_id",
+    "access": "public",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "wp1/datasets",
+    "domain": "explorer",
+    "name": "wp1_datasets",
+    "access": "public",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "wp1/datasets/[id]",
+    "domain": "explorer",
+    "name": "wp1_datasets_id",
+    "access": "public",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "wp1/districts/[id]",
+    "domain": "explorer",
+    "name": "wp1_districts_id",
+    "access": "public",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "wp1/districts/[id]/[domain]",
+    "domain": "explorer",
+    "name": "wp1_districts_id_domain",
+    "access": "public",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "wp1/layers",
+    "domain": "explorer",
+    "name": "wp1_layers",
+    "access": "public",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "wp1/layers/[id]/features",
+    "domain": "explorer",
+    "name": "wp1_layers_id_features",
+    "access": "public",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "wp1/areas/[id]/boundary",
+    "domain": "explorer",
+    "name": "wp1_areas_id_boundary",
+    "access": "public",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "wp1/files/[id]",
+    "domain": "explorer",
+    "name": "wp1_files_id",
+    "access": "public",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "wp1/exports/[id]/[resource]",
+    "domain": "explorer",
+    "name": "wp1_exports_id_resource",
+    "access": "public",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "reference/[kind]",
+    "domain": "explorer",
+    "name": "reference_kind",
+    "access": "public",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "wp1/resources",
+    "domain": "explorer",
+    "name": "resources",
+    "access": "public",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "wp1/policies",
+    "domain": "explorer",
+    "name": "policies",
+    "access": "public",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "wp1/demo-project",
+    "domain": "explorer",
+    "name": "demoProject",
+    "access": "public",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "wp1/information-layer",
+    "domain": "explorer",
+    "name": "referenceLayer",
+    "access": "public",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "wp1/information-layer/index",
+    "domain": "explorer",
+    "name": "referenceIndex",
+    "access": "public",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "wp1/compare",
+    "domain": "explorer",
+    "name": "compare",
+    "access": "public",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "wp2/estimate-energy",
+    "domain": "planning",
+    "name": "estimateEnergy",
+    "access": "public",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "wp2/engines",
+    "domain": "planning",
+    "name": "engines",
+    "access": "public",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "wp2/assessments",
+    "domain": "planning",
+    "name": "createAssessment",
+    "access": "public",
+    "body": true,
+    "status": 201,
+    "limit": true
+  },
+  {
+    "method": "GET",
+    "path": "wp2/assessments/[id]",
+    "domain": "planning",
+    "name": "assessment",
+    "access": "planning",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "wp2/assessments/[id]/scenarios",
+    "domain": "planning",
+    "name": "saveScenario",
+    "access": "planning",
+    "body": true,
+    "status": 201,
+    "limit": true
+  },
+  {
+    "method": "POST",
+    "path": "wp2/assessments/[id]/runs",
+    "domain": "planning",
+    "name": "runScenario",
+    "access": "planning",
+    "body": true,
+    "status": 201,
+    "limit": true
+  },
+  {
+    "method": "GET",
+    "path": "wp2/assessments/[id]/runs",
+    "domain": "planning",
+    "name": "runs",
+    "access": "planning",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "wp2/assessments/[id]/report",
+    "domain": "planning",
+    "name": "report",
+    "access": "planning",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "auth/me",
+    "domain": "admin",
+    "name": "me",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "internal/projects",
+    "domain": "projects",
+    "name": "projects",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "internal/projects",
+    "domain": "projects",
+    "name": "createProject",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "internal/projects/[id]",
+    "domain": "projects",
+    "name": "versions",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "internal/profiles/[id]",
+    "domain": "projects",
+    "name": "profile",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "PATCH",
+    "path": "internal/profiles/[id]",
+    "domain": "projects",
+    "name": "updateProfile",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "internal/profiles/[id]/notes",
+    "domain": "projects",
+    "name": "note",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "internal/profiles/[id]/transition",
+    "domain": "projects",
+    "name": "transition",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "internal/profiles/[id]/revise",
+    "domain": "projects",
+    "name": "revise",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "files",
+    "domain": "files",
+    "name": "upload",
+    "access": "authenticated",
+    "body": false,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "files/[id]",
+    "domain": "files",
+    "name": "download",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "files/[id]/review",
+    "domain": "files",
+    "name": "reviewFile",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "manage/resources",
+    "domain": "admin",
+    "name": "resourceDefinitions",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "manage/resources/[resource]",
+    "domain": "admin",
+    "name": "listResources",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "manage/resources/[resource]",
+    "domain": "admin",
+    "name": "createResource",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "PATCH",
+    "path": "manage/resources/[resource]/[id]",
+    "domain": "admin",
+    "name": "updateResource",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "DELETE",
+    "path": "manage/resources/[resource]/[id]",
+    "domain": "admin",
+    "name": "deleteResource",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/users",
+    "domain": "admin",
+    "name": "users",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/users",
+    "domain": "admin",
+    "name": "provision",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/users/[id]/deactivate",
+    "domain": "admin",
+    "name": "deactivate",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/projects/[id]/memberships",
+    "domain": "admin",
+    "name": "membership",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/audit",
+    "domain": "admin",
+    "name": "audit",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/reminders",
+    "domain": "admin",
+    "name": "reminders",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/datasets/[id]/transition",
+    "domain": "admin",
+    "name": "datasetTransition",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/definitions/[kind]/[id]",
+    "domain": "admin",
+    "name": "definitionApproval",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/imports",
+    "domain": "admin",
+    "name": "importFile",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/imports/[id]/rows",
+    "domain": "admin",
+    "name": "importRows",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/issues/[id]/resolve",
+    "domain": "admin",
+    "name": "resolveIssue",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "wp3/projects/[id]/obligations",
+    "domain": "monitoring",
+    "name": "obligations",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "wp3/obligations/[id]/form",
+    "domain": "monitoring",
+    "name": "form",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "wp3/projects/[id]/dashboard",
+    "domain": "monitoring",
+    "name": "dashboard",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "wp3/submissions",
+    "domain": "monitoring",
+    "name": "create",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "wp3/submissions/[id]",
+    "domain": "monitoring",
+    "name": "submission",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "PUT",
+    "path": "wp3/submissions/[id]/values",
+    "domain": "monitoring",
+    "name": "saveValue",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "wp3/submissions/[id]/transition",
+    "domain": "monitoring",
+    "name": "transition",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "wp3/submissions/[id]/validate",
+    "domain": "monitoring",
+    "name": "validate",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "wp3/submissions/[id]/correct",
+    "domain": "monitoring",
+    "name": "correct",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "wp3/submissions/[id]/release",
+    "domain": "monitoring",
+    "name": "release",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "wp3/submissions/[id]/history",
+    "domain": "monitoring",
+    "name": "history",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "wp3/submissions/[id]/records/[kind]",
+    "domain": "monitoring",
+    "name": "records",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "wp3/submissions/[id]/records/[kind]",
+    "domain": "monitoring",
+    "name": "addRecord",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "DELETE",
+    "path": "wp3/submissions/[id]/records/[kind]/[recordId]",
+    "domain": "monitoring",
+    "name": "deleteRecord",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "queries",
+    "domain": "learning",
+    "name": "queries",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "queries",
+    "domain": "learning",
+    "name": "ask",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "queries/[id]/answer",
+    "domain": "learning",
+    "name": "answer",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "notifications",
+    "domain": "learning",
+    "name": "notifications",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "notifications/[id]/read",
+    "domain": "learning",
+    "name": "read",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "",
+    "domain": "documentation",
+    "name": "index",
+    "access": "public",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "openapi",
+    "domain": "documentation",
+    "name": "specification",
+    "access": "public",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "auth/login",
+    "domain": "accounts",
+    "name": "login",
+    "access": "public",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "auth/logout",
+    "domain": "accounts",
+    "name": "logout",
+    "access": "public",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "auth/refresh",
+    "domain": "accounts",
+    "name": "refresh",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "auth/profile",
+    "domain": "accounts",
+    "name": "profile",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "PUT",
+    "path": "auth/password",
+    "domain": "accounts",
+    "name": "password",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "auth/sessions",
+    "domain": "accounts",
+    "name": "sessions",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "DELETE",
+    "path": "auth/sessions/[id]",
+    "domain": "accounts",
+    "name": "revoke",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "users",
+    "domain": "accounts",
+    "name": "list",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "users",
+    "domain": "accounts",
+    "name": "create",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "users/[id]",
+    "domain": "accounts",
+    "name": "get",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "PATCH",
+    "path": "users/[id]",
+    "domain": "accounts",
+    "name": "update",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "PUT",
+    "path": "users/[id]/roles",
+    "domain": "accounts",
+    "name": "roles",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "PUT",
+    "path": "users/[id]/password",
+    "domain": "accounts",
+    "name": "reset",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/reference/organisations",
+    "domain": "business",
+    "name": "entity(\"reference\",\"organisations\",\"listEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/reference/organisations",
+    "domain": "business",
+    "name": "entity(\"reference\",\"organisations\",\"createEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/reference/organisations/[id]",
+    "domain": "business",
+    "name": "entity(\"reference\",\"organisations\",\"getEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "PATCH",
+    "path": "admin/reference/organisations/[id]",
+    "domain": "business",
+    "name": "entity(\"reference\",\"organisations\",\"updateEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/reference/units",
+    "domain": "business",
+    "name": "entity(\"reference\",\"units\",\"listEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/reference/units",
+    "domain": "business",
+    "name": "entity(\"reference\",\"units\",\"createEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/reference/units/[id]",
+    "domain": "business",
+    "name": "entity(\"reference\",\"units\",\"getEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "PATCH",
+    "path": "admin/reference/units/[id]",
+    "domain": "business",
+    "name": "entity(\"reference\",\"units\",\"updateEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/reference/models",
+    "domain": "business",
+    "name": "entity(\"reference\",\"models\",\"listEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/reference/models",
+    "domain": "business",
+    "name": "entity(\"reference\",\"models\",\"createEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/reference/models/[id]",
+    "domain": "business",
+    "name": "entity(\"reference\",\"models\",\"getEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "PATCH",
+    "path": "admin/reference/models/[id]",
+    "domain": "business",
+    "name": "entity(\"reference\",\"models\",\"updateEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/reference/crops",
+    "domain": "business",
+    "name": "entity(\"reference\",\"crops\",\"listEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/reference/crops",
+    "domain": "business",
+    "name": "entity(\"reference\",\"crops\",\"createEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/reference/crops/[id]",
+    "domain": "business",
+    "name": "entity(\"reference\",\"crops\",\"getEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "PATCH",
+    "path": "admin/reference/crops/[id]",
+    "domain": "business",
+    "name": "entity(\"reference\",\"crops\",\"updateEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/reference/seasons",
+    "domain": "business",
+    "name": "entity(\"reference\",\"seasons\",\"listEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/reference/seasons",
+    "domain": "business",
+    "name": "entity(\"reference\",\"seasons\",\"createEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/reference/seasons/[id]",
+    "domain": "business",
+    "name": "entity(\"reference\",\"seasons\",\"getEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "PATCH",
+    "path": "admin/reference/seasons/[id]",
+    "domain": "business",
+    "name": "entity(\"reference\",\"seasons\",\"updateEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/reference/practices",
+    "domain": "business",
+    "name": "entity(\"reference\",\"practices\",\"listEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/reference/practices",
+    "domain": "business",
+    "name": "entity(\"reference\",\"practices\",\"createEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/reference/practices/[id]",
+    "domain": "business",
+    "name": "entity(\"reference\",\"practices\",\"getEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "PATCH",
+    "path": "admin/reference/practices/[id]",
+    "domain": "business",
+    "name": "entity(\"reference\",\"practices\",\"updateEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/reference/locales",
+    "domain": "business",
+    "name": "entity(\"reference\",\"locales\",\"listEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/reference/locales",
+    "domain": "business",
+    "name": "entity(\"reference\",\"locales\",\"createEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/reference/locales/[id]",
+    "domain": "business",
+    "name": "entity(\"reference\",\"locales\",\"getEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "PATCH",
+    "path": "admin/reference/locales/[id]",
+    "domain": "business",
+    "name": "entity(\"reference\",\"locales\",\"updateEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/reference/translations",
+    "domain": "business",
+    "name": "entity(\"reference\",\"translations\",\"listEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/reference/translations",
+    "domain": "business",
+    "name": "entity(\"reference\",\"translations\",\"createEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/reference/translations/[id]",
+    "domain": "business",
+    "name": "entity(\"reference\",\"translations\",\"getEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "PATCH",
+    "path": "admin/reference/translations/[id]",
+    "domain": "business",
+    "name": "entity(\"reference\",\"translations\",\"updateEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/reference/areas",
+    "domain": "business",
+    "name": "entity(\"reference\",\"areas\",\"listEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/reference/areas",
+    "domain": "business",
+    "name": "entity(\"reference\",\"areas\",\"createEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/reference/areas/[id]",
+    "domain": "business",
+    "name": "entity(\"reference\",\"areas\",\"getEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "PATCH",
+    "path": "admin/reference/areas/[id]",
+    "domain": "business",
+    "name": "entity(\"reference\",\"areas\",\"updateEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/data/sources",
+    "domain": "business",
+    "name": "entity(\"data\",\"sources\",\"listEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/data/sources",
+    "domain": "business",
+    "name": "entity(\"data\",\"sources\",\"createEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/data/sources/[id]",
+    "domain": "business",
+    "name": "entity(\"data\",\"sources\",\"getEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "PATCH",
+    "path": "admin/data/sources/[id]",
+    "domain": "business",
+    "name": "entity(\"data\",\"sources\",\"updateEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/data/datasets",
+    "domain": "business",
+    "name": "entity(\"data\",\"datasets\",\"listEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/data/datasets",
+    "domain": "business",
+    "name": "entity(\"data\",\"datasets\",\"createEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/data/datasets/[id]",
+    "domain": "business",
+    "name": "entity(\"data\",\"datasets\",\"getEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "PATCH",
+    "path": "admin/data/datasets/[id]",
+    "domain": "business",
+    "name": "entity(\"data\",\"datasets\",\"updateEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/data/versions",
+    "domain": "business",
+    "name": "entity(\"data\",\"versions\",\"listEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/data/versions",
+    "domain": "business",
+    "name": "entity(\"data\",\"versions\",\"createEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/data/versions/[id]",
+    "domain": "business",
+    "name": "entity(\"data\",\"versions\",\"getEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "PATCH",
+    "path": "admin/data/versions/[id]",
+    "domain": "business",
+    "name": "entity(\"data\",\"versions\",\"updateEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/data/coverage",
+    "domain": "business",
+    "name": "entity(\"data\",\"coverage\",\"listEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/data/coverage",
+    "domain": "business",
+    "name": "entity(\"data\",\"coverage\",\"createEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/data/coverage/[id]",
+    "domain": "business",
+    "name": "entity(\"data\",\"coverage\",\"getEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "PATCH",
+    "path": "admin/data/coverage/[id]",
+    "domain": "business",
+    "name": "entity(\"data\",\"coverage\",\"updateEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/data/collection-tasks",
+    "domain": "business",
+    "name": "entity(\"data\",\"collection-tasks\",\"listEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/data/collection-tasks",
+    "domain": "business",
+    "name": "entity(\"data\",\"collection-tasks\",\"createEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/data/collection-tasks/[id]",
+    "domain": "business",
+    "name": "entity(\"data\",\"collection-tasks\",\"getEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "PATCH",
+    "path": "admin/data/collection-tasks/[id]",
+    "domain": "business",
+    "name": "entity(\"data\",\"collection-tasks\",\"updateEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/infrastructure/facilities",
+    "domain": "business",
+    "name": "entity(\"infrastructure\",\"facilities\",\"listEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/infrastructure/facilities",
+    "domain": "business",
+    "name": "entity(\"infrastructure\",\"facilities\",\"createEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/infrastructure/facilities/[id]",
+    "domain": "business",
+    "name": "entity(\"infrastructure\",\"facilities\",\"getEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "PATCH",
+    "path": "admin/infrastructure/facilities/[id]",
+    "domain": "business",
+    "name": "entity(\"infrastructure\",\"facilities\",\"updateEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/infrastructure/facility-records",
+    "domain": "business",
+    "name": "entity(\"infrastructure\",\"facility-records\",\"listEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/infrastructure/facility-records",
+    "domain": "business",
+    "name": "entity(\"infrastructure\",\"facility-records\",\"createEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/infrastructure/facility-records/[id]",
+    "domain": "business",
+    "name": "entity(\"infrastructure\",\"facility-records\",\"getEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "PATCH",
+    "path": "admin/infrastructure/facility-records/[id]",
+    "domain": "business",
+    "name": "entity(\"infrastructure\",\"facility-records\",\"updateEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/infrastructure/substations",
+    "domain": "business",
+    "name": "entity(\"infrastructure\",\"substations\",\"listEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/infrastructure/substations",
+    "domain": "business",
+    "name": "entity(\"infrastructure\",\"substations\",\"createEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/infrastructure/substations/[id]",
+    "domain": "business",
+    "name": "entity(\"infrastructure\",\"substations\",\"getEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "PATCH",
+    "path": "admin/infrastructure/substations/[id]",
+    "domain": "business",
+    "name": "entity(\"infrastructure\",\"substations\",\"updateEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/infrastructure/substation-records",
+    "domain": "business",
+    "name": "entity(\"infrastructure\",\"substation-records\",\"listEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/infrastructure/substation-records",
+    "domain": "business",
+    "name": "entity(\"infrastructure\",\"substation-records\",\"createEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/infrastructure/substation-records/[id]",
+    "domain": "business",
+    "name": "entity(\"infrastructure\",\"substation-records\",\"getEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "PATCH",
+    "path": "admin/infrastructure/substation-records/[id]",
+    "domain": "business",
+    "name": "entity(\"infrastructure\",\"substation-records\",\"updateEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/infrastructure/feeders",
+    "domain": "business",
+    "name": "entity(\"infrastructure\",\"feeders\",\"listEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/infrastructure/feeders",
+    "domain": "business",
+    "name": "entity(\"infrastructure\",\"feeders\",\"createEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/infrastructure/feeders/[id]",
+    "domain": "business",
+    "name": "entity(\"infrastructure\",\"feeders\",\"getEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "PATCH",
+    "path": "admin/infrastructure/feeders/[id]",
+    "domain": "business",
+    "name": "entity(\"infrastructure\",\"feeders\",\"updateEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/infrastructure/feeder-records",
+    "domain": "business",
+    "name": "entity(\"infrastructure\",\"feeder-records\",\"listEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/infrastructure/feeder-records",
+    "domain": "business",
+    "name": "entity(\"infrastructure\",\"feeder-records\",\"createEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/infrastructure/feeder-records/[id]",
+    "domain": "business",
+    "name": "entity(\"infrastructure\",\"feeder-records\",\"getEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "PATCH",
+    "path": "admin/infrastructure/feeder-records/[id]",
+    "domain": "business",
+    "name": "entity(\"infrastructure\",\"feeder-records\",\"updateEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/infrastructure/feeder-loads",
+    "domain": "business",
+    "name": "entity(\"infrastructure\",\"feeder-loads\",\"listEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/infrastructure/feeder-loads",
+    "domain": "business",
+    "name": "entity(\"infrastructure\",\"feeder-loads\",\"createEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/infrastructure/feeder-loads/[id]",
+    "domain": "business",
+    "name": "entity(\"infrastructure\",\"feeder-loads\",\"getEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "PATCH",
+    "path": "admin/infrastructure/feeder-loads/[id]",
+    "domain": "business",
+    "name": "entity(\"infrastructure\",\"feeder-loads\",\"updateEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/infrastructure/solar-installations",
+    "domain": "business",
+    "name": "entity(\"infrastructure\",\"solar-installations\",\"listEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/infrastructure/solar-installations",
+    "domain": "business",
+    "name": "entity(\"infrastructure\",\"solar-installations\",\"createEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/infrastructure/solar-installations/[id]",
+    "domain": "business",
+    "name": "entity(\"infrastructure\",\"solar-installations\",\"getEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "PATCH",
+    "path": "admin/infrastructure/solar-installations/[id]",
+    "domain": "business",
+    "name": "entity(\"infrastructure\",\"solar-installations\",\"updateEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/infrastructure/solar-records",
+    "domain": "business",
+    "name": "entity(\"infrastructure\",\"solar-records\",\"listEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/infrastructure/solar-records",
+    "domain": "business",
+    "name": "entity(\"infrastructure\",\"solar-records\",\"createEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/infrastructure/solar-records/[id]",
+    "domain": "business",
+    "name": "entity(\"infrastructure\",\"solar-records\",\"getEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "PATCH",
+    "path": "admin/infrastructure/solar-records/[id]",
+    "domain": "business",
+    "name": "entity(\"infrastructure\",\"solar-records\",\"updateEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/geography/boundaries",
+    "domain": "business",
+    "name": "entity(\"geography\",\"boundaries\",\"listEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/geography/boundaries",
+    "domain": "business",
+    "name": "entity(\"geography\",\"boundaries\",\"createEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/geography/boundaries/[id]",
+    "domain": "business",
+    "name": "entity(\"geography\",\"boundaries\",\"getEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "PATCH",
+    "path": "admin/geography/boundaries/[id]",
+    "domain": "business",
+    "name": "entity(\"geography\",\"boundaries\",\"updateEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/geography/layers",
+    "domain": "business",
+    "name": "entity(\"geography\",\"layers\",\"listEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/geography/layers",
+    "domain": "business",
+    "name": "entity(\"geography\",\"layers\",\"createEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/geography/layers/[id]",
+    "domain": "business",
+    "name": "entity(\"geography\",\"layers\",\"getEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "PATCH",
+    "path": "admin/geography/layers/[id]",
+    "domain": "business",
+    "name": "entity(\"geography\",\"layers\",\"updateEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/geography/features",
+    "domain": "business",
+    "name": "entity(\"geography\",\"features\",\"listEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/geography/features",
+    "domain": "business",
+    "name": "entity(\"geography\",\"features\",\"createEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/geography/features/[id]",
+    "domain": "business",
+    "name": "entity(\"geography\",\"features\",\"getEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "PATCH",
+    "path": "admin/geography/features/[id]",
+    "domain": "business",
+    "name": "entity(\"geography\",\"features\",\"updateEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/geography/land-parcels",
+    "domain": "business",
+    "name": "entity(\"geography\",\"land-parcels\",\"listEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/geography/land-parcels",
+    "domain": "business",
+    "name": "entity(\"geography\",\"land-parcels\",\"createEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/geography/land-parcels/[id]",
+    "domain": "business",
+    "name": "entity(\"geography\",\"land-parcels\",\"getEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "PATCH",
+    "path": "admin/geography/land-parcels/[id]",
+    "domain": "business",
+    "name": "entity(\"geography\",\"land-parcels\",\"updateEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/geography/agro-zones",
+    "domain": "business",
+    "name": "entity(\"geography\",\"agro-zones\",\"listEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/geography/agro-zones",
+    "domain": "business",
+    "name": "entity(\"geography\",\"agro-zones\",\"createEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/geography/agro-zones/[id]",
+    "domain": "business",
+    "name": "entity(\"geography\",\"agro-zones\",\"getEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "PATCH",
+    "path": "admin/geography/agro-zones/[id]",
+    "domain": "business",
+    "name": "entity(\"geography\",\"agro-zones\",\"updateEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/agriculture/land-statistics",
+    "domain": "business",
+    "name": "entity(\"agriculture\",\"land-statistics\",\"listEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/agriculture/land-statistics",
+    "domain": "business",
+    "name": "entity(\"agriculture\",\"land-statistics\",\"createEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/agriculture/land-statistics/[id]",
+    "domain": "business",
+    "name": "entity(\"agriculture\",\"land-statistics\",\"getEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "PATCH",
+    "path": "admin/agriculture/land-statistics/[id]",
+    "domain": "business",
+    "name": "entity(\"agriculture\",\"land-statistics\",\"updateEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/agriculture/crop-production",
+    "domain": "business",
+    "name": "entity(\"agriculture\",\"crop-production\",\"listEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/agriculture/crop-production",
+    "domain": "business",
+    "name": "entity(\"agriculture\",\"crop-production\",\"createEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/agriculture/crop-production/[id]",
+    "domain": "business",
+    "name": "entity(\"agriculture\",\"crop-production\",\"getEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "PATCH",
+    "path": "admin/agriculture/crop-production/[id]",
+    "domain": "business",
+    "name": "entity(\"agriculture\",\"crop-production\",\"updateEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/agriculture/environment",
+    "domain": "business",
+    "name": "entity(\"agriculture\",\"environment\",\"listEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/agriculture/environment",
+    "domain": "business",
+    "name": "entity(\"agriculture\",\"environment\",\"createEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/agriculture/environment/[id]",
+    "domain": "business",
+    "name": "entity(\"agriculture\",\"environment\",\"getEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "PATCH",
+    "path": "admin/agriculture/environment/[id]",
+    "domain": "business",
+    "name": "entity(\"agriculture\",\"environment\",\"updateEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/agriculture/crop-suitability",
+    "domain": "business",
+    "name": "entity(\"agriculture\",\"crop-suitability\",\"listEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/agriculture/crop-suitability",
+    "domain": "business",
+    "name": "entity(\"agriculture\",\"crop-suitability\",\"createEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/agriculture/crop-suitability/[id]",
+    "domain": "business",
+    "name": "entity(\"agriculture\",\"crop-suitability\",\"getEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "PATCH",
+    "path": "admin/agriculture/crop-suitability/[id]",
+    "domain": "business",
+    "name": "entity(\"agriculture\",\"crop-suitability\",\"updateEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/agriculture/irrigation",
+    "domain": "business",
+    "name": "entity(\"agriculture\",\"irrigation\",\"listEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/agriculture/irrigation",
+    "domain": "business",
+    "name": "entity(\"agriculture\",\"irrigation\",\"createEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/agriculture/irrigation/[id]",
+    "domain": "business",
+    "name": "entity(\"agriculture\",\"irrigation\",\"getEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "PATCH",
+    "path": "admin/agriculture/irrigation/[id]",
+    "domain": "business",
+    "name": "entity(\"agriculture\",\"irrigation\",\"updateEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/knowledge/resources",
+    "domain": "business",
+    "name": "entity(\"knowledge\",\"resources\",\"listEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/knowledge/resources",
+    "domain": "business",
+    "name": "entity(\"knowledge\",\"resources\",\"createEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/knowledge/resources/[id]",
+    "domain": "business",
+    "name": "entity(\"knowledge\",\"resources\",\"getEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "PATCH",
+    "path": "admin/knowledge/resources/[id]",
+    "domain": "business",
+    "name": "entity(\"knowledge\",\"resources\",\"updateEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/knowledge/resource-versions",
+    "domain": "business",
+    "name": "entity(\"knowledge\",\"resource-versions\",\"listEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/knowledge/resource-versions",
+    "domain": "business",
+    "name": "entity(\"knowledge\",\"resource-versions\",\"createEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/knowledge/resource-versions/[id]",
+    "domain": "business",
+    "name": "entity(\"knowledge\",\"resource-versions\",\"getEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "PATCH",
+    "path": "admin/knowledge/resource-versions/[id]",
+    "domain": "business",
+    "name": "entity(\"knowledge\",\"resource-versions\",\"updateEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/knowledge/resource-areas",
+    "domain": "business",
+    "name": "entity(\"knowledge\",\"resource-areas\",\"listEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/knowledge/resource-areas",
+    "domain": "business",
+    "name": "entity(\"knowledge\",\"resource-areas\",\"createEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/knowledge/resource-areas/[id]",
+    "domain": "business",
+    "name": "entity(\"knowledge\",\"resource-areas\",\"getEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "PATCH",
+    "path": "admin/knowledge/resource-areas/[id]",
+    "domain": "business",
+    "name": "entity(\"knowledge\",\"resource-areas\",\"updateEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/knowledge/policies",
+    "domain": "business",
+    "name": "entity(\"knowledge\",\"policies\",\"listEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/knowledge/policies",
+    "domain": "business",
+    "name": "entity(\"knowledge\",\"policies\",\"createEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/knowledge/policies/[id]",
+    "domain": "business",
+    "name": "entity(\"knowledge\",\"policies\",\"getEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "PATCH",
+    "path": "admin/knowledge/policies/[id]",
+    "domain": "business",
+    "name": "entity(\"knowledge\",\"policies\",\"updateEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/knowledge/policy-versions",
+    "domain": "business",
+    "name": "entity(\"knowledge\",\"policy-versions\",\"listEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/knowledge/policy-versions",
+    "domain": "business",
+    "name": "entity(\"knowledge\",\"policy-versions\",\"createEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/knowledge/policy-versions/[id]",
+    "domain": "business",
+    "name": "entity(\"knowledge\",\"policy-versions\",\"getEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "PATCH",
+    "path": "admin/knowledge/policy-versions/[id]",
+    "domain": "business",
+    "name": "entity(\"knowledge\",\"policy-versions\",\"updateEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/knowledge/policy-areas",
+    "domain": "business",
+    "name": "entity(\"knowledge\",\"policy-areas\",\"listEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/knowledge/policy-areas",
+    "domain": "business",
+    "name": "entity(\"knowledge\",\"policy-areas\",\"createEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/knowledge/policy-areas/[id]",
+    "domain": "business",
+    "name": "entity(\"knowledge\",\"policy-areas\",\"getEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "PATCH",
+    "path": "admin/knowledge/policy-areas/[id]",
+    "domain": "business",
+    "name": "entity(\"knowledge\",\"policy-areas\",\"updateEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/planning/methods",
+    "domain": "business",
+    "name": "entity(\"planning\",\"methods\",\"listEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/planning/methods",
+    "domain": "business",
+    "name": "entity(\"planning\",\"methods\",\"createEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/planning/methods/[id]",
+    "domain": "business",
+    "name": "entity(\"planning\",\"methods\",\"getEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "PATCH",
+    "path": "admin/planning/methods/[id]",
+    "domain": "business",
+    "name": "entity(\"planning\",\"methods\",\"updateEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/planning/method-versions",
+    "domain": "business",
+    "name": "entity(\"planning\",\"method-versions\",\"listEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/planning/method-versions",
+    "domain": "business",
+    "name": "entity(\"planning\",\"method-versions\",\"createEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/planning/method-versions/[id]",
+    "domain": "business",
+    "name": "entity(\"planning\",\"method-versions\",\"getEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "PATCH",
+    "path": "admin/planning/method-versions/[id]",
+    "domain": "business",
+    "name": "entity(\"planning\",\"method-versions\",\"updateEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/planning/criteria",
+    "domain": "business",
+    "name": "entity(\"planning\",\"criteria\",\"listEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/planning/criteria",
+    "domain": "business",
+    "name": "entity(\"planning\",\"criteria\",\"createEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/planning/criteria/[id]",
+    "domain": "business",
+    "name": "entity(\"planning\",\"criteria\",\"getEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "PATCH",
+    "path": "admin/planning/criteria/[id]",
+    "domain": "business",
+    "name": "entity(\"planning\",\"criteria\",\"updateEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/monitoring/periods",
+    "domain": "business",
+    "name": "entity(\"monitoring\",\"periods\",\"listEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/monitoring/periods",
+    "domain": "business",
+    "name": "entity(\"monitoring\",\"periods\",\"createEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/monitoring/periods/[id]",
+    "domain": "business",
+    "name": "entity(\"monitoring\",\"periods\",\"getEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "PATCH",
+    "path": "admin/monitoring/periods/[id]",
+    "domain": "business",
+    "name": "entity(\"monitoring\",\"periods\",\"updateEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/monitoring/indicators",
+    "domain": "business",
+    "name": "entity(\"monitoring\",\"indicators\",\"listEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/monitoring/indicators",
+    "domain": "business",
+    "name": "entity(\"monitoring\",\"indicators\",\"createEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/monitoring/indicators/[id]",
+    "domain": "business",
+    "name": "entity(\"monitoring\",\"indicators\",\"getEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "PATCH",
+    "path": "admin/monitoring/indicators/[id]",
+    "domain": "business",
+    "name": "entity(\"monitoring\",\"indicators\",\"updateEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/monitoring/indicator-versions",
+    "domain": "business",
+    "name": "entity(\"monitoring\",\"indicator-versions\",\"listEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/monitoring/indicator-versions",
+    "domain": "business",
+    "name": "entity(\"monitoring\",\"indicator-versions\",\"createEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/monitoring/indicator-versions/[id]",
+    "domain": "business",
+    "name": "entity(\"monitoring\",\"indicator-versions\",\"getEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "PATCH",
+    "path": "admin/monitoring/indicator-versions/[id]",
+    "domain": "business",
+    "name": "entity(\"monitoring\",\"indicator-versions\",\"updateEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/monitoring/forms",
+    "domain": "business",
+    "name": "entity(\"monitoring\",\"forms\",\"listEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/monitoring/forms",
+    "domain": "business",
+    "name": "entity(\"monitoring\",\"forms\",\"createEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/monitoring/forms/[id]",
+    "domain": "business",
+    "name": "entity(\"monitoring\",\"forms\",\"getEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "PATCH",
+    "path": "admin/monitoring/forms/[id]",
+    "domain": "business",
+    "name": "entity(\"monitoring\",\"forms\",\"updateEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/monitoring/form-fields",
+    "domain": "business",
+    "name": "entity(\"monitoring\",\"form-fields\",\"listEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/monitoring/form-fields",
+    "domain": "business",
+    "name": "entity(\"monitoring\",\"form-fields\",\"createEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/monitoring/form-fields/[id]",
+    "domain": "business",
+    "name": "entity(\"monitoring\",\"form-fields\",\"getEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "PATCH",
+    "path": "admin/monitoring/form-fields/[id]",
+    "domain": "business",
+    "name": "entity(\"monitoring\",\"form-fields\",\"updateEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/monitoring/beneficiaries",
+    "domain": "business",
+    "name": "entity(\"monitoring\",\"beneficiaries\",\"listEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/monitoring/beneficiaries",
+    "domain": "business",
+    "name": "entity(\"monitoring\",\"beneficiaries\",\"createEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/monitoring/beneficiaries/[id]",
+    "domain": "business",
+    "name": "entity(\"monitoring\",\"beneficiaries\",\"getEntity\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "PATCH",
+    "path": "admin/monitoring/beneficiaries/[id]",
+    "domain": "business",
+    "name": "entity(\"monitoring\",\"beneficiaries\",\"updateEntity\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "projects",
+    "domain": "business",
+    "name": "projects",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "projects",
+    "domain": "business",
+    "name": "createProject",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "projects/[id]",
+    "domain": "business",
+    "name": "project",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "project-versions/[id]",
+    "domain": "business",
+    "name": "profile",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "PATCH",
+    "path": "project-versions/[id]",
+    "domain": "business",
+    "name": "updateProfile",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "returns",
+    "domain": "business",
+    "name": "returns",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "returns",
+    "domain": "business",
+    "name": "createReturn",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "returns/[id]",
+    "domain": "business",
+    "name": "getReturn",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "PUT",
+    "path": "returns/[id]/values",
+    "domain": "business",
+    "name": "saveReturnValue",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "returns/[id]/validate",
+    "domain": "business",
+    "name": "validateReturn",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "returns/[id]/history",
+    "domain": "business",
+    "name": "returnHistory",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "returns/[id]/correct",
+    "domain": "business",
+    "name": "returnCorrection",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "returns/[id]/release",
+    "domain": "business",
+    "name": "returnRelease",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "project-versions/[id]/[section]",
+    "domain": "business",
+    "name": "sectionList(\"profile\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "project-versions/[id]/[section]",
+    "domain": "business",
+    "name": "sectionWrite(\"profile\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "PATCH",
+    "path": "project-versions/[id]/[section]/[recordId]",
+    "domain": "business",
+    "name": "sectionWrite(\"profile\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "DELETE",
+    "path": "project-versions/[id]/[section]/[recordId]",
+    "domain": "business",
+    "name": "sectionWrite(\"profile\",true)",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "returns/[id]/[section]",
+    "domain": "business",
+    "name": "sectionList(\"return\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "returns/[id]/[section]",
+    "domain": "business",
+    "name": "sectionWrite(\"return\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "PATCH",
+    "path": "returns/[id]/[section]/[recordId]",
+    "domain": "business",
+    "name": "sectionWrite(\"return\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "DELETE",
+    "path": "returns/[id]/[section]/[recordId]",
+    "domain": "business",
+    "name": "sectionWrite(\"return\",true)",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "project-records/[id]/[section]",
+    "domain": "business",
+    "name": "sectionList(\"project\")",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "project-records/[id]/[section]",
+    "domain": "business",
+    "name": "sectionWrite(\"project\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "PATCH",
+    "path": "project-records/[id]/[section]/[recordId]",
+    "domain": "business",
+    "name": "sectionWrite(\"project\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "DELETE",
+    "path": "project-records/[id]/[section]/[recordId]",
+    "domain": "business",
+    "name": "sectionWrite(\"project\",true)",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "returns/[id]/submit",
+    "domain": "business",
+    "name": "returnTransition(\"submit\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "returns/[id]/approve",
+    "domain": "business",
+    "name": "returnTransition(\"approve\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "returns/[id]/return",
+    "domain": "business",
+    "name": "returnTransition(\"return\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "returns/[id]/reject",
+    "domain": "business",
+    "name": "returnTransition(\"reject\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "project-versions/[id]/submit",
+    "domain": "business",
+    "name": "profileTransition(\"submit\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "project-versions/[id]/approve",
+    "domain": "business",
+    "name": "profileTransition(\"approve\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "project-versions/[id]/return",
+    "domain": "business",
+    "name": "profileTransition(\"return\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "project-versions/[id]/reject",
+    "domain": "business",
+    "name": "profileTransition(\"reject\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "project-versions/[id]/publish",
+    "domain": "business",
+    "name": "profileTransition(\"publish\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "project-versions/[id]/revoke",
+    "domain": "business",
+    "name": "profileTransition(\"revoke\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/data/versions/[id]/submit",
+    "domain": "business",
+    "name": "datasetTransition(\"submit\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/data/versions/[id]/approve",
+    "domain": "business",
+    "name": "datasetTransition(\"approve\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/data/versions/[id]/reject",
+    "domain": "business",
+    "name": "datasetTransition(\"reject\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/data/versions/[id]/publish",
+    "domain": "business",
+    "name": "datasetTransition(\"publish\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/data/versions/[id]/retire",
+    "domain": "business",
+    "name": "datasetTransition(\"retire\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "admin/data/datasets/[id]/versions",
+    "domain": "business",
+    "name": "datasetVersions",
+    "access": "authenticated",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/data/datasets/[id]/versions",
+    "domain": "business",
+    "name": "createDatasetVersion",
+    "access": "authenticated",
+    "body": true,
+    "status": 201,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/monitoring/forms/[id]/approve",
+    "domain": "business",
+    "name": "definitionTransition(\"forms\",\"approve\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/monitoring/forms/[id]/retire",
+    "domain": "business",
+    "name": "definitionTransition(\"forms\",\"retire\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/monitoring/indicator-versions/[id]/approve",
+    "domain": "business",
+    "name": "definitionTransition(\"indicators\",\"approve\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/planning/method-versions/[id]/approve",
+    "domain": "business",
+    "name": "definitionTransition(\"methods\",\"approve\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "admin/planning/method-versions/[id]/retire",
+    "domain": "business",
+    "name": "definitionTransition(\"methods\",\"retire\")",
+    "access": "authenticated",
+    "body": true,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "wp1/dashboard/summary",
+    "domain": "wp1-dashboard",
+    "name": "overview",
+    "access": "public",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "wp1/dashboard/records",
+    "domain": "wp1-dashboard",
+    "name": "records",
+    "access": "public",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "wp1/dashboard/records/[id]",
+    "domain": "wp1-dashboard",
+    "name": "detail",
+    "access": "public",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "wp1/dashboard/features",
+    "domain": "wp1-dashboard",
+    "name": "features",
+    "access": "public",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "wp1/dashboard/nearby",
+    "domain": "wp1-dashboard",
+    "name": "nearby",
+    "access": "public",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "wp1/dashboard/profile",
+    "domain": "wp1-dashboard",
+    "name": "profile",
+    "access": "public",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
+    "path": "wp1/dashboard/compare",
+    "domain": "wp1-dashboard",
+    "name": "compare",
+    "access": "public",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "POST",
+    "path": "wp1/dashboard/shading",
+    "domain": "wp1-dashboard",
+    "name": "shading",
+    "access": "public",
+    "body": true,
+    "status": 200,
+    "limit": false
+  }
+]

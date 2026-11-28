@@ -1,0 +1,10 @@
+import type { RequestContext } from "@/http/handler";
+import * as service from "@/services/wp1-dashboard";
+export const overview = (c: RequestContext) => service.overview(c.query);
+export const records = (c: RequestContext) => service.records(c.query);
+export const detail = (c: RequestContext) => service.detail(c.params.id);
+export const features = (c: RequestContext) => service.features(c.query);
+export const nearby = (c: RequestContext) => service.nearby(c.query);
+export const profile = (c: RequestContext) => service.profile(c.query);
+export const compare = (c: RequestContext) => service.compare(c.query);
+export const shading = (c: RequestContext) => service.shading(c.input);
