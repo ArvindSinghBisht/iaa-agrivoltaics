@@ -1,0 +1,464 @@
+/* Unslop pass — field-practical, measured, earthbound.
+   Chrome quiet; the map carries the richness.
+   Credit: Damir Sokolovsky / heydamir unslop (CC BY 4.0).
+   Local only — not deployed to Vercel. */
+
+.watermelon-atlas,
+.watermelon-atlas.field-workbench {
+  --ink: #1f1b16;
+  --text-muted: #7b7266;
+  --text-secondary: #5e554a;
+  --line: rgba(31, 27, 22, 0.08);
+  --canvas: #f7f4ee;
+  --paper: #fdfbf7;
+  --raised: #efe9df;
+  --accent-ink: #0f4a2e;
+  --brand: #17633e;
+
+  --background: var(--canvas);
+  --foreground: var(--ink);
+  --card: var(--paper);
+  --card-foreground: var(--ink);
+  --primary: var(--accent-ink);
+  --primary-foreground: #fdfbf7;
+  --secondary: var(--raised);
+  --secondary-foreground: var(--ink);
+  --muted: var(--raised);
+  --muted-foreground: rgba(31, 27, 22, 0.58);
+  --accent: var(--raised);
+  --accent-foreground: var(--ink);
+  --destructive: #9b2c2c;
+  --border: var(--line);
+  --input: var(--line);
+  --ring: var(--accent-ink);
+  --radius: 0.5rem;
+  --sheet-width: 300px;
+  --sidebar: rgba(253, 251, 247, 0.96);
+  --sidebar-foreground: var(--ink);
+  --sidebar-border: var(--line);
+  --green: var(--brand);
+  --bg: var(--canvas);
+  --paper-deep: var(--raised);
+  --teal-950: #0a2e1c;
+  --teal-900: var(--accent-ink);
+  --sans: "Source Sans 3", "IBM Plex Sans", "Segoe UI", sans-serif;
+  --serif: Newsreader, Georgia, serif;
+  --label: "Source Sans 3", "IBM Plex Sans", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  background: var(--canvas);
+  color: var(--ink);
+}
+
+/* Quiet chrome: hairlines, soft shadows only */
+.watermelon-atlas header.site-header,
+.watermelon-atlas .site-header {
+  height: 56px;
+  padding: 0 24px;
+  gap: 16px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  box-shadow: none;
+}
+
+.watermelon-atlas .brand .logo {
+  height: 40px;
+}
+
+.watermelon-atlas .wm-status {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  box-shadow: none;
+  overflow: hidden;
+}
+
+.watermelon-atlas .wm-status span {
+  color: var(--text-secondary);
+  font-weight: 400;
+  border-right-color: var(--line);
+  border-right-width: 1px;
+}
+
+.watermelon-atlas .wm-status .on,
+.watermelon-atlas .wm-status .ok {
+  color: var(--accent-ink);
+  font-weight: 500;
+}
+
+.watermelon-atlas .wm-status i {
+  border-radius: 2px;
+  background: var(--brand);
+  width: 6px;
+  height: 6px;
+}
+
+/* Keep a quiet live mark; crop-row signature lives on the active tab */
+
+.watermelon-atlas button,
+.watermelon-atlas .quiet,
+.watermelon-atlas button.quiet {
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  font-weight: 500;
+}
+
+.watermelon-atlas #search button,
+.watermelon-atlas header.site-header #search button {
+  background: var(--accent-ink);
+  border-color: var(--accent-ink);
+  color: #fff;
+  border-radius: 8px !important;
+}
+
+.watermelon-atlas #search button:hover,
+.watermelon-atlas header.site-header #search button:hover {
+  background: #0a3824;
+}
+
+.watermelon-atlas .admin-link {
+  color: var(--text-muted);
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* Tabs: sentence case, no pill, crop-row under active */
+.watermelon-atlas #tabs {
+  padding: 8px 24px 0;
+  gap: 4px;
+  background: var(--canvas);
+  border-bottom: 1px solid var(--line);
+}
+
+.watermelon-atlas #tabs button {
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-secondary);
+  background: transparent;
+  box-shadow: none !important;
+  position: relative;
+}
+
+.watermelon-atlas #tabs button:hover {
+  background: var(--raised);
+  color: var(--ink);
+}
+
+.watermelon-atlas #tabs button.active,
+.watermelon-atlas #tabs button.active:hover {
+  background: var(--raised);
+  color: var(--accent-ink);
+  font-weight: 500;
+  box-shadow: none !important;
+}
+
+.watermelon-atlas #tabs button.active:before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 0;
+  border-bottom: 1px dashed #8a847a;
+  opacity: 0.75;
+}
+
+.watermelon-atlas #location-context {
+  margin: 8px 24px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  box-shadow: none;
+}
+
+.watermelon-atlas .context-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  background: var(--brand);
+  box-shadow: none !important;
+}
+
+.watermelon-atlas #context-label {
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.watermelon-atlas #location-context button.quiet {
+  border-radius: 8px !important;
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+/* Workspace: map is the bright element — keep absolute panel/map layout intact */
+.watermelon-atlas #workspace {
+  margin: 0 16px 16px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  position: relative;
+  height: calc(100dvh - 12.5rem);
+  min-height: 520px;
+}
+
+.watermelon-atlas #panel {
+  background: var(--paper);
+  border-right: 1px solid var(--line);
+  border-radius: 0;
+  box-shadow: none;
+  padding: 16px 16px 24px;
+  z-index: 2;
+}
+
+.watermelon-atlas #map-shell {
+  border: 0;
+  border-left: 1px solid var(--line);
+  border-radius: 0;
+  background: #efe9df;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--sheet-width, 380px);
+  width: calc(100% - var(--sheet-width, 380px));
+}
+
+.watermelon-atlas #map-toolbar {
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  padding: 8px 12px;
+  gap: 8px;
+}
+
+.watermelon-atlas .basemap-switch,
+.watermelon-atlas .map-options {
+  gap: 4px;
+}
+
+.watermelon-atlas .basemap-switch button,
+.watermelon-atlas #map-toolbar button {
+  border-radius: 8px !important;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 6px 10px;
+}
+
+.watermelon-atlas .basemap-switch button[aria-pressed="true"] {
+  background: var(--ink);
+  color: #fff;
+  border-color: var(--ink);
+}
+
+.watermelon-atlas .map-coordinates {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0;
+  text-transform: none !important;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.watermelon-atlas #layer-control {
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+}
+
+.watermelon-atlas #layer-control summary {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-secondary);
+}
+
+/* Inspire / explore panel */
+.watermelon-atlas .inspire h2,
+.watermelon-atlas #content h1,
+.watermelon-atlas #content h2 {
+  font-family: var(--sans);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.watermelon-atlas .inspire-lead,
+.watermelon-atlas #content p {
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.watermelon-atlas .inspire-search input,
+.watermelon-atlas #query,
+.watermelon-atlas #explore-q {
+  border-radius: 8px !important;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  box-shadow: none !important;
+}
+
+.watermelon-atlas .inspire-search input:focus,
+.watermelon-atlas #query:focus,
+.watermelon-atlas #explore-q:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-ink) 22%, transparent) !important;
+  border-color: var(--accent-ink);
+}
+
+.watermelon-atlas .iaa-check,
+.watermelon-atlas .iaa-check:hover,
+.watermelon-atlas .iaa-check.on {
+  border-radius: 8px;
+  border-color: var(--line);
+  box-shadow: none !important;
+  background: var(--paper);
+}
+
+.watermelon-atlas .iaa-check.on {
+  background: var(--raised);
+  box-shadow: inset 2px 0 0 var(--accent-ink) !important;
+}
+
+.watermelon-atlas .iaa-check > span:not(.box) {
+  font-weight: 500;
+}
+
+.watermelon-atlas .iaa-check .box {
+  border-radius: 3px;
+}
+
+.watermelon-atlas .iaa-check.on .box {
+  background: var(--accent-ink);
+  border-color: var(--accent-ink);
+}
+
+.watermelon-atlas .explore-tasks button,
+.watermelon-atlas .explore-reading button {
+  border-radius: 8px !important;
+  box-shadow: none !important;
+}
+
+/* Kill pill radii and tracked uppercase leftovers */
+.watermelon-atlas [class*="pill"],
+.watermelon-atlas .chip,
+.watermelon-atlas .badge,
+.watermelon-atlas .tag,
+.watermelon-atlas .pin-count,
+.watermelon-atlas .cluster-count,
+.watermelon-atlas .legend-dot,
+.field-workbench .badge,
+.field-workbench .eyebrow,
+.field-workbench .micro {
+  border-radius: 8px !important;
+}
+
+.watermelon-atlas .legend-dot {
+  border-radius: 2px !important;
+}
+
+.filters label,
+.eyebrow,
+.micro,
+.field-workbench .eyebrow,
+.watermelon-atlas .eyebrow,
+.watermelon-atlas .map-coordinates,
+.watermelon-atlas .section-kicker,
+.watermelon-atlas .kicker,
+.watermelon-atlas .meta-label {
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  font-weight: 500;
+}
+
+/* Soften dialogs */
+.watermelon-atlas dialog,
+.watermelon-atlas #help-dialog,
+.watermelon-atlas #record-dialog {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  box-shadow: 0 12px 32px rgba(31, 27, 22, 0.1) !important;
+  color: var(--ink);
+}
+
+.watermelon-atlas dialog .close,
+.watermelon-atlas #close-help,
+.watermelon-atlas #close-dialog {
+  border-radius: 8px !important;
+}
+
+.watermelon-atlas dialog h1 {
+  font-family: var(--sans);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+/* Leaflet / clusters stay quiet */
+.watermelon-atlas .leaflet-container {
+  background: #efe9df;
+  font-family: var(--sans);
+}
+
+.watermelon-atlas .iaa-cluster,
+.field-workbench .iaa-cluster {
+  border-radius: 8px !important;
+  box-shadow: 0 1px 4px rgba(31, 27, 22, 0.12) !important;
+  background: var(--ink) !important;
+}
+
+/* Motion: presence, not noise */
+@keyframes unslop-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.watermelon-atlas #panel .inspire,
+.watermelon-atlas #location-context {
+  animation: unslop-fade-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.watermelon-atlas #tabs button.active:before {
+  animation: unslop-fade-in 0.25s ease both;
+}
+
+@media (max-width: 900px) {
+  .watermelon-atlas #workspace {
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+  .watermelon-atlas #map-shell {
+    position: relative;
+    left: 0;
+    width: 100%;
+    min-height: 280px;
+    height: 42vh;
+  }
+  .watermelon-atlas #panel {
+    position: relative;
+    width: 100%;
+    height: auto;
+  }
+  .watermelon-atlas header.site-header {
+    height: auto;
+    min-height: 56px;
+    flex-wrap: wrap;
+    padding: 8px 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .watermelon-atlas #panel .inspire,
+  .watermelon-atlas #location-context,
+  .watermelon-atlas #tabs button.active:before {
+    animation: none;
+  }
+}

@@ -3,51 +3,67 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>IAA • WP1 Information Explorer</title>
+    <title>India Agrivoltaics Alliance</title>
+    <meta
+      name="description"
+      content="Agrivoltaic sites, markets and farm records across India."
+    />
+    <link rel="icon" href="/portal/favicon.png" type="image/png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
     <link rel="stylesheet" href="/portal/vendor/leaflet.css" />
-    <link rel="stylesheet" href="/portal/vendor/tabler/tabler.min.css" />
     <link rel="stylesheet" href="/portal/dashboard.css" />
-    <link rel="stylesheet" href="/portal/field-atlas.css" />
-    <link rel="stylesheet" href="/portal/iaa-tabler.css" />
+    <link rel="stylesheet" href="/portal/field-atlas.css?v=cluster1" />
+    <link rel="stylesheet" href="/portal/watermelon-atlas.css?v=cluster1" />
+    <link rel="stylesheet" href="/portal/unslop.css" />
   </head>
-  <body class="field-workbench" data-bs-theme="light" data-theme="field">
-    <header class="navbar d-print-none">
+  <body class="field-workbench watermelon-atlas">
+    <header class="site-header" id="siteHeader">
       <a class="brand" href="/portal/index.html"
-        ><span class="logo">IAA</span
-        ><span
-          >India Agrivoltaics Alliance<small
-            >Field notes · WP1</small
-          ></span
-        ></a
-      >
-      <form id="search">
-        <input
-          id="query"
-          aria-label="Search all source records"
-          placeholder="Search a place, project or crop"
-          maxlength="200"
-        /><button type="submit" class="btn btn-primary">Search</button>
-      </form>
-      <button type="button" id="choose-location" class="btn btn-outline-secondary quiet">Choose location</button
-      ><button type="button" id="help-toggle" class="btn btn-outline-secondary quiet">Help</button
-      ><a href="/index.html#plan" class="admin-link">Farm planning →</a>
-      <a href="/backend/" class="admin-link">Administration →</a>
+        ><img
+          class="logo"
+          src="/portal/iaa-logo.png"
+          alt="India Agrivoltaics Alliance"
+      /></a>
+      <div class="wm-status" aria-label="Data status">
+        <span class="on"><i></i> Live map</span>
+        <span class="ok">Mapped</span>
+        <span>Source records</span>
+      </div>
+      <div class="header-cta">
+        <form id="search">
+          <input
+            id="query"
+            aria-label="Search all source records"
+            placeholder="Search a place, project or crop"
+            maxlength="200"
+          /><button>Search</button>
+        </form>
+        <button id="choose-location" class="quiet" type="button">Choose location</button>
+        <button id="help-toggle" class="quiet" type="button">Help</button>
+        <a href="/backend/" class="admin-link">Administration</a>
+      </div>
     </header>
-    <nav id="tabs" aria-label="WP1 screens">
-      <button data-view="home" class="active">Map</button
-      ><button data-view="explore" hidden>Explore data</button
-      ><button data-view="projects">Projects</button
-      ><button data-view="district" hidden>Location profile</button
-      ><button data-view="catalogue" hidden>Data catalogue</button
-      ><button data-view="compare">
-        Compare <span id="compare-count"></span></button
-      ><button data-view="knowledge">Guide</button
-      ><button data-view="shading">Layout & shade</button>
+    <nav id="tabs" aria-label="Dashboard tools">
+      <button data-view="home" class="active">Map</button>
+      <button data-view="explore" hidden>All records</button>
+      <button data-view="projects">Projects</button>
+      <button data-view="district" hidden>Location profile</button>
+      <button data-view="catalogue" hidden>Data catalogue</button>
+      <button data-view="compare">
+        Compare <span id="compare-count"></span>
+      </button>
+      <button data-view="knowledge">Guide</button>
+      <button data-view="shading">Layout & shade</button>
     </nav>
     <div id="filter-drawer" hidden>
       <div class="drawer-heading">
-        <strong>Choose what to explore</strong
-        ><button id="close-filters" class="quiet">Done ✓</button>
+        <strong>Choose what the map shows</strong>
+        ><button id="close-filters" class="quiet">Done</button>
       </div>
       <div class="filters">
         <label
@@ -90,40 +106,65 @@
       </div>
     </div>
     <div id="location-context">
-      <span class="context-dot"></span
-      ><span id="context-label"
-        >Start by choosing a location or selecting a point on the map.</span
-      ><button class="quiet" id="change-location">Change location</button
-      ><span class="context-links"
-        ><button class="quiet" data-goto="explore">View records</button
-        ><button class="quiet" data-goto="catalogue">
-          Data & sources
-        </button></span
-      >
+      <span class="context-dot"></span>
+      <span id="context-label">All of India</span>
+      <button class="quiet" id="change-location">Change location</button>
     </div>
     <main id="workspace">
       <section id="map-shell" aria-label="Interactive location map">
         <div id="map-toolbar">
-          <span id="map-drag"
-            >Location map <small>Drag this bar in floating mode</small></span
-          ><button id="map-toggle" title="Toggle movable mini-map">
-            Float map →</button
-          ><button id="map-fit">Fit results</button>
+          <div class="map-options" role="group" aria-label="Map options">
+            <div class="basemap-switch" role="group" aria-label="Basemap">
+              <button type="button" id="map-streets" aria-pressed="true">Map</button>
+              <button type="button" id="map-basemap" aria-pressed="false">Satellite</button>
+            </div>
+            <button type="button" id="map-fit">Fit results</button>
+            <button type="button" id="map-toggle" title="Toggle movable mini-map">Float map</button>
+          </div>
+          <span class="map-coordinates" id="map-coordinates">Loading places…</span>
         </div>
         <div id="map"></div>
-        <div class="map-coordinates" id="map-coordinates">
-          SELECT A POINT TO EXPLORE
-        </div>
         <details id="layer-control" open>
           <summary>Layers & symbols</summary>
           <div id="map-legend"></div>
         </details>
-        <div class="map-foot">
-          Click a point for its source record. Click anywhere on the map to
-          search nearby.<span id="map-note"></span>
-        </div>
       </section>
       <section id="panel">
+        <section id="explore-shell" aria-label="Map">
+          <div class="inspire">
+            <h2>Find a place</h2>
+            <p class="inspire-lead">
+              Search a state, a project, or a crop. A record is drawn on the
+              map when the source supplied a location.
+            </p>
+            <label class="inspire-search"
+              ><input
+                id="explore-q"
+                placeholder="Search a farm, state, market, or crop"
+                aria-label="Search source records"
+                maxlength="200"
+            /></label>
+            <div id="explore-tasks" class="explore-tasks"></div>
+            <details id="explore-more" class="explore-more">
+              <summary>More layers</summary>
+              <section
+                id="explore-layers"
+                class="iaa-filter-group"
+                aria-label="Source layers"
+              ></section>
+            </details>
+            <div
+              id="explore-reading"
+              class="explore-reading"
+              role="tablist"
+              aria-label="List to read"
+              hidden
+            ></div>
+            <div id="explore-dynamic">
+              <p class="inspire-empty">Loading source records…</p>
+            </div>
+          </div>
+        </section>
         <div id="notice" role="alert" hidden></div>
         <div id="content" aria-live="polite">
           <h1>Loading WP1 data</h1>
@@ -132,11 +173,12 @@
       </section>
     </main>
     <dialog id="help-dialog">
-      <button id="close-help" class="close">Close ×</button>
-      <h1>Explore in three simple steps</h1>
+      <button id="close-help" class="close">Close</button>
+      <h1>Use the map in three simple steps</h1>
       <ol>
         <li>
-          Choose a state or city, search by name, or select a point on the map.
+          Search a name, or open a layer on the Map. A row is marked when the
+          source supplied a location.
         </li>
         <li>
           Open a project or information category to see what is available.
@@ -149,10 +191,13 @@
       </p>
     </dialog>
     <dialog id="record-dialog">
-      <button id="close-dialog" class="close">Close ×</button>
+      <button id="close-dialog" class="close">Close</button>
       <div id="record-content"></div>
     </dialog>
     <script src="/portal/vendor/leaflet.js"></script>
-    <script type="module" src="/portal/dashboard.js"></script>
+    <script src="/portal/vendor/supercluster.min.js"></script>
+    <script src="/portal/vendor/anime.min.js"></script>
+    <script type="module" src="/portal/motion-kit.js"></script>
+    <script type="module" src="/portal/dashboard.js?v=cluster1"></script>
   </body>
 </html>

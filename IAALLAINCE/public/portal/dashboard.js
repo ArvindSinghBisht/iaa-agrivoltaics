@@ -1,5 +1,4 @@
 import { api, escape as e, label, value } from "./api.js";
-import { mountThemeSwitcher } from "./theme-switcher.js";
 const $ = (id) => document.getElementById(id);
 const content = $("content"),
   notice = $("notice");
@@ -25,9 +24,43 @@ const state = {
   points: [],
   pin: null,
   fit: true,
+  explore: {
+    q: "",
+    active: new Set(),
+    reading: "",
+    listState: "",
+    showAllState: false,
+    focus: "",
+    task: "",
+    generation: 0,
+    areaPick: 0,
+    stateChoices: [],
+    ready: false,
+    last: null,
+  },
 };
+const EXPLORE_TASKS = [
+  {
+    id: "crop",
+    label: "Find a site by crop",
+    layers: ["agrivoltaics"],
+    reading: "agrivoltaics",
+  },
+  {
+    id: "markets",
+    label: "See markets and cold chain",
+    layers: ["mandis", "cold-chain", "fpos"],
+    reading: "mandis",
+  },
+  {
+    id: "production",
+    label: "Read production for a place",
+    layers: ["food-grains", "egg-production"],
+    reading: "food-grains",
+  },
+];
 const colours = [
-  "#17764f",
+  "#0e9488",
   "#b98f55",
   "#bd7525",
   "#247cad",
@@ -35,29 +68,350 @@ const colours = [
   "#61743b",
   "#697c76",
 ];
-const map = L.map("map", { zoomControl: true, worldCopyJump: true }).setView(
-  [22.5, 79],
-  5,
-);
-// India map reference: live provider geometry. No bundled boundary coordinates.
-const tiles=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imagery © Esri and its data providers'});
-let indiaReferenceBounds=null,indiaReferenceLayer=null,indiaSatelliteVisible=false;
-map.createPane('indiaReference');map.getPane('indiaReference').style.zIndex='350';map.getPane('indiaReference').style.pointerEvents='none';
-function fitIndiaReference(){if(indiaReferenceBounds)map.fitBounds(indiaReferenceBounds,{paddingTopLeft:[35,65],paddingBottomRight:[35,35],maxZoom:6});}
-async function fetchIndiaReference(){
- const service='https://livingatlas.esri.in/server/rest/services/LivingAtlas/IND_AdminBoundary/MapServer';
- async function query(layer,where,fields){const u=new URL(service+'/'+layer+'/query');for(const [key,value]of Object.entries({where,outFields:fields,returnGeometry:'true',outSR:'4326',geometryPrecision:'6',maxAllowableOffset:'0.002',f:'geojson'}))u.searchParams.set(key,value);const r=await fetch(u);if(!r.ok)throw new Error('Boundary source unavailable');const data=await r.json();if(data.type!=='FeatureCollection'||!data.features?.length)throw new Error('Boundary source unavailable');return data;}
- try{
-  const [country,north,metadata]=await Promise.all([query(0,'1=1','country'),query(1,"state LIKE 'Jammu%' OR state='Ladakh'",'state'),fetch(service+'?f=json').then(r=>{if(!r.ok)throw new Error('Boundary source unavailable');return r.json();})]);
-  indiaReferenceLayer=L.geoJSON(country,{pane:'indiaReference',interactive:false,style:{color:'#426e50',weight:1.7,fillColor:'#f7faf3',fillOpacity:1}}).addTo(map);indiaReferenceBounds=indiaReferenceLayer.getBounds();
-  L.geoJSON(north,{pane:'indiaReference',interactive:false,style:{color:'#6c8d64',weight:1,fill:false},onEachFeature:(feature,layer)=>{const name=feature.properties?.state;if(name)layer.bindTooltip(e(name),{permanent:true,direction:name.includes('Jammu')?'left':'right',offset:name.includes('Jammu')?[-8,7]:[8,-5],className:'india-reference-label'});}}).addTo(map);
-  const credit=metadata.copyrightText||'India administrative boundary source';map.attributionControl.addAttribution('Boundaries: '+e(credit));$('map-note').textContent='India reference boundary · '+credit;
-  if(!filters.state&&!filters.district&&!filters.q)fitIndiaReference();
- }catch{$('map-note').textContent='India reference boundary could not load. Check access to the boundary provider; another political outline has not been substituted.';}
+const indiaBounds = L.latLngBounds([6.7, 68.1], [37.15, 97.5]);
+const indiaReferenceBounds = indiaBounds;
+const map = L.map("map", {
+  zoomControl: false,
+  attributionControl: false,
+  minZoom: 3,
+  maxZoom: 18,
+  zoomSnap: 0.1,
+  zoomDelta: 0.5,
+  scrollWheelZoom: true,
+  preferCanvas: true,
+  worldCopyJump: false,
+}).setView([22.8, 79.6], 5);
+L.control.zoom({ position: "topright" }).addTo(map);
+L.control.scale({ position: "bottomright", imperial: false }).addTo(map);
+map.createPane("iaaBase");
+map.getPane("iaaBase").style.zIndex = "250";
+map.getPane("iaaBase").style.pointerEvents = "none";
+function fitIndiaReference() {
+  const size = map.getSize();
+  if (!size || size.y < 80) return;
+  const padTop = 2;
+  const padBottom = 2;
+  const north = indiaBounds.getNorth();
+  const south = indiaBounds.getSouth();
+  const center = indiaBounds.getCenter();
+  const animated = mapMotion();
+  if (animated && typeof map.flyToBounds === "function") {
+    map.flyToBounds(indiaBounds, {
+      padding: [0, 0],
+      maxZoom: 8,
+      duration: 0.85,
+      easeLinearity: 0.2,
+    });
+  } else {
+    map.fitBounds(indiaBounds, {
+      padding: [0, 0],
+      animate: animated,
+      maxZoom: 8,
+    });
+  }
+  const span = () =>
+    map.latLngToContainerPoint([south, center.lng]).y -
+    map.latLngToContainerPoint([north, center.lng]).y;
+  const available = size.y - padTop - padBottom;
+  const current = span();
+  if (current > 0) {
+    const snap = map.options.zoomSnap;
+    map.options.zoomSnap = 0;
+    map.setZoom(map.getZoom() + Math.log2(available / current), {
+      animate: animated,
+    });
+    map.options.zoomSnap = snap;
+  }
+  const northY = map.latLngToContainerPoint([north, center.lng]).y;
+  map.panBy([0, northY - padTop], { animate: false });
 }
-tiles.on('tileerror',()=>{$('map-note').textContent='Satellite imagery could not load. The India reference outline and source points remain available.';});
+async function loadPortalBasemap() {
+  try {
+    const [india, indiaStates, indiaDistricts] = await Promise.all([
+      fetch("/portal/india-outline.json").then((response) => {
+        if (!response.ok) throw new Error("outline");
+        return response.json();
+      }),
+      fetch("/portal/india-states.json").then((response) => {
+        if (!response.ok) throw new Error("states");
+        return response.json();
+      }),
+      fetch("/portal/india-districts.json").then((response) => {
+        if (!response.ok) throw new Error("districts");
+        return response.json();
+      }),
+    ]);
+    const base = { pane: "iaaBase", interactive: false };
+    landFill = L.geoJSON(india, {
+      ...base,
+      style: {
+        color: "#8aa394",
+        weight: 1.1,
+        fillColor: "#d7e6d8",
+        fillOpacity: 0.92,
+      },
+    }).addTo(map);
+    L.geoJSON(indiaStates, {
+      ...base,
+      style: { color: "#8ea0a8", weight: 0.8, opacity: 0.85, fill: false },
+      onEachFeature(feature, layer) {
+        const key = stateKey(feature.properties?.name || "");
+        if (!key || key.startsWith("disputed") || !layer.getBounds) return;
+        stateShapes.set(key, { bounds: layer.getBounds(), feature });
+      },
+    }).addTo(map);
+    L.geoJSON(india, {
+      ...base,
+      style: { color: "#16324a", weight: 2, fill: false },
+    }).addTo(map);
+    indexDistricts(indiaDistricts);
+    if (filters.district) zoomToDistrict(filters.state, filters.district);
+    else if (filters.state) zoomToState(filters.state);
+    else if (state.fit && !filters.q) fitIndiaReference();
+  } catch {
+    /* The India outline stays absent if the boundary files do not load. */
+  }
+}
 const markers = L.layerGroup().addTo(map);
+let landFill = null;
+let satelliteOn = false;
+const satelliteTiles = L.tileLayer(
+  "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+  {
+    maxZoom: 19,
+  },
+);
+function setSatellite(on) {
+  satelliteOn = on;
+  const frame = map.getContainer();
+  frame.classList.toggle("satellite", on);
+  if (on) {
+    satelliteTiles.addTo(map);
+    satelliteTiles.bringToBack();
+    landFill?.setStyle({ fillOpacity: 0 });
+  } else {
+    if (map.hasLayer(satelliteTiles)) map.removeLayer(satelliteTiles);
+    landFill?.setStyle({ fillOpacity: 0.92 });
+  }
+  const satellite = $("map-basemap");
+  const streets = $("map-streets");
+  if (satellite) satellite.setAttribute("aria-pressed", on ? "true" : "false");
+  if (streets) streets.setAttribute("aria-pressed", on ? "false" : "true");
+}
 let selectionMarker = null;
+let stateHighlight = null;
+const stateShapes = new Map();
+const districtShapes = new Map();
+const districtByName = new Map();
+function stateKey(name) {
+  return String(name || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/&/g, " and ")
+    .replace(/[^a-z]+/g, " ")
+    .replace(/\bislands?\b/g, "")
+    .trim()
+    .replace(/\s+/g, " ");
+}
+const STATE_ALIAS = {
+  "dadra and nagar haveli": "dadra and nagar haveli and daman and diu",
+  "daman and diu": "dadra and nagar haveli and daman and diu",
+};
+function shapeFor(name) {
+  const key = stateKey(name);
+  return stateShapes.get(STATE_ALIAS[key] || key) || null;
+}
+const prefersReducedMotion =
+  typeof matchMedia === "function" &&
+  matchMedia("(prefers-reduced-motion: reduce)").matches;
+function mapMotion() {
+  return !prefersReducedMotion;
+}
+function clearStateHighlight() {
+  if (stateHighlight) {
+    map.removeLayer(stateHighlight);
+    stateHighlight = null;
+  }
+}
+function placeKey(name) {
+  return String(name || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/&/g, " and ")
+    .replace(/[^a-z0-9]+/g, " ")
+    .replace(/\bdistrict\b/g, " ")
+    .trim()
+    .replace(/\s+/g, " ");
+}
+const DISTRICT_ALIAS = {
+  ahmedabad: "ahmadabad",
+  ananthapur: "anantapur",
+  anantpur: "anantapur",
+  kadapa: "cuddapah",
+  "kadapa ysr": "cuddapah",
+  bangalore: "bengaluru",
+  "bangalore urban": "bengaluru",
+  bombay: "mumbai",
+  poona: "pune",
+  calcutta: "kolkata",
+  trivandrum: "thiruvananthapuram",
+  gurugram: "gurgaon",
+  prayagraj: "allahabad",
+  "s p s nellore": "nellore",
+};
+function boundsOfGeometry(geometry) {
+  let south = 90,
+    north = -90,
+    west = 180,
+    east = -180;
+  const walk = (coords) => {
+    if (typeof coords[0] === "number") {
+      const lng = coords[0];
+      const lat = coords[1];
+      if (lat < south) south = lat;
+      if (lat > north) north = lat;
+      if (lng < west) west = lng;
+      if (lng > east) east = lng;
+      return;
+    }
+    for (const part of coords) walk(part);
+  };
+  walk(geometry.coordinates);
+  return L.latLngBounds([south, west], [north, east]);
+}
+function indexDistricts(collection) {
+  for (const feature of collection.features || []) {
+    const sk = stateKey(feature.properties?.state || "");
+    const dk = placeKey(feature.properties?.district || "");
+    if (!sk || !dk || !feature.geometry) continue;
+    const entry = { bounds: boundsOfGeometry(feature.geometry), feature, stateKey: sk };
+    districtShapes.set(sk + "|" + dk, entry);
+    if (!districtByName.has(dk)) districtByName.set(dk, []);
+    districtByName.get(dk).push(entry);
+  }
+}
+function districtShape(stateName, districtName) {
+  const dk = DISTRICT_ALIAS[placeKey(districtName)] || placeKey(districtName);
+  const sk = stateKey(stateName);
+  if (sk && districtShapes.get(sk + "|" + dk)) return districtShapes.get(sk + "|" + dk);
+  const named = districtByName.get(dk) || [];
+  if (named.length === 1) return named[0];
+  if (sk) {
+    const inState = named.filter((entry) => entry.stateKey === sk);
+    if (inState.length === 1) return inState[0];
+    const soft = [];
+    for (const [key, entry] of districtShapes) {
+      if (!key.startsWith(sk + "|")) continue;
+      const label = key.slice(sk.length + 1);
+      if (label.includes(dk) || dk.includes(label)) soft.push(entry);
+    }
+    if (soft.length === 1) return soft[0];
+  }
+  return null;
+}
+function paintHighlight(shape) {
+  clearStateHighlight();
+  if (!shape) return;
+  const animated = mapMotion();
+  stateHighlight = L.geoJSON(shape.feature, {
+    pane: "iaaBase",
+    interactive: false,
+    style: {
+      color: "#0e3b38",
+      weight: 2.4,
+      fillColor: "#8fe0d3",
+      fillOpacity: animated ? 0 : 0.45,
+      opacity: animated ? 0.35 : 1,
+    },
+  }).addTo(map);
+  if (animated && window.anime) {
+    const style = { fill: 0, stroke: 0.35, weight: 2.4 };
+    window.anime({
+      targets: style,
+      fill: 0.45,
+      stroke: 1,
+      weight: 2.8,
+      duration: 520,
+      easing: "easeOutCubic",
+      update: () => {
+        stateHighlight?.setStyle({
+          fillOpacity: style.fill,
+          opacity: style.stroke,
+          weight: style.weight,
+        });
+      },
+      complete: () => {
+        stateHighlight?.setStyle({
+          fillOpacity: 0.45,
+          opacity: 1,
+          weight: 2.4,
+        });
+      },
+    });
+  }
+  document.dispatchEvent(
+    new CustomEvent("atlas:area-changed", {
+      detail: { shape, name: shape.name || filters.state || "" },
+    }),
+  );
+}
+function showArea(shape, maxZoom) {
+  paintHighlight(shape);
+  map.stop();
+  const opts = {
+    paddingTopLeft: [36, 72],
+    paddingBottomRight: [36, 40],
+    maxZoom,
+  };
+  if (mapMotion() && typeof map.flyToBounds === "function") {
+    map.flyToBounds(shape.bounds, {
+      ...opts,
+      duration: 0.9,
+      easeLinearity: 0.2,
+    });
+  } else {
+    map.fitBounds(shape.bounds, { ...opts, animate: mapMotion() });
+  }
+}
+function holdArea(shape) {
+  paintHighlight(shape);
+  if (!shape || map.getBounds().contains(shape.bounds)) return;
+  map.stop();
+  const opts = {
+    paddingTopLeft: [36, 72],
+    paddingBottomRight: [36, 40],
+    maxZoom: map.getZoom(),
+  };
+  if (mapMotion() && typeof map.flyToBounds === "function") {
+    map.flyToBounds(shape.bounds, {
+      ...opts,
+      duration: 0.7,
+      easeLinearity: 0.25,
+    });
+  } else {
+    map.fitBounds(shape.bounds, { ...opts, animate: mapMotion() });
+  }
+}
+function revealPoint(lat, lng) {
+  if (lat == null || lng == null) return;
+  const point = L.latLng(lat, lng);
+  if (!map.getBounds().contains(point))
+    map.panTo(point, { animate: mapMotion(), duration: 0.55 });
+}
+function zoomToState(name) {
+  const shape = shapeFor(name);
+  if (!shape) return false;
+  showArea(shape, 8);
+  return true;
+}
+function zoomToDistrict(stateName, districtName) {
+  const shape = districtShape(stateName, districtName);
+  if (!shape) return false;
+  holdArea(shape);
+  return true;
+}
 const colour = (key) =>
   colours[
     Math.max(0, state.summary?.datasets.findIndex((d) => d.key === key) ?? 0) %
@@ -130,46 +484,260 @@ function syncFacets() {
   options("season", s.facets.seasons, "All seasons", filters.season);
   options("unit", s.facets.units, "All units", filters.unit);
 }
+/* Supercluster — same engine Google’s js-markerclusterer uses
+   (https://github.com/googlemaps/js-markerclusterer). */
+function buildClusterIndexes() {
+  const byKey = new Map();
+  for (const feature of state.points) {
+    const props = feature.properties;
+    if (state.hiddenLayers.has(props.dataset_key)) continue;
+    const lat = Number(feature.geometry.coordinates[1]);
+    const lng = Number(feature.geometry.coordinates[0]);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue;
+    if (!byKey.has(props.dataset_key)) byKey.set(props.dataset_key, []);
+    byKey.get(props.dataset_key).push({
+      type: "Feature",
+      geometry: feature.geometry,
+      properties: props,
+    });
+  }
+  const indexes = new Map();
+  for (const [key, feats] of byKey) {
+    const index = new Supercluster({
+      radius: 70,
+      maxZoom: 17,
+      minPoints: 2,
+    });
+    index.load(feats);
+    indexes.set(key, index);
+  }
+  return indexes;
+}
+function pinColor(key) {
+  return (
+    {
+      agrivoltaics: "#2F6B4F",
+      fpos: "#C47B2B",
+      mandis: "#3B6EA5",
+      "cold-chain": "#4A6B7C",
+      "food-grains": "#6B8F3A",
+      "egg-production": "#A6843D",
+      "irrigation-typology": "#4C7FA6",
+    }[key] || colour(key)
+  );
+}
+function pinLabel(key) {
+  return (
+    {
+      agrivoltaics: "Agrivoltaic site",
+      fpos: "Farmer producer organisation",
+      mandis: "Market / mandi",
+      "cold-chain": "Cold store",
+      "food-grains": "Food grains",
+      "egg-production": "Egg production",
+      "irrigation-typology": "Irrigation / roads",
+    }[key] || "Mapped record"
+  );
+}
+function pinImage(key, size) {
+  const safe = encodeURIComponent(String(key || "agrivoltaics"));
+  // Original InSPIRE circular PNGs.
+  return "/portal/icons/" + safe + (size === 48 ? "-48.png" : "-32.png");
+}
+function pinGlyph(key) {
+  return (
+    '<img class="pin-glyph-img" src="' +
+    pinImage(key, 48) +
+    '?v=cluster1" alt="" width="18" height="18" />'
+  );
+}
+function pinIcon(key, selected) {
+  const size = selected ? 36 : 28;
+  return L.divIcon({
+    className:
+      "atlas-pin-wrap kind-" +
+      String(key || "record").replace(/[^a-z0-9-]/gi, "") +
+      (selected ? " is-selected" : ""),
+    html:
+      '<button type="button" class="atlas-pin" style="--pin:' +
+      pinColor(key) +
+      '" title="' +
+      e(pinLabel(key)) +
+      '" aria-label="' +
+      e(pinLabel(key)) +
+      '"><img src="' +
+      pinImage(key, 32) +
+      '?v=cluster1" alt="" width="' +
+      size +
+      '" height="' +
+      size +
+      '" /><span class="atlas-pin-pulse" aria-hidden="true"></span></button>',
+    iconSize: [size + 8, size + 8],
+    iconAnchor: [(size + 8) / 2, (size + 8) / 2],
+    popupAnchor: [0, -(size / 2) - 4],
+  });
+}
+function pinPhoto(props) {
+  const sets = {
+    agrivoltaics: ["/portal/photos/agrivoltaics-1.jpg", "/portal/photos/agrivoltaics-2.jpg"],
+    fpos: ["/portal/photos/fpos-1.jpg", "/portal/photos/fpos-2.jpg"],
+    mandis: ["/portal/photos/fpos-2.jpg", "/portal/photos/fpos-1.jpg"],
+    "food-grains": ["/portal/photos/fpos-2.jpg", "/portal/photos/agrivoltaics-1.jpg"],
+    "cold-chain": ["/portal/photos/fpos-2.jpg", "/portal/photos/fpos-1.jpg"],
+    "egg-production": ["/portal/photos/fpos-1.jpg", "/portal/photos/fpos-2.jpg"],
+  };
+  const list = sets[props.dataset_key] || sets.agrivoltaics;
+  const id = String(props.id || props.name || "");
+  let index = 0;
+  for (let i = 0; i < id.length; i++) index = (index + id.charCodeAt(i)) % list.length;
+  return list[index];
+}
+function pinCard(props) {
+  const dataset = state.summary?.datasets.find((item) => item.key === props.dataset_key);
+  const place =
+    [props.district, props.state].filter(Boolean).join(", ") || "Location supplied";
+  const alt = props.dataset_key === "agrivoltaics" ? "Agrivoltaic field" : "Agricultural place";
+  return (
+    '<article class="pin-card" data-open="' +
+    e(props.id) +
+    '" role="button" tabindex="0"><img class="pin-card-photo" src="' +
+    pinPhoto(props) +
+    '" alt="' +
+    e(alt) +
+    '" /><div class="pin-card-copy"><span class="pin-card-chip" style="--pin:' +
+    pinColor(props.dataset_key) +
+    '">' +
+    pinGlyph(props.dataset_key) +
+    e(pinLabel(props.dataset_key)) +
+    "</span><strong>" +
+    e(props.name) +
+    "</strong><p>" +
+    e(place) +
+    "</p><b>" +
+    e(dataset?.title || "Source record") +
+    "</b></div></article>"
+  );
+}
+const pinPopup = {
+  className: "atlas-popup",
+  closeButton: true,
+  autoPan: true,
+  autoPanPadding: [28, 28],
+  minWidth: 280,
+  maxWidth: 340,
+};
+function clusterMarker(lat, lng, count, color, noun) {
+  // Visual style mirrors @googlemaps/markerclusterer DefaultRenderer.
+  const size = count >= 100 ? 52 : count >= 25 ? 46 : count >= 10 ? 42 : 38;
+  const fill = color || "#3B6EA5";
+  const svg =
+    '<svg fill="' +
+    fill +
+    '" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="' +
+    size +
+    '" height="' +
+    size +
+    '" aria-hidden="true">' +
+    '<circle cx="120" cy="120" opacity=".55" r="70" />' +
+    '<circle cx="120" cy="120" opacity=".28" r="92" />' +
+    '<circle cx="120" cy="120" opacity=".16" r="114" />' +
+    '<text x="50%" y="50%" fill="#fff" text-anchor="middle" font-size="72" font-weight="700" dominant-baseline="middle" font-family="system-ui,sans-serif">' +
+    count +
+    "</text></svg>";
+  return L.marker([lat, lng], {
+    icon: L.divIcon({
+      className: "iaa-cluster-wrap",
+      html:
+        '<button type="button" class="iaa-cluster" style="--pin:' +
+        fill +
+        '" title="' +
+        count +
+        " " +
+        noun +
+        '" aria-label="' +
+        count +
+        " " +
+        noun +
+        '">' +
+        svg +
+        "</button>",
+      iconSize: [size, size],
+      iconAnchor: [size / 2, size / 2],
+    }),
+    title: count + " " + noun,
+    zIndexOffset: 1000 + count,
+  });
+}
 function drawMap() {
   markers.clearLayers();
-  for (const f of state.points) {
-    const p = f.properties;
-    if (state.hiddenLayers.has(p.dataset_key)) continue;
-    const c = f.geometry.coordinates;
-    const kind = state.summary.datasets.find(
-      (d) => d.key === p.dataset_key,
-    )?.theme;
-    const marker =
-      kind === "Projects"
-        ? L.marker([c[1], c[0]], {
-            icon: L.divIcon({
-              className: "atlas-site",
-              html: "<span></span>",
-              iconSize: [12, 12],
-              iconAnchor: [6, 6],
-            }),
-          }).addTo(markers)
-        : L.circleMarker([c[1], c[0]], {
-            radius: 6,
-            color: "white",
-            weight: 1,
-            fillColor: colour(p.dataset_key),
-            fillOpacity: 0.9,
-          }).addTo(markers);
-    const theme = state.summary.datasets.find(
-      (d) => d.key === p.dataset_key,
-    )?.theme;
-    marker.options.className =
-      theme === "Projects" ? "site-point" : "facility-point";
-    if (marker.getElement())
-      marker
-        .getElement()
-        .classList.add(theme === "Projects" ? "site-point" : "facility-point");
-    marker.bindTooltip(e(p.name));
-    marker.on("click", (event) => {
-      L.DomEvent.stopPropagation(event);
-      openRecord(p.id);
-    });
+  if (typeof Supercluster !== "function") {
+    console.warn("Supercluster missing; map markers not clustered.");
+    return;
+  }
+  const indexes = buildClusterIndexes();
+  const zoom = Math.max(0, Math.round(map.getZoom()));
+  const bounds = map.getBounds().pad(0.15);
+  const bbox = [
+    bounds.getWest(),
+    bounds.getSouth(),
+    bounds.getEast(),
+    bounds.getNorth(),
+  ];
+  for (const [datasetKey, index] of indexes) {
+    const theme = state.summary?.datasets.find((d) => d.key === datasetKey)?.theme;
+    const noun = theme === "Projects" ? "sites" : "records";
+    const color = pinColor(datasetKey);
+    const clusters = index.getClusters(bbox, zoom);
+    for (const feature of clusters) {
+      const [lng, lat] = feature.geometry.coordinates;
+      const isCluster = !!feature.properties.cluster;
+      if (isCluster) {
+        const count = feature.properties.point_count;
+        const clusterId = feature.properties.cluster_id;
+        const marker = clusterMarker(lat, lng, count, color, noun);
+        marker.addTo(markers);
+        marker.on("click", (event) => {
+          L.DomEvent.stop(event);
+          const expandZoom = index.getClusterExpansionZoom(clusterId);
+          if (expandZoom > map.getZoom() + 0.2) {
+            map.flyTo([lat, lng], expandZoom, { duration: 0.55 });
+            return;
+          }
+          openPointStack(index.getLeaves(clusterId, Infinity));
+        });
+        continue;
+      }
+      const props = feature.properties;
+      const marker = L.marker([lat, lng], {
+        icon: pinIcon(props.dataset_key, false),
+        title: props.name + " · " + pinLabel(props.dataset_key),
+        zIndexOffset: theme === "Projects" ? 240 : 80,
+      });
+      marker.addTo(markers);
+      marker.on("mouseover", () => {
+        const el = marker.getElement();
+        el?.classList.add("is-hot");
+        if (el) el.style.zIndex = "650";
+        const pin = el?.querySelector(".atlas-pin");
+        if (pin) document.dispatchEvent(new CustomEvent("atlas:pin-hot", { detail: pin }));
+      });
+      marker.on("mouseout", () => {
+        const el = marker.getElement();
+        el?.classList.remove("is-hot");
+        if (el && !el.classList.contains("is-selected")) el.style.zIndex = "";
+      });
+      marker.bindPopup(pinCard(props), pinPopup);
+      marker.on("popupopen", () => {
+        const el = marker.getElement();
+        el?.classList.add("is-selected");
+        if (el) el.style.zIndex = "700";
+      });
+      marker.on("popupclose", () => {
+        const el = marker.getElement();
+        el?.classList.remove("is-selected");
+        if (el) el.style.zIndex = "";
+      });
+    }
   }
   $("map-legend").innerHTML = (state.summary?.datasets || [])
     .filter((d) => d.mapped_records > 0)
@@ -179,22 +747,48 @@ function drawMap() {
         e(d.key) +
         '" ' +
         (!state.hiddenLayers.has(d.key) ? "checked" : "") +
-        '><span class="legend-dot ' +
-        (d.theme === "Projects" ? "site-symbol" : "") +
-        '" style="background:' +
-        colour(d.key) +
-        '"></span>' +
+        '><span class="legend-pin" style="--pin:' +
+        pinColor(d.key) +
+        '">' +
+        pinGlyph(d.key) +
+        "</span>" +
         e(d.title) +
         "</label>",
     )
     .join("");
   if (state.fit) {
-    fitMap();
     state.fit = false;
+    frameFilters();
   }
 }
+let clusterRedrawTimer = 0;
+map.on("zoomend moveend", () => {
+  clearTimeout(clusterRedrawTimer);
+  clusterRedrawTimer = setTimeout(() => {
+    if (state.points?.length) drawMap();
+  }, 40);
+});
+function frameFilters() {
+  const narrowed =
+    filters.dataset || filters.q || filters.crop || filters.season || filters.year || filters.unit;
+  if (
+    indiaReferenceBounds &&
+    !filters.state &&
+    !filters.district &&
+    !narrowed
+  ) {
+    clearStateHighlight();
+    fitIndiaReference();
+    return;
+  }
+  if (filters.district && zoomToDistrict(filters.state, filters.district)) return;
+  if (filters.state && zoomToState(filters.state)) return;
+  if (!filters.state && !filters.district) clearStateHighlight();
+}
 function fitMap() {
-  if(indiaReferenceBounds&&!filters.state&&!filters.district&&!filters.dataset&&!filters.q){fitIndiaReference();return;}
+  if(indiaReferenceBounds&&!filters.state&&!filters.district&&!filters.dataset&&!filters.q){clearStateHighlight();fitIndiaReference();return;}
+  if (filters.state && !filters.district && !filters.q && zoomToState(filters.state)) return;
+  clearStateHighlight();
   const points = state.points
     .filter((f) => !state.hiddenLayers.has(f.properties.dataset_key))
     .map((f) => [f.geometry.coordinates[1], f.geometry.coordinates[0]]);
@@ -204,6 +798,436 @@ function fitMap() {
       paddingBottomRight: [40, 60],
       maxZoom: 12,
     });
+}
+function exploreCount(key) {
+  return (
+    state.summary?.counts?.find((c) => c.dataset_key === key) || {
+      records: 0,
+      mapped: 0,
+    }
+  );
+}
+function exploreCountLabel(count) {
+  if (!count?.records) return "";
+  const listed = count.records.toLocaleString("en-IN");
+  const located = count.mapped.toLocaleString("en-IN");
+  if (!count.mapped) return listed + " listed · none with a location";
+  if (count.mapped < count.records)
+    return located + " with a location · " + listed + " listed";
+  return located + " with a location";
+}
+function ensureExplore() {
+  const keys = (state.summary?.datasets || []).map((d) => d.key);
+  if (!state.explore.ready) {
+    const first = keys.includes("agrivoltaics") ? "agrivoltaics" : keys[0] || "";
+    state.explore.active = new Set(first ? [first] : []);
+    state.explore.reading = first;
+    state.explore.task = first === "agrivoltaics" ? "crop" : "";
+    state.explore.ready = true;
+  }
+  for (const key of [...state.explore.active])
+    if (!keys.includes(key)) state.explore.active.delete(key);
+  if (state.explore.reading && !keys.includes(state.explore.reading))
+    state.explore.reading = [...state.explore.active][0] || "";
+}
+function paintExploreChrome() {
+  ensureExplore();
+  const datasets = state.summary?.datasets || [];
+  const byKey = (key) => datasets.find((d) => d.key === key);
+  $("explore-tasks").innerHTML = EXPLORE_TASKS.filter((t) =>
+    t.layers.some(byKey),
+  )
+    .map((t) => {
+      const on = state.explore.task === t.id;
+      return (
+        '<button type="button" class="' +
+        (on ? "on" : "") +
+        '" data-explore="task:' +
+        t.id +
+        '" aria-pressed="' +
+        (on ? "true" : "false") +
+        '">' +
+        e(t.label) +
+        "</button>"
+      );
+    })
+    .join("");
+  $("explore-layers").innerHTML = datasets
+    .map((d) => {
+      const on = state.explore.active.has(d.key);
+      const em = exploreCountLabel(exploreCount(d.key));
+      return (
+        '<button type="button" class="iaa-check' +
+        (on ? " on" : "") +
+        '" data-explore="layer:' +
+        e(d.key) +
+        '" aria-pressed="' +
+        (on ? "true" : "false") +
+        '"><span class="box" aria-hidden="true"></span><span>' +
+        e(d.title) +
+        "</span>" +
+        (em ? "<em>" + e(em) + "</em>" : "") +
+        "</button>"
+      );
+    })
+    .join("");
+  const active = [...state.explore.active];
+  const reading = $("explore-reading");
+  if (active.length > 1) {
+    reading.hidden = false;
+    reading.innerHTML = active
+      .map((key) => {
+        const d = byKey(key);
+        const on = key === state.explore.reading;
+        return (
+          '<button type="button" role="tab" aria-selected="' +
+          (on ? "true" : "false") +
+          '" class="' +
+          (on ? "on" : "") +
+          '" data-explore="read:' +
+          e(key) +
+          '">' +
+          e(d ? d.title : key) +
+          "</button>"
+        );
+      })
+      .join("");
+  } else {
+    reading.hidden = true;
+    reading.innerHTML = "";
+  }
+}
+function rowMeta(row) {
+  const bits = [row.district, row.state].filter(Boolean);
+  const raw = row.raw || {};
+  if (raw.capacity_mw) bits.push(raw.capacity_mw + " MW");
+  else if (raw.crop_name) bits.push(raw.crop_name);
+  else if (raw.status) bits.push(raw.status);
+  else if (row.year) bits.push(row.year);
+  return {
+    bits: bits.join(" · ") || row.dataset_title || "Source record",
+    located: row.latitude !== null && row.latitude !== undefined,
+  };
+}
+function rowButton(row) {
+  const meta = rowMeta(row);
+  const on = state.explore.focus === row.id;
+  return (
+    '<button type="button" class="inspire-row' +
+    (on ? " on" : "") +
+    '" data-explore="open:' +
+    e(row.id) +
+    '"><i style="background:' +
+    colour(row.dataset_key) +
+    '"></i><span><strong>' +
+    e(row.name) +
+    "</strong><small>" +
+    e(meta.bits) +
+    (meta.located ? "" : " · no location") +
+    "</small></span></button>"
+  );
+}
+function detailLines(row) {
+  const lines = [
+    ["State", row.state],
+    ["District", row.district],
+    ["Period", row.year],
+  ];
+  const skip = new Set([
+    "latitude",
+    "longitude",
+    "state_name",
+    "source_state",
+    "source_district",
+    "city",
+    "city_town",
+    "area_name",
+    "year",
+    "agricultural_year",
+    "name",
+    "project_name",
+  ]);
+  for (const [key, field] of Object.entries(row.raw || {})) {
+    if (!field || skip.has(key) || String(key).startsWith("unnamed_")) continue;
+    lines.push([label(key), field]);
+    if (lines.length >= 8) break;
+  }
+  return lines.filter((pair) => pair[1]);
+}
+function detailHtml(row) {
+  return (
+    '<div class="inspire-detail"><h3>' +
+    e(row.name) +
+    "</h3>" +
+    detailLines(row)
+      .map(
+        (pair) =>
+          "<p><span>" + e(pair[0]) + "</span><b>" + e(value(pair[1])) + "</b></p>",
+      )
+      .join("") +
+    '<div class="actions"><button type="button" data-open="' +
+    e(row.id) +
+    '">View source record</button>' +
+    (row.latitude != null
+      ? '<button type="button" class="quiet" data-locate="' +
+        e(row.id) +
+        '">Nearby records</button>'
+      : "") +
+    "</div></div>"
+  );
+}
+function paintSearch(page) {
+  state.explore.last = { mode: "search", page };
+  const groups = new Map();
+  for (const row of page.items) {
+    if (!groups.has(row.dataset_key)) groups.set(row.dataset_key, []);
+    groups.get(row.dataset_key).push(row);
+  }
+  if (!groups.size) {
+    $("explore-dynamic").innerHTML =
+      '<p class="inspire-empty">Nothing in the source records matches “' +
+      e(state.explore.q) +
+      "”.</p>";
+    return;
+  }
+  const summary = [...groups]
+    .map(([key, rows]) => {
+      const dataset = state.summary.datasets.find((x) => x.key === key);
+      return e(dataset?.title || key) + " <b>" + rows.length.toLocaleString("en-IN") + "</b>";
+    })
+    .join(" · ");
+  let body = "";
+  for (const [key, rows] of groups) {
+    const dataset = state.summary.datasets.find((x) => x.key === key);
+    body +=
+      '<p class="small muted">' +
+      e(dataset?.title || key) +
+      "</p>" +
+      rows.slice(0, 4).map(rowButton).join("") +
+      (rows.length > 4
+        ? '<p class="small muted">' +
+          (rows.length - 4).toLocaleString("en-IN") +
+          " more in this result</p>"
+        : "");
+  }
+  const hit = page.items.find((row) => row.id === state.explore.focus);
+  $("explore-dynamic").innerHTML =
+    '<p class="inspire-stats">' +
+    summary +
+    (page.total > page.items.length
+      ? ' <span class="small muted">· first ' +
+        page.items.length.toLocaleString("en-IN") +
+        " of " +
+        page.total.toLocaleString("en-IN") +
+        "</span>"
+      : "") +
+    '</p><div class="inspire-list">' +
+    body +
+    "</div>" +
+    (hit ? detailHtml(hit) : "");
+  document.dispatchEvent(new CustomEvent("atlas:list-updated"));
+}
+function paintLayer(key, facet, page) {
+  state.explore.last = { mode: "layer", key, facet, page };
+  const dataset = state.summary.datasets.find((x) => x.key === key);
+  const count =
+    (facet.counts || []).find((x) => x.dataset_key === key) || exploreCount(key);
+  const located = !count.mapped
+    ? "none with a location"
+    : count.mapped < count.records
+      ? "<b>" +
+        count.mapped.toLocaleString("en-IN") +
+        "</b> with a location · " +
+        (count.records - count.mapped).toLocaleString("en-IN") +
+        " listed without one"
+      : "<b>" + count.mapped.toLocaleString("en-IN") + "</b> with a location";
+  const states = facet.facets?.states || [];
+  const picked = state.explore.listState;
+  if (states.length) state.explore.stateChoices = states;
+  let body = "";
+  if (states.length > 1 && count.records > 18) {
+    body = states
+      .map((name) => {
+        const on = stateKey(name) === stateKey(picked);
+        return (
+          '<button type="button" class="inspire-row' +
+          (on ? " on" : "") +
+          '" data-explore="state:' +
+          encodeURIComponent(name) +
+          '"><i style="background:' +
+          colour(key) +
+          '"></i><span><strong>' +
+          e(name) +
+          "</strong></span></button>"
+        );
+      })
+      .join("");
+  }
+  if (picked || !(states.length > 1 && count.records > 18)) {
+    if (picked)
+      body +=
+        '<p><button type="button" class="quiet" data-explore="state:">All states</button></p>';
+    body +=
+      page.items.map(rowButton).join("") ||
+      '<p class="inspire-empty">No record matches this list.</p>';
+    if (page.total > page.items.length)
+      body +=
+        '<p class="small muted">Showing ' +
+        page.items.length.toLocaleString("en-IN") +
+        " of " +
+        page.total.toLocaleString("en-IN") +
+        ".</p>";
+  }
+  const hit = page.items.find((row) => row.id === state.explore.focus);
+  $("explore-dynamic").innerHTML =
+    '<p class="inspire-stats"><b>' +
+    Number(count.records || 0).toLocaleString("en-IN") +
+    "</b> " +
+    e((dataset?.title || "records").toLowerCase()) +
+    " · " +
+    located +
+    '</p><p class="small muted">' +
+    e(dataset?.note || "") +
+    '</p><div class="inspire-list">' +
+    body +
+    "</div>" +
+    (hit ? detailHtml(hit) : "");
+  document.dispatchEvent(new CustomEvent("atlas:list-updated"));
+}
+async function refreshExplore() {
+  if (!$("explore-dynamic") || !state.summary) return;
+  paintExploreChrome();
+  const generation = ++state.explore.generation;
+  const q = state.explore.q.trim();
+  const box = $("explore-dynamic");
+  const stateName = state.explore.listState || filters.state;
+  if (
+    state.explore.showAllState &&
+    (stateName || filters.district) &&
+    q.length < 2
+  ) {
+    box.innerHTML = '<p class="inspire-empty">Loading the source records…</p>';
+    try {
+      await paintAllForState(stateName, generation);
+    } catch (error) {
+      if (generation !== state.explore.generation) return;
+      box.innerHTML =
+        '<p class="inspire-empty">' +
+        e(error.message || "The records did not load.") +
+        "</p>";
+    }
+    return;
+  }
+  if (!state.explore.reading && q.length < 2) {
+    state.explore.last = null;
+    box.innerHTML =
+      '<p class="inspire-empty">Choose a task, or open More layers.</p>';
+    return;
+  }
+  box.innerHTML = '<p class="inspire-empty">Loading the source records…</p>';
+  const shared = { district: filters.district, year: filters.year };
+  try {
+    if (q.length >= 2) {
+      const page = await api("records", { ...shared, state: filters.state, q, limit: 200 });
+      if (generation !== state.explore.generation) return;
+      paintSearch(page);
+      return;
+    }
+    const reading = state.explore.reading;
+    const [facet, page] = await Promise.all([
+      api("summary", { dataset: reading, state: filters.state, ...shared }),
+      api("records", {
+        dataset: reading,
+        state: state.explore.listState || filters.state,
+        ...shared,
+        limit: 40,
+      }),
+    ]);
+    if (generation !== state.explore.generation) return;
+    paintLayer(reading, facet, page);
+  } catch (error) {
+    if (generation !== state.explore.generation) return;
+    box.innerHTML =
+      '<p class="inspire-empty">' +
+      e(error.message || "The records did not load.") +
+      "</p>";
+  }
+}
+function areaFilters(name) {
+  const query = { year: filters.year };
+  if (name) query.state = name;
+  if (filters.district) query.district = filters.district;
+  return query;
+}
+async function paintAllForState(name, generation) {
+  const summary = await api("summary", areaFilters(name));
+  if (generation !== state.explore.generation) return;
+  const counts = (summary.counts || []).filter((row) => row.records > 0);
+  const pages = await Promise.all(
+    counts.map((row) =>
+      api("records", {
+        dataset: row.dataset_key,
+        ...areaFilters(name),
+        limit: 40,
+      }),
+    ),
+  );
+  if (generation !== state.explore.generation) return;
+  const items = pages.flatMap((page) => page.items);
+  state.explore.last = { mode: "search", page: { items, total: items.length } };
+  const total = counts.reduce((sum, row) => sum + row.records, 0);
+  const mapped = counts.reduce((sum, row) => sum + row.mapped, 0);
+  const place = [filters.district, name].filter(Boolean).join(", ");
+  const choices = state.explore.stateChoices || [];
+  let body =
+    (choices.length > 1
+      ? choices
+          .map((choice) => {
+            const on = stateKey(choice) === stateKey(name) && !filters.district;
+            return (
+              '<button type="button" class="inspire-row' +
+              (on ? " on" : "") +
+              '" data-explore="state:' +
+              encodeURIComponent(choice) +
+              '"><span><strong>' +
+              e(choice) +
+              "</strong></span></button>"
+            );
+          })
+          .join("")
+      : "") +
+    '<p><button type="button" class="quiet" data-explore="state:">All areas</button></p>';
+  counts.forEach((row, index) => {
+    const dataset = state.summary.datasets.find((item) => item.key === row.dataset_key);
+    const shown = pages[index].items.slice(0, 6);
+    body +=
+      '<p class="small muted">' +
+      e(dataset?.title || row.dataset_key) +
+      " · " +
+      row.records.toLocaleString("en-IN") +
+      " records · " +
+      row.mapped.toLocaleString("en-IN") +
+      " on the map</p>" +
+      shown.map(rowButton).join("") +
+      (row.records > shown.length
+        ? '<p class="small muted">' +
+          (row.records - shown.length).toLocaleString("en-IN") +
+          " more in this collection</p>"
+        : "");
+  });
+  const hit = items.find((row) => row.id === state.explore.focus);
+  $("explore-dynamic").innerHTML =
+    '<p class="inspire-stats"><b>' +
+    e(place) +
+    "</b> · " +
+    total.toLocaleString("en-IN") +
+    " records · " +
+    mapped.toLocaleString("en-IN") +
+    " on the map</p><div class=\"inspire-list\">" +
+    (body || '<p class="inspire-empty">No records for this state.</p>') +
+    "</div>" +
+    (hit ? detailHtml(hit) : "");
+  document.dispatchEvent(new CustomEvent("atlas:list-updated"));
 }
 async function load() {
   const generation = ++state.request;
@@ -228,17 +1252,21 @@ async function load() {
               state.pin.lat.toFixed(4) +
               ", " +
               state.pin.lng.toFixed(4)
-            : "Choose a location to get started.";
+            : "All of India";
     state.points = features.features;
     state.page = page;
     $("map-coordinates").textContent = state.pin
-      ? state.pin.lat.toFixed(4) + "° / " + state.pin.lng.toFixed(4) + "°"
-      : summary.mapped.toLocaleString() +
-        " MAPPED RECORDS / " +
-        summary.datasets.length +
-        " SOURCE COLLECTIONS";
+      ? state.pin.lat.toFixed(4) + "°, " + state.pin.lng.toFixed(4) + "°"
+      : summary.mapped.toLocaleString("en-IN") + " mapped records";
     syncFacets();
     drawMap();
+    document.body.classList.add("is-ready");
+    setTimeout(() => {
+      map.invalidateSize();
+      if (!filters.state && !filters.district && !filters.q && !state.pin)
+        fitIndiaReference();
+    }, 0);
+    refreshExplore();
     $("status").textContent =
       summary.total.toLocaleString() +
       " matching records · " +
@@ -249,6 +1277,10 @@ async function load() {
     if (generation !== state.request) return;
     markers.clearLayers();
     state.page = null;
+    const exploreBox = $("explore-dynamic");
+    if (exploreBox)
+      exploreBox.innerHTML =
+        '<p class="inspire-empty">Source records did not load. Refresh data once the database is connected.</p>';
     content.innerHTML =
       heading(
         "WP1",
@@ -374,25 +1406,25 @@ async function render(generation = state.request) {
   if (state.view === "home") {
     content.innerHTML =
       heading(
-        "Looking at",
+        "Location",
         filters.district || filters.state || "India",
-        "Pick a state, a district, or a point on the map to narrow the files.",
+        "Search on the Map, or choose a state and district.",
       ) +
       '<button class="location-picker" data-action="choose"><span>State / district</span><strong>' +
       e(
         [filters.district, filters.state].filter(Boolean).join(", ") ||
           "Choose a location",
       ) +
-      '</strong><b aria-hidden="true">⌄</b></button><div class="sheet-section-title">What’s on file here</div>' +
+      '</strong><b aria-hidden="true">⌄</b></button><div class="sheet-section-title">INFORMATION AT THIS LOCATION</div>' +
       locationSections(s.counts, s.datasets) +
       '<div class="sheet-note">' +
       e(s.reviewStatus) +
-      '</div><div class="sheet-links"><button class="quiet" data-goto="catalogue">Sources & coverage</button><button class="quiet" data-goto="explore">Browse every record →</button></div>';
+      '</div><div class="sheet-links"><button class="quiet" data-goto="catalogue">Sources & coverage</button><button class="quiet" data-goto="explore">All source records →</button></div>';
   }
   if (["explore", "projects"].includes(state.view)) {
     content.innerHTML =
       heading(
-        state.view === "projects" ? "Project registry" : "Information explorer",
+        state.view === "projects" ? "Project registry" : "All records",
         title(),
         "Filter by source geography and period. Every displayed value comes from the backend.",
       ) +
@@ -486,7 +1518,7 @@ async function render(generation = state.request) {
     content.innerHTML = heading(
       "Compare",
       "Source-by-source comparison",
-      "Select two to four records in Projects or Explore data. Units and periods remain visible.",
+      "Select two to four records in Projects or on the Map. Units and periods remain visible.",
     );
     if (state.selected.size < 2) {
       content.innerHTML += empty(
@@ -535,7 +1567,7 @@ async function render(generation = state.request) {
       heading(
         "Learn",
         "Solar and farming, explained simply",
-        "Open a question to understand the basics, then explore a location on the map.",
+        "Open a question to understand the basics, then search a place on the Map.",
       ) +
       '<div class="learning-list"><details open><summary>What is agrivoltaics?</summary><p>It means using the same land for agriculture and solar electricity. The design needs to leave enough room and suitable light for the intended farming activity.</p></details><details><summary>What does the map show?</summary><p>Points represent source records with supplied coordinates. Select a point to see its original information. A missing point does not mean a facility does not exist; its coordinates may not have been supplied.</p></details><details><summary>What do panel height and spacing change?</summary><p>They affect the space below and between panels, and how shadows fall. Use “Try a solar layout” to explore the geometry using your own inputs.</p></details><details><summary>Does more shade mean better crops?</summary><p>Not automatically. Crop response depends on the crop, local weather, water and the design. This portal does not invent crop-yield predictions from a shading diagram.</p></details><details><summary>Where does the information come from?</summary>' +
       s.datasets
@@ -548,7 +1580,7 @@ async function render(generation = state.request) {
             "</span></p>",
         )
         .join("") +
-      '<button class="quiet" data-goto="catalogue">View data and sources →</button></details><details><summary>Are policies and publications available?</summary><p>No policy or publication documents were included in the current source upload. Source notes remain available in the data catalogue.</p></details></div><button data-goto="home">Explore a location →</button>';
+      '<button class="quiet" data-goto="catalogue">View data and sources →</button></details><details><summary>Are policies and publications available?</summary><p>No policy or publication documents were included in the current source upload. Source notes remain available in the data catalogue.</p></details></div><button data-goto="home">Open the map →</button>';
   }
   if (state.view === "shading") {
     content.innerHTML =
@@ -575,6 +1607,8 @@ async function render(generation = state.request) {
             max +
             '" name="' +
             key +
+            '" value="' +
+            { height: "2", width: "1", pitch: "6", tilt: "25", sunElevation: "50" }[key] +
             '"></label>',
         )
         .join("") +
@@ -583,11 +1617,14 @@ async function render(generation = state.request) {
 }
 function selectView(view) {
   if(["home","district"].includes(view)){filters.dataset="";filters.crop="";filters.season="";filters.unit="";filters.year="";filters.q="";$("query").value="";}
+  const previous = state.view;
   state.view = view;
   state.offset = 0;
-  document
-    .querySelectorAll("#tabs button")
-    .forEach((b) => b.classList.toggle("active", b.dataset.view === view));
+  document.querySelectorAll("#tabs button").forEach((b) => {
+    const on = b.dataset.view === view;
+    b.classList.toggle("active", on);
+    if (on) revealTab(b);
+  });
   if (view === "projects") {
     filters.dataset =
       state.summary?.datasets.find((d) => d.theme === "Projects")?.key || "";
@@ -597,79 +1634,191 @@ function selectView(view) {
   }
   history.replaceState(null, "", "#" + view);
   $("filter-drawer").hidden = true;
+  if ($("explore-shell")) $("explore-shell").hidden = view !== "home";
+  if (content) content.hidden = view === "home";
+  document.dispatchEvent(
+    new CustomEvent("atlas:view-changed", {
+      detail: { from: previous, to: view },
+    }),
+  );
   map.invalidateSize();
   load();
+}
+function openPointStack(group) {
+  const first = group[0].properties;
+  const dataset = state.summary?.datasets.find((d) => d.key === first.dataset_key);
+  $("record-content").innerHTML =
+    '<span class="eyebrow">' +
+    e(dataset?.title || "Source records") +
+    "</span><h1>" +
+    group.length +
+    ' records at this point</h1><p class="sub">These records were supplied with the same approximate location, so the map draws them as one point. Choose a record to read its source fields.</p>' +
+    group
+      .map((feature) => {
+        const props = feature.properties;
+        return (
+          '<button type="button" class="stack-record" data-open="' +
+          e(props.id) +
+          '"><strong>' +
+          e(props.name) +
+          "</strong><small>" +
+          e([props.district, props.state].filter(Boolean).join(", ") || "Area not supplied") +
+          "</small></button>"
+        );
+      })
+      .join("");
+  if (!$("record-dialog").open) $("record-dialog").showModal();
+  document.dispatchEvent(
+    new CustomEvent("atlas:dialog-open", {
+      detail: $("record-dialog"),
+    }),
+  );
+}
+let detailMap = null;
+function clearDetailMap() {
+  if (!detailMap) return;
+  detailMap.remove();
+  detailMap = null;
+}
+function detailRows(entries) {
+  return entries
+    .filter(([, v]) => v !== "" && v !== null && v !== undefined)
+    .map(
+      ([key, item]) =>
+        '<div class="detail-row"><span>' +
+        e(label(key)) +
+        "</span><strong>" +
+        e(value(item)) +
+        "</strong></div>",
+    )
+    .join("");
+}
+function mountDetailMap(lat, lng, key) {
+  const node = $("detail-map");
+  if (!node) return;
+  clearDetailMap();
+  detailMap = L.map(node, {
+    zoomControl: false,
+    scrollWheelZoom: false,
+    attributionControl: false,
+    dragging: false,
+  });
+  L.tileLayer(
+    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+    { maxZoom: 18 },
+  ).addTo(detailMap);
+  L.marker([lat, lng], { icon: pinIcon(key, true) }).addTo(detailMap);
+  detailMap.setView([Number(lat), Number(lng)], 12);
+  requestAnimationFrame(() => detailMap?.invalidateSize());
 }
 async function openRecord(id) {
   try {
     const row = await api("records/" + encodeURIComponent(id));
+    const raw = row.raw || {};
+    const skipKeys = new Set([
+      "latitude",
+      "longitude",
+      "state",
+      "state_name",
+      "source_state",
+      "district",
+      "source_district",
+      "city",
+      "city_town",
+      "area_name",
+      "address",
+      "village",
+      "block",
+      "taluka",
+      "pin_code",
+      "pincode",
+      "postal_code",
+      "name",
+      "Name",
+      "NAME",
+      "filename",
+      "source_row",
+      "source file",
+      "source row",
+    ]);
+    const facts = Object.entries(raw).filter(([key, item]) => {
+      if (skipKeys.has(key)) return false;
+      if (item === "" || item === null || item === undefined) return false;
+      if (String(item).trim().toLowerCase() === String(row.name || "").trim().toLowerCase())
+        return false;
+      return true;
+    });
+    const place = [row.district, row.state].filter(Boolean).join(", ");
+    const photoAlt = row.dataset_key === "agrivoltaics" ? "Agrivoltaic field" : "Agricultural place";
+    const status =
+      raw.status || raw.Status || raw.STATUS || raw.general_condition || "";
     $("record-content").innerHTML =
-      '<span class="eyebrow">Source record</span><h1>' +
+      '<article class="detail-sheet"><div class="detail-top"><img class="detail-photo" src="' +
+      pinPhoto(row) +
+      '" alt="' +
+      e(photoAlt) +
+      '" /><div class="detail-intro"><p class="detail-kicker">' +
+      e(row.dataset_title || pinLabel(row.dataset_key)) +
+      "</p><h1>" +
       e(row.name) +
       "</h1>" +
-      sourceLine(row) +
-      '<p class="sub">' +
-      e(row.dataset_note) +
-      "</p>" +
-      (row.quality_notes || [])
-        .map((n) => '<p class="warning">' + e(n) + "</p>")
-        .join("") +
-      "<dl>" +
-      Object.entries(row.raw)
-        .map(
-          ([k, v]) =>
-            "<dt>" + e(label(k)) + "</dt><dd>" + e(value(v)) + "</dd>",
-        )
-        .join("") +
-      '</dl><div class="row"><label><input type="checkbox" data-compare="' +
+      (place ? '<p class="detail-place">' + e(place) + "</p>" : "") +
+      (status
+        ? '<p class="detail-status">' + e(value(status)) + "</p>"
+        : "") +
+      '<label class="detail-compare"><input type="checkbox" data-compare="' +
       e(row.id) +
       '" ' +
       (state.selected.has(row.id) ? "checked" : "") +
-      "> Add to comparison</label>" +
+      "> Compare</label></div></div>" +
+      (facts.length
+        ? '<section class="detail-section"><div class="detail-rows">' +
+          detailRows(facts.slice(0, 8)) +
+          "</div></section>"
+        : "") +
+      (row.quality_notes || [])
+        .slice(0, 2)
+        .map((note) => '<p class="warning detail-note">' + e(note) + "</p>")
+        .join("") +
       (row.latitude !== null
-        ? '<button data-locate="' +
-          e(row.id) +
-          '">Locate & nearby infrastructure</button>'
-        : '<span class="badge">Map location not supplied</span>') +
-      '</div><div id="nearby-content"></div>';
+        ? '<div id="detail-map" aria-label="Map of this record"></div><div id="nearby-content"></div>'
+        : '<p class="detail-note">Map location not supplied.</p>');
     if (!$("record-dialog").open) $("record-dialog").showModal();
+    document.dispatchEvent(
+      new CustomEvent("atlas:dialog-open", {
+        detail: $("record-dialog"),
+      }),
+    );
     if (row.latitude !== null) {
-      map.flyTo([row.latitude, row.longitude], Math.max(map.getZoom(), 11));
+      mountDetailMap(row.latitude, row.longitude, row.dataset_key);
+      if ($("map-shell").offsetParent) revealPoint(row.latitude, row.longitude);
       await nearby(row.latitude, row.longitude, "nearby-content");
-    }
+    } else clearDetailMap();
   } catch (error) {
     showError(error);
   }
 }
 async function nearby(lat, lng, target) {
   const result = await api("nearby", { lat, lng, radius: 50 });
-  const block =
-    "<h2>Nearby source records · " +
-    result.radiusKm +
-    ' km</h2><p class="sub">' +
-    e(result.method) +
-    "</p>" +
-    (result.items.length
-      ? '<div class="table-wrap"><table><thead><tr><th>Name</th><th>Dataset</th><th>Distance</th><th>Accuracy</th></tr></thead><tbody>' +
-        result.items
-          .map(
-            (r) =>
-              '<tr><td><button class="quiet" data-open="' +
-              e(r.id) +
-              '">' +
-              e(r.name) +
-              "</button></td><td>" +
-              e(r.dataset_key) +
-              "</td><td>" +
-              Number(r.distance_km).toFixed(2) +
-              " km</td><td>" +
-              e(r.location_accuracy || "Not supplied") +
-              "</td></tr>",
-          )
-          .join("") +
-        "</tbody></table></div>"
-      : empty("No geocoded source records within this radius.")) +
-    result.unavailable.map((x) => '<p class="muted">' + e(x) + "</p>").join("");
+  const items = (result.items || []).slice(0, 4);
+  const block = items.length
+    ? '<div class="detail-nearby"><p class="detail-nearby-label">Nearby · ' +
+      e(String(result.radiusKm)) +
+      " km</p><ul>" +
+      items
+        .map(
+          (r) =>
+            '<li><button type="button" class="quiet" data-open="' +
+            e(r.id) +
+            '">' +
+            e(r.name) +
+            "</button><span>" +
+            Number(r.distance_km).toFixed(1) +
+            " km</span></li>",
+        )
+        .join("") +
+      "</ul></div>"
+    : "";
   if ($(target)) $(target).innerHTML = block;
 }
 map.on("click", async (event) => {
@@ -677,7 +1826,7 @@ map.on("click", async (event) => {
     const { lat, lng } = event.latlng.wrap();
     state.pin = { lat, lng };
     $("map-coordinates").textContent =
-      lat.toFixed(4) + "° / " + lng.toFixed(4) + "°";
+      lat.toFixed(4) + "°, " + lng.toFixed(4) + "°";
     if (selectionMarker) map.removeLayer(selectionMarker);
     selectionMarker = L.circleMarker([lat, lng], {
       radius: 9,
@@ -692,13 +1841,14 @@ map.on("click", async (event) => {
         "What is near this point?",
         "Select a source record below to learn more. Distances are based on supplied coordinates.",
       ) +
-      '<div class="journey"><span>1 · Location selected</span><span class="current">2 · Explore nearby</span></div><div id="point-nearby">Finding nearby records…</div>';
+      '<div class="journey"><span>1 · Location selected</span><span class="current">2 · Nearby on the map</span></div><div id="point-nearby">Finding nearby records…</div>';
     await nearby(lat, lng, "point-nearby");
   } catch (error) {
     showError(error);
   }
 });
 $("close-dialog").onclick = () => $("record-dialog").close();
+$("record-dialog").addEventListener("close", clearDetailMap);
 $("record-dialog").addEventListener("click", (event) => {
   if (event.target === $("record-dialog")) $("record-dialog").close();
 });
@@ -708,30 +1858,21 @@ $("tabs").onclick = (event) => {
 };
 $("search").onsubmit = (event) => {
   event.preventDefault();
-  filters.q = $("query").value.trim();
-  const match = state.summary?.facets.states.find(
-    (x) => x.toLowerCase() === filters.q.toLowerCase(),
-  );
-  if (match) {
-    filters.state = match;
-    filters.district = "";
-    filters.q = "";
-    state.fit = true;
-    selectView("district");
-    return;
-  }
-  state.offset = 0;
-  state.fit = true;
-  if (!["projects", "explore"].includes(state.view)) {
-    state.view = "explore";
-    document
-      .querySelectorAll("#tabs button")
-      .forEach((b) =>
-        b.classList.toggle("active", b.dataset.view === state.view),
-      );
-  }
-  load();
+  state.explore.q = $("query").value.trim();
+  state.explore.listState = "";
+  state.explore.focus = "";
+  const box = $("explore-q");
+  if (box) box.value = state.explore.q;
+  if (state.view !== "home") selectView("home");
+  else refreshExplore();
 };
+$("explore-q").addEventListener("input", () => {
+  state.explore.q = $("explore-q").value;
+  $("query").value = state.explore.q;
+  state.explore.listState = "";
+  clearTimeout(state.explore.timer);
+  state.explore.timer = setTimeout(() => refreshExplore(), 250);
+});
 for (const key of [
   "dataset",
   "state",
@@ -748,7 +1889,27 @@ for (const key of [
       filters.season = "";
       filters.unit = "";
     }
-    if (key === "state") filters.district = "";
+    if (key === "state") {
+      state.explore.areaPick += 1;
+      filters.district = "";
+      state.explore.listState = $(key).value;
+      state.explore.showAllState = Boolean($(key).value);
+      state.explore.focus = "";
+      if ($(key).value) state.hiddenLayers.clear();
+      document.body.classList.add("atlas-area-switching");
+      document.dispatchEvent(
+        new CustomEvent("atlas:state-switching", {
+          detail: { state: $(key).value || "" },
+        }),
+      );
+    }
+    if (key === "district") {
+      state.explore.areaPick += 1;
+      state.explore.listState = filters.state;
+      state.explore.showAllState = Boolean($(key).value || filters.state);
+      state.explore.focus = "";
+      if ($(key).value) state.hiddenLayers.clear();
+    }
     state.offset = 0;
     state.fit = true;
     load();
@@ -759,6 +1920,9 @@ $("reset").onclick = () => {
   state.offset = 0;
   state.fit = true;
   state.hiddenLayers.clear();
+  state.explore.listState = "";
+  state.explore.showAllState = false;
+  state.explore.focus = "";
   load();
 };
 $("refresh").onclick = () => load();
@@ -770,37 +1934,47 @@ $("map-fit").onclick = fitMap;
 $("map-toggle").onclick = () => {
   state.floating = !state.floating;
   $("workspace").classList.toggle("floating", state.floating);
-  $("map-toggle").textContent = state.floating ? "Dock map ←" : "Float map →";
-  if (!state.floating) {
-    $("map-shell").style.left = "";
-    $("map-shell").style.top = "";
-    $("map-shell").style.bottom = "";
-    $("map-shell").style.width = "";
-    $("map-shell").style.height = "";
-  }
-  setTimeout(() => map.invalidateSize(), 80);
+  $("map-toggle").textContent = state.floating ? "Dock map" : "Float map";
+  const shell = $("map-shell");
+  shell.style.left = "";
+  shell.style.top = "";
+  shell.style.right = "";
+  shell.style.bottom = "";
+  shell.style.width = "";
+  shell.style.height = "";
+  requestAnimationFrame(() => {
+    map.invalidateSize();
+    setTimeout(() => map.invalidateSize(), 120);
+  });
 };
 new ResizeObserver(() => map.invalidateSize()).observe($("map-shell"));
-$("map-drag").onpointerdown = (event) => {
-  if (!state.floating) return;
+$("map-toolbar").onpointerdown = (event) => {
+  if (!state.floating || event.target.closest("button, a, input, select, summary"))
+    return;
   event.preventDefault();
-  const bar = $("map-drag"),
-    shell = $("map-shell"),
-    box = shell.getBoundingClientRect(),
-    dx = event.clientX - box.left,
-    dy = event.clientY - box.top;
-  bar.setPointerCapture(event.pointerId);
-  bar.onpointermove = (ev) => {
-    shell.style.left =
-      Math.max(0, Math.min(innerWidth - box.width, ev.clientX - dx)) + "px";
-    shell.style.top =
-      Math.max(0, Math.min(innerHeight - box.height, ev.clientY - dy)) + "px";
+  const bar = $("map-toolbar");
+  const shell = $("map-shell");
+  const box = shell.getBoundingClientRect();
+  const dx = event.clientX - box.left;
+  const dy = event.clientY - box.top;
+  const move = (ev) => {
+    const nextLeft = Math.max(0, Math.min(innerWidth - box.width, ev.clientX - dx));
+    const nextTop = Math.max(0, Math.min(innerHeight - box.height, ev.clientY - dy));
+    shell.style.right = "auto";
     shell.style.bottom = "auto";
+    shell.style.left = nextLeft + "px";
+    shell.style.top = nextTop + "px";
   };
-  bar.onpointerup = () => {
-    bar.onpointermove = null;
-    bar.onpointerup = null;
+  const stop = () => {
+    bar.releasePointerCapture?.(event.pointerId);
+    bar.removeEventListener("pointermove", move);
+    bar.removeEventListener("pointerup", stop);
+    bar.removeEventListener("pointercancel", stop);
   };
+  bar.setPointerCapture(event.pointerId);
+  bar.addEventListener("pointermove", move);
+  bar.addEventListener("pointerup", stop);
+  bar.addEventListener("pointercancel", stop);
 };
 $("map-legend").onchange = (event) => {
   const key = event.target.dataset.layer;
@@ -826,6 +2000,19 @@ document.addEventListener("change", (event) => {
     .forEach((x) => (x.checked = state.selected.has(id)));
 });
 document.addEventListener("click", async (event) => {
+  try {
+    const openHost = event.target.closest("[data-open]");
+    if (
+      openHost?.dataset.open &&
+      !event.target.closest("input, textarea, select, a, label")
+    ) {
+      await openRecord(openHost.dataset.open);
+      return;
+    }
+  } catch (error) {
+    showError(error);
+    return;
+  }
   const b = event.target.closest("button");
   if (!b) return;
   try {
@@ -838,23 +2025,94 @@ document.addEventListener("click", async (event) => {
       map.invalidateSize();
       return;
     }
-    if (b.dataset.open) {
-      await openRecord(b.dataset.open);
-      return;
-    }
     if (b.dataset.locate) {
       const r = await api("records/" + encodeURIComponent(b.dataset.locate));
       if (r.latitude !== null) {
-        map.flyTo([r.latitude, r.longitude], 12);
-        $("record-dialog").close();
-        state.view = "explore";
-        await load();
+        if ($("map-shell").offsetParent) revealPoint(r.latitude, r.longitude);
         content.insertAdjacentHTML(
           "afterbegin",
           '<div class="card" id="location-nearby">Loading nearby records…</div>',
         );
         await nearby(r.latitude, r.longitude, "location-nearby");
       }
+      return;
+    }
+    if (b.dataset.explore != null) {
+      const raw = b.dataset.explore;
+      const cut = raw.indexOf(":");
+      const kind = cut < 0 ? raw : raw.slice(0, cut);
+      const picked = decodeURIComponent(cut < 0 ? "" : raw.slice(cut + 1));
+      const keys = new Set((state.summary?.datasets || []).map((d) => d.key));
+      if (kind === "task") {
+        const task = EXPLORE_TASKS.find((t) => t.id === picked);
+        if (!task) return;
+        state.explore.task = task.id;
+        state.explore.active = new Set(task.layers.filter((k) => keys.has(k)));
+        state.explore.reading = state.explore.active.has(task.reading)
+          ? task.reading
+          : [...state.explore.active][0] || "";
+        state.explore.listState = "";
+        state.explore.focus = "";
+      } else if (kind === "layer") {
+        state.explore.task = "";
+        if (state.explore.active.has(picked)) state.explore.active.delete(picked);
+        else state.explore.active.add(picked);
+        if (!state.explore.active.has(state.explore.reading))
+          state.explore.reading = [...state.explore.active][0] || "";
+        state.explore.listState = "";
+        state.explore.focus = "";
+      } else if (kind === "read") {
+        state.explore.reading = picked;
+        state.explore.listState = "";
+        state.explore.focus = "";
+      } else if (kind === "state") {
+        const pick = ++state.explore.areaPick;
+        state.explore.focus = "";
+        state.explore.listState = picked;
+        state.explore.showAllState = Boolean(picked);
+        filters.state = picked;
+        filters.district = "";
+        if ($("district")) $("district").value = "";
+        if ($("state")) $("state").value = picked;
+        if (picked) state.hiddenLayers.clear();
+        state.offset = 0;
+        state.fit = true;
+        document.body.classList.add("atlas-area-switching");
+        document.dispatchEvent(
+          new CustomEvent("atlas:state-switching", {
+            detail: { state: picked || "" },
+          }),
+        );
+        await load();
+        if (pick !== state.explore.areaPick) return;
+        if (picked) zoomToState(picked);
+        else {
+          clearStateHighlight();
+          fitIndiaReference();
+        }
+        return;
+      } else if (kind === "open") {
+        state.explore.focus = state.explore.focus === picked ? "" : picked;
+        const last = state.explore.last;
+        const row = last?.page?.items?.find((item) => item.id === state.explore.focus);
+        if (selectionMarker) {
+          map.removeLayer(selectionMarker);
+          selectionMarker = null;
+        }
+        if (row?.latitude != null && row?.longitude != null) {
+          selectionMarker = L.marker([row.latitude, row.longitude], {
+            icon: pinIcon(row.dataset_key, true),
+            zIndexOffset: 900,
+          }).addTo(map);
+          selectionMarker.bindPopup(pinCard(row), pinPopup).openPopup();
+          revealPoint(row.latitude, row.longitude);
+        }
+        if (last?.mode === "search") paintSearch(last.page);
+        else if (last?.mode === "layer")
+          paintLayer(last.key, last.facet, last.page);
+        return;
+      }
+      await refreshExplore();
       return;
     }
     if (b.dataset.dataset) {
@@ -917,6 +2175,9 @@ document.addEventListener("submit", async (event) => {
       {},
       { method: "POST", body: JSON.stringify(data) },
     );
+    document.querySelectorAll(".journey span").forEach((span, index) => {
+      span.classList.toggle("current", index === 1);
+    });
     $("shading-result").innerHTML =
       '<article class="card"><h2>What your layout means</h2><div id="array-illustration"></div><dl><dt>Cross-section shadow length</dt><dd>' +
       e(
@@ -951,9 +2212,29 @@ if (
   )
 )
   state.view = initial;
-document
-  .querySelectorAll("#tabs button")
-  .forEach((b) => b.classList.toggle("active", b.dataset.view === state.view));
+function revealTab(button) {
+  const nav = $("tabs");
+  if (!button || !nav) return;
+  const left = button.offsetLeft;
+  const right = left + button.offsetWidth;
+  if (left < nav.scrollLeft) nav.scrollLeft = Math.max(0, left - 16);
+  else if (right > nav.scrollLeft + nav.clientWidth)
+    nav.scrollLeft = right - nav.clientWidth + 16;
+}
+document.querySelectorAll("#tabs button").forEach((b) => {
+  const on = b.dataset.view === state.view;
+  b.classList.toggle("active", on);
+  if (on) revealTab(b);
+});
+if ($("explore-shell")) $("explore-shell").hidden = state.view !== "home";
+if (content) content.hidden = state.view === "home";
+document.body.classList.remove("dark");
+document.documentElement.classList.remove("dark");
+try {
+  localStorage.removeItem("atlas-theme");
+} catch {
+  /* ignore */
+}
 load();
 
 function toggleFilters(open) {
@@ -1019,7 +2300,6 @@ document.addEventListener("input", (event) => {
 });
 
 const navSymbols = {
-  home: '<circle cx="12" cy="12" r="7"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/>',
   projects:
     '<rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><rect x="14" y="14" width="6" height="6"/>',
   shading: '<path d="M4 15l4-8h12l-4 8H4zm3 0-1 5m8-5-1 5M10 7l-3 8m9-8-3 8"/>',
@@ -1027,6 +2307,20 @@ const navSymbols = {
     '<path d="M7 3v18M17 3v18M3 8h8m2 8h8"/><circle cx="7" cy="8" r="2"/><circle cx="17" cy="16" r="2"/>',
   knowledge: '<path d="M3 5h6l3 2 3-2h6v14h-6l-3 2-3-2H3V5zm9 2v14"/>',
 };
+const navToggle = $("navToggle");
+const mobileMenu = $("mobileMenu");
+if (navToggle && mobileMenu) {
+  const setMenu = (open) => {
+    mobileMenu.classList.toggle("is-open", open);
+    navToggle.setAttribute("aria-expanded", open ? "true" : "false");
+  };
+  navToggle.onclick = () => setMenu(!mobileMenu.classList.contains("is-open"));
+  $("mobileMenuClose").onclick = () => setMenu(false);
+  mobileMenu.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", () => setMenu(false));
+  });
+}
+
 for (const button of document.querySelectorAll("#tabs [data-view]")) {
   const paths = navSymbols[button.dataset.view];
   if (paths)
@@ -1101,10 +2395,39 @@ function locationSections(counts, datasets) {
   );
 }
 
-// Only map controls/styles are added; application records still use the existing API.
-const indiaMapStyle=document.createElement('style');indiaMapStyle.textContent='.india-reference-label{background:#ffffffc9;color:#3e5d42;border:0;border-radius:2px;box-shadow:none;font:10px Arial,sans-serif;padding:2px 5px;white-space:nowrap;pointer-events:none}.india-reference-label:before{display:none}#map-toolbar{min-width:0;max-width:calc(100% - 36px);flex-wrap:wrap;gap:9px}#map-toolbar button{white-space:nowrap}';document.head.append(indiaMapStyle);
-function mapControl(id,text){let button=$(id);if(!button){button=document.createElement('button');button.id=id;button.type='button';button.textContent=text;$('map-toolbar').append(button);}return button;}
-mapControl('map-india','India view').onclick=fitIndiaReference;
-mapControl('map-basemap','Satellite').onclick=()=>{indiaSatelliteVisible=!indiaSatelliteVisible;if(indiaSatelliteVisible){tiles.addTo(map);indiaReferenceLayer?.setStyle({fillOpacity:.08});$('map-basemap').textContent='Boundary map';}else{map.removeLayer(tiles);indiaReferenceLayer?.setStyle({fillOpacity:1});$('map-basemap').textContent='Satellite';}};
-fetchIndiaReference();
-mountThemeSwitcher();
+function mapControl(id, text) {
+  let button = $(id);
+  if (!button) {
+    button = document.createElement("button");
+    button.id = id;
+    button.type = "button";
+    button.textContent = text;
+    $("map-toolbar").append(button);
+  }
+  return button;
+}
+function playEnter(node) {
+  if (!node) return;
+  node.classList.remove("iaa-enter");
+  void node.offsetWidth;
+  node.classList.add("iaa-enter");
+}
+for (const id of ["explore-dynamic", "content"]) {
+  const node = $(id);
+  if (!node) continue;
+  new MutationObserver(() => playEnter(node)).observe(node, { childList: true });
+}
+const placeLabel = $("context-label");
+if (placeLabel) {
+  new MutationObserver(() => playEnter(placeLabel)).observe(placeLabel, {
+    characterData: true,
+    childList: true,
+    subtree: true,
+  });
+}
+mapControl("map-basemap", "Satellite").onclick = () => setSatellite(true);
+if ($("map-streets")) $("map-streets").onclick = () => setSatellite(false);
+loadPortalBasemap();
+map.on("zoomend", () => {
+  if (state.points.length) drawMap();
+});
