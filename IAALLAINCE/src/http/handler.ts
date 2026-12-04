@@ -17,13 +17,61 @@ export type RouteOptions = {
   planningLimit?: boolean;
 };
 type NextContext = { params?: Promise<Record<string, string>> };
+function loopbackHost(hostname: string) {
+  return (
+    hostname === "localhost" ||
+    hostname === "127.0.0.1" ||
+    hostname === "[::1]" ||
+    hostname === "::1"
+  );
+}
+
+function sameSiteOrigin(req: Request, origin: string) {
+  const requestUrl = new URL(req.url);
+  if (origin === requestUrl.origin) return true;
+  const host = req.headers.get("x-forwarded-host") || req.headers.get("host");
+  const proto = (
+    req.headers.get("x-forwarded-proto") ||
+    requestUrl.protocol.replace(":", "")
+  ).split(",")[0].trim();
+  if (host && origin === `${proto}://${host}`) return true;
+  try {
+    const incoming = new URL(origin);
+    if (
+      loopbackHost(incoming.hostname) &&
+      loopbackHost(requestUrl.hostname) &&
+      incoming.port === requestUrl.port &&
+      incoming.protocol === requestUrl.protocol
+    )
+      return true;
+    if (host) {
+      const hostName = host.split(":")[0];
+      const hostPort =
+        host.includes(":") && !host.startsWith("[")
+          ? host.slice(host.indexOf(":") + 1)
+          : requestUrl.port;
+      if (
+        loopbackHost(incoming.hostname) &&
+        loopbackHost(hostName) &&
+        (incoming.port || (proto === "https" ? "443" : "80")) ===
+          (hostPort || (proto === "https" ? "443" : "80")) &&
+        incoming.protocol.replace(":", "") === proto
+      )
+        return true;
+    }
+  } catch {
+    return false;
+  }
+  return false;
+}
+
 function originHeaders(req: Request): Record<string, string> {
   const origin = req.headers.get("origin");
   const allowed = (process.env.CORS_ALLOWED_ORIGINS ?? "")
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean);
-  if (!origin || origin === new URL(req.url).origin) return {};
+  if (!origin || sameSiteOrigin(req, origin)) return {};
   if (!allowed.includes(origin))
     throw new ApiError(
       403,

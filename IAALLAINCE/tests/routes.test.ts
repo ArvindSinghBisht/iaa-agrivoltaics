@@ -95,6 +95,22 @@ test("JSON media type and untrusted origins are rejected", async () => {
     403,
   );
 });
+test("Loopback Origin aliases are treated as same-site", async () => {
+  assert.equal(
+    (
+      await health(
+        new Request("http://localhost:38471/api/v1/health", {
+          headers: {
+            Origin: "http://127.0.0.1:38471",
+            Host: "127.0.0.1:38471",
+          },
+        }),
+        context(),
+      )
+    ).status,
+    200,
+  );
+});
 test("Static production handlers do not require Next dynamic route params", async () => {
   const r = await health(new Request("http://localhost/api/v1/health"));
   assert.equal(r.status, 200);
