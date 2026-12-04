@@ -87,3 +87,7 @@ Neon Postgres connection lives in **`.env`** (`DATABASE_URL`, gitignored).
 ```bash
 bash scripts/check-database.sh
 ```
+
+## Design note
+
+Local UI polish follows [unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky (CC BY 4.0). Applied in the repo only; live hosts are unchanged until you ask to publish.
