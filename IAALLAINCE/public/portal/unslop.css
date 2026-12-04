@@ -300,6 +300,8 @@
   border: 0;
   background: transparent;
   box-shadow: none;
+  max-width: 100%;
+  overflow: hidden;
 }
 
 .watermelon-atlas .inspire-stats b {
@@ -314,6 +316,47 @@
   font-weight: 500;
   font-size: 12px;
   line-height: 1.3;
+}
+
+.watermelon-atlas .inspire-stats .small {
+  flex: 1 1 100%;
+  color: var(--text-muted);
+}
+
+.watermelon-atlas #content .table-wrap,
+.watermelon-atlas #panel .table-wrap {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.watermelon-atlas #content table {
+  min-width: 420px;
+}
+
+.watermelon-atlas .filters label,
+.watermelon-atlas .card .muted,
+.watermelon-atlas .project-meta span,
+.watermelon-atlas .sheet-section-title,
+.watermelon-atlas .detail-row span {
+  color: var(--text-secondary) !important;
+  opacity: 1;
+}
+
+.watermelon-atlas #workspace.floating #layer-control {
+  max-width: 180px;
+  max-height: 42%;
+  overflow: auto;
+}
+
+.watermelon-atlas #workspace.floating #layer-control[open] {
+  max-height: 46%;
+}
+
+.watermelon-atlas #workspace.floating .leaflet-popup-content-wrapper {
+  max-width: 220px;
 }
 
 .watermelon-atlas .inspire-search input,

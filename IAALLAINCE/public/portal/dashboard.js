@@ -1615,8 +1615,25 @@ async function render(generation = state.request) {
       '<button>Show my shading →</button></form><div id="shading-result"></div><p class="warning">The selected map location provides context only. The supplied CSVs contain no hourly weather, irradiance or soil temperature data. This calculation uses your entered sun elevation; it cannot produce a weather-based ground heatmap.</p>';
   }
 }
+function syncSearchQuery(q) {
+  const next = String(q || "").trim();
+  state.explore.q = next;
+  filters.q = next;
+  const header = $("query");
+  const explore = $("explore-q");
+  if (header && header.value !== next) header.value = next;
+  if (explore && explore.value !== next) explore.value = next;
+}
 function selectView(view) {
-  if(["home","district"].includes(view)){filters.dataset="";filters.crop="";filters.season="";filters.unit="";filters.year="";filters.q="";$("query").value="";}
+  if (["home", "district"].includes(view)) {
+    filters.dataset = "";
+    filters.crop = "";
+    filters.season = "";
+    filters.unit = "";
+    filters.year = "";
+    // Keep the active search text so Map and other tabs stay aligned.
+    filters.q = state.explore.q.trim();
+  }
   const previous = state.view;
   state.view = view;
   state.offset = 0;
@@ -1631,6 +1648,10 @@ function selectView(view) {
     filters.crop = "";
     filters.season = "";
     filters.unit = "";
+    filters.q = state.explore.q.trim();
+  }
+  if (view === "compare" || view === "knowledge" || view === "shading") {
+    filters.q = state.explore.q.trim();
   }
   history.replaceState(null, "", "#" + view);
   $("filter-drawer").hidden = true;
@@ -1858,20 +1879,25 @@ $("tabs").onclick = (event) => {
 };
 $("search").onsubmit = (event) => {
   event.preventDefault();
-  state.explore.q = $("query").value.trim();
+  syncSearchQuery($("query").value);
   state.explore.listState = "";
   state.explore.focus = "";
-  const box = $("explore-q");
-  if (box) box.value = state.explore.q;
+  state.explore.showAllState = false;
+  state.offset = 0;
+  state.fit = true;
   if (state.view !== "home") selectView("home");
-  else refreshExplore();
+  else load();
 };
 $("explore-q").addEventListener("input", () => {
-  state.explore.q = $("explore-q").value;
-  $("query").value = state.explore.q;
+  syncSearchQuery($("explore-q").value);
   state.explore.listState = "";
   clearTimeout(state.explore.timer);
-  state.explore.timer = setTimeout(() => refreshExplore(), 250);
+  state.explore.timer = setTimeout(() => {
+    state.offset = 0;
+    state.fit = true;
+    if (state.view === "home") load();
+    else refreshExplore();
+  }, 250);
 });
 for (const key of [
   "dataset",
@@ -1916,13 +1942,16 @@ for (const key of [
   };
 $("reset").onclick = () => {
   for (const k in filters) filters[k] = "";
-  $("query").value = "";
+  syncSearchQuery("");
   state.offset = 0;
   state.fit = true;
   state.hiddenLayers.clear();
   state.explore.listState = "";
   state.explore.showAllState = false;
   state.explore.focus = "";
+  state.explore.task = "";
+  state.explore.reading = "";
+  state.explore.active = new Set();
   load();
 };
 $("refresh").onclick = () => load();
@@ -2205,13 +2234,6 @@ document.addEventListener("submit", async (event) => {
     showError(error);
   }
 });
-const initial = location.hash.slice(1);
-if (
-  [...$("tabs").querySelectorAll("[data-view]")].some(
-    (x) => x.dataset.view === initial,
-  )
-)
-  state.view = initial;
 function revealTab(button) {
   const nav = $("tabs");
   if (!button || !nav) return;
@@ -2221,13 +2243,15 @@ function revealTab(button) {
   else if (right > nav.scrollLeft + nav.clientWidth)
     nav.scrollLeft = right - nav.clientWidth + 16;
 }
-document.querySelectorAll("#tabs button").forEach((b) => {
-  const on = b.dataset.view === state.view;
-  b.classList.toggle("active", on);
-  if (on) revealTab(b);
-});
-if ($("explore-shell")) $("explore-shell").hidden = state.view !== "home";
-if (content) content.hidden = state.view === "home";
+function syncChromeForView(view) {
+  document.querySelectorAll("#tabs button").forEach((b) => {
+    const on = b.dataset.view === view;
+    b.classList.toggle("active", on);
+    if (on) revealTab(b);
+  });
+  if ($("explore-shell")) $("explore-shell").hidden = view !== "home";
+  if (content) content.hidden = view === "home";
+}
 document.body.classList.remove("dark");
 document.documentElement.classList.remove("dark");
 try {
@@ -2235,7 +2259,27 @@ try {
 } catch {
   /* ignore */
 }
-load();
+window.addEventListener("hashchange", () => {
+  const view = location.hash.slice(1);
+  const known = [...$("tabs").querySelectorAll("[data-view]")].some(
+    (x) => x.dataset.view === view,
+  );
+  if (!known || state.view === view) return;
+  selectView(view);
+});
+{
+  const initial = location.hash.slice(1);
+  const known = [...$("tabs").querySelectorAll("[data-view]")].some(
+    (x) => x.dataset.view === initial,
+  );
+  if (known && initial !== "home") {
+    // selectView fetches data and wires the chrome for deep links.
+    selectView(initial);
+  } else {
+    syncChromeForView(state.view);
+    load();
+  }
+}
 
 function toggleFilters(open) {
   $("filter-drawer").hidden = !open;
