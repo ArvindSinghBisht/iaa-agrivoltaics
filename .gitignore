@@ -1,2 +1,5 @@
 uploads/
 .cursor-artifacts/
+node_modules/
+**/node_modules/
+tools/**/node_modules/
