@@ -546,8 +546,18 @@ function clusterBadgeIcon(cluster) {
   const datasetKey =
     Object.entries(tally).sort((a, b) => b[1] - a[1])[0]?.[0] || "record";
   const color = pinColor(datasetKey);
-  const sizeClass = count < 10 ? "small" : count < 100 ? "medium" : "large";
-  const size = sizeClass === "large" ? 54 : sizeClass === "medium" ? 46 : 40;
+  const sizeClass =
+    count < 5
+      ? "tiny"
+      : count < 15
+        ? "small"
+        : count < 50
+          ? "medium"
+          : count < 120
+            ? "large"
+            : "xlarge";
+  const size =
+    { tiny: 34, small: 40, medium: 48, large: 58, xlarge: 68 }[sizeClass] || 40;
   const noun =
     state.summary?.datasets.find((d) => d.key === datasetKey)?.theme ===
     "Projects"
