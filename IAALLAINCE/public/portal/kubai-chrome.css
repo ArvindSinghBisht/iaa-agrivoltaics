@@ -1,0 +1,111 @@
+/* Kubai Icons chrome — interactive line icons for Field Atlas */
+
+.with-kubai {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+kubai-icon {
+  display: inline-block;
+  flex: none;
+  vertical-align: middle;
+  color: inherit;
+  line-height: 0;
+  pointer-events: none;
+}
+
+kubai-icon svg.kubai-icon,
+kubai-icon svg.kubai-line {
+  display: block;
+  overflow: visible;
+}
+
+#tabs button.with-kubai,
+.header-cta .with-kubai,
+.map-options .with-kubai,
+#location-context .with-kubai,
+#filter-drawer .with-kubai,
+dialog .close.with-kubai {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+#tabs button.with-kubai {
+  white-space: nowrap;
+}
+
+#tabs button kubai-icon {
+  opacity: 0.82;
+  transition: opacity 160ms ease;
+}
+
+#tabs button:hover kubai-icon,
+#tabs button.active kubai-icon {
+  opacity: 1;
+}
+
+#search button.with-kubai {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.inspire-search.with-kubai {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.inspire-search.with-kubai kubai-icon {
+  color: var(--muted-foreground, #5c6b62);
+  flex: none;
+}
+
+.inspire-search.with-kubai input {
+  flex: 1;
+  min-width: 0;
+}
+
+#layer-control > summary.with-kubai,
+.explore-more > summary.with-kubai {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  list-style: none;
+}
+
+#layer-control > summary.with-kubai::-webkit-details-marker,
+.explore-more > summary.with-kubai::-webkit-details-marker {
+  display: none;
+}
+
+.explore-tasks button.with-kubai {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.basemap-switch .with-kubai {
+  gap: 0.35rem;
+}
+
+#shading-form button.with-kubai,
+.planner button.with-kubai {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+/* Hide legacy stroke symbols if any remain */
+.nav-symbol {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #tabs button kubai-icon {
+    transition: none;
+  }
+}

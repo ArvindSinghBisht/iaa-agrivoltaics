@@ -19,6 +19,8 @@
     <link rel="stylesheet" href="/portal/dashboard.css" />
     <link rel="stylesheet" href="/portal/field-atlas.css?v=cluster1" />
     <link rel="stylesheet" href="/portal/watermelon-atlas.css?v=cluster1" />
+    <link rel="stylesheet" href="/portal/kubai-chrome.css?v=1" />
+    <script type="module" src="/portal/vendor/kubai/element.js"></script>
   </head>
   <body class="field-workbench watermelon-atlas">
     <header class="site-header" id="siteHeader">
@@ -40,29 +42,144 @@
             aria-label="Search all source records"
             placeholder="Search a place, project or crop"
             maxlength="200"
-          /><button>Search</button>
+          /><button type="submit" class="with-kubai">
+            <kubai-icon
+              name="search"
+              icon-style="line"
+              size="16"
+              trigger="parent"
+              aria-hidden="true"
+            ></kubai-icon>
+            Search
+          </button>
         </form>
-        <button id="choose-location" class="quiet" type="button">Choose location</button>
-        <button id="help-toggle" class="quiet" type="button">Help</button>
-        <a href="/backend/" class="admin-link">Administration</a>
+        <button id="choose-location" class="quiet with-kubai" type="button">
+          <kubai-icon
+            name="map-pin"
+            icon-style="line"
+            size="16"
+            trigger="parent"
+            aria-hidden="true"
+          ></kubai-icon>
+          Choose location
+        </button>
+        <button id="help-toggle" class="quiet with-kubai" type="button">
+          <kubai-icon
+            name="circle-help"
+            icon-style="line"
+            size="16"
+            trigger="parent"
+            aria-hidden="true"
+          ></kubai-icon>
+          Help
+        </button>
+        <a href="/backend/" class="admin-link with-kubai">
+          <kubai-icon
+            name="settings"
+            icon-style="line"
+            size="16"
+            trigger="parent"
+            aria-hidden="true"
+          ></kubai-icon>
+          Administration
+        </a>
       </div>
     </header>
     <nav id="tabs" aria-label="Dashboard tools">
-      <button data-view="home" class="active">Map</button>
-      <button data-view="explore" hidden>All records</button>
-      <button data-view="projects">Projects</button>
-      <button data-view="district" hidden>Location profile</button>
-      <button data-view="catalogue" hidden>Data catalogue</button>
-      <button data-view="compare">
+      <button data-view="home" class="active with-kubai">
+        <kubai-icon
+          name="map"
+          icon-style="line"
+          size="16"
+          trigger="parent"
+          aria-hidden="true"
+        ></kubai-icon>
+        Map
+      </button>
+      <button data-view="explore" class="with-kubai" hidden>
+        <kubai-icon
+          name="list"
+          icon-style="line"
+          size="16"
+          trigger="parent"
+          aria-hidden="true"
+        ></kubai-icon>
+        All records
+      </button>
+      <button data-view="projects" class="with-kubai">
+        <kubai-icon
+          name="layout-dashboard"
+          icon-style="line"
+          size="16"
+          trigger="parent"
+          aria-hidden="true"
+        ></kubai-icon>
+        Projects
+      </button>
+      <button data-view="district" class="with-kubai" hidden>
+        <kubai-icon
+          name="globe"
+          icon-style="line"
+          size="16"
+          trigger="parent"
+          aria-hidden="true"
+        ></kubai-icon>
+        Location profile
+      </button>
+      <button data-view="catalogue" class="with-kubai" hidden>
+        <kubai-icon
+          name="layers"
+          icon-style="line"
+          size="16"
+          trigger="parent"
+          aria-hidden="true"
+        ></kubai-icon>
+        Data catalogue
+      </button>
+      <button data-view="compare" class="with-kubai">
+        <kubai-icon
+          name="git-compare"
+          icon-style="line"
+          size="16"
+          trigger="parent"
+          aria-hidden="true"
+        ></kubai-icon>
         Compare <span id="compare-count"></span>
       </button>
-      <button data-view="knowledge">Guide</button>
-      <button data-view="shading">Layout & shade</button>
+      <button data-view="knowledge" class="with-kubai">
+        <kubai-icon
+          name="book-open"
+          icon-style="line"
+          size="16"
+          trigger="parent"
+          aria-hidden="true"
+        ></kubai-icon>
+        Guide
+      </button>
+      <button data-view="shading" class="with-kubai">
+        <kubai-icon
+          name="sun"
+          icon-style="line"
+          size="16"
+          trigger="parent"
+          aria-hidden="true"
+        ></kubai-icon>
+        Layout & shade
+      </button>
     </nav>
     <div id="filter-drawer" hidden>
       <div class="drawer-heading">
         <strong>Choose what the map shows</strong>
-        ><button id="close-filters" class="quiet">Done ✓</button>
+        <button id="close-filters" class="quiet with-kubai">
+          <kubai-icon
+            name="check"
+            icon-style="line"
+            size="15"
+            trigger="parent"
+            aria-hidden="true"
+          ></kubai-icon>
+          Done
+        </button>
       </div>
       <div class="filters">
         <label
@@ -73,9 +190,33 @@
           >District / city<select id="district">
             <option value="">All locations</option>
           </select></label
-        ><button id="more-filters" class="quiet">More filters</button
-        ><button id="reset" class="quiet">Reset</button
-        ><button id="refresh" class="quiet">Refresh data</button
+        ><button id="more-filters" class="quiet with-kubai" type="button">
+          <kubai-icon
+            name="filter"
+            icon-style="line"
+            size="15"
+            trigger="parent"
+            aria-hidden="true"
+          ></kubai-icon>
+          More filters</button
+        ><button id="reset" class="quiet with-kubai" type="button">
+          <kubai-icon
+            name="rotate-cw"
+            icon-style="line"
+            size="15"
+            trigger="parent"
+            aria-hidden="true"
+          ></kubai-icon>
+          Reset</button
+        ><button id="refresh" class="quiet with-kubai" type="button">
+          <kubai-icon
+            name="rotate-cw"
+            icon-style="line"
+            size="15"
+            trigger="parent"
+            aria-hidden="true"
+          ></kubai-icon>
+          Refresh data</button
         ><span id="status" role="status" aria-live="polite"
           >Connecting to backend…</span
         >
@@ -107,24 +248,83 @@
     <div id="location-context">
       <span class="context-dot"></span>
       <span id="context-label">All of India</span>
-      <button class="quiet" id="change-location">Change location</button>
+      <button class="quiet with-kubai" id="change-location" type="button">
+        <kubai-icon
+          name="locate"
+          icon-style="line"
+          size="15"
+          trigger="parent"
+          aria-hidden="true"
+        ></kubai-icon>
+        Change location
+      </button>
     </div>
     <main id="workspace">
       <section id="map-shell" aria-label="Interactive location map">
         <div id="map-toolbar">
           <div class="map-options" role="group" aria-label="Map options">
             <div class="basemap-switch" role="group" aria-label="Basemap">
-              <button type="button" id="map-streets" aria-pressed="true">Map</button>
-              <button type="button" id="map-basemap" aria-pressed="false">Satellite</button>
+              <button type="button" id="map-streets" class="with-kubai" aria-pressed="true">
+                <kubai-icon
+                  name="map"
+                  icon-style="line"
+                  size="14"
+                  trigger="parent"
+                  aria-hidden="true"
+                ></kubai-icon>
+                Map
+              </button>
+              <button type="button" id="map-basemap" class="with-kubai" aria-pressed="false">
+                <kubai-icon
+                  name="satellite"
+                  icon-style="line"
+                  size="14"
+                  trigger="parent"
+                  aria-hidden="true"
+                ></kubai-icon>
+                Satellite
+              </button>
             </div>
-            <button type="button" id="map-fit">Fit results</button>
-            <button type="button" id="map-toggle" title="Toggle movable mini-map">Float map</button>
+            <button type="button" id="map-fit" class="with-kubai">
+              <kubai-icon
+                name="locate"
+                icon-style="line"
+                size="14"
+                trigger="parent"
+                aria-hidden="true"
+              ></kubai-icon>
+              Fit results
+            </button>
+            <button
+              type="button"
+              id="map-toggle"
+              class="with-kubai"
+              title="Toggle movable mini-map"
+            >
+              <kubai-icon
+                name="panels-top-left"
+                icon-style="line"
+                size="14"
+                trigger="parent"
+                aria-hidden="true"
+              ></kubai-icon>
+              Float map
+            </button>
           </div>
           <span class="map-coordinates" id="map-coordinates">Loading places…</span>
         </div>
         <div id="map"></div>
         <details id="layer-control" open>
-          <summary>Layers & symbols</summary>
+          <summary class="with-kubai">
+            <kubai-icon
+              name="layers"
+              icon-style="line"
+              size="15"
+              trigger="parent"
+              aria-hidden="true"
+            ></kubai-icon>
+            Layers & symbols
+          </summary>
           <div id="map-legend"></div>
         </details>
       </section>
@@ -136,7 +336,14 @@
               Search a state, a project, or a crop. A record is drawn on the
               map when the source supplied a location.
             </p>
-            <label class="inspire-search"
+            <label class="inspire-search with-kubai"
+              ><kubai-icon
+                name="search"
+                icon-style="line"
+                size="16"
+                trigger="parent"
+                aria-hidden="true"
+              ></kubai-icon
               ><input
                 id="explore-q"
                 placeholder="Search a farm, state, market, or crop"
@@ -145,7 +352,16 @@
             /></label>
             <div id="explore-tasks" class="explore-tasks"></div>
             <details id="explore-more" class="explore-more">
-              <summary>More layers</summary>
+              <summary class="with-kubai">
+                <kubai-icon
+                  name="layers"
+                  icon-style="line"
+                  size="15"
+                  trigger="parent"
+                  aria-hidden="true"
+                ></kubai-icon>
+                More layers
+              </summary>
               <section
                 id="explore-layers"
                 class="iaa-filter-group"
@@ -172,7 +388,16 @@
       </section>
     </main>
     <dialog id="help-dialog">
-      <button id="close-help" class="close">Close ×</button>
+      <button id="close-help" class="close with-kubai" type="button">
+        <kubai-icon
+          name="x"
+          icon-style="line"
+          size="16"
+          trigger="parent"
+          aria-hidden="true"
+        ></kubai-icon>
+        Close
+      </button>
       <h1>Use the map in three simple steps</h1>
       <ol>
         <li>
@@ -190,13 +415,22 @@
       </p>
     </dialog>
     <dialog id="record-dialog">
-      <button id="close-dialog" class="close">Close ×</button>
+      <button id="close-dialog" class="close with-kubai" type="button">
+        <kubai-icon
+          name="x"
+          icon-style="line"
+          size="16"
+          trigger="parent"
+          aria-hidden="true"
+        ></kubai-icon>
+        Close
+      </button>
       <div id="record-content"></div>
     </dialog>
     <script src="/portal/vendor/leaflet.js"></script>
     <script src="/portal/vendor/supercluster.min.js"></script>
     <script src="/portal/vendor/anime.min.js"></script>
     <script type="module" src="/portal/motion-kit.js"></script>
-    <script type="module" src="/portal/dashboard.js?v=cluster1"></script>
+    <script type="module" src="/portal/dashboard.js?v=kubai1"></script>
   </body>
 </html>
