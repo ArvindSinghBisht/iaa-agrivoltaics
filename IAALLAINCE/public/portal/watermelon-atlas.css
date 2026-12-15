@@ -600,16 +600,19 @@
   font-size: 0.72rem;
 }
 .watermelon-atlas .inspire-stats {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
+  display: block;
+  width: fit-content;
+  max-width: 100%;
   margin: 0 0 0.75rem;
-  padding: 0.4rem 0.7rem;
-  border-radius: 999px;
+  padding: 0.45rem 0.75rem;
+  border-radius: 8px;
   background: color-mix(in oklab, var(--primary) 12%, transparent);
   color: color-mix(in oklab, var(--primary) 70%, black);
-  font-family: var(--mono);
-  font-size: 0.75rem;
+  font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+  white-space: normal;
 }
 .watermelon-atlas .inspire-empty {
   color: var(--muted-foreground);

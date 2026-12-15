@@ -552,7 +552,10 @@ function clusterSizeClass(count) {
   if (count < 120) return "large";
   return "xlarge";
 }
-function clusterSizePx(sizeClass) {
+function clusterSizePx(sizeClass, compact) {
+  if (compact) {
+    return { tiny: 28, small: 32, medium: 38, large: 44, xlarge: 52 }[sizeClass] || 32;
+  }
   return { tiny: 34, small: 40, medium: 48, large: 58, xlarge: 68 }[sizeClass] || 40;
 }
 /** Quiet badge: count hidden until hover. */
@@ -797,7 +800,7 @@ function drawStateOverview(points) {
   const aggregates = buildStateAggregates(points);
   for (const row of aggregates) {
     const sizeClass = clusterSizeClass(row.count);
-    const size = clusterSizePx(sizeClass);
+    const size = clusterSizePx(sizeClass, true);
     const noun = row.count === 1 ? "record" : "records";
     const marker = L.marker(row.center, {
       icon: L.divIcon({

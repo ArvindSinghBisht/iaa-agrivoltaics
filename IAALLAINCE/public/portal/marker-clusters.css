@@ -182,8 +182,8 @@
 }
 .iaa-mc-count-hover .iaa-mc-dot {
   display: block;
-  width: 42%;
-  height: 42%;
+  width: 52%;
+  height: 52%;
   border-radius: 999px;
   background: color-mix(in srgb, var(--pin) 92%, #111);
   border: 2px solid color-mix(in srgb, #fff 90%, var(--pin));
@@ -227,5 +227,27 @@
   display: none;
 }
 .watermelon-atlas .iaa-mc-count-hover {
-  background: color-mix(in srgb, var(--pin) 16%, #fff) !important;
+  background: color-mix(in srgb, var(--pin) 10%, #fff) !important;
+  border-width: 1px !important;
+}
+/* Tighter state overview sizes so neighbours in the NE do not collide */
+.iaa-state-wrap .iaa-mc-tiny {
+  width: 28px;
+  height: 28px;
+}
+.iaa-state-wrap .iaa-mc-small {
+  width: 32px;
+  height: 32px;
+}
+.iaa-state-wrap .iaa-mc-medium {
+  width: 38px;
+  height: 38px;
+}
+.iaa-state-wrap .iaa-mc-large {
+  width: 44px;
+  height: 44px;
+}
+.iaa-state-wrap .iaa-mc-xlarge {
+  width: 52px;
+  height: 52px;
 }
