@@ -18,10 +18,8 @@ function clientKey(request) {
     const value = request.headers.get(trusted)?.trim();
     if (value) return value.slice(0, 200);
   }
-  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  const realIp = request.headers.get("x-real-ip")?.trim();
-  const cf = request.headers.get("cf-connecting-ip")?.trim();
-  return (forwarded || realIp || cf || "unknown").slice(0, 200);
+  // Spoofable proxy headers are ignored unless TRUSTED_CLIENT_IP_HEADER is set.
+  return "anonymous";
 }
 
 function allowLoginAttempt(request) {

@@ -1,6 +1,9 @@
 import { authenticate, type Actor } from "@/lib/auth";
 import { ApiError, body, handle, response, uuid } from "@/lib/http";
-import { publicPlanningLimit } from "@/lib/rate-limit";
+import {
+  publicComputeLimit,
+  publicPlanningLimit,
+} from "@/lib/rate-limit";
 export type RequestContext = {
   request: Request;
   params: Record<string, string>;
@@ -15,6 +18,7 @@ export type RouteOptions = {
   body?: "json";
   status?: number;
   planningLimit?: boolean;
+  computeLimit?: boolean;
 };
 type NextContext = { params?: Promise<Record<string, string>> };
 function loopbackHost(hostname: string) {
@@ -84,9 +88,27 @@ function originHeaders(req: Request): Record<string, string> {
     Vary: "Origin",
   };
 }
+/** Block cross-site state-changing requests when browsers send Sec-Fetch-Site. */
+function assertSameSiteMutation(req: Request) {
+  if (
+    req.method === "GET" ||
+    req.method === "HEAD" ||
+    req.method === "OPTIONS"
+  )
+    return;
+  const site = req.headers.get("sec-fetch-site");
+  if (!site || site === "same-origin" || site === "none") return;
+  throw new ApiError(
+    403,
+    "CROSS_SITE",
+    "Cross-site writes are not allowed",
+  );
+}
+
 export function route(options: RouteOptions, action: Action) {
   return async (request: Request, context: NextContext = {}) => {
     const output = await handle(async () => {
+      assertSameSiteMutation(request);
       const headers = originHeaders(request);
       const actor =
         options.access === "authenticated"
@@ -97,6 +119,7 @@ export function route(options: RouteOptions, action: Action) {
         if (key === "id" || key === "recordId" || key.endsWith("Id"))
           uuid.parse(value);
       if (options.planningLimit) await publicPlanningLimit(request);
+      if (options.computeLimit) await publicComputeLimit(request);
       let input: unknown;
       if (options.body === "json") {
         const media = request.headers.get("content-type");

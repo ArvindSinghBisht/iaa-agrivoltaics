@@ -3,17 +3,58 @@ import { createHash } from "node:crypto";
 
 import { ApiError } from "./http";
 
-/** Soft client identity for rate buckets when no trusted proxy header is set. */
+/**
+ * Soft client identity for rate buckets.
+ * Only TRUSTED_CLIENT_IP_HEADER is trusted; spoofable proxy headers are ignored.
+ */
 export function clientIdentity(req: Request) {
   const header = process.env.TRUSTED_CLIENT_IP_HEADER?.trim();
   if (header) {
     const trusted = req.headers.get(header)?.trim();
     if (trusted) return trusted.slice(0, 200);
   }
-  const forwarded = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  const realIp = req.headers.get("x-real-ip")?.trim();
-  const cf = req.headers.get("cf-connecting-ip")?.trim();
-  return (forwarded || realIp || cf || "unknown").slice(0, 200);
+  return "anonymous";
+}
+
+function rateBucket(prefix: string, identity: string) {
+  return (
+    prefix +
+    ":" +
+    createHash("sha256").update(identity).digest("hex")
+  );
+}
+
+const memoryBuckets = new Map<string, { start: number; n: number }>();
+
+function enforceMemoryLimit(bucket: string, limit: number, message: string) {
+  const now = Date.now();
+  let entry = memoryBuckets.get(bucket);
+  if (!entry || now - entry.start > 60_000) {
+    entry = { start: now, n: 0 };
+    memoryBuckets.set(bucket, entry);
+  }
+  entry.n += 1;
+  if (memoryBuckets.size > 5000) {
+    for (const [key, value] of memoryBuckets) {
+      if (now - value.start > 60_000) memoryBuckets.delete(key);
+    }
+  }
+  if (entry.n > limit) throw new ApiError(429, "RATE_LIMIT", message);
+}
+
+async function enforceLimit(
+  bucket: string,
+  limit: number,
+  message: string,
+) {
+  try {
+    const r = (await repository.insertOpsApiRateLimits([bucket], undefined))
+      .rows[0];
+    if (r.requests > limit) throw new ApiError(429, "RATE_LIMIT", message);
+  } catch (error) {
+    if (error instanceof ApiError) throw error;
+    enforceMemoryLimit(bucket, limit, message);
+  }
 }
 
 export async function publicPlanningLimit(req: Request) {
@@ -23,17 +64,20 @@ export async function publicPlanningLimit(req: Request) {
   )
     return;
   const identity = clientIdentity(req);
-  const bucket =
-    "planning:" +
-    createHash("sha256").update(identity).digest("hex");
-  const r = (await repository.insertOpsApiRateLimits([bucket], undefined))
-    .rows[0];
-  if (
-    r.requests > Number(process.env.PUBLIC_PLANNING_REQUESTS_PER_MINUTE || 60)
-  )
-    throw new ApiError(
-      429,
-      "RATE_LIMIT",
-      "Too many planning requests; retry in one minute",
-    );
+  await enforceLimit(
+    rateBucket("planning", identity),
+    Number(process.env.PUBLIC_PLANNING_REQUESTS_PER_MINUTE || 20),
+    "Too many planning requests; retry in one minute",
+  );
+}
+
+/** Throttle anonymous compute POSTs (shading, energy estimate). */
+export async function publicComputeLimit(req: Request) {
+  if (req.method !== "POST") return;
+  const identity = clientIdentity(req);
+  await enforceLimit(
+    rateBucket("compute", identity),
+    Number(process.env.PUBLIC_COMPUTE_REQUESTS_PER_MINUTE || 30),
+    "Too many compute requests; retry in one minute",
+  );
 }

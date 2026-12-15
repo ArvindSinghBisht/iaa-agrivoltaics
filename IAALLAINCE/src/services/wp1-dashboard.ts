@@ -18,26 +18,51 @@ const schema = z.object({
 
 type DataSource = typeof repository | typeof snapshot;
 
-const PUBLIC_RAW_BLOCK = /^(contact|phone|mobile|email|whatsapp|contact_)/i;
-const PUBLIC_PII = /(?:\+91[\s\-_]*)?0?[6-9]\d{9}|[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/g;
+const PUBLIC_RAW_BLOCK =
+  /^(contact|phone|mobile|email|whatsapp|contact_|address|full_?address|street|village|pin_?code|pincode|postal|zip|house|h_?no|door|landmark|location_detail)/i;
+const PUBLIC_RAW_KEY =
+  /(^|_)(address|street|village|pincode|pin_code|houseno|house_no|full_address)(_|$)/i;
+const PUBLIC_PII =
+  /(?:\+91[\s\-_]*)?0?[6-9]\d{9}|[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/g;
 
-function scrubPublicText(value: string) {
-  return value.replace(PUBLIC_PII, " ").replace(/\s{2,}/g, " ").trim();
+function isBlockedPublicKey(key: string) {
+  return PUBLIC_RAW_BLOCK.test(key) || PUBLIC_RAW_KEY.test(key);
 }
 
-/** Drop personal contact fields before any public WP1 response. */
+function scrubPublicText(value: string, extra: string[] = []) {
+  let next = value.replace(PUBLIC_PII, " ");
+  for (const fragment of extra) {
+    const trimmed = fragment.trim();
+    if (trimmed.length < 6) continue;
+    next = next.split(trimmed).join(" ");
+  }
+  return next.replace(/\s{2,}/g, " ").trim();
+}
+
+/** Drop personal contact and street-address fields before any public WP1 response. */
 function redactPublicRecord<T>(row: T): T {
   if (!row || typeof row !== "object") return row;
   const copy = { ...(row as Record<string, unknown>) };
+  const cleared: string[] = [];
   if (copy.raw && typeof copy.raw === "object" && !Array.isArray(copy.raw)) {
     const raw = { ...(copy.raw as Record<string, unknown>) };
     for (const key of Object.keys(raw)) {
-      if (PUBLIC_RAW_BLOCK.test(key)) raw[key] = "";
+      if (!isBlockedPublicKey(key)) continue;
+      const value = raw[key];
+      if (typeof value === "string" && value.trim()) cleared.push(value);
+      raw[key] = "";
     }
     copy.raw = raw;
   }
+  for (const key of Object.keys(copy)) {
+    if (key === "raw" || key === "search_text" || !isBlockedPublicKey(key))
+      continue;
+    const value = copy[key];
+    if (typeof value === "string" && value.trim()) cleared.push(value);
+    copy[key] = "";
+  }
   if (typeof copy.search_text === "string") {
-    copy.search_text = scrubPublicText(copy.search_text);
+    copy.search_text = scrubPublicText(copy.search_text, cleared);
   }
   return copy as T;
 }
