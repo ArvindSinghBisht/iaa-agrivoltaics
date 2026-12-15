@@ -1,0 +1,362 @@
+/* Unslop — Field Atlas
+   Credit: Damir Sokolovsky / heydamir/unslop (CC BY 4.0)
+   https://github.com/heydamir/unslop
+
+   Direction
+   Product: Agrivoltaic sites, markets and farm records mapped for India planners
+   Character: field-practical, measured, sunlit-calm
+   World: Open fields under panel rows, district survey maps, warm daylight
+   Moments: India map with pins + density clusters; photo pin cards
+   Signature: Live mapped status dot + forest-green accent from IAA
+*/
+
+.watermelon-atlas.field-workbench,
+.watermelon-atlas {
+  /* Warm-tinted neutrals that still read as grey chrome (not orange paper) */
+  --canvas: #f4f3f0;
+  --paper: #fafaf8;
+  --raised: #eceae4;
+  --ink: #1f1e1b;
+  --secondary-ink: #5c5a52;
+  --muted-ink: #8a877c;
+  --line: rgba(31, 30, 27, 0.08);
+  --brand: #17633e;
+  --accent-ink: #0f4a2e;
+
+  --background: var(--canvas);
+  --foreground: var(--ink);
+  --card: var(--paper);
+  --card-foreground: var(--ink);
+  --primary: var(--accent-ink);
+  --primary-foreground: #fafaf8;
+  --secondary: var(--raised);
+  --secondary-foreground: var(--ink);
+  --muted: var(--raised);
+  --muted-foreground: var(--muted-ink);
+  --accent: var(--raised);
+  --accent-foreground: var(--ink);
+  --border: var(--line);
+  --input: var(--line);
+  --ring: var(--accent-ink);
+  --radius: 10px;
+  --sidebar: color-mix(in srgb, var(--canvas) 96%, transparent);
+  --sidebar-foreground: var(--ink);
+  --sidebar-border: var(--line);
+  --bg: var(--canvas);
+  --paper-deep: var(--raised);
+  --green: var(--brand);
+  --teal-900: var(--accent-ink);
+  --teal-950: #0a3320;
+  --sans: "IBM Plex Sans", "Source Sans 3", "Segoe UI", sans-serif;
+  --label: var(--sans);
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --serif: var(--sans);
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-weight: 400;
+}
+
+/* 1. Spacing — 4px grid, denser chrome */
+.watermelon-atlas .site-header {
+  min-height: 56px;
+  height: auto;
+  padding: 8px 24px;
+  gap: 16px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  box-shadow: none;
+}
+.watermelon-atlas #tabs {
+  gap: 4px;
+  padding: 12px 24px 8px;
+  background: var(--canvas);
+  border-bottom: 0;
+}
+.watermelon-atlas #tabs button {
+  min-height: 36px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--secondary-ink);
+  font-size: 13px;
+  font-weight: 400;
+  box-shadow: none;
+}
+.watermelon-atlas #tabs button:hover {
+  background: var(--raised);
+  color: var(--ink);
+}
+.watermelon-atlas #tabs button.active,
+.watermelon-atlas #tabs button.active:hover {
+  background: var(--raised);
+  color: var(--accent-ink);
+  font-weight: 500;
+  box-shadow: inset 0 -2px 0 var(--accent-ink);
+}
+.watermelon-atlas #location-context {
+  margin: 8px 24px 12px;
+  padding: 8px 12px;
+  gap: 8px;
+  min-height: 40px;
+  height: auto;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  box-shadow: none;
+  color: var(--secondary-ink);
+  font-size: 13px;
+}
+.watermelon-atlas #panel,
+.watermelon-atlas #map-shell,
+.watermelon-atlas #map-toolbar,
+.watermelon-atlas #filter-drawer {
+  border-color: var(--line);
+  background: var(--paper);
+  box-shadow: none;
+}
+.watermelon-atlas #workspace {
+  gap: 0;
+  padding: 0 24px 24px;
+}
+.watermelon-atlas .inspire {
+  padding: 16px 16px 24px;
+}
+.watermelon-atlas .inspire h2 {
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.2px;
+  color: var(--ink);
+  margin: 0 0 8px;
+}
+.watermelon-atlas .inspire-lead,
+.watermelon-atlas .sub,
+.watermelon-atlas .muted {
+  color: var(--secondary-ink);
+  font-size: 14px;
+  font-weight: 400;
+}
+.watermelon-atlas .explore-tasks {
+  gap: 4px;
+  margin: 0 0 16px;
+}
+.watermelon-atlas .explore-tasks button {
+  border-radius: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--ink);
+  box-shadow: none;
+}
+.watermelon-atlas .explore-tasks button.on {
+  background: var(--raised);
+  color: var(--accent-ink);
+  font-weight: 500;
+}
+.watermelon-atlas .iaa-check {
+  margin: 0 0 4px;
+  padding: 8px 8px;
+  gap: 8px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  box-shadow: none;
+}
+.watermelon-atlas .iaa-check.on {
+  background: color-mix(in srgb, var(--accent-ink) 6%, var(--paper));
+  border-color: var(--line);
+}
+.watermelon-atlas .iaa-filter-group h3,
+.watermelon-atlas .sheet-section-title,
+.watermelon-atlas .eyebrow,
+.watermelon-atlas .micro,
+.watermelon-atlas .panel-grip,
+.watermelon-atlas #inspire-legend b {
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  font-weight: 500;
+  font-size: 12px;
+  color: var(--muted-ink);
+}
+
+/* 2. Color — quiet chrome, one accent */
+.watermelon-atlas button,
+.watermelon-atlas .quiet,
+.watermelon-atlas button.quiet {
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 500;
+  box-shadow: none;
+}
+.watermelon-atlas button:hover,
+.watermelon-atlas .quiet:hover,
+.watermelon-atlas button.quiet:hover {
+  background: var(--raised);
+  color: var(--ink);
+  filter: none;
+  box-shadow: none;
+  transform: none;
+}
+.watermelon-atlas #search button,
+.watermelon-atlas header.site-header #search button {
+  background: var(--accent-ink);
+  border-color: var(--accent-ink);
+  color: #fff;
+}
+.watermelon-atlas #search button:hover,
+.watermelon-atlas header.site-header #search button:hover {
+  background: color-mix(in srgb, var(--accent-ink) 88%, #000);
+  color: #fff;
+}
+.watermelon-atlas .wm-status {
+  gap: 8px;
+}
+.watermelon-atlas .wm-status span {
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--secondary-ink);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  padding: 4px 10px;
+  box-shadow: none;
+}
+.watermelon-atlas .wm-status .on,
+.watermelon-atlas .wm-status .ok {
+  color: var(--accent-ink);
+}
+.watermelon-atlas .wm-status .on i,
+.watermelon-atlas .context-dot {
+  background: var(--brand);
+  box-shadow: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+}
+.watermelon-atlas .basemap-switch button,
+.watermelon-atlas #map-toolbar button {
+  border-radius: 8px;
+  font-weight: 400;
+  box-shadow: none;
+}
+.watermelon-atlas .basemap-switch button[aria-pressed="true"] {
+  background: var(--ink);
+  color: #fff;
+  border-color: var(--ink);
+}
+
+/* 3–5. Icons already Kubai line; type quiet */
+.watermelon-atlas h1,
+.watermelon-atlas h2,
+.watermelon-atlas strong {
+  font-weight: 500;
+  letter-spacing: -0.2px;
+  color: var(--ink);
+}
+.watermelon-atlas #content h1 {
+  font-size: 22px;
+  font-weight: 500;
+}
+.watermelon-atlas .card,
+.watermelon-atlas .record-card,
+.watermelon-atlas .planner,
+.watermelon-atlas .pin-card {
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  box-shadow: none;
+  background: var(--paper);
+}
+.watermelon-atlas .pin-card {
+  /* Moment: photo card may keep soft depth */
+  box-shadow: 0 8px 24px rgba(31, 30, 27, 0.1);
+}
+.watermelon-atlas .pin-card-chip {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 500;
+  border-radius: 8px;
+}
+.watermelon-atlas .badge,
+.watermelon-atlas #compare-count:not(:empty) {
+  border-radius: 6px;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  color: var(--secondary-ink);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  box-shadow: none;
+}
+
+/* Map moment stays rich; chrome around it stays quiet */
+.watermelon-atlas #map-shell {
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.watermelon-atlas #layer-control {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+  box-shadow: none;
+}
+.watermelon-atlas #layer-control summary {
+  font-weight: 500;
+  color: var(--secondary-ink);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* Soften competing pin chrome so clusters/map lead */
+.watermelon-atlas .atlas-pin {
+  filter: drop-shadow(0 2px 6px rgba(31, 30, 27, 0.18));
+}
+.watermelon-atlas .atlas-pin-wrap.is-hot .atlas-pin-pulse,
+.watermelon-atlas .atlas-pin-pulse {
+  animation: none !important;
+  opacity: 0 !important;
+}
+
+/* Numbers: tabular, not shouty */
+.watermelon-atlas .iaa-mc > span,
+.watermelon-atlas #map-coordinates,
+.watermelon-atlas #status {
+  font-variant-numeric: tabular-nums;
+  font-family: var(--mono);
+}
+.watermelon-atlas .iaa-mc > span {
+  font-family: var(--sans);
+  font-weight: 600;
+}
+
+/* Motion: purposeful only */
+.watermelon-atlas button,
+.watermelon-atlas .quiet {
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+.watermelon-atlas button:hover {
+  transform: none;
+}
+
+@media (max-width: 760px) {
+  .watermelon-atlas .site-header,
+  .watermelon-atlas #tabs,
+  .watermelon-atlas #workspace {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .watermelon-atlas #location-context {
+    margin-left: 16px;
+    margin-right: 16px;
+  }
+}

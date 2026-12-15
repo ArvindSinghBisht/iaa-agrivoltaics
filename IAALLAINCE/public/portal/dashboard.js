@@ -1434,7 +1434,7 @@ async function render(generation = state.request) {
       locationSections(s.counts, s.datasets) +
       '<div class="sheet-note">' +
       e(s.reviewStatus) +
-      '</div><div class="sheet-links"><button class="quiet" data-goto="catalogue">Sources & coverage</button><button class="quiet" data-goto="explore">All source records →</button></div>';
+      '</div><div class="sheet-links"><button class="quiet" data-goto="catalogue">Sources & coverage</button><button class="quiet" data-goto="explore">All source records</button></div>';
   }
   if (["explore", "projects"].includes(state.view)) {
     content.innerHTML =
@@ -1527,7 +1527,7 @@ async function render(generation = state.request) {
       profile.records.total +
       " matching rows. First " +
       profile.records.limit +
-      ' shown here; use All source records for pagination.</p></details><div class="sheet-links"><button class="quiet" data-goto="explore">All source records →</button><button data-goto="shading">Try a layout here →</button></div>';
+      ' shown here; use All source records for pagination.</p></details><div class="sheet-links"><button class="quiet" data-goto="explore">All source records</button><button data-goto="shading">Try a layout here</button></div>';
   }
   if (state.view === "compare") {
     content.innerHTML = heading(
@@ -1595,7 +1595,7 @@ async function render(generation = state.request) {
             "</span></p>",
         )
         .join("") +
-      '<button class="quiet" data-goto="catalogue">View data and sources →</button></details><details><summary>Are policies and publications available?</summary><p>No policy or publication documents were included in the current source upload. Source notes remain available in the data catalogue.</p></details></div><button data-goto="home">Open the map →</button>';
+      '<button class="quiet" data-goto="catalogue">View data and sources</button></details><details><summary>Are policies and publications available?</summary><p>No policy or publication documents were included in the current source upload. Source notes remain available in the data catalogue.</p></details></div><button data-goto="home">Open the map</button>';
   }
   if (state.view === "shading") {
     content.innerHTML =
@@ -2381,7 +2381,7 @@ function locationSections(counts, datasets) {
                     e(d.key) +
                     '" aria-label="View ' +
                     e(d.title) +
-                    '">View →</button></div>',
+                    '">View</button></div>',
                 )
                 .join("")
             : '<p class="muted">No matching source records for this location.</p>') +

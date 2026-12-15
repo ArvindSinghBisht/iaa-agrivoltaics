@@ -38,7 +38,7 @@
   background: color-mix(in srgb, var(--pin) 88%, #111);
   color: #fff;
   font-family: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.03em;
   line-height: 1;
@@ -142,7 +142,7 @@
 .watermelon-atlas .iaa-mc > span {
   background: color-mix(in srgb, var(--pin) 88%, #111);
   font-size: inherit;
-  font-weight: 700;
+  font-weight: 600;
 }
 .watermelon-atlas .iaa-mc-tiny > span {
   font-size: 11px;
