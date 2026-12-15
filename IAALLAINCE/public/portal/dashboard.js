@@ -43,22 +43,36 @@ const EXPLORE_TASKS = [
   {
     id: "crop",
     label: "Find a site by crop",
+    icon: "crop",
     layers: ["agrivoltaics"],
     reading: "agrivoltaics",
   },
   {
     id: "markets",
     label: "See markets and cold chain",
+    icon: "shopping-bag",
     layers: ["mandis", "cold-chain", "fpos"],
     reading: "mandis",
   },
   {
     id: "production",
     label: "Read production for a place",
+    icon: "leaf",
     layers: ["food-grains", "egg-production"],
     reading: "food-grains",
   },
 ];
+
+function kubaiIcon(name, size = 16) {
+  if (!name) return "";
+  return (
+    '<kubai-icon class="ki" name="' +
+    e(name) +
+    '" size="' +
+    size +
+    '" icon-style="line" stroke-width="1.6" trigger="auto" aria-hidden="true"></kubai-icon>'
+  );
+}
 const colours = [
   "#0e9488",
   "#b98f55",
@@ -840,15 +854,17 @@ function paintExploreChrome() {
     .map((t) => {
       const on = state.explore.task === t.id;
       return (
-        '<button type="button" class="' +
-        (on ? "on" : "") +
+        '<button type="button" class="has-kubai' +
+        (on ? " on" : "") +
         '" data-explore="task:' +
         t.id +
         '" aria-pressed="' +
         (on ? "true" : "false") +
         '">' +
+        kubaiIcon(t.icon, 16) +
+        "<span>" +
         e(t.label) +
-        "</button>"
+        "</span></button>"
       );
     })
     .join("");
@@ -2343,13 +2359,15 @@ document.addEventListener("input", (event) => {
   );
 });
 
-const navSymbols = {
-  projects:
-    '<rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><rect x="14" y="14" width="6" height="6"/>',
-  shading: '<path d="M4 15l4-8h12l-4 8H4zm3 0-1 5m8-5-1 5M10 7l-3 8m9-8-3 8"/>',
-  compare:
-    '<path d="M7 3v18M17 3v18M3 8h8m2 8h8"/><circle cx="7" cy="8" r="2"/><circle cx="17" cy="16" r="2"/>',
-  knowledge: '<path d="M3 5h6l3 2 3-2h6v14h-6l-3 2-3-2H3V5zm9 2v14"/>',
+const navIcons = {
+  home: "map",
+  explore: "layers",
+  projects: "plant",
+  district: "map-pin",
+  catalogue: "book-open",
+  compare: "git-compare",
+  knowledge: "book-open",
+  shading: "sun",
 };
 const navToggle = $("navToggle");
 const mobileMenu = $("mobileMenu");
@@ -2366,14 +2384,26 @@ if (navToggle && mobileMenu) {
 }
 
 for (const button of document.querySelectorAll("#tabs [data-view]")) {
-  const paths = navSymbols[button.dataset.view];
-  if (paths)
-    button.insertAdjacentHTML(
-      "afterbegin",
-      '<svg class="nav-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">' +
-        paths +
-        "</svg>",
-    );
+  const icon = navIcons[button.dataset.view];
+  if (!icon || button.querySelector("kubai-icon")) continue;
+  button.classList.add("has-kubai");
+  button.insertAdjacentHTML("afterbegin", kubaiIcon(icon, 15));
+}
+
+function decorateQuietControl(id, icon) {
+  const node = $(id);
+  if (!node || node.querySelector("kubai-icon")) return;
+  node.classList.add("has-kubai");
+  node.insertAdjacentHTML("afterbegin", kubaiIcon(icon, 15));
+}
+decorateQuietControl("more-filters", "filter");
+decorateQuietControl("close-filters", "filter");
+decorateQuietControl("change-location", "map-pin");
+decorateQuietControl("refresh", "globe");
+const exploreMoreSummary = document.querySelector("#explore-more > summary");
+if (exploreMoreSummary && !exploreMoreSummary.querySelector("kubai-icon")) {
+  exploreMoreSummary.classList.add("has-kubai");
+  exploreMoreSummary.insertAdjacentHTML("afterbegin", kubaiIcon("layers", 15));
 }
 
 function locationSections(counts, datasets) {
