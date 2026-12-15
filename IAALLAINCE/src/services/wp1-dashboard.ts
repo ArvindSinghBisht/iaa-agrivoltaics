@@ -34,7 +34,8 @@ function scrubPublicText(value: string, extra: string[] = []) {
   for (const fragment of extra) {
     const trimmed = fragment.trim();
     if (trimmed.length < 6) continue;
-    next = next.split(trimmed).join(" ");
+    const escaped = trimmed.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    next = next.replace(new RegExp(escaped, "ig"), " ");
   }
   return next.replace(/\s{2,}/g, " ").trim();
 }
