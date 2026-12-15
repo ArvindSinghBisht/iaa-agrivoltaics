@@ -24,7 +24,7 @@ Use your working `.env` database settings. Setup applies internal application up
 
 Open **http://localhost:3000/portal/index.html** (or the site root) for WP1. Public browsing requires no login. Administration is at **http://localhost:3000/backend/**.
 
-Portal chrome uses [Kubai Icons](https://github.com/kubai087/kubai-icons) (vendored under `public/portal/vendor/kubai/`) for animated line icons on tabs, search, map tools, and explore tasks.
+Portal chrome uses [Kubai Icons](https://github.com/kubai087/kubai-icons) (vendored under `public/portal/vendor/kubai/`) for animated line icons on tabs, search, map tools, and explore tasks. Map count badges use [Leaflet.markercluster](https://github.com/Leaflet/Leaflet.markercluster) for animated clustering, hover coverage, and spiderfy.
 
 See [START_HERE.md](START_HERE.md) for Windows setup, [docs/WP1_FULLSTACK.md](docs/WP1_FULLSTACK.md) for data flow and endpoints, and [docs/DEPLOYMENT_WP1.md](docs/DEPLOYMENT_WP1.md) for Render/Vercel deployment.
 

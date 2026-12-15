@@ -1,0 +1,130 @@
+/* Field Atlas cluster badges — Leaflet.markercluster
+   https://github.com/Leaflet/Leaflet.markercluster */
+
+.iaa-mc-wrap.leaflet-div-icon,
+.iaa-mc-wrap.marker-cluster {
+  background: none !important;
+  border: 0 !important;
+}
+
+.iaa-mc {
+  --pin: #2f6b4f;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--pin) 28%, transparent);
+  box-shadow: 0 6px 16px rgba(28, 23, 16, 0.18);
+  transition:
+    transform 180ms cubic-bezier(0.2, 0.9, 0.2, 1),
+    box-shadow 180ms ease;
+  animation: iaa-mc-pop 420ms cubic-bezier(0.2, 0.9, 0.2, 1) both;
+}
+
+.iaa-mc > span {
+  display: grid;
+  place-items: center;
+  width: 70%;
+  height: 70%;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--pin) 92%, #0c1a12);
+  color: #fff;
+  font-family: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 650;
+  font-size: 12px;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  border: 2px solid color-mix(in srgb, #fff 88%, var(--pin));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.iaa-mc-small {
+  width: 40px;
+  height: 40px;
+}
+.iaa-mc-small > span {
+  font-size: 12px;
+}
+
+.iaa-mc-medium {
+  width: 46px;
+  height: 46px;
+}
+.iaa-mc-medium > span {
+  font-size: 13px;
+}
+
+.iaa-mc-large {
+  width: 54px;
+  height: 54px;
+}
+.iaa-mc-large > span {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.iaa-mc-wrap:hover .iaa-mc,
+.iaa-mc-wrap:focus-within .iaa-mc {
+  transform: scale(1.08);
+  box-shadow: 0 10px 22px rgba(28, 23, 16, 0.26);
+}
+
+.leaflet-cluster-anim .leaflet-marker-icon,
+.leaflet-cluster-anim .leaflet-marker-shadow {
+  transition:
+    transform 0.28s ease-out,
+    opacity 0.28s ease-out;
+}
+
+.leaflet-cluster-spider-leg {
+  stroke: color-mix(in srgb, var(--pin, #2f6b4f) 70%, #1c1710);
+  stroke-opacity: 0.55;
+}
+
+@keyframes iaa-mc-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.72);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iaa-mc,
+  .leaflet-cluster-anim .leaflet-marker-icon,
+  .leaflet-cluster-anim .leaflet-marker-shadow {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* Override watermelon zero-font rules for numeric badges */
+.watermelon-atlas .iaa-mc,
+.watermelon-atlas .iaa-mc > span {
+  font-size: inherit;
+  line-height: 1;
+  background: unset;
+  box-shadow: unset;
+  padding: 0;
+  color: #fff;
+}
+.watermelon-atlas .iaa-mc {
+  background: color-mix(in srgb, var(--pin) 28%, transparent);
+  box-shadow: 0 6px 16px rgba(28, 23, 16, 0.18);
+}
+.watermelon-atlas .iaa-mc > span {
+  background: color-mix(in srgb, var(--pin) 92%, #0c1a12);
+  border: 2px solid color-mix(in srgb, #fff 88%, var(--pin));
+  font-size: 12px;
+}
+.watermelon-atlas .iaa-mc-medium > span {
+  font-size: 13px;
+}
+.watermelon-atlas .iaa-mc-large > span {
+  font-size: 14px;
+}
