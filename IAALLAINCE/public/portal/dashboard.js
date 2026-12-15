@@ -43,36 +43,22 @@ const EXPLORE_TASKS = [
   {
     id: "crop",
     label: "Find a site by crop",
-    icon: "crop",
     layers: ["agrivoltaics"],
     reading: "agrivoltaics",
   },
   {
     id: "markets",
     label: "See markets and cold chain",
-    icon: "shopping-bag",
     layers: ["mandis", "cold-chain", "fpos"],
     reading: "mandis",
   },
   {
     id: "production",
     label: "Read production for a place",
-    icon: "leaf",
     layers: ["food-grains", "egg-production"],
     reading: "food-grains",
   },
 ];
-
-function kubaiIcon(name, size = 16) {
-  if (!name) return "";
-  return (
-    '<kubai-icon class="ki" name="' +
-    e(name) +
-    '" size="' +
-    size +
-    '" icon-style="line" stroke-width="1.6" trigger="auto" aria-hidden="true"></kubai-icon>'
-  );
-}
 const colours = [
   "#0e9488",
   "#b98f55",
@@ -854,17 +840,15 @@ function paintExploreChrome() {
     .map((t) => {
       const on = state.explore.task === t.id;
       return (
-        '<button type="button" class="has-kubai' +
-        (on ? " on" : "") +
+        '<button type="button" class="' +
+        (on ? "on" : "") +
         '" data-explore="task:' +
         t.id +
         '" aria-pressed="' +
         (on ? "true" : "false") +
         '">' +
-        kubaiIcon(t.icon, 16) +
-        "<span>" +
         e(t.label) +
-        "</span></button>"
+        "</button>"
       );
     })
     .join("");
@@ -1631,25 +1615,8 @@ async function render(generation = state.request) {
       '<button>Show my shading →</button></form><div id="shading-result"></div><p class="warning">The selected map location provides context only. The supplied CSVs contain no hourly weather, irradiance or soil temperature data. This calculation uses your entered sun elevation; it cannot produce a weather-based ground heatmap.</p>';
   }
 }
-function syncSearchQuery(q) {
-  const next = String(q || "").trim();
-  state.explore.q = next;
-  filters.q = next;
-  const header = $("query");
-  const explore = $("explore-q");
-  if (header && header.value !== next) header.value = next;
-  if (explore && explore.value !== next) explore.value = next;
-}
 function selectView(view) {
-  if (["home", "district"].includes(view)) {
-    filters.dataset = "";
-    filters.crop = "";
-    filters.season = "";
-    filters.unit = "";
-    filters.year = "";
-    // Keep the active search text so Map and other tabs stay aligned.
-    filters.q = state.explore.q.trim();
-  }
+  if(["home","district"].includes(view)){filters.dataset="";filters.crop="";filters.season="";filters.unit="";filters.year="";filters.q="";$("query").value="";}
   const previous = state.view;
   state.view = view;
   state.offset = 0;
@@ -1664,10 +1631,6 @@ function selectView(view) {
     filters.crop = "";
     filters.season = "";
     filters.unit = "";
-    filters.q = state.explore.q.trim();
-  }
-  if (view === "compare" || view === "knowledge" || view === "shading") {
-    filters.q = state.explore.q.trim();
   }
   history.replaceState(null, "", "#" + view);
   $("filter-drawer").hidden = true;
@@ -1895,25 +1858,20 @@ $("tabs").onclick = (event) => {
 };
 $("search").onsubmit = (event) => {
   event.preventDefault();
-  syncSearchQuery($("query").value);
+  state.explore.q = $("query").value.trim();
   state.explore.listState = "";
   state.explore.focus = "";
-  state.explore.showAllState = false;
-  state.offset = 0;
-  state.fit = true;
+  const box = $("explore-q");
+  if (box) box.value = state.explore.q;
   if (state.view !== "home") selectView("home");
-  else load();
+  else refreshExplore();
 };
 $("explore-q").addEventListener("input", () => {
-  syncSearchQuery($("explore-q").value);
+  state.explore.q = $("explore-q").value;
+  $("query").value = state.explore.q;
   state.explore.listState = "";
   clearTimeout(state.explore.timer);
-  state.explore.timer = setTimeout(() => {
-    state.offset = 0;
-    state.fit = true;
-    if (state.view === "home") load();
-    else refreshExplore();
-  }, 250);
+  state.explore.timer = setTimeout(() => refreshExplore(), 250);
 });
 for (const key of [
   "dataset",
@@ -1958,16 +1916,13 @@ for (const key of [
   };
 $("reset").onclick = () => {
   for (const k in filters) filters[k] = "";
-  syncSearchQuery("");
+  $("query").value = "";
   state.offset = 0;
   state.fit = true;
   state.hiddenLayers.clear();
   state.explore.listState = "";
   state.explore.showAllState = false;
   state.explore.focus = "";
-  state.explore.task = "";
-  state.explore.reading = "";
-  state.explore.active = new Set();
   load();
 };
 $("refresh").onclick = () => load();
@@ -2250,6 +2205,13 @@ document.addEventListener("submit", async (event) => {
     showError(error);
   }
 });
+const initial = location.hash.slice(1);
+if (
+  [...$("tabs").querySelectorAll("[data-view]")].some(
+    (x) => x.dataset.view === initial,
+  )
+)
+  state.view = initial;
 function revealTab(button) {
   const nav = $("tabs");
   if (!button || !nav) return;
@@ -2259,15 +2221,13 @@ function revealTab(button) {
   else if (right > nav.scrollLeft + nav.clientWidth)
     nav.scrollLeft = right - nav.clientWidth + 16;
 }
-function syncChromeForView(view) {
-  document.querySelectorAll("#tabs button").forEach((b) => {
-    const on = b.dataset.view === view;
-    b.classList.toggle("active", on);
-    if (on) revealTab(b);
-  });
-  if ($("explore-shell")) $("explore-shell").hidden = view !== "home";
-  if (content) content.hidden = view === "home";
-}
+document.querySelectorAll("#tabs button").forEach((b) => {
+  const on = b.dataset.view === state.view;
+  b.classList.toggle("active", on);
+  if (on) revealTab(b);
+});
+if ($("explore-shell")) $("explore-shell").hidden = state.view !== "home";
+if (content) content.hidden = state.view === "home";
 document.body.classList.remove("dark");
 document.documentElement.classList.remove("dark");
 try {
@@ -2275,27 +2235,7 @@ try {
 } catch {
   /* ignore */
 }
-window.addEventListener("hashchange", () => {
-  const view = location.hash.slice(1);
-  const known = [...$("tabs").querySelectorAll("[data-view]")].some(
-    (x) => x.dataset.view === view,
-  );
-  if (!known || state.view === view) return;
-  selectView(view);
-});
-{
-  const initial = location.hash.slice(1);
-  const known = [...$("tabs").querySelectorAll("[data-view]")].some(
-    (x) => x.dataset.view === initial,
-  );
-  if (known && initial !== "home") {
-    // selectView fetches data and wires the chrome for deep links.
-    selectView(initial);
-  } else {
-    syncChromeForView(state.view);
-    load();
-  }
-}
+load();
 
 function toggleFilters(open) {
   $("filter-drawer").hidden = !open;
@@ -2359,15 +2299,13 @@ document.addEventListener("input", (event) => {
   );
 });
 
-const navIcons = {
-  home: "map",
-  explore: "layers",
-  projects: "plant",
-  district: "map-pin",
-  catalogue: "book-open",
-  compare: "git-compare",
-  knowledge: "book-open",
-  shading: "sun",
+const navSymbols = {
+  projects:
+    '<rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><rect x="14" y="14" width="6" height="6"/>',
+  shading: '<path d="M4 15l4-8h12l-4 8H4zm3 0-1 5m8-5-1 5M10 7l-3 8m9-8-3 8"/>',
+  compare:
+    '<path d="M7 3v18M17 3v18M3 8h8m2 8h8"/><circle cx="7" cy="8" r="2"/><circle cx="17" cy="16" r="2"/>',
+  knowledge: '<path d="M3 5h6l3 2 3-2h6v14h-6l-3 2-3-2H3V5zm9 2v14"/>',
 };
 const navToggle = $("navToggle");
 const mobileMenu = $("mobileMenu");
@@ -2384,26 +2322,14 @@ if (navToggle && mobileMenu) {
 }
 
 for (const button of document.querySelectorAll("#tabs [data-view]")) {
-  const icon = navIcons[button.dataset.view];
-  if (!icon || button.querySelector("kubai-icon")) continue;
-  button.classList.add("has-kubai");
-  button.insertAdjacentHTML("afterbegin", kubaiIcon(icon, 15));
-}
-
-function decorateQuietControl(id, icon) {
-  const node = $(id);
-  if (!node || node.querySelector("kubai-icon")) return;
-  node.classList.add("has-kubai");
-  node.insertAdjacentHTML("afterbegin", kubaiIcon(icon, 15));
-}
-decorateQuietControl("more-filters", "filter");
-decorateQuietControl("close-filters", "filter");
-decorateQuietControl("change-location", "map-pin");
-decorateQuietControl("refresh", "globe");
-const exploreMoreSummary = document.querySelector("#explore-more > summary");
-if (exploreMoreSummary && !exploreMoreSummary.querySelector("kubai-icon")) {
-  exploreMoreSummary.classList.add("has-kubai");
-  exploreMoreSummary.insertAdjacentHTML("afterbegin", kubaiIcon("layers", 15));
+  const paths = navSymbols[button.dataset.view];
+  if (paths)
+    button.insertAdjacentHTML(
+      "afterbegin",
+      '<svg class="nav-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">' +
+        paths +
+        "</svg>",
+    );
 }
 
 function locationSections(counts, datasets) {

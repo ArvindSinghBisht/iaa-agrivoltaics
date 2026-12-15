@@ -47,9 +47,9 @@
   --teal-950: #04211f;
   --teal-900: #0e3b38;
   --sheet-width: 400px;
-  --sans: "Source Sans 3", "IBM Plex Sans", "Segoe UI", sans-serif;
-  --serif: Newsreader, Georgia, serif;
-  --label: "Source Sans 3", "IBM Plex Sans", sans-serif;
+  --sans: Inter, "Segoe UI", sans-serif;
+  --serif: "Cormorant Garamond", Georgia, serif;
+  --label: "Plus Jakarta Sans", Inter, sans-serif;
 }
 body {
   font: 15px/1.5 var(--sans);

@@ -8,10 +8,6 @@
       name="description"
       content="Agrivoltaic sites, markets and farm records across India."
     />
-    <meta
-      name="iaa-review-build"
-      content="demo · mirrors agrivoltaics-atlas · kubai2"
-    />
     <link rel="icon" href="/portal/favicon.png" type="image/png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -23,8 +19,6 @@
     <link rel="stylesheet" href="/portal/dashboard.css" />
     <link rel="stylesheet" href="/portal/field-atlas.css?v=cluster1" />
     <link rel="stylesheet" href="/portal/watermelon-atlas.css?v=cluster1" />
-    <link rel="stylesheet" href="/portal/unslop.css" />
-    <link rel="stylesheet" href="/portal/kubai-chrome.css" />
   </head>
   <body class="field-workbench watermelon-atlas">
     <header class="site-header" id="siteHeader">
@@ -46,51 +40,11 @@
             aria-label="Search all source records"
             placeholder="Search a place, project or crop"
             maxlength="200"
-          /><button type="submit" class="has-kubai">
-            <kubai-icon
-              name="search"
-              size="16"
-              icon-style="line"
-              stroke-width="1.6"
-              trigger="auto"
-              aria-hidden="true"
-            ></kubai-icon
-            ><span>Search</span>
-          </button>
+          /><button>Search</button>
         </form>
-        <button id="choose-location" class="quiet has-kubai" type="button">
-          <kubai-icon
-            name="map-pin"
-            size="16"
-            icon-style="line"
-            stroke-width="1.6"
-            trigger="auto"
-            aria-hidden="true"
-          ></kubai-icon
-          ><span>Choose location</span>
-        </button>
-        <button id="help-toggle" class="quiet has-kubai" type="button">
-          <kubai-icon
-            name="circle-help"
-            size="16"
-            icon-style="line"
-            stroke-width="1.6"
-            trigger="auto"
-            aria-hidden="true"
-          ></kubai-icon
-          ><span>Help</span>
-        </button>
-        <a href="/backend/" class="admin-link has-kubai"
-          ><kubai-icon
-            name="settings"
-            size="15"
-            icon-style="line"
-            stroke-width="1.6"
-            trigger="auto"
-            aria-hidden="true"
-          ></kubai-icon
-          ><span>Administration</span></a
-        >
+        <button id="choose-location" class="quiet" type="button">Choose location</button>
+        <button id="help-toggle" class="quiet" type="button">Help</button>
+        <a href="/backend/" class="admin-link">Administration</a>
       </div>
     </header>
     <nav id="tabs" aria-label="Dashboard tools">
@@ -108,7 +62,7 @@
     <div id="filter-drawer" hidden>
       <div class="drawer-heading">
         <strong>Choose what the map shows</strong>
-        <button id="close-filters" class="quiet">Done</button>
+        ><button id="close-filters" class="quiet">Done ✓</button>
       </div>
       <div class="filters">
         <label
@@ -160,56 +114,11 @@
         <div id="map-toolbar">
           <div class="map-options" role="group" aria-label="Map options">
             <div class="basemap-switch" role="group" aria-label="Basemap">
-              <button type="button" id="map-streets" class="has-kubai" aria-pressed="true">
-                <kubai-icon
-                  name="map"
-                  size="15"
-                  icon-style="line"
-                  stroke-width="1.6"
-                  trigger="auto"
-                  aria-hidden="true"
-                ></kubai-icon
-                ><span>Map</span>
-              </button>
-              <button type="button" id="map-basemap" class="has-kubai" aria-pressed="false">
-                <kubai-icon
-                  name="satellite"
-                  size="15"
-                  icon-style="line"
-                  stroke-width="1.6"
-                  trigger="auto"
-                  aria-hidden="true"
-                ></kubai-icon
-                ><span>Satellite</span>
-              </button>
+              <button type="button" id="map-streets" aria-pressed="true">Map</button>
+              <button type="button" id="map-basemap" aria-pressed="false">Satellite</button>
             </div>
-            <button type="button" id="map-fit" class="has-kubai">
-              <kubai-icon
-                name="maximize"
-                size="15"
-                icon-style="line"
-                stroke-width="1.6"
-                trigger="auto"
-                aria-hidden="true"
-              ></kubai-icon
-              ><span>Fit results</span>
-            </button>
-            <button
-              type="button"
-              id="map-toggle"
-              class="has-kubai"
-              title="Toggle movable mini-map"
-            >
-              <kubai-icon
-                name="panels-top-left"
-                size="15"
-                icon-style="line"
-                stroke-width="1.6"
-                trigger="auto"
-                aria-hidden="true"
-              ></kubai-icon
-              ><span>Float map</span>
-            </button>
+            <button type="button" id="map-fit">Fit results</button>
+            <button type="button" id="map-toggle" title="Toggle movable mini-map">Float map</button>
           </div>
           <span class="map-coordinates" id="map-coordinates">Loading places…</span>
         </div>
@@ -263,7 +172,7 @@
       </section>
     </main>
     <dialog id="help-dialog">
-      <button id="close-help" class="close">Close</button>
+      <button id="close-help" class="close">Close ×</button>
       <h1>Use the map in three simple steps</h1>
       <ol>
         <li>
@@ -281,14 +190,13 @@
       </p>
     </dialog>
     <dialog id="record-dialog">
-      <button id="close-dialog" class="close">Close</button>
+      <button id="close-dialog" class="close">Close ×</button>
       <div id="record-content"></div>
     </dialog>
     <script src="/portal/vendor/leaflet.js"></script>
     <script src="/portal/vendor/supercluster.min.js"></script>
     <script src="/portal/vendor/anime.min.js"></script>
-    <script type="module" src="/portal/vendor/kubai/element.js"></script>
     <script type="module" src="/portal/motion-kit.js"></script>
-    <script type="module" src="/portal/dashboard.js?v=kubai2"></script>
+    <script type="module" src="/portal/dashboard.js?v=cluster1"></script>
   </body>
 </html>
