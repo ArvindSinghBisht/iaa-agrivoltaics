@@ -705,15 +705,16 @@ function buildStateAggregates(points) {
   });
 }
 function pinColor(key) {
+  /* Darker fills so white cluster labels stay ≥ ~4.5:1 at rest. */
   return (
     {
-      agrivoltaics: "#2F6B4F",
-      fpos: "#C47B2B",
-      mandis: "#3B6EA5",
-      "cold-chain": "#4A6B7C",
-      "food-grains": "#6B8F3A",
-      "egg-production": "#A6843D",
-      "irrigation-typology": "#4C7FA6",
+      agrivoltaics: "#1F5A3D",
+      fpos: "#A8651E",
+      mandis: "#2F5F8F",
+      "cold-chain": "#3A5A68",
+      "food-grains": "#56742C",
+      "egg-production": "#8A6B28",
+      "irrigation-typology": "#3A6A8C",
     }[key] || colour(key)
   );
 }
