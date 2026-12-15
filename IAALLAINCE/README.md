@@ -24,7 +24,7 @@ Use your working `.env` database settings. Setup applies internal application up
 
 Open **http://localhost:3000/portal/index.html** (or the site root) for WP1. Public browsing requires no login. Administration is at **http://localhost:3000/backend/**.
 
-Portal UI polish follows [unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky (CC BY 4.0): quiet chrome, map as the color moment. Line icons from [Kubai Icons](https://github.com/kubai087/kubai-icons). Map counts use [Leaflet.markercluster](https://github.com/Leaflet/Leaflet.markercluster).
+Portal UI polish follows [unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky (CC BY 4.0): quiet chrome, map as the color moment. Line icons from [Kubai Icons](https://github.com/kubai087/kubai-icons). Map clusters follow [Highcharts Maps marker-clusters](https://www.highcharts.com/docs/maps/marker-clusters) behavior (drill-to-zoom, 500ms animation, dark hover, zoom-aware grid radius) on [Leaflet.markercluster](https://github.com/Leaflet/Leaflet.markercluster).
 
 See [START_HERE.md](START_HERE.md) for Windows setup, [docs/WP1_FULLSTACK.md](docs/WP1_FULLSTACK.md) for data flow and endpoints, and [docs/DEPLOYMENT_WP1.md](docs/DEPLOYMENT_WP1.md) for Render/Vercel deployment.
 

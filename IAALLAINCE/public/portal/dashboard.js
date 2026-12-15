@@ -185,48 +185,82 @@ async function loadPortalBasemap() {
     /* The India outline stays absent if the boundary files do not load. */
   }
 }
-/* Overview: one marker per state. Detail: Leaflet.markercluster.
-   https://github.com/Leaflet/Leaflet.markercluster */
-const STATE_OVERVIEW_ZOOM = 7;
+/* Marker clusters — Highcharts Maps behaviors on Leaflet.markercluster
+   https://www.highcharts.com/docs/maps/marker-clusters
+   drillToCluster, 500ms animation, dark hover, zoom-aware grid radius. */
+const HC_CLUSTER_ANIM_MS = 500;
+function highchartsGridRadius(zoom) {
+  /* Mirrors Highcharts layoutAlgorithm.gridSize changing with zoom. */
+  if (zoom < 5) return 88;
+  if (zoom < 6) return 76;
+  if (zoom < 7) return 68;
+  if (zoom < 8) return 60;
+  if (zoom < 10) return 52;
+  if (zoom < 12) return 44;
+  return 36;
+}
 function createMarkerClusterGroup() {
   if (typeof L.markerClusterGroup !== "function") {
     console.warn("Leaflet.markercluster missing; falling back to layer group.");
     return L.layerGroup();
   }
-  return L.markerClusterGroup({
+  const group = L.markerClusterGroup({
     showCoverageOnHover: true,
-    zoomToBoundsOnClick: true,
+    zoomToBoundsOnClick: false, /* custom drillToCluster below */
     spiderfyOnMaxZoom: true,
     removeOutsideVisibleBounds: true,
     animate: true,
     animateAddingMarkers: true,
-    maxClusterRadius: 56,
-    spiderfyDistanceMultiplier: 1.15,
+    chunkedLoading: true,
+    maxClusterRadius: highchartsGridRadius,
+    spiderfyDistanceMultiplier: 1.2,
     polygonOptions: {
-      color: "#2F6B4F",
-      weight: 1.25,
-      opacity: 0.55,
-      fillColor: "#2F6B4F",
-      fillOpacity: 0.12,
+      color: "#334155",
+      weight: 1.5,
+      opacity: 0.45,
+      fillColor: "#334155",
+      fillOpacity: 0.1,
+      dashArray: "4 6",
     },
     spiderLegPolylineOptions: {
-      weight: 1.4,
-      color: "#2F6B4F",
-      opacity: 0.55,
+      weight: 1.5,
+      color: "#222",
+      opacity: 0.45,
     },
     iconCreateFunction(cluster) {
       return clusterBadgeIcon(cluster);
     },
   });
+  /* Highcharts drillToCluster: zoom to the cluster’s point range. */
+  group.on("clusterclick", (event) => {
+    const cluster = event.layer;
+    if (!cluster || typeof cluster.getBounds !== "function") return;
+    L.DomEvent.stop(event);
+    const bounds = cluster.getBounds();
+    if (!bounds.isValid()) return;
+    const targetZoom = map.getBoundsZoom(bounds.pad(0.2));
+    const nextZoom = Math.min(
+      Math.max(map.getZoom() + 1, targetZoom),
+      map.getMaxZoom(),
+    );
+    if (nextZoom <= map.getZoom() + 0.05 && typeof cluster.spiderfy === "function") {
+      cluster.spiderfy();
+      return;
+    }
+    map.flyToBounds(bounds.pad(0.22), {
+      padding: [48, 48],
+      maxZoom: Math.min(nextZoom, 14),
+      duration: mapMotion() ? HC_CLUSTER_ANIM_MS / 1000 : 0,
+      easeLinearity: 0.35,
+    });
+  });
+  return group;
 }
 let markers = createMarkerClusterGroup().addTo(map);
 let mapDrawMode = "";
 function mapShouldShowStates() {
-  return (
-    !filters.state &&
-    !filters.district &&
-    map.getZoom() < STATE_OVERVIEW_ZOOM
-  );
+  /* Highcharts-style proximity clusters at every zoom; state rollup off. */
+  return false;
 }
 let landFill = null;
 let satelliteOn = false;
@@ -558,14 +592,19 @@ function clusterSizePx(sizeClass, compact) {
   }
   return { tiny: 34, small: 40, medium: 48, large: 58, xlarge: 68 }[sizeClass] || 40;
 }
-/** Quiet badge: count hidden until hover. */
-function countHoverBadgeHtml(count, color, noun, sizeClass) {
+/**
+ * Highcharts-style cluster marker: always-visible dataLabel count,
+ * zone sizing, and a dark hover fill (states.hover.fillColor).
+ */
+function highchartsClusterHtml(count, color, noun, sizeClass, zone) {
   return (
-    '<div class="iaa-mc iaa-mc-count-hover iaa-mc-' +
+    '<div class="iaa-mc iaa-hc-cluster iaa-mc-' +
     sizeClass +
+    " iaa-hc-zone-" +
+    zone +
     '" style="--pin:' +
     color +
-    '" title="' +
+    ';--hc-hover:#1e293b" title="' +
     e(String(count)) +
     " " +
     noun +
@@ -573,10 +612,16 @@ function countHoverBadgeHtml(count, color, noun, sizeClass) {
     e(String(count)) +
     " " +
     noun +
-    '"><span class="iaa-mc-dot" aria-hidden="true"></span><span class="iaa-mc-count">' +
+    '"><span class="iaa-hc-label">' +
     formatClusterCount(count) +
     "</span></div>"
   );
+}
+function clusterZone(count) {
+  /* Highcharts cluster.zones by point count */
+  if (count < 10) return "small";
+  if (count < 50) return "medium";
+  return "large";
 }
 function clusterBadgeIcon(cluster) {
   const childMarkers = cluster.getAllChildMarkers();
@@ -591,14 +636,18 @@ function clusterBadgeIcon(cluster) {
   const color = pinColor(datasetKey);
   const sizeClass = clusterSizeClass(count);
   const size = clusterSizePx(sizeClass);
+  const zone = clusterZone(count);
   const noun =
     state.summary?.datasets.find((d) => d.key === datasetKey)?.theme ===
     "Projects"
       ? "sites"
       : "records";
   return L.divIcon({
-    className: "iaa-mc-wrap marker-cluster marker-cluster-" + sizeClass,
-    html: countHoverBadgeHtml(count, color, noun, sizeClass),
+    className:
+      "iaa-mc-wrap marker-cluster marker-cluster-" +
+      sizeClass +
+      " iaa-hc-wrap",
+    html: highchartsClusterHtml(count, color, noun, sizeClass, zone),
     iconSize: L.point(size, size),
     iconAnchor: L.point(size / 2, size / 2),
   });
@@ -802,10 +851,17 @@ function drawStateOverview(points) {
     const sizeClass = clusterSizeClass(row.count);
     const size = clusterSizePx(sizeClass, true);
     const noun = row.count === 1 ? "record" : "records";
+    const zone = clusterZone(row.count);
     const marker = L.marker(row.center, {
       icon: L.divIcon({
-        className: "iaa-mc-wrap iaa-state-wrap marker-cluster",
-        html: countHoverBadgeHtml(row.count, row.color, noun, sizeClass),
+        className: "iaa-mc-wrap iaa-state-wrap marker-cluster iaa-hc-wrap",
+        html: highchartsClusterHtml(
+          row.count,
+          row.color,
+          noun,
+          sizeClass,
+          zone,
+        ),
         iconSize: L.point(size, size),
         iconAnchor: L.point(size / 2, size / 2),
       }),

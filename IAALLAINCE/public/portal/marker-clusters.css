@@ -1,6 +1,7 @@
-/* Field Atlas cluster badges — Leaflet.markercluster
-   https://github.com/Leaflet/Leaflet.markercluster
-   Custom renderer only (Default.css omitted so dataset colors stay crisp). */
+/* Marker clusters — Highcharts Maps inspired
+   https://www.highcharts.com/docs/maps/marker-clusters
+   Built on Leaflet.markercluster with drillToCluster, 500ms animation,
+   dark hover fill, zoom-aware grid radius, and zone sizing. */
 
 .iaa-mc-wrap.leaflet-div-icon,
 .iaa-mc-wrap.marker-cluster {
@@ -8,8 +9,9 @@
   border: 0 !important;
 }
 
-.iaa-mc {
+.iaa-hc-cluster {
   --pin: #2f6b4f;
+  --hc-hover: #1e293b;
   box-sizing: border-box;
   display: grid;
   place-items: center;
@@ -17,55 +19,51 @@
   height: 100%;
   margin: 0;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--pin) 22%, #fff);
-  border: 2px solid color-mix(in srgb, var(--pin) 55%, #fff);
-  box-shadow: 0 2px 8px rgba(28, 23, 16, 0.2);
+  background: color-mix(in srgb, var(--pin) 78%, #0f172a);
+  border: 2px solid color-mix(in srgb, #fff 82%, var(--pin));
+  color: #fff;
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.2),
+    0 6px 14px rgba(15, 23, 42, 0.16);
+  cursor: pointer;
   transition:
-    transform 160ms cubic-bezier(0.2, 0.9, 0.2, 1),
-    box-shadow 160ms ease,
-    border-color 160ms ease;
-  /* Avoid animation-fill `both` — it locks transform and blocks hover scale. */
-  animation: iaa-mc-pop 380ms cubic-bezier(0.2, 0.9, 0.2, 1);
+    background-color 500ms ease,
+    border-color 500ms ease,
+    transform 500ms ease,
+    box-shadow 500ms ease,
+    filter 500ms ease;
+  animation: iaa-hc-pop 500ms cubic-bezier(0.2, 0.9, 0.2, 1);
 }
 
-.iaa-mc > span:not(.iaa-mc-dot):not(.iaa-mc-count) {
+.iaa-hc-cluster .iaa-hc-label {
   display: grid;
   place-items: center;
-  min-width: 72%;
-  min-height: 72%;
-  padding: 0 4px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--pin) 88%, #111);
-  color: #fff;
   font-family: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.03em;
   line-height: 1;
-  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
+  color: #fff;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.28);
 }
-.iaa-mc:not(.iaa-mc-count-hover) > span {
-  display: grid;
-  place-items: center;
-  min-width: 72%;
-  min-height: 72%;
-  padding: 0 4px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--pin) 88%, #111);
-  color: #fff;
-  font-family: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.03em;
-  line-height: 1;
-  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
+
+/* Highcharts-like zones by point count */
+.iaa-hc-zone-small {
+  filter: saturate(1.05);
+}
+.iaa-hc-zone-medium {
+  filter: saturate(1.1) contrast(1.05);
+}
+.iaa-hc-zone-large {
+  filter: saturate(1.15) contrast(1.08);
+  border-width: 3px;
 }
 
 .iaa-mc-tiny {
   width: 34px;
   height: 34px;
 }
-.iaa-mc-tiny > span {
+.iaa-mc-tiny .iaa-hc-label {
   font-size: 11px;
 }
 
@@ -73,7 +71,7 @@
   width: 40px;
   height: 40px;
 }
-.iaa-mc-small > span {
+.iaa-mc-small .iaa-hc-label {
   font-size: 12px;
 }
 
@@ -81,7 +79,7 @@
   width: 48px;
   height: 48px;
 }
-.iaa-mc-medium > span {
+.iaa-mc-medium .iaa-hc-label {
   font-size: 13px;
 }
 
@@ -89,7 +87,7 @@
   width: 58px;
   height: 58px;
 }
-.iaa-mc-large > span {
+.iaa-mc-large .iaa-hc-label {
   font-size: 15px;
 }
 
@@ -97,36 +95,40 @@
   width: 68px;
   height: 68px;
 }
-.iaa-mc-xlarge > span {
+.iaa-mc-xlarge .iaa-hc-label {
   font-size: 16px;
 }
 
-.iaa-mc-wrap:hover .iaa-mc,
-.iaa-mc-wrap:focus-within .iaa-mc {
-  animation: none;
+/* Dark while hover — Highcharts states.hover.fillColor */
+.iaa-hc-wrap:hover .iaa-hc-cluster,
+.iaa-hc-wrap:focus-within .iaa-hc-cluster {
+  background: var(--hc-hover);
+  border-color: #0f172a;
   transform: scale(1.12);
-  border-color: color-mix(in srgb, var(--pin) 75%, #fff);
+  filter: none;
   box-shadow:
-    0 0 0 3px color-mix(in srgb, var(--pin) 28%, transparent),
-    0 8px 18px rgba(28, 23, 16, 0.28);
+    0 0 0 3px color-mix(in srgb, var(--hc-hover) 28%, transparent),
+    0 10px 22px rgba(15, 23, 42, 0.35);
 }
 
+/* Leaflet.markercluster zoom animation (~Highcharts animation.duration 500) */
 .leaflet-cluster-anim .leaflet-marker-icon,
 .leaflet-cluster-anim .leaflet-marker-shadow {
   transition:
-    transform 0.28s ease-out,
-    opacity 0.28s ease-out;
+    transform 500ms ease-out,
+    opacity 500ms ease-out !important;
 }
 
 .leaflet-cluster-spider-leg {
-  stroke: #2f6b4f;
-  stroke-opacity: 0.55;
+  stroke: #222;
+  stroke-opacity: 0.45;
+  transition: stroke 500ms ease, opacity 500ms ease;
 }
 
-@keyframes iaa-mc-pop {
+@keyframes iaa-hc-pop {
   from {
     opacity: 0;
-    transform: scale(0.78);
+    transform: scale(0.72);
   }
   to {
     opacity: 1;
@@ -135,119 +137,31 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .iaa-mc,
+  .iaa-hc-cluster,
   .leaflet-cluster-anim .leaflet-marker-icon,
   .leaflet-cluster-anim .leaflet-marker-shadow {
-    animation: none;
-    transition: none;
+    animation: none !important;
+    transition: none !important;
   }
 }
 
-.watermelon-atlas .iaa-mc,
-.watermelon-atlas .iaa-mc > span {
-  line-height: 1;
-  padding: 0;
-  color: #fff;
-  box-shadow: none;
+.watermelon-atlas .iaa-hc-cluster {
+  background: color-mix(in srgb, var(--pin) 78%, #0f172a) !important;
+  border: 2px solid color-mix(in srgb, #fff 82%, var(--pin)) !important;
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.2),
+    0 6px 14px rgba(15, 23, 42, 0.16) !important;
+  color: #fff !important;
+  font-size: inherit !important;
+  line-height: 1 !important;
 }
-.watermelon-atlas .iaa-mc {
-  background: color-mix(in srgb, var(--pin) 22%, #fff);
-  border: 2px solid color-mix(in srgb, var(--pin) 55%, #fff);
-  box-shadow: 0 2px 8px rgba(28, 23, 16, 0.2);
+.watermelon-atlas .iaa-hc-wrap:hover .iaa-hc-cluster,
+.watermelon-atlas .iaa-hc-wrap:focus-within .iaa-hc-cluster {
+  background: var(--hc-hover, #1e293b) !important;
+  border-color: #0f172a !important;
 }
-.watermelon-atlas .iaa-mc > span {
-  background: color-mix(in srgb, var(--pin) 88%, #111);
-  font-size: inherit;
-  font-weight: 600;
-}
-.watermelon-atlas .iaa-mc-tiny > span {
-  font-size: 11px;
-}
-.watermelon-atlas .iaa-mc-small > span {
-  font-size: 12px;
-}
-.watermelon-atlas .iaa-mc-medium > span {
-  font-size: 13px;
-}
-.watermelon-atlas .iaa-mc-large > span {
-  font-size: 15px;
-}
-.watermelon-atlas .iaa-mc-xlarge > span {
-  font-size: 16px;
-}
-
-/* Count hidden until hover — state overview + detail clusters */
-.iaa-mc-count-hover {
-  position: relative;
-}
-.iaa-mc-count-hover .iaa-mc-dot {
-  display: block;
-  width: 52%;
-  height: 52%;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--pin) 92%, #111);
-  border: 2px solid color-mix(in srgb, #fff 90%, var(--pin));
-  box-shadow: 0 1px 3px rgba(28, 23, 16, 0.2);
-}
-.iaa-mc-count-hover .iaa-mc-count {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  margin: 0;
-  min-width: 0;
-  min-height: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--pin) 90%, #111);
-  color: #fff;
-  opacity: 0;
-  transform: scale(0.92);
-  pointer-events: none;
-  transition:
-    opacity 140ms ease,
-    transform 140ms ease;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  box-shadow: none;
-}
-.iaa-mc-wrap:hover .iaa-mc-count-hover .iaa-mc-dot,
-.iaa-mc-wrap:focus-within .iaa-mc-count-hover .iaa-mc-dot {
-  opacity: 0;
-}
-.iaa-mc-wrap:hover .iaa-mc-count-hover .iaa-mc-count,
-.iaa-mc-wrap:focus-within .iaa-mc-count-hover .iaa-mc-count {
-  opacity: 1;
-  transform: none;
-}
-
-/* Prefer quiet dots over loud filled cores at rest */
-.iaa-mc-count-hover > span:not(.iaa-mc-dot):not(.iaa-mc-count) {
-  display: none;
-}
-.watermelon-atlas .iaa-mc-count-hover {
-  background: color-mix(in srgb, var(--pin) 10%, #fff) !important;
-  border-width: 1px !important;
-}
-/* Tighter state overview sizes so neighbours in the NE do not collide */
-.iaa-state-wrap .iaa-mc-tiny {
-  width: 28px;
-  height: 28px;
-}
-.iaa-state-wrap .iaa-mc-small {
-  width: 32px;
-  height: 32px;
-}
-.iaa-state-wrap .iaa-mc-medium {
-  width: 38px;
-  height: 38px;
-}
-.iaa-state-wrap .iaa-mc-large {
-  width: 44px;
-  height: 44px;
-}
-.iaa-state-wrap .iaa-mc-xlarge {
-  width: 52px;
-  height: 52px;
+.watermelon-atlas .iaa-hc-label {
+  font-family: "IBM Plex Sans", "Segoe UI", sans-serif !important;
+  font-weight: 600 !important;
+  color: #fff !important;
 }
