@@ -22,7 +22,7 @@
     <link rel="stylesheet" href="/portal/watermelon-atlas.css?v=mc2" />
     <link rel="stylesheet" href="/portal/kubai-chrome.css?v=2" />
     <link rel="stylesheet" href="/portal/marker-clusters.css?v=4" />
-    <link rel="stylesheet" href="/portal/unslop-atlas.css?v=1" />
+    <link rel="stylesheet" href="/portal/unslop-atlas.css?v=2" />
     <script type="module" src="/portal/vendor/kubai/element.js"></script>
   </head>
   <body class="field-workbench watermelon-atlas">
@@ -35,8 +35,6 @@
       /></a>
       <div class="wm-status" aria-label="Data status">
         <span class="on"><i></i> Live map</span>
-        <span class="ok">Mapped</span>
-        <span>Source records</span>
       </div>
       <div class="header-cta">
         <form id="search">
@@ -335,21 +333,18 @@
         <section id="explore-shell" aria-label="Map">
           <div class="inspire">
             <h2>Find a place</h2>
-            <p class="inspire-lead">
-              Search a state, a project, or a crop. A record is drawn on the
-              map when the source supplied a location.
-            </p>
+            <p class="inspire-lead">Records with coordinates appear on the map</p>
             <label class="inspire-search with-kubai"
               ><kubai-icon
                 name="search"
                 icon-style="line"
-                size="16"
+                size="18"
                 trigger="parent"
                 aria-hidden="true"
               ></kubai-icon
               ><input
                 id="explore-q"
-                placeholder="Search a farm, state, market, or crop"
+                placeholder="Search a place, project or crop"
                 aria-label="Search source records"
                 maxlength="200"
             /></label>

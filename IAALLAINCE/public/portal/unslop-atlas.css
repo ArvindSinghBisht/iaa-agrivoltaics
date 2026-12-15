@@ -360,3 +360,247 @@
     margin-right: 16px;
   }
 }
+
+/* —— Audit follow-up: kill mixed type, stacked chrome noise —— */
+
+.watermelon-atlas,
+.watermelon-atlas.field-workbench,
+.watermelon-atlas button,
+.watermelon-atlas input,
+.watermelon-atlas select,
+.watermelon-atlas h1,
+.watermelon-atlas h2,
+.watermelon-atlas h3,
+.watermelon-atlas strong,
+.watermelon-atlas .inspire-row,
+.watermelon-atlas .inspire-row strong,
+.watermelon-atlas .inspire-row small,
+.watermelon-atlas #content,
+.watermelon-atlas #panel,
+.watermelon-atlas .sheet-section-title {
+  font-family: "IBM Plex Sans", "Segoe UI", sans-serif !important;
+}
+
+.watermelon-atlas .inspire h2,
+.watermelon-atlas #content h1,
+.watermelon-atlas .inspire-row strong {
+  font-family: "IBM Plex Sans", "Segoe UI", sans-serif !important;
+  font-weight: 500 !important;
+  font-style: normal !important;
+}
+
+/* One status signal only */
+.watermelon-atlas .wm-status {
+  display: inline-flex;
+  align-items: center;
+}
+.watermelon-atlas .wm-status span:not(.on) {
+  display: none;
+}
+.watermelon-atlas .wm-status .on {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: var(--secondary-ink);
+  font-size: 13px;
+  gap: 8px;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Header actions: one quiet style */
+.watermelon-atlas .header-cta {
+  gap: 8px;
+  align-items: center;
+}
+.watermelon-atlas .header-cta .quiet,
+.watermelon-atlas .header-cta .admin-link {
+  min-height: 36px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--secondary-ink);
+  font-size: 13px;
+  font-weight: 400;
+  text-decoration: none;
+  box-shadow: none;
+}
+.watermelon-atlas .header-cta .quiet:hover,
+.watermelon-atlas .header-cta .admin-link:hover {
+  background: var(--raised);
+  color: var(--ink);
+}
+.watermelon-atlas #search {
+  display: inline-flex;
+  gap: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--paper);
+}
+.watermelon-atlas #search input {
+  border: 0;
+  background: transparent;
+  min-height: 36px;
+  padding: 8px 12px;
+  font-size: 13px;
+}
+.watermelon-atlas #search button {
+  border: 0;
+  border-left: 1px solid var(--line);
+  border-radius: 0;
+  min-height: 36px;
+  padding: 8px 14px;
+}
+
+/* Tabs: equal voice, denser */
+.watermelon-atlas #tabs button[data-view="shading"],
+.watermelon-atlas #tabs button {
+  color: var(--secondary-ink) !important;
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+.watermelon-atlas #tabs button.active {
+  background: var(--raised) !important;
+  color: var(--accent-ink) !important;
+  box-shadow: inset 0 -2px 0 var(--accent-ink) !important;
+}
+.watermelon-atlas #tabs kubai-icon {
+  width: 18px !important;
+  height: 18px !important;
+}
+.watermelon-atlas #tabs kubai-icon,
+.watermelon-atlas .header-cta kubai-icon,
+.watermelon-atlas .with-kubai kubai-icon {
+  opacity: 0.9;
+}
+
+/* Collapse chrome bands: location sits in flow, less card chrome */
+.watermelon-atlas #location-context {
+  margin: 0 24px 12px;
+  border-radius: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  padding: 4px 0 12px;
+}
+
+/* Panel search matches header density */
+.watermelon-atlas .inspire-search {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  padding: 8px 12px;
+  margin: 0 0 12px;
+  min-height: 40px;
+}
+.watermelon-atlas .inspire-search input {
+  border: 0;
+  background: transparent;
+  font-size: 13px;
+  padding: 0;
+}
+.watermelon-atlas .inspire-lead {
+  font-size: 13px;
+  color: var(--muted-ink);
+  margin: 0 0 12px;
+  max-width: 36ch;
+}
+
+/* Task buttons: one height */
+.watermelon-atlas .explore-tasks button,
+.watermelon-atlas .explore-more > summary {
+  min-height: 40px;
+  padding: 8px 12px !important;
+  border-radius: 8px !important;
+  border: 1px solid var(--line) !important;
+  background: var(--paper) !important;
+  box-shadow: none !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  color: var(--ink) !important;
+}
+.watermelon-atlas .explore-tasks button.on {
+  background: var(--raised) !important;
+  color: var(--accent-ink) !important;
+  font-weight: 500 !important;
+}
+
+/* State list rhythm */
+.watermelon-atlas .inspire-row {
+  min-height: 40px;
+  padding: 8px 10px !important;
+  gap: 8px;
+  border-radius: 8px !important;
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
+  margin: 0 0 2px !important;
+}
+.watermelon-atlas .inspire-row strong {
+  font-size: 14px !important;
+  font-weight: 500 !important;
+}
+.watermelon-atlas .inspire-row small,
+.watermelon-atlas .inspire-row i,
+.watermelon-atlas .inspire-row em {
+  font-family: "IBM Plex Sans", "Segoe UI", sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  color: var(--muted-ink) !important;
+  font-style: normal !important;
+}
+
+/* Map toolbar: tighter, shared height */
+.watermelon-atlas #map-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  min-height: 48px;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+}
+.watermelon-atlas #map-toolbar button {
+  min-height: 32px;
+  padding: 4px 10px;
+  font-size: 12px;
+}
+.watermelon-atlas #map-coordinates {
+  font-family: "IBM Plex Sans", "Segoe UI", sans-serif !important;
+  font-size: 12px;
+  color: var(--muted-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Soften cluster halos so they don't dominate chrome */
+.watermelon-atlas .iaa-mc {
+  border-width: 1px;
+  box-shadow: 0 1px 4px rgba(31, 30, 27, 0.14) !important;
+  background: color-mix(in srgb, var(--pin) 14%, #fff) !important;
+}
+.watermelon-atlas .iaa-mc-wrap:hover .iaa-mc {
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--pin) 22%, transparent),
+    0 4px 12px rgba(31, 30, 27, 0.18) !important;
+}
+
+/* Legend less heavy */
+.watermelon-atlas #layer-control {
+  max-width: 220px;
+  padding: 8px 10px;
+  box-shadow: none !important;
+}
+.watermelon-atlas #layer-control summary {
+  font-size: 12px;
+  padding: 4px 0;
+}
+
+/* Kill gold focus rings from watermelon */
+.watermelon-atlas *:focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 2px;
+  box-shadow: none !important;
+}
