@@ -28,7 +28,23 @@
   animation: iaa-mc-pop 380ms cubic-bezier(0.2, 0.9, 0.2, 1);
 }
 
-.iaa-mc > span {
+.iaa-mc > span:not(.iaa-mc-dot):not(.iaa-mc-count) {
+  display: grid;
+  place-items: center;
+  min-width: 72%;
+  min-height: 72%;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--pin) 88%, #111);
+  color: #fff;
+  font-family: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
+}
+.iaa-mc:not(.iaa-mc-count-hover) > span {
   display: grid;
   place-items: center;
   min-width: 72%;
@@ -158,4 +174,58 @@
 }
 .watermelon-atlas .iaa-mc-xlarge > span {
   font-size: 16px;
+}
+
+/* Count hidden until hover — state overview + detail clusters */
+.iaa-mc-count-hover {
+  position: relative;
+}
+.iaa-mc-count-hover .iaa-mc-dot {
+  display: block;
+  width: 42%;
+  height: 42%;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--pin) 92%, #111);
+  border: 2px solid color-mix(in srgb, #fff 90%, var(--pin));
+  box-shadow: 0 1px 3px rgba(28, 23, 16, 0.2);
+}
+.iaa-mc-count-hover .iaa-mc-count {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--pin) 90%, #111);
+  color: #fff;
+  opacity: 0;
+  transform: scale(0.92);
+  pointer-events: none;
+  transition:
+    opacity 140ms ease,
+    transform 140ms ease;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  box-shadow: none;
+}
+.iaa-mc-wrap:hover .iaa-mc-count-hover .iaa-mc-dot,
+.iaa-mc-wrap:focus-within .iaa-mc-count-hover .iaa-mc-dot {
+  opacity: 0;
+}
+.iaa-mc-wrap:hover .iaa-mc-count-hover .iaa-mc-count,
+.iaa-mc-wrap:focus-within .iaa-mc-count-hover .iaa-mc-count {
+  opacity: 1;
+  transform: none;
+}
+
+/* Prefer quiet dots over loud filled cores at rest */
+.iaa-mc-count-hover > span:not(.iaa-mc-dot):not(.iaa-mc-count) {
+  display: none;
+}
+.watermelon-atlas .iaa-mc-count-hover {
+  background: color-mix(in srgb, var(--pin) 16%, #fff) !important;
 }

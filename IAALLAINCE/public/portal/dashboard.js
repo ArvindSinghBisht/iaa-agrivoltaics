@@ -185,7 +185,9 @@ async function loadPortalBasemap() {
     /* The India outline stays absent if the boundary files do not load. */
   }
 }
-/* Leaflet.markercluster — https://github.com/Leaflet/Leaflet.markercluster */
+/* Overview: one marker per state. Detail: Leaflet.markercluster.
+   https://github.com/Leaflet/Leaflet.markercluster */
+const STATE_OVERVIEW_ZOOM = 7;
 function createMarkerClusterGroup() {
   if (typeof L.markerClusterGroup !== "function") {
     console.warn("Leaflet.markercluster missing; falling back to layer group.");
@@ -198,7 +200,7 @@ function createMarkerClusterGroup() {
     removeOutsideVisibleBounds: true,
     animate: true,
     animateAddingMarkers: true,
-    maxClusterRadius: 62,
+    maxClusterRadius: 56,
     spiderfyDistanceMultiplier: 1.15,
     polygonOptions: {
       color: "#2F6B4F",
@@ -217,7 +219,15 @@ function createMarkerClusterGroup() {
     },
   });
 }
-const markers = createMarkerClusterGroup().addTo(map);
+let markers = createMarkerClusterGroup().addTo(map);
+let mapDrawMode = "";
+function mapShouldShowStates() {
+  return (
+    !filters.state &&
+    !filters.district &&
+    map.getZoom() < STATE_OVERVIEW_ZOOM
+  );
+}
 let landFill = null;
 let satelliteOn = false;
 const satelliteTiles = L.tileLayer(
@@ -535,6 +545,36 @@ function formatClusterCount(count) {
   if (n < 10000) return (n / 1000).toFixed(1).replace(/\.0$/, "") + "k";
   return Math.round(n / 1000) + "k";
 }
+function clusterSizeClass(count) {
+  if (count < 5) return "tiny";
+  if (count < 15) return "small";
+  if (count < 50) return "medium";
+  if (count < 120) return "large";
+  return "xlarge";
+}
+function clusterSizePx(sizeClass) {
+  return { tiny: 34, small: 40, medium: 48, large: 58, xlarge: 68 }[sizeClass] || 40;
+}
+/** Quiet badge: count hidden until hover. */
+function countHoverBadgeHtml(count, color, noun, sizeClass) {
+  return (
+    '<div class="iaa-mc iaa-mc-count-hover iaa-mc-' +
+    sizeClass +
+    '" style="--pin:' +
+    color +
+    '" title="' +
+    e(String(count)) +
+    " " +
+    noun +
+    '" aria-label="' +
+    e(String(count)) +
+    " " +
+    noun +
+    '"><span class="iaa-mc-dot" aria-hidden="true"></span><span class="iaa-mc-count">' +
+    formatClusterCount(count) +
+    "</span></div>"
+  );
+}
 function clusterBadgeIcon(cluster) {
   const childMarkers = cluster.getAllChildMarkers();
   const count = cluster.getChildCount();
@@ -546,18 +586,8 @@ function clusterBadgeIcon(cluster) {
   const datasetKey =
     Object.entries(tally).sort((a, b) => b[1] - a[1])[0]?.[0] || "record";
   const color = pinColor(datasetKey);
-  const sizeClass =
-    count < 5
-      ? "tiny"
-      : count < 15
-        ? "small"
-        : count < 50
-          ? "medium"
-          : count < 120
-            ? "large"
-            : "xlarge";
-  const size =
-    { tiny: 34, small: 40, medium: 48, large: 58, xlarge: 68 }[sizeClass] || 40;
+  const sizeClass = clusterSizeClass(count);
+  const size = clusterSizePx(sizeClass);
   const noun =
     state.summary?.datasets.find((d) => d.key === datasetKey)?.theme ===
     "Projects"
@@ -565,24 +595,61 @@ function clusterBadgeIcon(cluster) {
       : "records";
   return L.divIcon({
     className: "iaa-mc-wrap marker-cluster marker-cluster-" + sizeClass,
-    html:
-      '<div class="iaa-mc iaa-mc-' +
-      sizeClass +
-      '" style="--pin:' +
-      color +
-      '" title="' +
-      count +
-      " " +
-      noun +
-      '" aria-label="' +
-      count +
-      " " +
-      noun +
-      '"><span>' +
-      formatClusterCount(count) +
-      "</span></div>",
+    html: countHoverBadgeHtml(count, color, noun, sizeClass),
     iconSize: L.point(size, size),
     iconAnchor: L.point(size / 2, size / 2),
+  });
+}
+function visiblePointFeatures() {
+  const list = [];
+  for (const feature of state.points || []) {
+    const props = feature.properties;
+    if (state.hiddenLayers.has(props.dataset_key)) continue;
+    const lat = Number(feature.geometry.coordinates[1]);
+    const lng = Number(feature.geometry.coordinates[0]);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue;
+    list.push({ feature, props, lat, lng });
+  }
+  return list;
+}
+function buildStateAggregates(points) {
+  const byState = new Map();
+  for (const item of points) {
+    const name = String(item.props.state || "").trim() || "Unspecified";
+    const key = stateKey(name) || "unspecified";
+    if (!byState.has(key)) {
+      byState.set(key, {
+        key,
+        name,
+        count: 0,
+        latSum: 0,
+        lngSum: 0,
+        tally: Object.create(null),
+        bounds: null,
+      });
+    }
+    const row = byState.get(key);
+    row.count += 1;
+    row.latSum += item.lat;
+    row.lngSum += item.lng;
+    row.tally[item.props.dataset_key] =
+      (row.tally[item.props.dataset_key] || 0) + 1;
+    const ll = L.latLng(item.lat, item.lng);
+    row.bounds = row.bounds ? row.bounds.extend(ll) : L.latLngBounds([ll]);
+  }
+  return [...byState.values()].map((row) => {
+    const shape = shapeFor(row.name);
+    const center = shape?.bounds?.getCenter?.()
+      ? shape.bounds.getCenter()
+      : L.latLng(row.latSum / row.count, row.lngSum / row.count);
+    const datasetKey =
+      Object.entries(row.tally).sort((a, b) => b[1] - a[1])[0]?.[0] || "record";
+    return {
+      ...row,
+      center,
+      datasetKey,
+      color: pinColor(datasetKey),
+    };
   });
 }
 function pinColor(key) {
@@ -698,15 +765,77 @@ const pinPopup = {
   minWidth: 280,
   maxWidth: 340,
 };
-function drawMap() {
-  markers.clearLayers();
+function clearMapLayers() {
+  if (markers) {
+    markers.clearLayers();
+    if (map.hasLayer(markers)) map.removeLayer(markers);
+  }
+}
+function ensureClusterGroup() {
+  if (markers && typeof markers.addLayers === "function") return markers;
+  markers = createMarkerClusterGroup();
+  return markers;
+}
+function bindSpiderfyStack(group) {
+  if (typeof group.on !== "function") return;
+  group.off("spiderfied");
+  group.on("spiderfied", (event) => {
+    const stack = (event.markers || []).map((m) => m.feature).filter(Boolean);
+    if (stack.length < 2) return;
+    const first = stack[0].geometry.coordinates;
+    const same = stack.every((f) => {
+      const c = f.geometry.coordinates;
+      return c[0] === first[0] && c[1] === first[1];
+    });
+    if (same && stack.length > 6) openPointStack(stack);
+  });
+}
+function drawStateOverview(points) {
+  clearMapLayers();
+  markers = L.layerGroup().addTo(map);
+  mapDrawMode = "states";
+  const aggregates = buildStateAggregates(points);
+  for (const row of aggregates) {
+    const sizeClass = clusterSizeClass(row.count);
+    const size = clusterSizePx(sizeClass);
+    const noun = row.count === 1 ? "record" : "records";
+    const marker = L.marker(row.center, {
+      icon: L.divIcon({
+        className: "iaa-mc-wrap iaa-state-wrap marker-cluster",
+        html: countHoverBadgeHtml(row.count, row.color, noun, sizeClass),
+        iconSize: L.point(size, size),
+        iconAnchor: L.point(size / 2, size / 2),
+      }),
+      title: row.name,
+      zIndexOffset: 900 + row.count,
+      stateName: row.name,
+      recordCount: row.count,
+    });
+    marker.on("click", (event) => {
+      L.DomEvent.stop(event);
+      filters.state = row.name;
+      if ($("state")) $("state").value = row.name;
+      if ($("context-label")) $("context-label").textContent = row.name;
+      zoomToState(row.name) ||
+        map.flyToBounds(row.bounds.pad(0.18), {
+          paddingTopLeft: [70, 80],
+          paddingBottomRight: [40, 60],
+          maxZoom: 9,
+          duration: mapMotion() ? 0.55 : 0,
+        });
+      load();
+    });
+    marker.addTo(markers);
+  }
+}
+function drawDetailClusters(points) {
+  clearMapLayers();
+  markers = ensureClusterGroup().addTo(map);
+  bindSpiderfyStack(markers);
+  mapDrawMode = "detail";
   const batch = [];
-  for (const feature of state.points || []) {
-    const props = feature.properties;
-    if (state.hiddenLayers.has(props.dataset_key)) continue;
-    const lat = Number(feature.geometry.coordinates[1]);
-    const lng = Number(feature.geometry.coordinates[0]);
-    if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue;
+  for (const item of points) {
+    const { feature, props, lat, lng } = item;
     const theme = state.summary?.datasets.find(
       (d) => d.key === props.dataset_key,
     )?.theme;
@@ -746,6 +875,11 @@ function drawMap() {
   }
   if (typeof markers.addLayers === "function") markers.addLayers(batch);
   else batch.forEach((m) => m.addTo(markers));
+}
+function drawMap() {
+  const points = visiblePointFeatures();
+  if (mapShouldShowStates()) drawStateOverview(points);
+  else drawDetailClusters(points);
 
   $("map-legend").innerHTML = (state.summary?.datasets || [])
     .filter((d) => d.mapped_records > 0)
@@ -769,19 +903,10 @@ function drawMap() {
     frameFilters();
   }
 }
-/* When a spiderfied group still shares one coordinate, offer the record stack. */
-if (typeof markers.on === "function") {
-  markers.on("spiderfied", (event) => {
-    const group = (event.markers || []).map((m) => m.feature).filter(Boolean);
-    if (group.length < 2) return;
-    const first = group[0].geometry.coordinates;
-    const same = group.every((f) => {
-      const c = f.geometry.coordinates;
-      return c[0] === first[0] && c[1] === first[1];
-    });
-    if (same && group.length > 6) openPointStack(group);
-  });
-}
+map.on("zoomend", () => {
+  const next = mapShouldShowStates() ? "states" : "detail";
+  if (next !== mapDrawMode && state.points?.length) drawMap();
+});
 function frameFilters() {
   const narrowed =
     filters.dataset || filters.q || filters.crop || filters.season || filters.year || filters.unit;
