@@ -18,6 +18,34 @@ const schema = z.object({
 
 type DataSource = typeof repository | typeof snapshot;
 
+const PUBLIC_RAW_BLOCK = /^(contact|phone|mobile|email|whatsapp|contact_)/i;
+const PUBLIC_PII = /(?:\+91[\s\-_]*)?0?[6-9]\d{9}|[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/g;
+
+function scrubPublicText(value: string) {
+  return value.replace(PUBLIC_PII, " ").replace(/\s{2,}/g, " ").trim();
+}
+
+/** Drop personal contact fields before any public WP1 response. */
+function redactPublicRecord<T>(row: T): T {
+  if (!row || typeof row !== "object") return row;
+  const copy = { ...(row as Record<string, unknown>) };
+  if (copy.raw && typeof copy.raw === "object" && !Array.isArray(copy.raw)) {
+    const raw = { ...(copy.raw as Record<string, unknown>) };
+    for (const key of Object.keys(raw)) {
+      if (PUBLIC_RAW_BLOCK.test(key)) raw[key] = "";
+    }
+    copy.raw = raw;
+  }
+  if (typeof copy.search_text === "string") {
+    copy.search_text = scrubPublicText(copy.search_text);
+  }
+  return copy as T;
+}
+
+function redactPublicRecords<T>(rows: T[]): T[] {
+  return rows.map((row) => redactPublicRecord(row));
+}
+
 function isDbUnavailable(error: unknown) {
   if (error instanceof InfrastructureError && error.code === "DATABASE_NOT_CONFIGURED")
     return true;
@@ -82,7 +110,10 @@ export async function overview(query: Record<string, string>) {
 }
 
 export async function records(query: Record<string, string>) {
-  return withData((source) => source.records(schema.parse(query)));
+  return withData(async (source) => {
+    const page = await source.records(schema.parse(query));
+    return { ...page, items: redactPublicRecords(page.items) };
+  });
 }
 
 export async function detail(id: string) {
@@ -90,7 +121,7 @@ export async function detail(id: string) {
   return withData(async (source) => {
     const row = await source.record(id);
     if (!row) throw new ApiError(404, "NOT_FOUND", "Record not found");
-    return row;
+    return redactPublicRecord(row);
   });
 }
 
@@ -118,7 +149,7 @@ export async function nearby(query: Record<string, string>) {
     })
     .parse(query);
   return withData(async (source) => ({
-    items: await source.nearby(p.lat, p.lng, p.radius),
+    items: redactPublicRecords(await source.nearby(p.lat, p.lng, p.radius)),
     radiusKm: p.radius,
     method: "Great-circle, straight-line distance; no driving-distance claim.",
     unavailable: [
@@ -143,7 +174,7 @@ export async function profile(query: Record<string, string>) {
     return {
       location: p,
       counts,
-      records: data,
+      records: { ...data, items: redactPublicRecords(data.items) },
       notice:
         "Only exact source location names are matched. Historical districts are not silently merged. National estimates are excluded from district claims.",
     };
