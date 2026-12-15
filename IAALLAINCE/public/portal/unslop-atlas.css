@@ -575,13 +575,13 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Soften cluster halos so they don't dominate chrome */
-.watermelon-atlas .iaa-mc {
+/* Soften legacy cluster halos only — Highcharts-style badges keep dark fills */
+.watermelon-atlas .iaa-mc:not(.iaa-hc-cluster) {
   border-width: 1px;
   box-shadow: 0 1px 4px rgba(31, 30, 27, 0.14) !important;
   background: color-mix(in srgb, var(--pin) 14%, #fff) !important;
 }
-.watermelon-atlas .iaa-mc-wrap:hover .iaa-mc {
+.watermelon-atlas .iaa-mc-wrap:hover .iaa-mc:not(.iaa-hc-cluster) {
   box-shadow:
     0 0 0 2px color-mix(in srgb, var(--pin) 22%, transparent),
     0 4px 12px rgba(31, 30, 27, 0.18) !important;
