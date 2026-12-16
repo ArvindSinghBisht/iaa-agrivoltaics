@@ -144,7 +144,7 @@ function paintIndiaOnlyMask(indiaGeo) {
   indiaMask = L.polygon([world, ...holes], {
     pane: "iaaMask",
     stroke: false,
-    fillColor: "#8fa8bc",
+    fillColor: "#8a9e8c",
     fillOpacity: 1,
     interactive: false,
   }).addTo(map);
@@ -354,17 +354,20 @@ const indiaTileOpts = {
   bounds: indiaBounds,
   attribution: ESRI_ATTR,
 };
-/* Quiet map = light canvas + soft topo relief (not busy street labels). */
-const quietCanvasTiles = L.tileLayer(
-  "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+/*
+ * Agriculture-first basemaps — landform only, no city/street label clutter.
+ * Land = terrain + soft hillshade; Relief = physical; Satellite = imagery.
+ */
+const landBaseTiles = L.tileLayer(
+  "https://server.arcgisonline.com/ArcGIS/rest/services/World_Terrain_Base/MapServer/tile/{z}/{y}/{x}",
   indiaTileOpts,
 );
-const quietReliefTiles = L.tileLayer(
-  "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",
-  { ...indiaTileOpts, opacity: 0.58 },
+const landShadeTiles = L.tileLayer(
+  "https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}",
+  { ...indiaTileOpts, opacity: 0.32 },
 );
 const terrainTiles = L.tileLayer(
-  "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",
+  "https://server.arcgisonline.com/ArcGIS/rest/services/World_Physical_Map/MapServer/tile/{z}/{y}/{x}",
   indiaTileOpts,
 );
 const satelliteTiles = L.tileLayer(
@@ -372,33 +375,33 @@ const satelliteTiles = L.tileLayer(
   indiaTileOpts,
 );
 const basemapLayers = [
-  quietCanvasTiles,
-  quietReliefTiles,
+  landBaseTiles,
+  landShadeTiles,
   terrainTiles,
   satelliteTiles,
 ];
 function applyBasemapLandStyle() {
   if (!landFill) return;
   if (basemapMode === "satellite") {
-    landFill.setStyle({ fillOpacity: 0, opacity: 0.3, weight: 0.55 });
+    landFill.setStyle({ fillOpacity: 0, opacity: 0.28, weight: 0.55 });
     return;
   }
   if (basemapMode === "terrain") {
     landFill.setStyle({
-      fillOpacity: 0.02,
-      fillColor: "#e7efe8",
-      opacity: 0.4,
-      weight: 0.65,
-      color: "#4d6a5c",
+      fillOpacity: 0.06,
+      fillColor: "#d8e8d4",
+      opacity: 0.45,
+      weight: 0.7,
+      color: "#3f5f4a",
     });
     return;
   }
   landFill.setStyle({
-    fillOpacity: 0.03,
-    fillColor: "#e7efe8",
-    opacity: 0.42,
-    weight: 0.65,
-    color: "#4d6a5c",
+    fillOpacity: 0.1,
+    fillColor: "#d4e6cf",
+    opacity: 0.48,
+    weight: 0.7,
+    color: "#3f5f4a",
   });
 }
 function setBasemapMode(mode) {
@@ -412,9 +415,9 @@ function setBasemapMode(mode) {
     if (map.hasLayer(layer)) map.removeLayer(layer);
   }
   if (mode === "map") {
-    quietCanvasTiles.addTo(map);
-    quietReliefTiles.addTo(map);
-    quietCanvasTiles.bringToBack();
+    landBaseTiles.addTo(map);
+    landShadeTiles.addTo(map);
+    landBaseTiles.bringToBack();
   } else if (mode === "terrain") {
     terrainTiles.addTo(map);
     terrainTiles.bringToBack();
@@ -2764,9 +2767,9 @@ if (placeLabel) {
     subtree: true,
   });
 }
-mapControl("map-streets", "Map").onclick = () => setBasemapMode("map");
-mapControl("map-terrain", "Terrain").onclick = () => setBasemapMode("terrain");
-mapControl("map-basemap", "Satellite").onclick = () => setBasemapMode("satellite");
+mapControl("map-streets", "Land").onclick = () => setBasemapMode("map");
+mapControl("map-terrain", "Relief").onclick = () => setBasemapMode("terrain");
+mapControl("map-basemap", "Fields").onclick = () => setBasemapMode("satellite");
 setBasemapMode("map");
 loadPortalBasemap();
 map.on("zoomend", () => {

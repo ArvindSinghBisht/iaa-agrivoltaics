@@ -1,22 +1,22 @@
 /* Premium Field Atlas — glass chrome, quiet pins, soft basemap grading */
 
 .watermelon-atlas #map-shell {
-  background: #b9c9d6;
+  background: #c5d0c2;
 }
 
 .watermelon-atlas #map {
-  background: #9eb4c6;
+  background: #8a9e8c;
 }
 
-/* Quiet relief map: soft topo under a light wash */
+/* Agriculture landform — green cast, no urban basemap clutter */
 .watermelon-atlas #map[data-basemap="map"] .leaflet-tile-pane {
-  filter: saturate(0.7) contrast(0.99) brightness(1.02);
+  filter: saturate(1.15) hue-rotate(18deg) contrast(0.98) brightness(1.04);
 }
 .watermelon-atlas #map[data-basemap="terrain"] .leaflet-tile-pane {
-  filter: saturate(0.78) contrast(1.02);
+  filter: saturate(1.05) hue-rotate(12deg) contrast(1.02) brightness(1.02);
 }
 .watermelon-atlas #map.satellite .leaflet-tile-pane {
-  filter: saturate(1.06) contrast(1.03) brightness(1.01);
+  filter: saturate(1.12) contrast(1.04) brightness(1.02);
 }
 
 /* Float glass toolbar over the map */
