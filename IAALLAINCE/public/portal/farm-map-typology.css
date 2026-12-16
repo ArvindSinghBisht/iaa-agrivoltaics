@@ -15,9 +15,12 @@
 }
 
 #layer-control .farm-legend-head {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: 8px;
+  row-gap: 2px;
   align-items: center;
-  gap: 8px;
   width: 100%;
   margin: 0;
   padding: 8px 10px;
@@ -32,11 +35,13 @@
 }
 
 #layer-control .farm-legend-head input {
+  grid-row: 1 / span 2;
   margin: 0;
   accent-color: #1f5a3d;
 }
 
 #layer-control .farm-legend-head .farm-legend-ico {
+  grid-row: 1 / span 2;
   display: grid;
   place-items: center;
   width: 22px;
@@ -52,17 +57,21 @@
 }
 
 #layer-control .farm-legend-head span {
-  flex: 1;
+  grid-column: 3;
+  min-width: 0;
   text-align: left;
+  line-height: 1.2;
 }
 
 #layer-control .farm-legend-head em {
+  grid-column: 3;
   font-style: normal;
-  font-weight: 600;
+  font-weight: 500;
   font-size: 10px;
   letter-spacing: 0;
   text-transform: none;
   color: #5f6f68;
+  line-height: 1.25;
 }
 
 #layer-control .farm-legend-items {
@@ -121,6 +130,13 @@
 #layer-control .farm-legend-mark.is-water {
   border-radius: 3px 3px 10px 10px;
   transform: rotate(180deg);
+}
+
+/* Keep legend from eating the south/west map */
+.watermelon-atlas #layer-control {
+  max-height: min(42vh, 360px);
+  overflow: auto;
+  max-width: min(280px, calc(100% - 28px));
 }
 
 /* Soft area / water zone rings under landmarks */
