@@ -1,0 +1,162 @@
+/* AgriWebb-inspired farm map typology: Areas, Water, Infrastructure, Buildings */
+
+#layer-control .farm-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 4px 4px;
+}
+
+#layer-control .farm-legend-group {
+  border: 1px solid color-mix(in srgb, #1c3344 12%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, #fff 55%, transparent);
+  overflow: hidden;
+}
+
+#layer-control .farm-legend-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+  padding: 8px 10px;
+  border: 0;
+  background: color-mix(in srgb, #eef4f0 70%, transparent);
+  color: #24323a;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+#layer-control .farm-legend-head input {
+  margin: 0;
+  accent-color: #1f5a3d;
+}
+
+#layer-control .farm-legend-head .farm-legend-ico {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  background: var(--group, #1f5a3d);
+  color: #fff;
+  flex: none;
+}
+
+#layer-control .farm-legend-head .farm-legend-ico kubai-icon {
+  color: #fff;
+}
+
+#layer-control .farm-legend-head span {
+  flex: 1;
+  text-align: left;
+}
+
+#layer-control .farm-legend-head em {
+  font-style: normal;
+  font-weight: 600;
+  font-size: 10px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #5f6f68;
+}
+
+#layer-control .farm-legend-items {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 8px 8px;
+}
+
+#layer-control .farm-legend-items label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 6px 6px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #31424c;
+}
+
+#layer-control .farm-legend-items label:hover {
+  background: color-mix(in srgb, #1f5a3d 6%, transparent);
+}
+
+#layer-control .farm-legend-group.is-empty {
+  opacity: 0.72;
+}
+
+#layer-control .farm-legend-empty {
+  margin: 0;
+  padding: 4px 6px 2px;
+  font-size: 11px;
+  color: #5f6f68;
+  line-height: 1.35;
+}
+
+#layer-control .farm-legend-mark {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  border: 1.5px solid #fff;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--pin, #1f5a3d) 35%, transparent);
+  background: var(--pin, #1f5a3d);
+}
+
+#layer-control .farm-legend-mark.is-zone {
+  border-radius: 4px;
+  opacity: 0.85;
+}
+
+#layer-control .farm-legend-mark.is-landmark {
+  border-radius: 999px;
+}
+
+#layer-control .farm-legend-mark.is-water {
+  border-radius: 3px 3px 10px 10px;
+  transform: rotate(180deg);
+}
+
+/* Soft area / water zone rings under landmarks */
+.farm-zone-halo {
+  pointer-events: none;
+}
+
+.atlas-pin-wrap.landmark-areas .atlas-pin-core,
+.atlas-pin-wrap.landmark-water .atlas-pin-core {
+  border-radius: 4px;
+}
+
+.atlas-pin-wrap.landmark-infrastructure .atlas-pin-core {
+  border-radius: 999px;
+}
+
+.atlas-pin-wrap.landmark-buildings .atlas-pin-core {
+  border-radius: 3px;
+  width: 12px;
+  height: 12px;
+}
+
+.pin-card-chip .farm-type-tag {
+  margin-left: 4px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, #fff 55%, transparent);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 820px) {
+  #layer-control .farm-legend-head {
+    font-size: 10px;
+    padding: 7px 8px;
+  }
+}

@@ -49,27 +49,75 @@ const state = {
     last: null,
   },
 };
+/*
+ * Farm-map typology (AgriWebb-style): Areas / Water / Infrastructure / Buildings.
+ * Maps WP1 datasets into those groups — read-only landmarks, not a farm editor.
+ */
+const FARM_MAP_GROUPS = [
+  {
+    id: "areas",
+    label: "Areas",
+    hint: "Production zones",
+    icon: "sprout",
+    color: "#56742C",
+    mark: "zone",
+    keys: ["food-grains", "egg-production"],
+  },
+  {
+    id: "water",
+    label: "Water",
+    hint: "Irrigation features",
+    icon: "globe",
+    color: "#3A6A8C",
+    mark: "zone",
+    keys: ["irrigation-typology"],
+  },
+  {
+    id: "infrastructure",
+    label: "Infrastructure",
+    hint: "Solar, markets, cold chain",
+    icon: "sun",
+    color: "#1F5A3D",
+    mark: "landmark",
+    keys: ["agrivoltaics", "mandis", "cold-chain"],
+  },
+  {
+    id: "buildings",
+    label: "Buildings & orgs",
+    hint: "Producer organisations",
+    icon: "map-pin",
+    color: "#A8651E",
+    mark: "landmark",
+    keys: ["fpos"],
+  },
+];
+function farmGroupFor(key) {
+  return FARM_MAP_GROUPS.find((g) => g.keys.includes(key)) || null;
+}
+function farmMarkFor(key) {
+  return farmGroupFor(key)?.mark || "landmark";
+}
 const EXPLORE_TASKS = [
   {
-    id: "crop",
-    label: "Find a site by crop",
-    icon: "leaf",
-    layers: ["agrivoltaics"],
-    reading: "agrivoltaics",
-  },
-  {
-    id: "markets",
-    label: "See markets and cold chain",
-    icon: "scale",
-    layers: ["mandis", "cold-chain", "fpos"],
-    reading: "mandis",
-  },
-  {
-    id: "production",
-    label: "Read production for a place",
+    id: "areas",
+    label: "Browse production areas",
     icon: "sprout",
     layers: ["food-grains", "egg-production"],
     reading: "food-grains",
+  },
+  {
+    id: "infra",
+    label: "See infrastructure landmarks",
+    icon: "sun",
+    layers: ["agrivoltaics", "mandis", "cold-chain"],
+    reading: "agrivoltaics",
+  },
+  {
+    id: "orgs",
+    label: "Find buildings and FPO hubs",
+    icon: "map-pin",
+    layers: ["fpos"],
+    reading: "fpos",
   },
 ];
 const colours = [
@@ -897,10 +945,13 @@ function pinGlyph(key) {
 }
 function pinIcon(key, selected) {
   const size = selected ? 34 : 22;
+  const group = farmGroupFor(key);
+  const kind = group ? " landmark-" + group.id : "";
   return L.divIcon({
     className:
       "atlas-pin-wrap kind-" +
       String(key || "record").replace(/[^a-z0-9-]/gi, "") +
+      kind +
       (selected ? " is-selected" : ""),
     html:
       '<button type="button" class="atlas-pin" style="--pin:' +
@@ -934,6 +985,7 @@ function pinPhoto(props) {
 }
 function pinCard(props) {
   const dataset = state.summary?.datasets.find((item) => item.key === props.dataset_key);
+  const group = farmGroupFor(props.dataset_key);
   const place =
     [props.district, props.state].filter(Boolean).join(", ") || "Location supplied";
   const alt = props.dataset_key === "agrivoltaics" ? "Agrivoltaic field" : "Agricultural place";
@@ -949,6 +1001,9 @@ function pinCard(props) {
     '">' +
     pinGlyph(props.dataset_key) +
     e(pinLabel(props.dataset_key)) +
+    (group
+      ? '<span class="farm-type-tag">' + e(group.label) + "</span>"
+      : "") +
     "</span><strong>" +
     e(props.name) +
     "</strong><p>" +
@@ -966,11 +1021,126 @@ const pinPopup = {
   minWidth: 280,
   maxWidth: 340,
 };
+let areaZones = null;
+function clearAreaZones() {
+  if (areaZones) {
+    areaZones.clearLayers();
+    if (map.hasLayer(areaZones)) map.removeLayer(areaZones);
+    areaZones = null;
+  }
+}
 function clearMapLayers() {
+  clearAreaZones();
   if (markers) {
     markers.clearLayers();
     if (map.hasLayer(markers)) map.removeLayer(markers);
   }
+}
+function paintAreaZones(points) {
+  clearAreaZones();
+  const zoom = map.getZoom();
+  if (zoom < 7.4 || points.length > 140) return;
+  const zones = points.filter((item) => farmMarkFor(item.props.dataset_key) === "zone");
+  if (!zones.length) return;
+  areaZones = L.layerGroup({ pane: "overlayPane" }).addTo(map);
+  const px = zoom >= 11 ? 28 : zoom >= 9 ? 38 : 52;
+  for (const item of zones) {
+    const color = pinColor(item.props.dataset_key);
+    L.circleMarker([item.lat, item.lng], {
+      className: "farm-zone-halo",
+      radius: px,
+      color,
+      weight: 2,
+      opacity: 0.78,
+      fillColor: color,
+      fillOpacity: 0.18,
+      interactive: false,
+    }).addTo(areaZones);
+  }
+}
+function paintFarmLegend() {
+  const datasets = state.summary?.datasets || [];
+  const byKey = Object.fromEntries(datasets.map((d) => [d.key, d]));
+  const html = FARM_MAP_GROUPS.map((group) => {
+    const items = group.keys.map((key) => byKey[key]).filter(Boolean);
+    if (!items.length) return "";
+    const mappedItems = items.filter((d) => (d.mapped_records || 0) > 0);
+    const visible = mappedItems.filter((d) => !state.hiddenLayers.has(d.key)).length;
+    const allOn = mappedItems.length > 0 && visible === mappedItems.length;
+    const markClass =
+      group.mark === "zone"
+        ? group.id === "water"
+          ? "is-zone is-water"
+          : "is-zone"
+        : "is-landmark";
+    const body =
+      mappedItems.length > 0
+        ? mappedItems
+            .map((d) => {
+              return (
+                "<label><input type=\"checkbox\" data-layer=\"" +
+                e(d.key) +
+                '" ' +
+                (!state.hiddenLayers.has(d.key) ? "checked" : "") +
+                '><span class="farm-legend-mark ' +
+                markClass +
+                '" style="--pin:' +
+                pinColor(d.key) +
+                '"></span>' +
+                e(d.title) +
+                "</label>"
+              );
+            })
+            .join("")
+        : '<p class="farm-legend-empty">Listed in source · none with coordinates yet</p>';
+    return (
+      '<div class="farm-legend-group' +
+      (mappedItems.length ? "" : " is-empty") +
+      '" data-group="' +
+      e(group.id) +
+      '"><label class="farm-legend-head" style="--group:' +
+      e(group.color) +
+      '"><input type="checkbox" data-group-toggle="' +
+      e(group.id) +
+      '" ' +
+      (allOn ? "checked" : "") +
+      (mappedItems.length ? "" : " disabled") +
+      '><span class="farm-legend-ico" aria-hidden="true">' +
+      kubai(group.icon, 13) +
+      "</span><span>" +
+      e(group.label) +
+      "</span><em>" +
+      e(group.hint) +
+      '</em></label><div class="farm-legend-items">' +
+      body +
+      "</div></div>"
+    );
+  }).join("");
+  const orphan = datasets.filter(
+    (d) =>
+      (d.mapped_records || 0) > 0 &&
+      !FARM_MAP_GROUPS.some((g) => g.keys.includes(d.key)),
+  );
+  const orphanHtml = orphan.length
+    ? '<div class="farm-legend-group"><div class="farm-legend-items">' +
+      orphan
+        .map(
+          (d) =>
+            '<label><input type="checkbox" data-layer="' +
+            e(d.key) +
+            '" ' +
+            (!state.hiddenLayers.has(d.key) ? "checked" : "") +
+            '><span class="farm-legend-mark is-landmark" style="--pin:' +
+            pinColor(d.key) +
+            '"></span>' +
+            e(d.title) +
+            "</label>",
+        )
+        .join("") +
+      "</div></div>"
+    : "";
+  $("map-legend").innerHTML =
+    '<div class="farm-legend">' + (html || "") + orphanHtml + "</div>";
 }
 function ensureClusterGroup() {
   if (markers && typeof markers.addLayers === "function") return markers;
@@ -1093,29 +1263,14 @@ function drawDetailClusters(points) {
   }
   if (typeof markers.addLayers === "function") markers.addLayers(batch);
   else batch.forEach((m) => m.addTo(markers));
+  paintAreaZones(points);
 }
 function drawMap() {
   const points = visiblePointFeatures();
   if (mapShouldShowStates()) drawStateOverview(points);
   else drawDetailClusters(points);
 
-  $("map-legend").innerHTML = (state.summary?.datasets || [])
-    .filter((d) => d.mapped_records > 0)
-    .map(
-      (d) =>
-        '<label><input type="checkbox" data-layer="' +
-        e(d.key) +
-        '" ' +
-        (!state.hiddenLayers.has(d.key) ? "checked" : "") +
-        '><span class="legend-pin" style="--pin:' +
-        pinColor(d.key) +
-        '">' +
-        pinGlyph(d.key) +
-        "</span>" +
-        e(d.title) +
-        "</label>",
-    )
-    .join("");
+  paintFarmLegend();
   if (state.fit) {
     state.fit = false;
     frameFilters();
@@ -1125,6 +1280,7 @@ map.on("zoomend", () => {
   if (!state.points?.length) return;
   const next = mapPointMode();
   if (next !== mapDrawMode) drawMap();
+  else if (next === "detail") paintAreaZones(visiblePointFeatures());
 });
 function frameFilters() {
   const narrowed =
@@ -1180,7 +1336,7 @@ function ensureExplore() {
     const first = keys.includes("agrivoltaics") ? "agrivoltaics" : keys[0] || "";
     state.explore.active = new Set(first ? [first] : []);
     state.explore.reading = first;
-    state.explore.task = first === "agrivoltaics" ? "crop" : "";
+    state.explore.task = first === "agrivoltaics" ? "infra" : first === "food-grains" ? "areas" : "";
     state.explore.ready = true;
   }
   for (const key of [...state.explore.active])
@@ -2338,6 +2494,17 @@ $("map-toolbar").onpointerdown = (event) => {
   bar.addEventListener("pointercancel", stop);
 };
 $("map-legend").onchange = (event) => {
+  const groupId = event.target.dataset.groupToggle;
+  if (groupId) {
+    const group = FARM_MAP_GROUPS.find((g) => g.id === groupId);
+    if (!group) return;
+    for (const key of group.keys) {
+      if (event.target.checked) state.hiddenLayers.delete(key);
+      else state.hiddenLayers.add(key);
+    }
+    drawMap();
+    return;
+  }
   const key = event.target.dataset.layer;
   if (!key) return;
   event.target.checked

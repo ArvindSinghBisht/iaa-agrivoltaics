@@ -24,6 +24,7 @@
     <link rel="stylesheet" href="/portal/marker-clusters.css?v=soft2" />
     <link rel="stylesheet" href="/portal/unslop-atlas.css?v=3" />
     <link rel="stylesheet" href="/portal/premium-map.css?v=agri1" />
+    <link rel="stylesheet" href="/portal/farm-map-typology.css?v=farmmap1" />
     <script type="module" src="/portal/vendor/kubai/element.js"></script>
   </head>
   <body class="field-workbench watermelon-atlas">
@@ -335,7 +336,7 @@
               trigger="parent"
               aria-hidden="true"
             ></kubai-icon>
-            Layers & symbols
+            Farm map layers
           </summary>
           <div id="map-legend"></div>
         </details>
@@ -344,7 +345,9 @@
         <section id="explore-shell" aria-label="Map">
           <div class="inspire">
             <h2>Find a place</h2>
-            <p class="inspire-lead">Records with coordinates appear on the map</p>
+            <p class="inspire-lead">
+              Areas, water, infrastructure and buildings with a mapped location
+            </p>
             <label class="inspire-search with-kubai"
               ><kubai-icon
                 name="search"
@@ -440,6 +443,6 @@
     <script src="/portal/vendor/leaflet.markercluster.js"></script>
     <script src="/portal/vendor/anime.min.js"></script>
     <script type="module" src="/portal/motion-kit.js"></script>
-    <script type="module" src="/portal/dashboard.js?v=agri1"></script>
+    <script type="module" src="/portal/dashboard.js?v=farmmap1"></script>
   </body>
 </html>

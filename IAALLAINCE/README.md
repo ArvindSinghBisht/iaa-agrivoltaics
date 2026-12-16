@@ -1,3 +1,7 @@
+# Farm map typology
+
+Map layers are grouped like a farm map: **Areas** (production), **Water** (irrigation), **Infrastructure** (solar, markets, cold chain), and **Buildings & orgs** (FPOs). Area/water records show soft zone rings; the rest stay as landmarks. Read-only — no paddock drawing.
+
 # WP1 field-atlas layout
 
 Current interface: a location sheet beside an interactive national map, organised around practical questions. See docs/FIELD_ATLAS_LAYOUT.md. This replaces the earlier premium/guided visual editions while retaining the data and API workflow.
