@@ -185,19 +185,19 @@ async function loadPortalBasemap() {
     /* The India outline stays absent if the boundary files do not load. */
   }
 }
-/* Marker clusters — Highcharts Maps behaviors on Leaflet.markercluster
-   https://www.highcharts.com/docs/maps/marker-clusters
-   drillToCluster, 500ms animation, dark hover, zoom-aware grid radius. */
-const HC_CLUSTER_ANIM_MS = 500;
+/* Density map: state rollups at country zoom → soft clusters mid-zoom → pins.
+   Clusters: Leaflet.markercluster with drill-to-zoom and soft translucent badges. */
+const HC_CLUSTER_ANIM_MS = 420;
+/** Below this zoom, one soft marker per state (no proximity mega-badges). */
+const MAP_STATE_MAX_ZOOM = 5.5;
+/** Individual pins instead of clusters at and above this zoom. */
+const MAP_PIN_ZOOM = 12;
 function highchartsGridRadius(zoom) {
-  /* Mirrors Highcharts layoutAlgorithm.gridSize changing with zoom. */
-  if (zoom < 5) return 88;
-  if (zoom < 6) return 76;
-  if (zoom < 7) return 68;
-  if (zoom < 8) return 60;
-  if (zoom < 10) return 52;
-  if (zoom < 12) return 44;
-  return 36;
+  if (zoom < 7) return 56;
+  if (zoom < 8) return 48;
+  if (zoom < 10) return 40;
+  if (zoom < 12) return 32;
+  return 28;
 }
 function createMarkerClusterGroup() {
   if (typeof L.markerClusterGroup !== "function") {
@@ -205,33 +205,33 @@ function createMarkerClusterGroup() {
     return L.layerGroup();
   }
   const group = L.markerClusterGroup({
-    showCoverageOnHover: true,
-    zoomToBoundsOnClick: false, /* custom drillToCluster below */
+    showCoverageOnHover: false,
+    zoomToBoundsOnClick: false,
     spiderfyOnMaxZoom: true,
     removeOutsideVisibleBounds: true,
     animate: true,
     animateAddingMarkers: true,
     chunkedLoading: true,
+    disableClusteringAtZoom: MAP_PIN_ZOOM,
     maxClusterRadius: highchartsGridRadius,
-    spiderfyDistanceMultiplier: 1.2,
+    spiderfyDistanceMultiplier: 1.15,
     polygonOptions: {
-      color: "#334155",
-      weight: 1.5,
-      opacity: 0.45,
-      fillColor: "#334155",
-      fillOpacity: 0.1,
-      dashArray: "4 6",
+      color: "#475569",
+      weight: 1,
+      opacity: 0.35,
+      fillColor: "#64748b",
+      fillOpacity: 0.06,
+      dashArray: "3 5",
     },
     spiderLegPolylineOptions: {
-      weight: 1.5,
-      color: "#222",
-      opacity: 0.45,
+      weight: 1.25,
+      color: "#475569",
+      opacity: 0.35,
     },
     iconCreateFunction(cluster) {
       return clusterBadgeIcon(cluster);
     },
   });
-  /* Highcharts drillToCluster: zoom to the cluster’s point range. */
   group.on("clusterclick", (event) => {
     const cluster = event.layer;
     if (!cluster || typeof cluster.getBounds !== "function") return;
@@ -259,8 +259,10 @@ function createMarkerClusterGroup() {
 let markers = createMarkerClusterGroup().addTo(map);
 let mapDrawMode = "";
 function mapShouldShowStates() {
-  /* Highcharts-style proximity clusters at every zoom; state rollup off. */
-  return false;
+  return map.getZoom() < MAP_STATE_MAX_ZOOM;
+}
+function mapPointMode() {
+  return mapShouldShowStates() ? "states" : "detail";
 }
 let landFill = null;
 let satelliteOn = false;
@@ -588,9 +590,9 @@ function clusterSizeClass(count) {
 }
 function clusterSizePx(sizeClass, compact) {
   if (compact) {
-    return { tiny: 28, small: 32, medium: 38, large: 44, xlarge: 52 }[sizeClass] || 32;
+    return { tiny: 20, small: 22, medium: 26, large: 28, xlarge: 30 }[sizeClass] || 22;
   }
-  return { tiny: 34, small: 40, medium: 48, large: 58, xlarge: 68 }[sizeClass] || 40;
+  return { tiny: 20, small: 22, medium: 26, large: 28, xlarge: 32 }[sizeClass] || 22;
 }
 /**
  * Highcharts-style cluster marker: always-visible dataLabel count,
@@ -843,14 +845,21 @@ function bindSpiderfyStack(group) {
     if (same && stack.length > 6) openPointStack(stack);
   });
 }
+function stateBadgeSize(count) {
+  /* Quiet country rollups — keep size nearly flat so big states do not dominate. */
+  if (count < 10) return { className: "tiny", px: 22 };
+  if (count < 40) return { className: "small", px: 24 };
+  if (count < 100) return { className: "medium", px: 26 };
+  return { className: "large", px: 28 };
+}
 function drawStateOverview(points) {
   clearMapLayers();
+  /* No heat underlay — state chips alone stay readable at country scale. */
   markers = L.layerGroup().addTo(map);
   mapDrawMode = "states";
   const aggregates = buildStateAggregates(points);
   for (const row of aggregates) {
-    const sizeClass = clusterSizeClass(row.count);
-    const size = clusterSizePx(sizeClass, true);
+    const badge = stateBadgeSize(row.count);
     const noun = row.count === 1 ? "record" : "records";
     const zone = clusterZone(row.count);
     const marker = L.marker(row.center, {
@@ -860,11 +869,11 @@ function drawStateOverview(points) {
           row.count,
           row.color,
           noun,
-          sizeClass,
+          badge.className,
           zone,
         ),
-        iconSize: L.point(size, size),
-        iconAnchor: L.point(size / 2, size / 2),
+        iconSize: L.point(badge.px, badge.px),
+        iconAnchor: L.point(badge.px / 2, badge.px / 2),
       }),
       title: row.name,
       zIndexOffset: 900 + row.count,
@@ -964,8 +973,9 @@ function drawMap() {
   }
 }
 map.on("zoomend", () => {
-  const next = mapShouldShowStates() ? "states" : "detail";
-  if (next !== mapDrawMode && state.points?.length) drawMap();
+  if (!state.points?.length) return;
+  const next = mapPointMode();
+  if (next !== mapDrawMode) drawMap();
 });
 function frameFilters() {
   const narrowed =
@@ -2612,5 +2622,6 @@ mapControl("map-basemap", "Satellite").onclick = () => setSatellite(true);
 if ($("map-streets")) $("map-streets").onclick = () => setSatellite(false);
 loadPortalBasemap();
 map.on("zoomend", () => {
-  if (state.points.length) drawMap();
+  if (!state.points?.length) return;
+  if (mapPointMode() !== mapDrawMode) drawMap();
 });

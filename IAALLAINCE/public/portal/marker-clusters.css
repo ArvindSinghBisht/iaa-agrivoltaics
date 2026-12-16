@@ -1,7 +1,5 @@
-/* Marker clusters — Highcharts Maps inspired
-   https://www.highcharts.com/docs/maps/marker-clusters
-   Built on Leaflet.markercluster with drillToCluster, 500ms animation,
-   dark hover fill, zoom-aware grid radius, and zone sizing. */
+/* Soft density clusters — translucent badges over Leaflet.markercluster.
+   Country zoom uses Leaflet.heat; mid zoom uses these markers. */
 
 .iaa-mc-wrap.leaflet-div-icon,
 .iaa-mc-wrap.marker-cluster {
@@ -19,20 +17,18 @@
   height: 100%;
   margin: 0;
   border-radius: 999px;
-  background: var(--pin);
-  border: 2px solid #fff;
+  background: color-mix(in srgb, var(--pin) 72%, transparent);
+  border: 1px solid color-mix(in srgb, #fff 70%, var(--pin));
   color: #fff;
-  box-shadow:
-    0 1px 2px rgba(15, 23, 42, 0.2),
-    0 6px 14px rgba(15, 23, 42, 0.16);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
+  backdrop-filter: blur(2px);
   cursor: pointer;
   transition:
-    background-color 500ms ease,
-    border-color 500ms ease,
-    transform 500ms ease,
-    box-shadow 500ms ease,
-    filter 500ms ease;
-  animation: iaa-hc-pop 500ms cubic-bezier(0.2, 0.9, 0.2, 1);
+    background-color 400ms ease,
+    border-color 400ms ease,
+    transform 400ms ease,
+    box-shadow 400ms ease;
+  animation: iaa-hc-pop 420ms cubic-bezier(0.2, 0.9, 0.2, 1);
 }
 
 .iaa-hc-cluster .iaa-hc-label {
@@ -44,91 +40,90 @@
   letter-spacing: -0.03em;
   line-height: 1;
   color: #fff;
-  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.28);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
 }
 
-/* Highcharts-like zones by point count */
 .iaa-hc-zone-small {
-  filter: saturate(1.05);
+  opacity: 0.92;
 }
 .iaa-hc-zone-medium {
-  filter: saturate(1.1) contrast(1.05);
+  opacity: 0.96;
 }
 .iaa-hc-zone-large {
-  filter: saturate(1.15) contrast(1.08);
-  border-width: 3px;
+  border-width: 1.5px;
 }
 
 .iaa-mc-tiny {
-  width: 34px;
-  height: 34px;
+  width: 20px;
+  height: 20px;
 }
 .iaa-mc-tiny .iaa-hc-label {
-  font-size: 11px;
+  font-size: 9px;
 }
 
 .iaa-mc-small {
-  width: 40px;
-  height: 40px;
+  width: 22px;
+  height: 22px;
 }
 .iaa-mc-small .iaa-hc-label {
-  font-size: 12px;
+  font-size: 9px;
 }
 
 .iaa-mc-medium {
-  width: 48px;
-  height: 48px;
+  width: 26px;
+  height: 26px;
 }
 .iaa-mc-medium .iaa-hc-label {
-  font-size: 13px;
+  font-size: 10px;
 }
 
 .iaa-mc-large {
-  width: 58px;
-  height: 58px;
+  width: 28px;
+  height: 28px;
 }
 .iaa-mc-large .iaa-hc-label {
-  font-size: 15px;
+  font-size: 11px;
 }
 
 .iaa-mc-xlarge {
-  width: 68px;
-  height: 68px;
+  width: 32px;
+  height: 32px;
 }
 .iaa-mc-xlarge .iaa-hc-label {
-  font-size: 16px;
+  font-size: 11px;
 }
 
-/* Dark while hover — Highcharts states.hover.fillColor */
+/* Country state chips stay compact even for large counts */
+.iaa-state-wrap .iaa-hc-cluster {
+  width: 100%;
+  height: 100%;
+}
+
 .iaa-hc-wrap:hover .iaa-hc-cluster,
 .iaa-hc-wrap:focus-within .iaa-hc-cluster {
-  background: var(--hc-hover);
+  background: color-mix(in srgb, var(--hc-hover) 88%, transparent);
   border-color: #0f172a;
-  transform: scale(1.12);
-  filter: none;
-  box-shadow:
-    0 0 0 3px color-mix(in srgb, var(--hc-hover) 28%, transparent),
-    0 10px 22px rgba(15, 23, 42, 0.35);
+  transform: scale(1.08);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--hc-hover) 22%, transparent);
 }
 
-/* Leaflet.markercluster zoom animation (~Highcharts animation.duration 500) */
 .leaflet-cluster-anim .leaflet-marker-icon,
 .leaflet-cluster-anim .leaflet-marker-shadow {
   transition:
-    transform 500ms ease-out,
-    opacity 500ms ease-out !important;
+    transform 420ms ease-out,
+    opacity 420ms ease-out !important;
 }
 
 .leaflet-cluster-spider-leg {
-  stroke: #222;
-  stroke-opacity: 0.45;
-  transition: stroke 500ms ease, opacity 500ms ease;
+  stroke: #334155;
+  stroke-opacity: 0.35;
+  transition: stroke 400ms ease, opacity 400ms ease;
 }
 
 @keyframes iaa-hc-pop {
   from {
     opacity: 0;
-    transform: scale(0.72);
+    transform: scale(0.78);
   }
   to {
     opacity: 1;
@@ -145,14 +140,12 @@
   }
 }
 
-/* Beat watermelon/unslop cream overrides — solid pin color + white label */
+/* Soft translucent pins — beat watermelon solid-cream overrides */
 .watermelon-atlas .iaa-hc-wrap .iaa-hc-cluster.iaa-mc,
 .watermelon-atlas .iaa-hc-cluster {
-  background: var(--pin, #2f6b4f) !important;
-  border: 2px solid #fff !important;
-  box-shadow:
-    0 1px 2px rgba(15, 23, 42, 0.22),
-    0 6px 14px rgba(15, 23, 42, 0.18) !important;
+  background: color-mix(in srgb, var(--pin, #2f6b4f) 72%, transparent) !important;
+  border: 1px solid color-mix(in srgb, #fff 70%, var(--pin, #2f6b4f)) !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12) !important;
   color: #fff !important;
   font-size: inherit !important;
   line-height: 1 !important;
@@ -161,7 +154,7 @@
 .watermelon-atlas .iaa-hc-wrap:hover .iaa-hc-cluster.iaa-mc,
 .watermelon-atlas .iaa-hc-wrap:hover .iaa-hc-cluster,
 .watermelon-atlas .iaa-hc-wrap:focus-within .iaa-hc-cluster {
-  background: #1e293b !important;
+  background: color-mix(in srgb, #1e293b 88%, transparent) !important;
   border-color: #0f172a !important;
   color: #fff !important;
 }
@@ -182,4 +175,9 @@
   width: auto !important;
   height: auto !important;
   padding: 0 !important;
+}
+
+/* Heat canvas sits under markers when both briefly overlap */
+.leaflet-heatmap-layer {
+  pointer-events: none;
 }
