@@ -1,0 +1,206 @@
+/* Premium Field Atlas — glass chrome, quiet pins, soft basemap grading */
+
+.watermelon-atlas #map-shell {
+  background: #b9c9d6;
+}
+
+.watermelon-atlas #map {
+  background: #9eb4c6;
+}
+
+/* Quiet relief map: soft topo under a light wash */
+.watermelon-atlas #map[data-basemap="map"] .leaflet-tile-pane {
+  filter: saturate(0.7) contrast(0.99) brightness(1.02);
+}
+.watermelon-atlas #map[data-basemap="terrain"] .leaflet-tile-pane {
+  filter: saturate(0.78) contrast(1.02);
+}
+.watermelon-atlas #map.satellite .leaflet-tile-pane {
+  filter: saturate(1.06) contrast(1.03) brightness(1.01);
+}
+
+/* Float glass toolbar over the map */
+.watermelon-atlas #map-shell {
+  position: absolute;
+}
+.watermelon-atlas #map-shell > #map {
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+}
+.watermelon-atlas #map-toolbar {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  z-index: 560;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, #1c3344 14%, transparent);
+  background: color-mix(in srgb, #f5f8f6 72%, transparent);
+  backdrop-filter: blur(16px) saturate(1.25);
+  -webkit-backdrop-filter: blur(16px) saturate(1.25);
+  box-shadow:
+    0 1px 0 color-mix(in srgb, #fff 55%, transparent) inset,
+    0 10px 28px rgba(18, 36, 48, 0.14);
+}
+.watermelon-atlas #map-toolbar button {
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, #1c3344 12%, transparent);
+  background: color-mix(in srgb, #fff 55%, transparent);
+  color: #24323a;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 6px 11px;
+  box-shadow: none;
+  transition:
+    background-color 220ms ease,
+    border-color 220ms ease,
+    color 220ms ease,
+    transform 220ms ease;
+}
+.watermelon-atlas #map-toolbar button:hover {
+  background: color-mix(in srgb, #fff 78%, transparent);
+}
+.watermelon-atlas #map-toolbar button[aria-pressed="true"] {
+  background: #1f4d3d;
+  border-color: #1f4d3d;
+  color: #f4faf7;
+}
+.watermelon-atlas #map-toolbar .map-coordinates {
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: color-mix(in srgb, #24323a 72%, transparent);
+}
+
+.watermelon-atlas #map .leaflet-top.leaflet-right {
+  top: 68px;
+}
+.watermelon-atlas #map .leaflet-control-zoom a {
+  border: 0 !important;
+  background: color-mix(in srgb, #f5f8f6 78%, transparent) !important;
+  backdrop-filter: blur(10px);
+  color: #24323a !important;
+  width: 32px;
+  height: 32px;
+  line-height: 32px;
+  border-radius: 10px !important;
+  margin-bottom: 6px;
+  box-shadow: 0 6px 16px rgba(18, 36, 48, 0.12);
+}
+
+/* Glass legend */
+.watermelon-atlas #layer-control {
+  left: 14px;
+  bottom: 18px;
+  max-width: 260px;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, #1c3344 14%, transparent);
+  background: color-mix(in srgb, #f5f8f6 74%, transparent);
+  backdrop-filter: blur(16px) saturate(1.2);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  box-shadow: 0 10px 28px rgba(18, 36, 48, 0.14);
+  overflow: hidden;
+}
+.watermelon-atlas #layer-control summary {
+  font-size: 11px;
+  font-weight: 600;
+  color: #31424c;
+  padding: 10px 12px;
+}
+.watermelon-atlas #map-legend {
+  font-size: 11px;
+  gap: 8px;
+  padding: 0 12px 12px;
+  color: #3a4b54;
+}
+
+/* Quiet pins: small color dots; glyph only when focused */
+.watermelon-atlas .atlas-pin {
+  filter: drop-shadow(0 2px 6px rgba(18, 36, 48, 0.22));
+  transition:
+    transform 280ms cubic-bezier(0.2, 0.85, 0.25, 1),
+    filter 280ms ease;
+  animation: iaa-pin-rise 380ms cubic-bezier(0.2, 0.85, 0.25, 1) both;
+}
+.watermelon-atlas .atlas-pin-core {
+  width: 11px;
+  height: 11px;
+  border-radius: 999px;
+  background: var(--pin, #2f6b4f);
+  border: 1.5px solid #fff;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--pin, #2f6b4f) 25%, transparent);
+}
+.watermelon-atlas .atlas-pin-glyph {
+  position: absolute;
+  width: 22px !important;
+  height: 22px !important;
+  opacity: 0;
+  transform: scale(0.72);
+  transition:
+    opacity 240ms ease,
+    transform 280ms cubic-bezier(0.2, 0.85, 0.25, 1);
+  border: 1.5px solid #fff !important;
+  background: var(--pin, #2f6b4f) !important;
+}
+.watermelon-atlas .atlas-pin-wrap.is-hot .atlas-pin,
+.watermelon-atlas .atlas-pin-wrap.is-selected .atlas-pin {
+  transform: scale(1.08);
+  filter: drop-shadow(0 8px 16px rgba(18, 36, 48, 0.28));
+}
+.watermelon-atlas .atlas-pin-wrap.is-hot .atlas-pin-core,
+.watermelon-atlas .atlas-pin-wrap.is-selected .atlas-pin-core {
+  opacity: 0;
+}
+.watermelon-atlas .atlas-pin-wrap.is-hot .atlas-pin-glyph,
+.watermelon-atlas .atlas-pin-wrap.is-selected .atlas-pin-glyph {
+  opacity: 1;
+  transform: scale(1);
+}
+.watermelon-atlas .atlas-pin-wrap.is-selected .atlas-pin-glyph {
+  width: 28px !important;
+  height: 28px !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--pin, #2f6b4f) 32%, transparent);
+}
+.watermelon-atlas .atlas-pin-pulse {
+  opacity: 0 !important;
+}
+
+@keyframes iaa-pin-rise {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.86);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .watermelon-atlas .atlas-pin,
+  .watermelon-atlas #map-toolbar button,
+  .watermelon-atlas .atlas-pin-glyph {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media (max-width: 820px) {
+  .watermelon-atlas #map-toolbar {
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    padding: 7px 8px;
+  }
+  .watermelon-atlas #map-toolbar button {
+    font-size: 11px;
+    padding: 5px 9px;
+  }
+}

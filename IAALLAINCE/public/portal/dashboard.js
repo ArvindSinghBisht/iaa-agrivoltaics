@@ -144,7 +144,7 @@ function paintIndiaOnlyMask(indiaGeo) {
   indiaMask = L.polygon([world, ...holes], {
     pane: "iaaMask",
     stroke: false,
-    fillColor: "#c9d7e4",
+    fillColor: "#8fa8bc",
     fillOpacity: 1,
     interactive: false,
   }).addTo(map);
@@ -162,8 +162,8 @@ function fitIndiaReference() {
     map.flyToBounds(indiaBounds, {
       padding: [0, 0],
       maxZoom: 8,
-      duration: 0.85,
-      easeLinearity: 0.2,
+      duration: 0.72,
+      easeLinearity: 0.28,
     });
   } else {
     map.fitBounds(indiaBounds, {
@@ -210,15 +210,15 @@ async function loadPortalBasemap() {
     landFill = L.geoJSON(india, {
       ...base,
       style: {
-        color: "#5f7d6c",
-        weight: 0.8,
-        fillColor: "#d7e6d8",
-        fillOpacity: 0.1,
+        color: "#4d6a5c",
+        weight: 0.6,
+        fillColor: "#e7efe8",
+        fillOpacity: 0.04,
       },
     }).addTo(map);
     L.geoJSON(indiaStates, {
       ...base,
-      style: { color: "#5b6f78", weight: 0.7, opacity: 0.5, fill: false },
+      style: { color: "#5a6f78", weight: 0.55, opacity: 0.38, fill: false },
       onEachFeature(feature, layer) {
         const key = stateKey(feature.properties?.name || "");
         if (!key || key.startsWith("disputed") || !layer.getBounds) return;
@@ -227,7 +227,7 @@ async function loadPortalBasemap() {
     }).addTo(map);
     L.geoJSON(india, {
       ...base,
-      style: { color: "#1e3a4c", weight: 1.6, opacity: 0.72, fill: false },
+      style: { color: "#173447", weight: 1.85, opacity: 0.82, fill: false },
     }).addTo(map);
     applyBasemapLandStyle();
     indexDistricts(indiaDistricts);
@@ -240,7 +240,7 @@ async function loadPortalBasemap() {
 }
 /* Density map: state rollups at country zoom → soft clusters mid-zoom → pins.
    Clusters: Leaflet.markercluster with drill-to-zoom and soft translucent badges. */
-const HC_CLUSTER_ANIM_MS = 420;
+const HC_CLUSTER_ANIM_MS = 380;
 /** Below this zoom, one soft marker per state (no proximity mega-badges). */
 const MAP_STATE_MAX_ZOOM = 5.5;
 /** Individual pins instead of clusters at and above this zoom. */
@@ -331,7 +331,7 @@ function createMarkerClusterGroup() {
       padding: [56, 56],
       maxZoom: nextZoom,
       duration: mapMotion() ? HC_CLUSTER_ANIM_MS / 1000 : 0,
-      easeLinearity: 0.35,
+      easeLinearity: 0.28,
     });
   });
   return group;
@@ -354,9 +354,14 @@ const indiaTileOpts = {
   bounds: indiaBounds,
   attribution: ESRI_ATTR,
 };
-const streetsTiles = L.tileLayer(
-  "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+/* Quiet map = light canvas + soft topo relief (not busy street labels). */
+const quietCanvasTiles = L.tileLayer(
+  "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
   indiaTileOpts,
+);
+const quietReliefTiles = L.tileLayer(
+  "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",
+  { ...indiaTileOpts, opacity: 0.58 },
 );
 const terrainTiles = L.tileLayer(
   "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",
@@ -366,29 +371,34 @@ const satelliteTiles = L.tileLayer(
   "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
   indiaTileOpts,
 );
-const basemapLayers = [streetsTiles, terrainTiles, satelliteTiles];
+const basemapLayers = [
+  quietCanvasTiles,
+  quietReliefTiles,
+  terrainTiles,
+  satelliteTiles,
+];
 function applyBasemapLandStyle() {
   if (!landFill) return;
   if (basemapMode === "satellite") {
-    landFill.setStyle({ fillOpacity: 0, opacity: 0.35, weight: 0.6 });
+    landFill.setStyle({ fillOpacity: 0, opacity: 0.3, weight: 0.55 });
     return;
   }
   if (basemapMode === "terrain") {
     landFill.setStyle({
-      fillOpacity: 0.03,
-      fillColor: "#d7e6d8",
-      opacity: 0.45,
-      weight: 0.7,
-      color: "#5f7d6c",
+      fillOpacity: 0.02,
+      fillColor: "#e7efe8",
+      opacity: 0.4,
+      weight: 0.65,
+      color: "#4d6a5c",
     });
     return;
   }
   landFill.setStyle({
-    fillOpacity: 0.05,
-    fillColor: "#d7e6d8",
-    opacity: 0.5,
-    weight: 0.75,
-    color: "#5f7d6c",
+    fillOpacity: 0.03,
+    fillColor: "#e7efe8",
+    opacity: 0.42,
+    weight: 0.65,
+    color: "#4d6a5c",
   });
 }
 function setBasemapMode(mode) {
@@ -402,8 +412,9 @@ function setBasemapMode(mode) {
     if (map.hasLayer(layer)) map.removeLayer(layer);
   }
   if (mode === "map") {
-    streetsTiles.addTo(map);
-    streetsTiles.bringToBack();
+    quietCanvasTiles.addTo(map);
+    quietReliefTiles.addTo(map);
+    quietCanvasTiles.bringToBack();
   } else if (mode === "terrain") {
     terrainTiles.addTo(map);
     terrainTiles.bringToBack();
@@ -882,7 +893,7 @@ function pinGlyph(key) {
   );
 }
 function pinIcon(key, selected) {
-  const size = selected ? 36 : 28;
+  const size = selected ? 34 : 22;
   return L.divIcon({
     className:
       "atlas-pin-wrap kind-" +
@@ -895,16 +906,12 @@ function pinIcon(key, selected) {
       e(pinLabel(key)) +
       '" aria-label="' +
       e(pinLabel(key)) +
-      '"><img src="' +
+      '"><span class="atlas-pin-core" aria-hidden="true"></span><img class="atlas-pin-glyph" src="' +
       pinImage(key, 32) +
-      '?v=cluster1" alt="" width="' +
-      size +
-      '" height="' +
-      size +
-      '" /><span class="atlas-pin-pulse" aria-hidden="true"></span></button>',
-    iconSize: [size + 8, size + 8],
-    iconAnchor: [(size + 8) / 2, (size + 8) / 2],
-    popupAnchor: [0, -(size / 2) - 4],
+      '?v=cluster1" alt="" width="22" height="22" /><span class="atlas-pin-pulse" aria-hidden="true"></span></button>',
+    iconSize: [size, size],
+    iconAnchor: [size / 2, size / 2],
+    popupAnchor: [0, -(size / 2) - 2],
   });
 }
 function pinPhoto(props) {
