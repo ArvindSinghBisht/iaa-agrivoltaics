@@ -40,11 +40,32 @@ type Snapshot = {
 
 let cached: Promise<Snapshot> | undefined;
 
+const PUBLIC_RAW_BLOCK =
+  /^(contact|phone|mobile|email|whatsapp|contact_|address|full_?address|street|village|pin_?code|pincode|postal|zip|house|h_?no|door|landmark|location_detail)/i;
+const PUBLIC_RAW_KEY =
+  /(^|_)(address|street|village|pincode|pin_code|houseno|house_no|full_address)(_|$)/i;
+
+function isBlockedPublicKey(key: string) {
+  return PUBLIC_RAW_BLOCK.test(key) || PUBLIC_RAW_KEY.test(key);
+}
+
+/** Snapshot is public fallback data — drop street/contact fields at load. */
+function sanitizeSnapshot(snap: Snapshot): Snapshot {
+  for (const row of snap.records) {
+    if (row.raw && typeof row.raw === "object") {
+      for (const key of Object.keys(row.raw)) {
+        if (isBlockedPublicKey(key)) row.raw[key] = "";
+      }
+    }
+  }
+  return snap;
+}
+
 async function load(): Promise<Snapshot> {
   cached ??= readFile(
     path.resolve("data/wp1-dashboard-snapshot.json"),
     "utf8",
-  ).then((text) => JSON.parse(text) as Snapshot);
+  ).then((text) => sanitizeSnapshot(JSON.parse(text) as Snapshot));
   return cached;
 }
 

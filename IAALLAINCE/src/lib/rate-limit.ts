@@ -5,7 +5,9 @@ import { ApiError } from "./http";
 
 /**
  * Soft client identity for rate buckets.
- * Only TRUSTED_CLIENT_IP_HEADER is trusted; spoofable proxy headers are ignored.
+ * Only TRUSTED_CLIENT_IP_HEADER is trusted for real IPs; spoofable proxy
+ * headers are ignored. Without it, bucket by a soft browser fingerprint so
+ * one caller cannot starve every visitor via a shared "anonymous" key.
  */
 export function clientIdentity(req: Request) {
   const header = process.env.TRUSTED_CLIENT_IP_HEADER?.trim();
@@ -13,7 +15,16 @@ export function clientIdentity(req: Request) {
     const trusted = req.headers.get(header)?.trim();
     if (trusted) return trusted.slice(0, 200);
   }
-  return "anonymous";
+  const ua = req.headers.get("user-agent") || "";
+  const lang = req.headers.get("accept-language") || "";
+  const ch = req.headers.get("sec-ch-ua") || "";
+  return (
+    "fp:" +
+    createHash("sha256")
+      .update(`${ua}\n${lang}\n${ch}`)
+      .digest("hex")
+      .slice(0, 32)
+  );
 }
 
 function rateBucket(prefix: string, identity: string) {

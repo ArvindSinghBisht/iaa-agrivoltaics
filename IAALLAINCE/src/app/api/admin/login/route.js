@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import {
   adminConfigured,
   verifyCredentials,
@@ -18,8 +19,22 @@ function clientKey(request) {
     const value = request.headers.get(trusted)?.trim();
     if (value) return value.slice(0, 200);
   }
-  // Spoofable proxy headers are ignored unless TRUSTED_CLIENT_IP_HEADER is set.
-  return "anonymous";
+  const ua = request.headers.get("user-agent") || "";
+  const lang = request.headers.get("accept-language") || "";
+  const ch = request.headers.get("sec-ch-ua") || "";
+  return (
+    "fp:" +
+    createHash("sha256")
+      .update(`${ua}\n${lang}\n${ch}`)
+      .digest("hex")
+      .slice(0, 32)
+  );
+}
+
+function assertSameSiteMutation(request) {
+  const site = request.headers.get("sec-fetch-site");
+  if (!site || site === "same-origin" || site === "none") return true;
+  return false;
 }
 
 function allowLoginAttempt(request) {
@@ -40,6 +55,12 @@ function allowLoginAttempt(request) {
 }
 
 export async function POST(request) {
+  if (!assertSameSiteMutation(request)) {
+    return Response.json(
+      { ok: false, error: "forbidden" },
+      { status: 403, headers: { "cache-control": "private, no-store" } }
+    );
+  }
   if (!adminConfigured()) {
     return Response.json(
       { ok: false, error: "not_configured" },
