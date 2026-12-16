@@ -83,11 +83,15 @@ const colours = [
 ];
 const indiaBounds = L.latLngBounds([6.7, 68.1], [37.15, 97.5]);
 const indiaReferenceBounds = indiaBounds;
+/** Slight pad so edge chips stay reachable; viscosity keeps pan inside India. */
+const indiaMaxBounds = indiaBounds.pad(0.04);
 const map = L.map("map", {
   zoomControl: false,
   attributionControl: false,
-  minZoom: 3,
+  minZoom: 4.6,
   maxZoom: 18,
+  maxBounds: indiaMaxBounds,
+  maxBoundsViscosity: 1,
   zoomSnap: 0.1,
   zoomDelta: 0.5,
   scrollWheelZoom: true,
@@ -99,6 +103,52 @@ L.control.scale({ position: "bottomright", imperial: false }).addTo(map);
 map.createPane("iaaBase");
 map.getPane("iaaBase").style.zIndex = "350";
 map.getPane("iaaBase").style.pointerEvents = "none";
+map.createPane("iaaMask");
+map.getPane("iaaMask").style.zIndex = "340";
+map.getPane("iaaMask").style.pointerEvents = "none";
+let indiaMask = null;
+/** Cover everything outside the India outline so neighbors do not show. */
+function paintIndiaOnlyMask(indiaGeo) {
+  if (indiaMask) {
+    map.removeLayer(indiaMask);
+    indiaMask = null;
+  }
+  const world = [
+    [-85, -180],
+    [-85, 180],
+    [85, 180],
+    [85, -180],
+  ];
+  const holes = [];
+  const features = indiaGeo.type === "FeatureCollection"
+    ? indiaGeo.features
+    : indiaGeo.type === "Feature"
+      ? [indiaGeo]
+      : [{ geometry: indiaGeo }];
+  for (const feature of features) {
+    const geometry = feature.geometry || feature;
+    if (!geometry) continue;
+    const polys =
+      geometry.type === "Polygon"
+        ? [geometry.coordinates]
+        : geometry.type === "MultiPolygon"
+          ? geometry.coordinates
+          : [];
+    for (const poly of polys) {
+      const outer = poly[0];
+      if (!outer || outer.length < 3) continue;
+      holes.push(outer.map(([lng, lat]) => [lat, lng]));
+    }
+  }
+  if (!holes.length) return;
+  indiaMask = L.polygon([world, ...holes], {
+    pane: "iaaMask",
+    stroke: false,
+    fillColor: "#c9d7e4",
+    fillOpacity: 1,
+    interactive: false,
+  }).addTo(map);
+}
 function fitIndiaReference() {
   const size = map.getSize();
   if (!size || size.y < 80) return;
@@ -155,6 +205,7 @@ async function loadPortalBasemap() {
       }),
     ]);
     const base = { pane: "iaaBase", interactive: false };
+    paintIndiaOnlyMask(india);
     /* Light wash only — modern basemap tiles carry the terrain and detail. */
     landFill = L.geoJSON(india, {
       ...base,
@@ -298,26 +349,22 @@ let landFill = null;
 let basemapMode = "map";
 const ESRI_ATTR = "Tiles &copy; Esri";
 /* Esri tiles — no third-party API key; Carto free CDN now watermarks without one. */
+const indiaTileOpts = {
+  maxZoom: 19,
+  bounds: indiaBounds,
+  attribution: ESRI_ATTR,
+};
 const streetsTiles = L.tileLayer(
   "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
-  {
-    maxZoom: 19,
-    attribution: ESRI_ATTR,
-  },
+  indiaTileOpts,
 );
 const terrainTiles = L.tileLayer(
   "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",
-  {
-    maxZoom: 19,
-    attribution: ESRI_ATTR,
-  },
+  indiaTileOpts,
 );
 const satelliteTiles = L.tileLayer(
   "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-  {
-    maxZoom: 19,
-    attribution: ESRI_ATTR,
-  },
+  indiaTileOpts,
 );
 const basemapLayers = [streetsTiles, terrainTiles, satelliteTiles];
 function applyBasemapLandStyle() {

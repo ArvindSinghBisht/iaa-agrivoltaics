@@ -454,7 +454,7 @@ h3 {
   min-height: 0;
   height: auto;
   z-index: 0;
-  background: #d8e4ec;
+  background: #c9d7e4;
 }
 /* Keep modern basemap colour; only soften satellite glare slightly. */
 #map:not(.satellite) .leaflet-tile-pane {
