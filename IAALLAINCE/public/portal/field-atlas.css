@@ -454,10 +454,14 @@ h3 {
   min-height: 0;
   height: auto;
   z-index: 0;
-  background: #e7efe9;
+  background: #d8e4ec;
 }
+/* Keep modern basemap colour; only soften satellite glare slightly. */
 #map:not(.satellite) .leaflet-tile-pane {
-  filter: saturate(0.38) contrast(0.96);
+  filter: none;
+}
+#map.satellite .leaflet-tile-pane {
+  filter: saturate(1.05) contrast(1.02);
 }
 #map-toolbar {
   position: relative;

@@ -447,7 +447,10 @@
   color: var(--muted-foreground);
 }
 .watermelon-atlas #map:not(.satellite) .leaflet-tile-pane {
-  filter: saturate(0.7) contrast(1.02);
+  filter: none;
+}
+.watermelon-atlas #map.satellite .leaflet-tile-pane {
+  filter: saturate(1.04) contrast(1.02);
 }
 
 .watermelon-atlas #layer-control {

@@ -97,7 +97,7 @@ const map = L.map("map", {
 L.control.zoom({ position: "topright" }).addTo(map);
 L.control.scale({ position: "bottomright", imperial: false }).addTo(map);
 map.createPane("iaaBase");
-map.getPane("iaaBase").style.zIndex = "250";
+map.getPane("iaaBase").style.zIndex = "350";
 map.getPane("iaaBase").style.pointerEvents = "none";
 function fitIndiaReference() {
   const size = map.getSize();
@@ -155,18 +155,19 @@ async function loadPortalBasemap() {
       }),
     ]);
     const base = { pane: "iaaBase", interactive: false };
+    /* Light wash only — modern basemap tiles carry the terrain and detail. */
     landFill = L.geoJSON(india, {
       ...base,
       style: {
-        color: "#8aa394",
-        weight: 1.1,
+        color: "#5f7d6c",
+        weight: 0.8,
         fillColor: "#d7e6d8",
-        fillOpacity: 0.92,
+        fillOpacity: 0.1,
       },
     }).addTo(map);
     L.geoJSON(indiaStates, {
       ...base,
-      style: { color: "#8ea0a8", weight: 0.8, opacity: 0.85, fill: false },
+      style: { color: "#5b6f78", weight: 0.7, opacity: 0.5, fill: false },
       onEachFeature(feature, layer) {
         const key = stateKey(feature.properties?.name || "");
         if (!key || key.startsWith("disputed") || !layer.getBounds) return;
@@ -175,8 +176,9 @@ async function loadPortalBasemap() {
     }).addTo(map);
     L.geoJSON(india, {
       ...base,
-      style: { color: "#16324a", weight: 2, fill: false },
+      style: { color: "#1e3a4c", weight: 1.6, opacity: 0.72, fill: false },
     }).addTo(map);
+    applyBasemapLandStyle();
     indexDistricts(indiaDistricts);
     if (filters.district) zoomToDistrict(filters.state, filters.district);
     else if (filters.state) zoomToState(filters.state);
@@ -292,29 +294,89 @@ function mapPointMode() {
   return mapShouldShowStates() ? "states" : "detail";
 }
 let landFill = null;
-let satelliteOn = false;
+/** @type {"map" | "terrain" | "satellite"} */
+let basemapMode = "map";
+const ESRI_ATTR = "Tiles &copy; Esri";
+/* Esri tiles — no third-party API key; Carto free CDN now watermarks without one. */
+const streetsTiles = L.tileLayer(
+  "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+  {
+    maxZoom: 19,
+    attribution: ESRI_ATTR,
+  },
+);
+const terrainTiles = L.tileLayer(
+  "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",
+  {
+    maxZoom: 19,
+    attribution: ESRI_ATTR,
+  },
+);
 const satelliteTiles = L.tileLayer(
   "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
   {
     maxZoom: 19,
+    attribution: ESRI_ATTR,
   },
 );
-function setSatellite(on) {
-  satelliteOn = on;
+const basemapLayers = [streetsTiles, terrainTiles, satelliteTiles];
+function applyBasemapLandStyle() {
+  if (!landFill) return;
+  if (basemapMode === "satellite") {
+    landFill.setStyle({ fillOpacity: 0, opacity: 0.35, weight: 0.6 });
+    return;
+  }
+  if (basemapMode === "terrain") {
+    landFill.setStyle({
+      fillOpacity: 0.03,
+      fillColor: "#d7e6d8",
+      opacity: 0.45,
+      weight: 0.7,
+      color: "#5f7d6c",
+    });
+    return;
+  }
+  landFill.setStyle({
+    fillOpacity: 0.05,
+    fillColor: "#d7e6d8",
+    opacity: 0.5,
+    weight: 0.75,
+    color: "#5f7d6c",
+  });
+}
+function setBasemapMode(mode) {
+  if (mode !== "map" && mode !== "terrain" && mode !== "satellite") return;
+  basemapMode = mode;
   const frame = map.getContainer();
-  frame.classList.toggle("satellite", on);
-  if (on) {
+  frame.classList.toggle("satellite", mode === "satellite");
+  frame.classList.toggle("terrain", mode === "terrain");
+  frame.dataset.basemap = mode;
+  for (const layer of basemapLayers) {
+    if (map.hasLayer(layer)) map.removeLayer(layer);
+  }
+  if (mode === "map") {
+    streetsTiles.addTo(map);
+    streetsTiles.bringToBack();
+  } else if (mode === "terrain") {
+    terrainTiles.addTo(map);
+    terrainTiles.bringToBack();
+  } else {
     satelliteTiles.addTo(map);
     satelliteTiles.bringToBack();
-    landFill?.setStyle({ fillOpacity: 0 });
-  } else {
-    if (map.hasLayer(satelliteTiles)) map.removeLayer(satelliteTiles);
-    landFill?.setStyle({ fillOpacity: 0.92 });
   }
-  const satellite = $("map-basemap");
-  const streets = $("map-streets");
-  if (satellite) satellite.setAttribute("aria-pressed", on ? "true" : "false");
-  if (streets) streets.setAttribute("aria-pressed", on ? "false" : "true");
+  applyBasemapLandStyle();
+  const pressed = {
+    "map-streets": mode === "map",
+    "map-terrain": mode === "terrain",
+    "map-basemap": mode === "satellite",
+  };
+  for (const [id, on] of Object.entries(pressed)) {
+    const button = $(id);
+    if (button) button.setAttribute("aria-pressed", on ? "true" : "false");
+  }
+}
+function setSatellite(on) {
+  setBasemapMode(on ? "satellite" : "map");
 }
 let selectionMarker = null;
 let stateHighlight = null;
@@ -1947,7 +2009,7 @@ function mountDetailMap(lat, lng, key) {
   });
   L.tileLayer(
     "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
-    { maxZoom: 18 },
+    { maxZoom: 19, attribution: ESRI_ATTR },
   ).addTo(detailMap);
   L.marker([lat, lng], { icon: pinIcon(key, true) }).addTo(detailMap);
   detailMap.setView([Number(lat), Number(lng)], 12);
@@ -2648,8 +2710,10 @@ if (placeLabel) {
     subtree: true,
   });
 }
-mapControl("map-basemap", "Satellite").onclick = () => setSatellite(true);
-if ($("map-streets")) $("map-streets").onclick = () => setSatellite(false);
+mapControl("map-streets", "Map").onclick = () => setBasemapMode("map");
+mapControl("map-terrain", "Terrain").onclick = () => setBasemapMode("terrain");
+mapControl("map-basemap", "Satellite").onclick = () => setBasemapMode("satellite");
+setBasemapMode("map");
 loadPortalBasemap();
 map.on("zoomend", () => {
   if (!state.points?.length) return;
