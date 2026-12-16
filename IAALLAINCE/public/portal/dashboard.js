@@ -192,12 +192,35 @@ const HC_CLUSTER_ANIM_MS = 420;
 const MAP_STATE_MAX_ZOOM = 5.5;
 /** Individual pins instead of clusters at and above this zoom. */
 const MAP_PIN_ZOOM = 12;
+/** Never drill a cluster past this — avoids blank ocean / empty tiles. */
+const MAP_CLUSTER_DRILL_MAX_ZOOM = 9;
+/** Soft max step per cluster click (degrees of zoom). */
+const MAP_CLUSTER_DRILL_STEP = 1.25;
+/** Minimum lat/lng span for cluster bounds (~35 km) so tight groups do not overshoot. */
+const MAP_CLUSTER_MIN_SPAN = 0.32;
 function highchartsGridRadius(zoom) {
   if (zoom < 7) return 56;
   if (zoom < 8) return 48;
   if (zoom < 10) return 40;
   if (zoom < 12) return 32;
   return 28;
+}
+/** Expand coincident / tiny cluster bounds so flyToBounds stays on land with markers. */
+function expandClusterBounds(bounds) {
+  if (!bounds || !bounds.isValid()) return bounds;
+  const sw = bounds.getSouthWest();
+  const ne = bounds.getNorthEast();
+  const latSpan = Math.abs(ne.lat - sw.lat);
+  const lngSpan = Math.abs(ne.lng - sw.lng);
+  if (latSpan >= MAP_CLUSTER_MIN_SPAN && lngSpan >= MAP_CLUSTER_MIN_SPAN) {
+    return bounds.pad(0.2);
+  }
+  const center = bounds.getCenter();
+  const half = Math.max(MAP_CLUSTER_MIN_SPAN, latSpan, lngSpan) / 2;
+  return L.latLngBounds(
+    [center.lat - half, center.lng - half],
+    [center.lat + half, center.lng + half],
+  );
 }
 function createMarkerClusterGroup() {
   if (typeof L.markerClusterGroup !== "function") {
@@ -236,20 +259,24 @@ function createMarkerClusterGroup() {
     const cluster = event.layer;
     if (!cluster || typeof cluster.getBounds !== "function") return;
     L.DomEvent.stop(event);
-    const bounds = cluster.getBounds();
-    if (!bounds.isValid()) return;
-    const targetZoom = map.getBoundsZoom(bounds.pad(0.2));
+    const raw = cluster.getBounds();
+    if (!raw.isValid()) return;
+    const bounds = expandClusterBounds(raw);
+    const fitZoom = map.getBoundsZoom(bounds, false, L.point(56, 56));
+    const fromZoom = map.getZoom();
+    /* Cap depth and step — never leap to pin-level emptiness in one click. */
     const nextZoom = Math.min(
-      Math.max(map.getZoom() + 1, targetZoom),
-      map.getMaxZoom(),
+      MAP_CLUSTER_DRILL_MAX_ZOOM,
+      fromZoom + MAP_CLUSTER_DRILL_STEP,
+      Number.isFinite(fitZoom) ? fitZoom : fromZoom + MAP_CLUSTER_DRILL_STEP,
     );
-    if (nextZoom <= map.getZoom() + 0.05 && typeof cluster.spiderfy === "function") {
-      cluster.spiderfy();
+    if (nextZoom <= fromZoom + 0.08) {
+      if (typeof cluster.spiderfy === "function") cluster.spiderfy();
       return;
     }
-    map.flyToBounds(bounds.pad(0.22), {
-      padding: [48, 48],
-      maxZoom: Math.min(nextZoom, 14),
+    map.flyToBounds(bounds, {
+      padding: [56, 56],
+      maxZoom: nextZoom,
       duration: mapMotion() ? HC_CLUSTER_ANIM_MS / 1000 : 0,
       easeLinearity: 0.35,
     });
@@ -885,11 +912,14 @@ function drawStateOverview(points) {
       filters.state = row.name;
       if ($("state")) $("state").value = row.name;
       if ($("context-label")) $("context-label").textContent = row.name;
+      const stateBounds = expandClusterBounds(
+        row.bounds?.isValid?.() ? row.bounds : L.latLngBounds([row.center]),
+      );
       zoomToState(row.name) ||
-        map.flyToBounds(row.bounds.pad(0.18), {
+        map.flyToBounds(stateBounds, {
           paddingTopLeft: [70, 80],
           paddingBottomRight: [40, 60],
-          maxZoom: 9,
+          maxZoom: Math.min(MAP_CLUSTER_DRILL_MAX_ZOOM, 8),
           duration: mapMotion() ? 0.55 : 0,
         });
       load();
