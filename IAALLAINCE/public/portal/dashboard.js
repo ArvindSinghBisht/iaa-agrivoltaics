@@ -1162,20 +1162,6 @@ function ensureClusterGroup() {
   markers = createMarkerClusterGroup();
   return markers;
 }
-function bindSpiderfyStack(group) {
-  if (typeof group.on !== "function") return;
-  group.off("spiderfied");
-  group.on("spiderfied", (event) => {
-    const stack = (event.markers || []).map((m) => m.feature).filter(Boolean);
-    if (stack.length < 2) return;
-    const first = stack[0].geometry.coordinates;
-    const same = stack.every((f) => {
-      const c = f.geometry.coordinates;
-      return c[0] === first[0] && c[1] === first[1];
-    });
-    if (same && stack.length > 6) openPointStack(stack);
-  });
-}
 function stateBadgeSize(count) {
   /* Quiet country rollups — keep size nearly flat so big states do not dominate. */
   if (count < 10) return { className: "tiny", px: 22 };
@@ -1243,7 +1229,6 @@ function drawStateOverview(points) {
 function drawDetailClusters(points) {
   clearMapLayers();
   markers = ensureClusterGroup().addTo(map);
-  bindSpiderfyStack(markers);
   mapDrawMode = "detail";
   const batch = [];
   for (const item of points) {
@@ -2293,36 +2278,6 @@ async function selectView(view) {
   );
   map.invalidateSize();
   await load();
-}
-function openPointStack(group) {
-  const first = group[0].properties;
-  const dataset = state.summary?.datasets.find((d) => d.key === first.dataset_key);
-  $("record-content").innerHTML =
-    '<span class="eyebrow">' +
-    e(dataset?.title || "Source records") +
-    "</span><h1>" +
-    group.length +
-    ' records at this point</h1><p class="sub">These records were supplied with the same approximate location, so the map draws them as one point. Choose a record to read its source fields.</p>' +
-    group
-      .map((feature) => {
-        const props = feature.properties;
-        return (
-          '<button type="button" class="stack-record" data-open="' +
-          e(props.id) +
-          '"><strong>' +
-          e(props.name) +
-          "</strong><small>" +
-          e([props.district, props.state].filter(Boolean).join(", ") || "Area not supplied") +
-          "</small></button>"
-        );
-      })
-      .join("");
-  if (!$("record-dialog").open) $("record-dialog").showModal();
-  document.dispatchEvent(
-    new CustomEvent("atlas:dialog-open", {
-      detail: $("record-dialog"),
-    }),
-  );
 }
 let detailMap = null;
 function clearDetailMap() {
