@@ -106,7 +106,8 @@ body.wb-floating #workspace.floating #panel,
   box-shadow: none;
 }
 
-/* Movable map — never a fixed half-screen stage. */
+/* Movable map — never a fixed half-screen stage.
+   Width/height come from inline styles (set on Float) so resize can work. */
 body.wb-floating #workspace.floating #map-shell,
 #workspace.floating #map-shell {
   position: fixed !important;
@@ -114,10 +115,12 @@ body.wb-floating #workspace.floating #map-shell,
   top: auto;
   right: 16px;
   bottom: 16px;
-  width: var(--float-pip-w) !important;
-  height: var(--float-pip-h) !important;
-  min-height: 240px !important;
-  max-width: none !important;
+  width: var(--float-pip-w, 480px);
+  height: var(--float-pip-h, 340px);
+  min-width: 260px;
+  min-height: 200px;
+  max-width: 90vw;
+  max-height: 80vh;
   border: 1px solid #bacbb0 !important;
   border-radius: 12px !important;
   z-index: 920;
@@ -125,6 +128,7 @@ body.wb-floating #workspace.floating #map-shell,
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  resize: none; /* custom SE handle; avoid fighting native resize */
 }
 
 body.wb-floating #workspace.floating #map-toolbar,
@@ -186,17 +190,19 @@ body.wb-floating #workspace.floating #layer-control:not([open]),
   display: none !important;
 }
 
-/* SE resize for the floating PiP. */
+/* SE resize for the floating PiP — large hit target above the map. */
 .map-focus-pip-resize {
   display: none;
   position: absolute;
   right: 0;
   bottom: 0;
-  width: 18px;
-  height: 18px;
+  width: 28px;
+  height: 28px;
   cursor: nwse-resize;
-  z-index: 600;
+  z-index: 1400;
   touch-action: none;
+  pointer-events: auto;
+  background: transparent;
 }
 body.wb-floating #workspace.floating #map-shell .map-focus-pip-resize {
   display: block;
@@ -204,12 +210,14 @@ body.wb-floating #workspace.floating #map-shell .map-focus-pip-resize {
 .map-focus-pip-resize::before {
   content: "";
   position: absolute;
-  right: 4px;
-  bottom: 4px;
-  width: 10px;
-  height: 10px;
-  border-right: 2px solid #8aa08c;
-  border-bottom: 2px solid #8aa08c;
+  right: 6px;
+  bottom: 6px;
+  width: 12px;
+  height: 12px;
+  border-right: 2px solid #5f7a64;
+  border-bottom: 2px solid #5f7a64;
+  border-radius: 0 0 2px 0;
+  pointer-events: none;
 }
 
 /* Corner snap targets while dragging the PiP. */

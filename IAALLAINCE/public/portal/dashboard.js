@@ -1,4 +1,4 @@
-import { api, escape as e, label, value } from "./api.js?v=float3";
+import { api, escape as e, label, value } from "./api.js?v=float4";
 const $ = (id) => document.getElementById(id);
 /** Interactive Kubai line icon markup for dynamic chrome. */
 function kubai(name, size = 16) {
@@ -3352,11 +3352,18 @@ $("map-focus-pip-resize")?.addEventListener("pointerdown", (event) => {
   event.preventDefault();
   event.stopPropagation();
   const shell = $("map-shell");
+  if (!shell) return;
   const handle = event.currentTarget;
   const startX = event.clientX;
   const startY = event.clientY;
   const startW = shell.offsetWidth;
   const startH = shell.offsetHeight;
+  const applySize = (w, h) => {
+    shell.style.width = w + "px";
+    shell.style.height = h + "px";
+    document.documentElement.style.setProperty("--float-pip-w", w + "px");
+    document.documentElement.style.setProperty("--float-pip-h", h + "px");
+  };
   const move = (ev) => {
     const w = Math.max(
       260,
@@ -3366,10 +3373,7 @@ $("map-focus-pip-resize")?.addEventListener("pointerdown", (event) => {
       200,
       Math.min(innerHeight - 24, startH + (ev.clientY - startY)),
     );
-    shell.style.width = w + "px";
-    shell.style.height = h + "px";
-    document.documentElement.style.setProperty("--float-pip-w", w + "px");
-    document.documentElement.style.setProperty("--float-pip-h", h + "px");
+    applySize(w, h);
   };
   const stop = () => {
     handle.releasePointerCapture?.(event.pointerId);
