@@ -700,7 +700,7 @@ function revealPoint(lat, lng, zoom = 11) {
   const point = L.latLng(lat, lng);
   const targetZoom = Math.min(
     Math.max(Number(zoom) || 11, MAP_STATE_MAX_ZOOM + 0.5),
-    MAP_PIN_ZOOM,
+    15,
   );
   if (mapMotion() && typeof map.flyTo === "function") {
     map.flyTo(point, targetZoom, { duration: 0.7, easeLinearity: 0.28 });
@@ -708,17 +708,43 @@ function revealPoint(lat, lng, zoom = 11) {
     map.setView(point, targetZoom, { animate: mapMotion() });
   }
 }
+/** Open the remembered pin once detail markers exist (after India → point). */
+function openFocusPin(point) {
+  if (!point?.id) return false;
+  const marker = pinMarkersById.get(point.id);
+  if (!marker) return false;
+  const show = () => {
+    if (typeof marker.openPopup === "function") marker.openPopup();
+  };
+  if (markers && typeof markers.zoomToShowLayer === "function") {
+    markers.zoomToShowLayer(marker, show);
+  } else {
+    show();
+  }
+  return true;
+}
 /** Zoom past clustering and reopen the selected pin after Fit India. */
 function revealFocusPoint(point) {
   if (!point || point.lat == null || point.lng == null) return;
-  const marker = point.id ? pinMarkersById.get(point.id) : null;
-  if (marker && markers && typeof markers.zoomToShowLayer === "function") {
-    markers.zoomToShowLayer(marker, () => {
-      if (typeof marker.openPopup === "function") marker.openPopup();
+  const targetZoom = Math.min(15, MAP_PIN_ZOOM + 1.5);
+  const latlng = L.latLng(point.lat, point.lng);
+  const finish = () => {
+    if (openFocusPin(point)) return;
+    /* India view uses state overview, so pins are rebuilt on zoomend. */
+    if (mapPointMode() === "detail" && mapDrawMode !== "detail") drawMap();
+    else if (mapPointMode() === "detail" && !pinMarkersById.has(point.id))
+      drawMap();
+    requestAnimationFrame(() => {
+      if (openFocusPin(point)) return;
+      requestAnimationFrame(() => openFocusPin(point));
     });
-    return;
+  };
+  map.once("moveend", finish);
+  if (mapMotion() && typeof map.flyTo === "function") {
+    map.flyTo(latlng, targetZoom, { duration: 0.7, easeLinearity: 0.28 });
+  } else {
+    map.setView(latlng, targetZoom, { animate: mapMotion() });
   }
-  revealPoint(point.lat, point.lng, Math.min(15, MAP_PIN_ZOOM + 1.5));
 }
 function zoomToState(name) {
   const shape = shapeFor(name);
