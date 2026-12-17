@@ -16,6 +16,10 @@ const config: NextConfig = {
       { key: "X-Content-Type-Options", value: "nosniff" },
       { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
       {
+        key: "Strict-Transport-Security",
+        value: "max-age=63072000; includeSubDomains",
+      },
+      {
         key: "Content-Security-Policy",
         value: [
           "frame-ancestors 'self'",
@@ -25,9 +29,8 @@ const config: NextConfig = {
       },
     ];
     return [
-      { source: "/portal/:path*", headers: security },
-      { source: "/backend/:path*", headers: security },
-      { source: "/backend", headers: security },
+      { source: "/:path*", headers: security },
+      { source: "/", headers: security },
     ];
   },
   async rewrites() {
