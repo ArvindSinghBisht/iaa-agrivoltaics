@@ -2,6 +2,13 @@ import * as repository from "@/repositories/gis.repository";
 import { z } from "zod";
 
 import { ApiError, pageQuery, uuid } from "@/lib/http";
+import {
+  pickAllowed,
+  publicExportColumns,
+  redactAttributes,
+  redactObservationRow,
+  scrubPublicValue,
+} from "@/lib/public-redaction";
 import { selectColumns, definition } from "./resources";
 const publicVersion = `v.status='approved' AND v.is_current AND v.public_allowed AND NOT v.is_demo AND d.is_active`;
 export async function search(params: Record<string, string>) {
@@ -10,7 +17,15 @@ export async function search(params: Record<string, string>) {
     [p.q, p.limit, p.offset],
     undefined,
   );
-  return { data: r.rows, meta: p };
+  return {
+    data: r.rows.map((row) =>
+      pickAllowed(
+        row as Record<string, unknown>,
+        new Set(["id", "code_system", "code", "name", "level", "parent_id"]),
+      ),
+    ),
+    meta: p,
+  };
 }
 export async function districtDomain(
   id: string,
@@ -41,7 +56,9 @@ export async function districtDomain(
         table,
         publicVersion,
       ])
-    ).rows,
+    ).rows.map((row) =>
+      redactObservationRow(row as Record<string, unknown>),
+    ),
     meta: {
       ...p,
       coverage:
@@ -83,11 +100,17 @@ export async function layerFeatures(
   );
   return {
     type: "FeatureCollection",
-    features: r.rows.map(({ geometry, ...properties }) => ({
-      type: "Feature",
-      geometry,
-      properties,
-    })),
+    features: r.rows.map(({ geometry, ...properties }) => {
+      const props = properties as Record<string, unknown>;
+      return {
+        type: "Feature",
+        geometry,
+        properties: {
+          id: props.id,
+          attributes: redactAttributes(props.attributes),
+        },
+      };
+    }),
     meta: p,
   };
 }
@@ -129,7 +152,9 @@ export async function compare(input: unknown) {
       status: r.rows.some((x) => x.area_id === areaId)
         ? "available"
         : "unavailable",
-      observations: r.rows.filter((x) => x.area_id === areaId),
+      observations: r.rows
+        .filter((x) => x.area_id === areaId)
+        .map((row) => redactObservationRow(row as Record<string, unknown>)),
     })),
     meta: p,
   };
@@ -181,12 +206,14 @@ export async function exportDataset(
       publicVersion,
     ])
   ).rows;
-  const columns = Object.keys(d.columns).filter(
-    (x) => x !== "source_record_id",
-  );
+  const columns = publicExportColumns(Object.keys(d.columns));
   const text = [
     columns.map(csvCell).join(","),
-    ...rows.map((row) => columns.map((k) => csvCell(row[k])).join(",")),
+    ...rows.map((row) =>
+      columns
+        .map((k) => csvCell(scrubPublicValue((row as Record<string, unknown>)[k])))
+        .join(","),
+    ),
   ].join("\r\n");
   return new Response(text, {
     headers: {
@@ -262,12 +289,19 @@ export async function publicProfile(id: string) {
           table,
           child === "notes" ? "AND visibility='public'" : "",
         ])
-      ).rows;
+      ).rows.map((row) =>
+        redactObservationRow(row as Record<string, unknown>),
+      );
     }
   if (r.public_fields.includes("documents"))
     out.documents = (
       await repository.selectProjectDocuments([r.id], undefined)
-    ).rows;
+    ).rows.map((row) =>
+      pickAllowed(
+        row as Record<string, unknown>,
+        new Set(["id", "title", "document_type", "file_id", "public_allowed"]),
+      ),
+    );
   return { data: out };
 }
 export async function home() {

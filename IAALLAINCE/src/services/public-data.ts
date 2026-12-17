@@ -2,12 +2,29 @@ import * as repository from "@/repositories/public-data.repository";
 import { z } from "zod";
 
 import { pageQuery, uuid, ApiError } from "@/lib/http";
+import {
+  pickAllowed,
+  PUBLIC_FIELD_ALLOW,
+  redactMapFeature,
+  redactProjectRow,
+  scrubPublicText,
+} from "@/lib/public-redaction";
+
 export const nearbyQuery = z.object({
   lat: z.coerce.number().min(-90).max(90),
   lon: z.coerce.number().min(-180).max(180),
   radiusKm: z.coerce.number().positive().max(50).default(10),
   limit: z.coerce.number().int().min(1).max(200).default(50),
 });
+
+function redactAreaRow(row: Record<string, unknown>) {
+  return pickAllowed(row, new Set(["id", "code_system", "code", "name", "level", "parent_id"]));
+}
+
+function redactDatasetRow(row: Record<string, unknown>) {
+  return pickAllowed(row, PUBLIC_FIELD_ALLOW);
+}
+
 export async function nearby(params: Record<string, string>) {
   const p = nearbyQuery.parse(params);
   const out = await repository.selectSession(
@@ -15,7 +32,9 @@ export async function nearby(params: Record<string, string>) {
     undefined,
   );
   return {
-    data: out.rows,
+    data: out.rows.map((row) =>
+      redactMapFeature(row as Record<string, unknown>),
+    ),
     meta: {
       distanceMethod: "geodesic_straight_line",
       radiusKm: p.radiusKm,
@@ -39,11 +58,14 @@ export async function features(params: Record<string, string>) {
   );
   return {
     type: "FeatureCollection",
-    features: out.rows.map(({ geometry, ...properties }) => ({
-      type: "Feature",
-      geometry,
-      properties,
-    })),
+    features: out.rows.map(({ geometry, ...properties }) => {
+      const redacted = redactMapFeature(properties as Record<string, unknown>);
+      return {
+        type: "Feature",
+        geometry,
+        properties: redacted,
+      };
+    }),
     meta: { ...p, missingGeometryIncluded: true },
   };
 }
@@ -67,7 +89,12 @@ export async function projects(params: Record<string, string>) {
     [p.q, p.areaId ?? null, p.status ?? null, p.limit, p.offset],
     undefined,
   );
-  return { data: out.rows, meta: p };
+  return {
+    data: out.rows.map((row) =>
+      redactProjectRow(row as Record<string, unknown>),
+    ),
+    meta: p,
+  };
 }
 export async function demoProject() {
   const out = await repository.selectProjectProjects([], undefined);
@@ -77,9 +104,10 @@ export async function demoProject() {
       "NOT_FOUND",
       "Illustrative WP1 project is not seeded in this development database",
     );
+  const base = redactProjectRow(out.rows[0] as Record<string, unknown>);
   return {
     data: {
-      ...out.rows[0],
+      ...base,
       illustrative_only: true,
       publicly_released: false,
       review_status: "draft",
@@ -96,7 +124,11 @@ export async function projectPublic(id: string) {
   const r = await repository.selectProjectPublicRegistry2([id], undefined);
   if (!r.rowCount)
     throw new ApiError(404, "NOT_FOUND", "No public project release");
-  return { data: r.rows };
+  return {
+    data: r.rows.map((row) =>
+      redactProjectRow(row as Record<string, unknown>),
+    ),
+  };
 }
 export async function areas(params: Record<string, string>) {
   const p = pageQuery
@@ -120,9 +152,17 @@ export async function areas(params: Record<string, string>) {
         [p.q, p.parentId ?? null, p.level ?? null, p.limit, p.offset],
         undefined,
       )
-    ).rows,
+    ).rows.map((row) => {
+      const next = redactAreaRow(row as Record<string, unknown>);
+      if (typeof next.name === "string") next.name = scrubPublicText(next.name);
+      return next;
+    }),
   };
 }
 export async function datasets() {
-  return { data: (await repository.selectDataDatasets([], undefined)).rows };
+  return {
+    data: (await repository.selectDataDatasets([], undefined)).rows.map((row) =>
+      redactDatasetRow(row as Record<string, unknown>),
+    ),
+  };
 }

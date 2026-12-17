@@ -1,0 +1,270 @@
+/**
+ * Allowlist-based redaction for every public WP1 response surface
+ * (dashboard and legacy explorer/GIS routes). Prefer omitting fields
+ * over blocklisting names.
+ */
+
+/** Top-level keys on dashboard/source records. */
+export const PUBLIC_RECORD_KEYS = new Set([
+  "id",
+  "dataset_key",
+  "source_row",
+  "name",
+  "state",
+  "district",
+  "year",
+  "latitude",
+  "longitude",
+  "raw",
+  "quality_notes",
+  "search_text",
+  "dataset_title",
+  "filename",
+  "unit",
+  "dataset_note",
+  "imported_at",
+  "distance_km",
+]);
+
+/** Keys allowed inside record.raw / feature attributes / export cells. */
+export const PUBLIC_FIELD_ALLOW = new Set([
+  "code",
+  "name",
+  "status",
+  "is_demo",
+  "facility_type",
+  "established_year",
+  "latitude",
+  "longitude",
+  "location_accuracy",
+  "state_name",
+  "city_town",
+  "city",
+  "source_state",
+  "source_district",
+  "state_code",
+  "dist_code",
+  "year",
+  "agricultural_year",
+  "area_name",
+  "crop_name",
+  "season_name",
+  "unit_name",
+  "production",
+  "source_value",
+  "deshi_production_lakh",
+  "improved_production_lakh",
+  "total_production_lakh",
+  "capacity_mw",
+  "capacity_value",
+  "capacity_unit_id",
+  "capacity_dc_mwp",
+  "capacity_ac_mw",
+  "phase",
+  "sector",
+  "agency_name",
+  "project_name",
+  "project_version_id",
+  "approval_date",
+  "source_serial",
+  "project_cost_inr",
+  "approved_grant_inr",
+  "released_grant_inr",
+  "programme",
+  "legal_form",
+  "resource_inst",
+  "crops",
+  "reg_no",
+  "reg_date",
+  "area_ha",
+  "area_acres",
+  "serial_no",
+  "surfaced_wbm_km",
+  "total_length_km",
+  "surfaced_bt_cc_km",
+  "surfaced_total_km",
+  "unsurfaced_length_km",
+  "kind",
+  "subtype",
+  "area_id",
+  "dataset_version_id",
+  "reference_start",
+  "reference_end",
+  "metric_code",
+  "category_code",
+  "period_start",
+  "period_end",
+  "unit_id",
+  "value",
+  "observation_date",
+  "mounting_type",
+  "title",
+  "domain_no",
+  "version_label",
+  "coverage_notes",
+  "limitations",
+  "update_frequency",
+  "spatial_resolution",
+  "source",
+  "level",
+  "parent_id",
+  "code_system",
+  "records",
+  "mapped",
+  "project_id",
+  "project_version_id",
+  "model_id",
+  "typology_id",
+  "site_area_ha",
+  "cultivated_area_ha",
+  "partner_role",
+  "organisation_id",
+  "crop",
+  "season",
+  "crop_area_ha",
+  "district",
+  "state",
+]);
+
+/** Top-level keys on wp1.api_map_features / GeoJSON properties. */
+export const PUBLIC_MAP_FEATURE_KEYS = new Set([
+  "kind",
+  "id",
+  "name",
+  "subtype",
+  "area_id",
+  "dataset_version_id",
+  "reference_start",
+  "reference_end",
+  "attributes",
+  "distance_km",
+  "geometry",
+]);
+
+/** Top-level keys on public project registry rows. */
+export const PUBLIC_PROJECT_KEYS = new Set([
+  "project_id",
+  "code",
+  "project_version_id",
+  "name",
+  "area_id",
+  "model_id",
+  "typology_id",
+  "status",
+  "capacity_dc_mwp",
+  "geometry",
+  "illustrative_only",
+  "publicly_released",
+  "review_status",
+  "ownership",
+  "generation",
+  "yield",
+  "baseline",
+  "livestock",
+  "district",
+  "state",
+  "mounting_type",
+  "crop",
+  "season",
+  "crop_area_ha",
+  "site_area_ha",
+  "cultivated_area_ha",
+]);
+
+const PUBLIC_PII =
+  /(?:\+91[\s\-_]*)?0?[6-9]\d{9}|[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/g;
+
+const SENSITIVE_NAME =
+  /^(?:.* co(?:ntact|ntacts)|.*email.*|.*phone.*|.*mobile.*|.*address.*|.*owner.*|.*tariff.*|.*password.*|.*secret.*|.*token.*)$/i;
+
+export function scrubPublicText(value: string) {
+  return value.replace(PUBLIC_PII, " ").replace(/\s{2,}/g, " ").trim();
+}
+
+export function scrubPublicValue(value: unknown): unknown {
+  if (typeof value === "string") return scrubPublicText(value);
+  if (Array.isArray(value)) return value.map(scrubPublicValue);
+  if (value && typeof value === "object") {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      if (SENSITIVE_NAME.test(k)) continue;
+      out[k] = scrubPublicValue(v);
+    }
+    return out;
+  }
+  return value;
+}
+
+export function pickAllowed(
+  source: Record<string, unknown>,
+  allow: Set<string>,
+): Record<string, unknown> {
+  const copy: Record<string, unknown> = {};
+  for (const key of Object.keys(source)) {
+    if (!allow.has(key)) continue;
+    if (SENSITIVE_NAME.test(key)) continue;
+    copy[key] = scrubPublicValue(source[key]);
+  }
+  return copy;
+}
+
+export function redactAttributes(value: unknown): Record<string, unknown> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  return pickAllowed(value as Record<string, unknown>, PUBLIC_FIELD_ALLOW);
+}
+
+/** Keep only allowlisted public fields; omit contact/address and scrub residual PII. */
+export function redactPublicRecord<T>(row: T): T {
+  if (!row || typeof row !== "object") return row;
+  const source = row as Record<string, unknown>;
+  const copy = pickAllowed(source, PUBLIC_RECORD_KEYS);
+  if (copy.raw && typeof copy.raw === "object" && !Array.isArray(copy.raw)) {
+    copy.raw = redactAttributes(copy.raw);
+  }
+  if (typeof copy.search_text === "string") {
+    copy.search_text = scrubPublicText(copy.search_text);
+  }
+  if (Array.isArray(copy.quality_notes)) {
+    copy.quality_notes = copy.quality_notes.map((note) =>
+      typeof note === "string" ? scrubPublicText(note) : note,
+    );
+  }
+  return copy as T;
+}
+
+export function redactPublicRecords<T>(rows: T[]): T[] {
+  return rows.map((row) => redactPublicRecord(row));
+}
+
+export function redactMapFeature<T extends Record<string, unknown>>(row: T): T {
+  const copy = pickAllowed(row, PUBLIC_MAP_FEATURE_KEYS) as T;
+  if ("attributes" in copy) {
+    (copy as Record<string, unknown>).attributes = redactAttributes(
+      (row as Record<string, unknown>).attributes,
+    );
+  }
+  return copy;
+}
+
+export function redactProjectRow<T extends Record<string, unknown>>(row: T): T {
+  return pickAllowed(row, PUBLIC_PROJECT_KEYS) as T;
+}
+
+/** Domain/observation rows: drop contact-like keys, scrub residual PII. */
+export function redactObservationRow<T extends Record<string, unknown>>(
+  row: T,
+): T {
+  const out: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(row)) {
+    if (key === "source_record_id" || SENSITIVE_NAME.test(key)) continue;
+    out[key] = scrubPublicValue(value);
+  }
+  return out as T;
+}
+
+/** Public CSV exports: omit contact-like columns, keep published metrics. */
+export function publicExportColumns(columns: string[]) {
+  return columns.filter(
+    (name) => name !== "source_record_id" && !SENSITIVE_NAME.test(name),
+  );
+}
