@@ -164,11 +164,17 @@ export async function features(query: Record<string, string>) {
     return {
       type: "FeatureCollection",
       truncated: rows.length > cap,
-      features: rows.slice(0, cap).map(({ latitude, longitude, ...properties }) => ({
-        type: "Feature",
-        geometry: { type: "Point", coordinates: [longitude, latitude] },
-        properties,
-      })),
+      features: rows.slice(0, cap).map(({ latitude, longitude, ...properties }) => {
+        const redacted = redactPublicRecord(properties) as Record<
+          string,
+          unknown
+        >;
+        return {
+          type: "Feature",
+          geometry: { type: "Point", coordinates: [longitude, latitude] },
+          properties: redacted,
+        };
+      }),
     };
   });
 }

@@ -6,7 +6,15 @@ export function authenticationMode() {
     process.env.OIDC_AUDIENCE &&
     !process.env.OIDC_JWKS_URL.includes(".example")
   );
-  const mode = process.env.AUTH_MODE ?? (external ? "oidc" : "local");
+  const configured = process.env.AUTH_MODE?.trim();
+  // Hosted production must not silently fall back to local password auth.
+  // Prefer oidc (fail closed for password endpoints) unless AUTH_MODE is set.
+  const hostedProduction =
+    process.env.NODE_ENV === "production" &&
+    !!(process.env.CURSOR_APP_ID || process.env.VERCEL);
+  const mode =
+    configured ||
+    (external ? "oidc" : hostedProduction ? "oidc" : "local");
   if (mode !== "local" && mode !== "oidc")
     throw new InfrastructureError(
       "AUTH_CONFIGURATION",
