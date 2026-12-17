@@ -6,53 +6,54 @@ import {
   passwordAdminAuthAllowed,
 } from "../src/lib/admin-console";
 
+const env = process.env as Record<string, string | undefined>;
+
+function setEnv(key: string, value: string | undefined) {
+  if (value === undefined) delete env[key];
+  else env[key] = value;
+}
+
 test("Hosted production refuses AUTH_MODE=local", () => {
   const prev = {
-    NODE_ENV: process.env.NODE_ENV,
-    CURSOR_APP_ID: process.env.CURSOR_APP_ID,
-    AUTH_MODE: process.env.AUTH_MODE,
-    OIDC_JWKS_URL: process.env.OIDC_JWKS_URL,
-    OIDC_ISSUER: process.env.OIDC_ISSUER,
-    OIDC_AUDIENCE: process.env.OIDC_AUDIENCE,
+    NODE_ENV: env.NODE_ENV,
+    CURSOR_APP_ID: env.CURSOR_APP_ID,
+    AUTH_MODE: env.AUTH_MODE,
+    OIDC_JWKS_URL: env.OIDC_JWKS_URL,
+    OIDC_ISSUER: env.OIDC_ISSUER,
+    OIDC_AUDIENCE: env.OIDC_AUDIENCE,
   };
   try {
-    process.env.NODE_ENV = "production";
-    process.env.CURSOR_APP_ID = "test-app";
-    process.env.AUTH_MODE = "local";
-    delete process.env.OIDC_JWKS_URL;
-    delete process.env.OIDC_ISSUER;
-    delete process.env.OIDC_AUDIENCE;
+    setEnv("NODE_ENV", "production");
+    setEnv("CURSOR_APP_ID", "test-app");
+    setEnv("AUTH_MODE", "local");
+    setEnv("OIDC_JWKS_URL", undefined);
+    setEnv("OIDC_ISSUER", undefined);
+    setEnv("OIDC_AUDIENCE", undefined);
     assert.equal(authenticationMode(), "oidc");
   } finally {
-    for (const [key, value] of Object.entries(prev)) {
-      if (value === undefined) delete process.env[key];
-      else process.env[key] = value;
-    }
+    for (const [key, value] of Object.entries(prev)) setEnv(key, value);
   }
 });
 
 test("Hosted admin console stays closed for local auth even with both flags", () => {
   const prev = {
-    NODE_ENV: process.env.NODE_ENV,
-    CURSOR_APP_ID: process.env.CURSOR_APP_ID,
-    ENABLE_ADMIN_CONSOLE: process.env.ENABLE_ADMIN_CONSOLE,
-    ALLOW_HOSTED_ADMIN_CONSOLE: process.env.ALLOW_HOSTED_ADMIN_CONSOLE,
-    ALLOW_LOCAL_ADMIN_CONSOLE: process.env.ALLOW_LOCAL_ADMIN_CONSOLE,
-    AUTH_MODE: process.env.AUTH_MODE,
+    NODE_ENV: env.NODE_ENV,
+    CURSOR_APP_ID: env.CURSOR_APP_ID,
+    ENABLE_ADMIN_CONSOLE: env.ENABLE_ADMIN_CONSOLE,
+    ALLOW_HOSTED_ADMIN_CONSOLE: env.ALLOW_HOSTED_ADMIN_CONSOLE,
+    ALLOW_LOCAL_ADMIN_CONSOLE: env.ALLOW_LOCAL_ADMIN_CONSOLE,
+    AUTH_MODE: env.AUTH_MODE,
   };
   try {
-    process.env.NODE_ENV = "production";
-    process.env.CURSOR_APP_ID = "test-app";
-    process.env.ENABLE_ADMIN_CONSOLE = "true";
-    process.env.ALLOW_HOSTED_ADMIN_CONSOLE = "true";
-    process.env.ALLOW_LOCAL_ADMIN_CONSOLE = "true";
-    process.env.AUTH_MODE = "local";
+    setEnv("NODE_ENV", "production");
+    setEnv("CURSOR_APP_ID", "test-app");
+    setEnv("ENABLE_ADMIN_CONSOLE", "true");
+    setEnv("ALLOW_HOSTED_ADMIN_CONSOLE", "true");
+    setEnv("ALLOW_LOCAL_ADMIN_CONSOLE", "true");
+    setEnv("AUTH_MODE", "local");
     assert.equal(adminConsoleEnabled(), false);
     assert.equal(passwordAdminAuthAllowed(), false);
   } finally {
-    for (const [key, value] of Object.entries(prev)) {
-      if (value === undefined) delete process.env[key];
-      else process.env[key] = value;
-    }
+    for (const [key, value] of Object.entries(prev)) setEnv(key, value);
   }
 });
