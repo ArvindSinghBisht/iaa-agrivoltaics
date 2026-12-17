@@ -325,10 +325,12 @@ const HC_CLUSTER_ANIM_MS = 380;
 const MAP_STATE_MAX_ZOOM = 5.5;
 /** Individual pins instead of clusters at and above this zoom. */
 const MAP_PIN_ZOOM = 12;
-/** Never drill a cluster past this — avoids blank ocean / empty tiles. */
-const MAP_CLUSTER_DRILL_MAX_ZOOM = 9;
-/** Soft max step per cluster click (degrees of zoom). */
-const MAP_CLUSTER_DRILL_STEP = 1.25;
+/** Cap cluster drill just below pin zoom so one click can resolve the group. */
+const MAP_CLUSTER_DRILL_MAX_ZOOM = MAP_PIN_ZOOM - 0.25;
+/** Prefer spiderfy when a cluster is this small — one click expands it. */
+const MAP_CLUSTER_SPIDERFY_AT_MOST = 8;
+/** Treat near-coincident pins as tight enough to spiderfy immediately (~5 km). */
+const MAP_CLUSTER_TIGHT_SPAN = 0.05;
 /** Minimum lat/lng span for cluster bounds (~35 km) so tight groups do not overshoot. */
 const MAP_CLUSTER_MIN_SPAN = 0.32;
 function highchartsGridRadius(zoom) {
@@ -394,21 +396,32 @@ function createMarkerClusterGroup() {
     L.DomEvent.stop(event);
     const raw = cluster.getBounds();
     if (!raw.isValid()) return;
+    const count =
+      typeof cluster.getChildCount === "function" ? cluster.getChildCount() : 0;
+    const sw = raw.getSouthWest();
+    const ne = raw.getNorthEast();
+    const tight =
+      Math.abs(ne.lat - sw.lat) < MAP_CLUSTER_TIGHT_SPAN &&
+      Math.abs(ne.lng - sw.lng) < MAP_CLUSTER_TIGHT_SPAN;
+    const canSpiderfy = typeof cluster.spiderfy === "function";
+    /* Small or coincident groups expand on the first click. */
+    if (canSpiderfy && (count <= MAP_CLUSTER_SPIDERFY_AT_MOST || tight)) {
+      cluster.spiderfy();
+      return;
+    }
     const bounds = expandClusterBounds(raw);
-    const fitZoom = map.getBoundsZoom(bounds, false, L.point(56, 56));
+    const fitZoom = map.getBoundsZoom(bounds, false, L.point(48, 48));
     const fromZoom = map.getZoom();
-    /* Cap depth and step — never leap to pin-level emptiness in one click. */
     const nextZoom = Math.min(
       MAP_CLUSTER_DRILL_MAX_ZOOM,
-      fromZoom + MAP_CLUSTER_DRILL_STEP,
-      Number.isFinite(fitZoom) ? fitZoom : fromZoom + MAP_CLUSTER_DRILL_STEP,
+      Number.isFinite(fitZoom) ? fitZoom : fromZoom + 3,
     );
-    if (nextZoom <= fromZoom + 0.08) {
-      if (typeof cluster.spiderfy === "function") cluster.spiderfy();
+    if (nextZoom <= fromZoom + 0.15) {
+      if (canSpiderfy) cluster.spiderfy();
       return;
     }
     map.flyToBounds(bounds, {
-      padding: [56, 56],
+      padding: [48, 48],
       maxZoom: nextZoom,
       duration: mapMotion() ? HC_CLUSTER_ANIM_MS / 1000 : 0,
       easeLinearity: 0.28,
