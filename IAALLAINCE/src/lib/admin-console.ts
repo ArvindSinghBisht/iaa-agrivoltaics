@@ -45,6 +45,9 @@ export function adminConsoleEnabled() {
   if (!hosted) return true;
 
   if (!flagTrue(process.env.ALLOW_HOSTED_ADMIN_CONSOLE)) return false;
+  // Hosted console is OIDC-only. AUTH_MODE=local never unlocks it, even when
+  // authenticationMode() would coerce hosted local → oidc elsewhere.
   const mode = (process.env.AUTH_MODE || "oidc").trim().toLowerCase();
+  if (mode === "local") return false;
   return mode === "oidc";
 }

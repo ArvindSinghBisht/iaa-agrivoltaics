@@ -1,4 +1,4 @@
-import { api, escape as e, label, value } from "./api.js?v=exploreindia1";
+import { api, escape as e, label, value } from "./api.js?v=fixnb1";
 const $ = (id) => document.getElementById(id);
 /** Interactive Kubai line icon markup for dynamic chrome. */
 function kubai(name, size = 16) {
@@ -167,17 +167,17 @@ const colours = [
   "#61743b",
   "#697c76",
 ];
-const indiaBounds = L.latLngBounds([6.7, 68.1], [37.15, 97.5]);
+const indiaBounds = L.latLngBounds([6.5, 67.8], [37.15, 97.5]);
 const indiaReferenceBounds = indiaBounds;
-/** Slight pad so edge chips stay reachable; viscosity keeps pan inside India. */
-const indiaMaxBounds = indiaBounds.pad(0.06);
+/** Extra pad so southern/western states (Kerala, Goa) can fit without clipping. */
+const indiaMaxBounds = indiaBounds.pad(0.14);
 const map = L.map("map", {
   zoomControl: false,
   attributionControl: false,
   minZoom: 4.4,
   maxZoom: 18,
   maxBounds: indiaMaxBounds,
-  maxBoundsViscosity: 1,
+  maxBoundsViscosity: 0.85,
   zoomSnap: 0.1,
   zoomDelta: 0.5,
   scrollWheelZoom: true,
@@ -664,42 +664,50 @@ function paintHighlight(shape) {
     }),
   );
 }
+function areaFitPadding() {
+  const toolbar = $("map-toolbar");
+  const padTop = Math.max(64, Math.round((toolbar?.offsetHeight || 52) + 18));
+  return {
+    paddingTopLeft: [52, padTop],
+    paddingBottomRight: [52, 56],
+  };
+}
+/** Fit a state/district outline without maxBounds viscosity clipping edge states. */
+function fitShapeBounds(bounds, { maxZoom = 8 } = {}) {
+  if (!bounds) return;
+  map.stop();
+  const prevViscosity = map.options.maxBoundsViscosity;
+  map.options.maxBoundsViscosity = 0;
+  const pad = areaFitPadding();
+  const opts = {
+    ...pad,
+    maxZoom,
+    animate: false,
+  };
+  try {
+    map.fitBounds(bounds, opts);
+    const view = map.getBounds();
+    if (view && !view.contains(bounds)) {
+      map.fitBounds(bounds, {
+        ...opts,
+        maxZoom: Math.max(5.5, Math.min(Number(maxZoom) || 8, 7.2) - 0.6),
+        paddingTopLeft: [64, pad.paddingTopLeft[1] + 12],
+        paddingBottomRight: [64, 64],
+      });
+    }
+  } finally {
+    map.options.maxBoundsViscosity = prevViscosity;
+  }
+}
 function showArea(shape, maxZoom) {
   paintHighlight(shape);
-  map.stop();
-  const opts = {
-    paddingTopLeft: [36, 72],
-    paddingBottomRight: [36, 40],
-    maxZoom,
-  };
-  if (mapMotion() && typeof map.flyToBounds === "function") {
-    map.flyToBounds(shape.bounds, {
-      ...opts,
-      duration: 0.9,
-      easeLinearity: 0.2,
-    });
-  } else {
-    map.fitBounds(shape.bounds, { ...opts, animate: mapMotion() });
-  }
+  if (!shape?.bounds) return;
+  fitShapeBounds(shape.bounds, { maxZoom: maxZoom ?? 8 });
 }
 function holdArea(shape) {
   paintHighlight(shape);
-  if (!shape || map.getBounds().contains(shape.bounds)) return;
-  map.stop();
-  const opts = {
-    paddingTopLeft: [36, 72],
-    paddingBottomRight: [36, 40],
-    maxZoom: map.getZoom(),
-  };
-  if (mapMotion() && typeof map.flyToBounds === "function") {
-    map.flyToBounds(shape.bounds, {
-      ...opts,
-      duration: 0.7,
-      easeLinearity: 0.25,
-    });
-  } else {
-    map.fitBounds(shape.bounds, { ...opts, animate: mapMotion() });
-  }
+  if (!shape?.bounds || map.getBounds().contains(shape.bounds)) return;
+  fitShapeBounds(shape.bounds, { maxZoom: map.getZoom() });
 }
 function revealPoint(lat, lng, zoom = 11) {
   if (lat == null || lng == null) return;
@@ -1498,17 +1506,37 @@ function canExploreIndiaAgain() {
   return hasMapSelection() || hasLocationFilter();
 }
 function syncClearSelectionButton() {
-  const narrowed = canExploreIndiaAgain();
-  const mapBtn = $("map-clear-selection");
-  if (mapBtn) {
-    mapBtn.hidden = !narrowed;
-    mapBtn.title = hasLocationFilter()
-      ? "Clear location filters and explore all of India"
-      : "Clear the selected map point and explore all of India";
-    mapBtn.innerHTML = kubai("globe", 14) + "Explore India";
+  const pinOnly = hasMapSelection();
+  const locationOn = hasLocationFilter();
+  const clearBtn = $("map-clear-selection");
+  if (clearBtn) {
+    clearBtn.hidden = !pinOnly;
+    clearBtn.title = "Clear the selected map point";
+    clearBtn.innerHTML = kubai("x", 14) + "Clear selection";
+  }
+  const exploreBtn = $("map-explore-india");
+  if (exploreBtn) {
+    exploreBtn.hidden = !locationOn;
+    exploreBtn.title = "Clear location filters and explore all of India";
+    exploreBtn.innerHTML = kubai("globe", 14) + "Explore India";
   }
   const locBtn = $("clear-location");
-  if (locBtn) locBtn.hidden = !hasLocationFilter();
+  if (locBtn) locBtn.hidden = !locationOn;
+}
+/** Clear only the selected pin/popup; keep the current state/district filter. */
+function clearPinSelection() {
+  clearFocusOverlay();
+  state.focusPoint = null;
+  state.pin = null;
+  state.explore.focus = "";
+  fitPointLock = false;
+  fitPointCooldownUntil = 0;
+  if (state.fitCycle === "at-point" || state.fitCycle === "at-india") {
+    state.fitCycle = hasLocationFilter() ? "at-state" : "ready";
+  }
+  syncClearSelectionButton();
+  syncFitButton();
+  if (typeof drawMap === "function") drawMap();
 }
 /** Drop pin + place filters and return to the full India map. */
 function exploreIndiaAgain({ reload = true } = {}) {
@@ -2916,7 +2944,9 @@ $("more-filters").onclick = () => {
 };
 $("map-fit").onclick = fitMap;
 if ($("map-clear-selection"))
-  $("map-clear-selection").onclick = () => exploreIndiaAgain({ reload: true });
+  $("map-clear-selection").onclick = () => clearPinSelection();
+if ($("map-explore-india"))
+  $("map-explore-india").onclick = () => exploreIndiaAgain({ reload: true });
 if ($("clear-location"))
   $("clear-location").onclick = () => exploreIndiaAgain({ reload: true });
 $("map-toggle").onclick = () => {

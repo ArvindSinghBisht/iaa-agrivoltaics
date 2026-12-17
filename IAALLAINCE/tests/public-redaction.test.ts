@@ -11,10 +11,14 @@ test("Public records keep allowlisted fields and scrub contact patterns", () => 
     id: "a",
     name: "Site call 9876543210",
     email: "hide@example.com",
+    contact_person: "Hidden",
     raw: {
       capacity_mw: 2,
       owner_phone: "9876543210",
       contact_email: "a@b.co",
+      contact_person: "Ravi",
+      owner_name: "Hidden Owner",
+      whatsapp: "9876543210",
       crop_name: "wheat",
     },
     secret: "nope",
@@ -23,6 +27,7 @@ test("Public records keep allowlisted fields and scrub contact patterns", () => 
   assert.match(String(out.name), /Site call/);
   assert.ok(!String(out.name).includes("9876543210"));
   assert.equal((out as { email?: string }).email, undefined);
+  assert.equal((out as { contact_person?: string }).contact_person, undefined);
   assert.equal((out as { secret?: string }).secret, undefined);
   assert.deepEqual(out.raw, { capacity_mw: 2, crop_name: "wheat" });
 });
