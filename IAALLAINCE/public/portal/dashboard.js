@@ -328,10 +328,13 @@ const MAP_STATE_MAX_ZOOM = 5.5;
 /** Individual pins instead of clusters at and above this zoom. */
 const MAP_PIN_ZOOM = 12;
 /**
- * Fit-point framing: district context around the pin (not street-level).
- * Matches the usual pin-card view (~10 km–district scale), not MAP_PIN_ZOOM.
+ * Fit-point framing: district context around the pin (not street-level, not full state).
+ * ~10 km scale — closer than Fit state, wider than pin-drill zoom.
  */
-const MAP_FIT_POINT_ZOOM = 9.5;
+const MAP_FIT_POINT_ZOOM = 10;
+/** Ignore frameFilters / state-fit while Fit point is flying. */
+let fitPointLock = false;
+let fitPointGen = 0;
 /** Cap cluster drill just below pin zoom so one click can resolve the group. */
 const MAP_CLUSTER_DRILL_MAX_ZOOM = MAP_PIN_ZOOM - 0.25;
 /** Prefer spiderfy when a cluster is this small — one click expands it. */
@@ -731,37 +734,11 @@ function propsForFocusPoint(point) {
   }
   return null;
 }
-/** Show the focus record at the current framing without drilling into clusters. */
-function openFocusPin(point, { drillClusters = false } = {}) {
-  if (!point) return false;
-  const key = focusPointIdKey(point.id);
-  const marker = key ? pinMarkersById.get(key) : null;
-  if (marker && drillClusters) {
-    const show = () => {
-      if (typeof marker.openPopup === "function") marker.openPopup();
-    };
-    if (markers && typeof markers.getVisibleParent === "function") {
-      const parent = markers.getVisibleParent(marker);
-      if (parent && parent !== marker && typeof markers.zoomToShowLayer === "function") {
-        markers.zoomToShowLayer(marker, show);
-        return true;
-      }
-    }
-    show();
-    return true;
-  }
-  if (marker && !drillClusters) {
-    const parent =
-      markers && typeof markers.getVisibleParent === "function"
-        ? markers.getVisibleParent(marker)
-        : marker;
-    if (parent === marker && typeof marker.openPopup === "function") {
-      marker.openPopup();
-      return true;
-    }
-  }
+/** Always reopen via a free selection pin — never cluster drill (that over-zooms). */
+function openFocusPin(point) {
+  if (!point || point.lat == null || point.lng == null) return false;
   const props = propsForFocusPoint(point);
-  if (!props || point.lat == null || point.lng == null) return false;
+  if (!props) return false;
   if (selectionMarker) {
     map.removeLayer(selectionMarker);
     selectionMarker = null;
@@ -775,22 +752,24 @@ function openFocusPin(point, { drillClusters = false } = {}) {
   rememberFitPoint(point.lat, point.lng, props.id);
   return true;
 }
-/** Return to the selected pin at district framing after Fit India (not street zoom). */
+/** Return to the selected pin at district framing after Fit India (not state, not street). */
 function revealFocusPoint(point) {
   if (!point || point.lat == null || point.lng == null) return;
+  const token = ++fitPointGen;
+  fitPointLock = true;
   clearFocusOverlay();
+  clearStateHighlight();
+  map.stop();
   const targetZoom = MAP_FIT_POINT_ZOOM;
   const latlng = L.latLng(point.lat, point.lng);
+  let settled = false;
   const finish = () => {
-    /* Never open the pin card while still at country/state overview. */
-    if (map.getZoom() < MAP_STATE_MAX_ZOOM + 0.5) {
-      map.setView(latlng, targetZoom, { animate: false });
-    }
+    if (settled || token !== fitPointGen) return;
+    settled = true;
+    /* Hard snap so state-fit / cluster drill cannot leave us at the wrong zoom. */
+    map.setView(latlng, targetZoom, { animate: false });
     const tryOpen = (attempt) => {
-      if (map.getZoom() < MAP_FIT_POINT_ZOOM - 0.75) {
-        if (attempt < 10) setTimeout(() => tryOpen(attempt + 1), 70);
-        return;
-      }
+      if (token !== fitPointGen) return;
       if (mapPointMode() === "detail" && mapDrawMode !== "detail") drawMap();
       else if (
         mapPointMode() === "detail" &&
@@ -799,16 +778,23 @@ function revealFocusPoint(point) {
       ) {
         drawMap();
       }
-      if (openFocusPin(point, { drillClusters: false })) return;
-      if (attempt < 10) setTimeout(() => tryOpen(attempt + 1), 70);
+      if (openFocusPin(point)) {
+        fitPointLock = false;
+        return;
+      }
+      if (attempt < 12) setTimeout(() => tryOpen(attempt + 1), 60);
+      else fitPointLock = false;
     };
     tryOpen(0);
   };
-  map.once("moveend", finish);
   if (mapMotion() && typeof map.flyTo === "function") {
-    map.flyTo(latlng, targetZoom, { duration: 0.7, easeLinearity: 0.28 });
+    map.once("moveend", finish);
+    map.flyTo(latlng, targetZoom, { duration: 0.65, easeLinearity: 0.28 });
+    /* moveend can be eaten by map.stop() inside flyTo — always settle. */
+    setTimeout(finish, 750);
   } else {
-    map.setView(latlng, targetZoom, { animate: mapMotion() });
+    map.setView(latlng, targetZoom, { animate: false });
+    finish();
   }
 }
 function zoomToState(name) {
@@ -1163,6 +1149,16 @@ function clearFocusOverlay() {
     selectionMarker = null;
   }
   if (typeof map.closePopup === "function") map.closePopup();
+  if (markers && typeof markers.eachLayer === "function") {
+    markers.eachLayer((layer) => {
+      if (typeof layer.closePopup === "function") layer.closePopup();
+      if (typeof layer.getAllChildMarkers === "function") {
+        for (const child of layer.getAllChildMarkers()) {
+          if (typeof child.closePopup === "function") child.closePopup();
+        }
+      }
+    });
+  }
 }
 function clearMapLayers() {
   clearAreaZones();
@@ -1406,9 +1402,12 @@ function drawMap() {
   else drawDetailClusters(points);
 
   paintFarmLegend();
-  if (state.fit) {
+  /* Fit point owns the camera — do not let state framing steal it. */
+  if (state.fit && !fitPointLock) {
     state.fit = false;
     frameFilters();
+  } else if (state.fit && fitPointLock) {
+    state.fit = false;
   }
 }
 map.on("zoomend", () => {
