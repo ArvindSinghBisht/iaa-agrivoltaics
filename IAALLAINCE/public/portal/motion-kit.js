@@ -91,14 +91,18 @@ export function riseIn(selector, opts = {}) {
 
 export function popDialog(dialog) {
   if (!dialog || reduced || !anime) return;
-  const sheet = dialog.querySelector(".detail-sheet, #record-content, h1");
+  /* Animate the dialog itself — transforming .detail-sheet breaks Leaflet maps inside it. */
   anime({
-    targets: sheet || dialog,
+    targets: dialog,
     opacity: [0, 1],
-    scale: [0.96, 1],
     translateY: [16, 0],
     duration: 320,
     easing: "easeOutCubic",
+    complete() {
+      dialog.style.removeProperty("opacity");
+      dialog.style.removeProperty("transform");
+      dialog.dispatchEvent(new CustomEvent("atlas:dialog-settled"));
+    },
   });
 }
 

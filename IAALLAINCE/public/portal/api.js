@@ -31,5 +31,34 @@ export const label = (k) =>
   String(k)
     .replace(/_/g, " ")
     .replace(/\b\w/g, (c) => c.toUpperCase());
-export const value = (v) =>
-  v === "" || v === null || v === undefined ? "Not supplied" : String(v);
+const SLUG_ACRONYMS = new Set([
+  "fpo",
+  "nfsm",
+  "icar",
+  "itsl",
+  "viuc",
+  "pes",
+  "iimr",
+  "goa",
+  "uk",
+  "up",
+  "mp",
+  "ap",
+]);
+/** Turn slug-like tokens (fpo_hub) into readable labels; leave normal prose alone. */
+export const value = (v) => {
+  if (v === "" || v === null || v === undefined) return "Not supplied";
+  const s = String(v).trim();
+  if (!s) return "Not supplied";
+  if (/^[a-z0-9]+(?:_[a-z0-9]+)+$/i.test(s)) {
+    return s
+      .split("_")
+      .map((part) => {
+        const lower = part.toLowerCase();
+        if (SLUG_ACRONYMS.has(lower)) return lower.toUpperCase();
+        return part.charAt(0).toUpperCase() + lower.slice(1);
+      })
+      .join(" ");
+  }
+  return s;
+};

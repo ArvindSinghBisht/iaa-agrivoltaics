@@ -2437,12 +2437,26 @@ a:focus-visible {
   color: rgba(28, 23, 16, 0.64);
   font-size: 12px;
 }
-#detail-map {
-  height: 140px;
+.detail-map-block {
   margin-top: 12px;
+}
+#detail-map {
+  height: 168px;
   border-radius: 10px;
   overflow: hidden;
   border: 1px solid rgba(28, 23, 16, 0.1);
+  background: #d7e6d8;
+}
+#detail-map.is-ready {
+  background: #d7e6d8;
+}
+.detail-coords {
+  margin: 8px 0 0;
+  font-family: var(--label);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: rgba(28, 23, 16, 0.62);
 }
 #nearby-content {
   margin-top: 10px;

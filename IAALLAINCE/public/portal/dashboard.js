@@ -1,4 +1,4 @@
-import { api, escape as e, label, value } from "./api.js";
+import { api, escape as e, label, value } from "./api.js?v=detailcard4";
 const $ = (id) => document.getElementById(id);
 /** Interactive Kubai line icon markup for dynamic chrome. */
 function kubai(name, size = 16) {
@@ -454,12 +454,13 @@ let basemapMode = "map";
  * Map = filled India landmass (no street tiles); Satellite = Esri imagery.
  * Typology, clusters, India lock, and surrounding UI stay as-is.
  */
+const ESRI_ATTR = "Tiles © Esri";
 const satelliteTiles = L.tileLayer(
   "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
   {
     maxZoom: 19,
     bounds: indiaBounds,
-    attribution: "Tiles &copy; Esri",
+    attribution: ESRI_ATTR,
   },
 );
 function applyBasemapLandStyle() {
@@ -2497,7 +2498,11 @@ async function selectView(view) {
 let detailMap = null;
 function clearDetailMap() {
   if (!detailMap) return;
-  detailMap.remove();
+  try {
+    detailMap.remove();
+  } catch {
+    /* Container may already have been replaced via innerHTML. */
+  }
   detailMap = null;
 }
 function detailRows(entries) {
@@ -2513,23 +2518,60 @@ function detailRows(entries) {
     )
     .join("");
 }
+function refreshDetailMapSize() {
+  if (!detailMap) return;
+  try {
+    detailMap.invalidateSize({ animate: false });
+  } catch {
+    /* Map may have been cleared while a timer was pending. */
+  }
+}
 function mountDetailMap(lat, lng, key) {
   const node = $("detail-map");
   if (!node) return;
+  const latN = Number(lat);
+  const lngN = Number(lng);
+  if (!Number.isFinite(latN) || !Number.isFinite(lngN)) return;
   clearDetailMap();
+  node.replaceChildren();
+  delete node._leaflet_id;
+  node.classList.add("is-ready");
+  node.style.background = "#d7e6d8";
   detailMap = L.map(node, {
+    center: [latN, lngN],
+    zoom: 11,
     zoomControl: false,
     scrollWheelZoom: false,
     attributionControl: false,
     dragging: false,
+    keyboard: false,
   });
   L.tileLayer(
     "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
     { maxZoom: 19, attribution: ESRI_ATTR },
   ).addTo(detailMap);
-  L.marker([lat, lng], { icon: pinIcon(key, true) }).addTo(detailMap);
-  detailMap.setView([Number(lat), Number(lng)], 12);
-  requestAnimationFrame(() => detailMap?.invalidateSize());
+  const color = pinColor(key);
+  L.circleMarker([latN, lngN], {
+    radius: 14,
+    color: "#fff",
+    weight: 3,
+    fillColor: color,
+    fillOpacity: 0.92,
+    interactive: false,
+  }).addTo(detailMap);
+  try {
+    L.marker([latN, lngN], {
+      icon: pinIcon(key, true),
+      interactive: false,
+    }).addTo(detailMap);
+  } catch {
+    /* Circle marker alone is enough if the pin icon fails. */
+  }
+  const bump = () => refreshDetailMapSize();
+  bump();
+  requestAnimationFrame(bump);
+  setTimeout(bump, 100);
+  setTimeout(bump, 400);
 }
 async function openRecord(id) {
   try {
@@ -2560,6 +2602,8 @@ async function openRecord(id) {
       "source_row",
       "source file",
       "source row",
+      /* Shown via quality_notes banner instead of a raw row. */
+      "location_accuracy",
     ]);
     const facts = Object.entries(raw).filter(([key, item]) => {
       if (skipKeys.has(key)) return false;
@@ -2572,6 +2616,13 @@ async function openRecord(id) {
     const photoAlt = row.dataset_key === "agrivoltaics" ? "Agrivoltaic field" : "Agricultural place";
     const status =
       raw.status || raw.Status || raw.STATUS || raw.general_condition || "";
+    const coords =
+      row.latitude != null && row.longitude != null
+        ? Number(row.latitude).toFixed(4) +
+          "°, " +
+          Number(row.longitude).toFixed(4) +
+          "°"
+        : "";
     $("record-content").innerHTML =
       '<article class="detail-sheet"><div class="detail-top"><img class="detail-photo" src="' +
       pinPhoto(row) +
@@ -2601,7 +2652,11 @@ async function openRecord(id) {
         .map((note) => '<p class="warning detail-note">' + e(note) + "</p>")
         .join("") +
       (row.latitude !== null
-        ? '<div id="detail-map" aria-label="Map of this record"></div><div id="nearby-content"></div>'
+        ? '<div class="detail-map-block"><div id="detail-map" aria-label="Map of this record"></div>' +
+          (coords
+            ? '<p class="detail-coords">' + e(coords) + "</p>"
+            : "") +
+          '<div id="nearby-content"></div></div>'
         : '<p class="detail-note">Map location not supplied.</p>');
     if (!$("record-dialog").open) $("record-dialog").showModal();
     document.dispatchEvent(
@@ -2611,9 +2666,30 @@ async function openRecord(id) {
     );
     if (row.latitude !== null) {
       rememberFitPoint(row.latitude, row.longitude, row.id);
-      mountDetailMap(row.latitude, row.longitude, row.dataset_key);
-      if ($("map-shell").offsetParent) revealPoint(row.latitude, row.longitude);
-      await nearby(row.latitude, row.longitude, "nearby-content");
+      const lat = row.latitude;
+      const lng = row.longitude;
+      const datasetKey = row.dataset_key;
+      let painted = false;
+      const paint = () => {
+        if (painted && detailMap) {
+          refreshDetailMapSize();
+          return;
+        }
+        painted = true;
+        mountDetailMap(lat, lng, datasetKey);
+      };
+      const dialog = $("record-dialog");
+      const onSettled = () => {
+        dialog?.removeEventListener("atlas:dialog-settled", onSettled);
+        paint();
+        refreshDetailMapSize();
+      };
+      dialog?.addEventListener("atlas:dialog-settled", onSettled);
+      /* Fallback if motion kit does not fire settled (reduced motion / no anime). */
+      setTimeout(onSettled, 420);
+      if ($("map-shell").offsetParent) revealPoint(lat, lng);
+      await nearby(lat, lng, "nearby-content");
+      refreshDetailMapSize();
     } else clearDetailMap();
   } catch (error) {
     showError(error);
