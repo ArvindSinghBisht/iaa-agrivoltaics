@@ -34,7 +34,10 @@ const config: NextConfig = {
     ];
   },
   async rewrites() {
-    return [{ source: "/backend", destination: "/backend/index.html" }];
+    return [
+      { source: "/backend", destination: "/backend/index.html" },
+      { source: "/portal", destination: "/portal/index.html" },
+    ];
   },
   turbopack: { root },
 };

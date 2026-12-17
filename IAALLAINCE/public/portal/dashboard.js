@@ -708,19 +708,56 @@ function revealPoint(lat, lng, zoom = 11) {
     map.setView(point, targetZoom, { animate: mapMotion() });
   }
 }
+function focusPointIdKey(id) {
+  return id == null || id === "" ? "" : String(id);
+}
+function propsForFocusPoint(point) {
+  if (!point) return null;
+  const want = focusPointIdKey(point.id);
+  const match = (props) =>
+    want
+      ? focusPointIdKey(props?.id) === want
+      : false;
+  for (const item of visiblePointFeatures()) {
+    if (match(item.props)) return item.props;
+  }
+  for (const feature of state.points || []) {
+    if (match(feature.properties)) return feature.properties;
+  }
+  return null;
+}
 /** Open the remembered pin once detail markers exist (after India → point). */
 function openFocusPin(point) {
-  if (!point?.id) return false;
-  const marker = pinMarkersById.get(point.id);
-  if (!marker) return false;
-  const show = () => {
-    if (typeof marker.openPopup === "function") marker.openPopup();
-  };
-  if (markers && typeof markers.zoomToShowLayer === "function") {
-    markers.zoomToShowLayer(marker, show);
-  } else {
+  if (!point) return false;
+  const key = focusPointIdKey(point.id);
+  const marker = key ? pinMarkersById.get(key) : null;
+  if (marker) {
+    const show = () => {
+      if (typeof marker.openPopup === "function") marker.openPopup();
+    };
+    if (markers && typeof markers.getVisibleParent === "function") {
+      const parent = markers.getVisibleParent(marker);
+      if (parent && parent !== marker && typeof markers.zoomToShowLayer === "function") {
+        markers.zoomToShowLayer(marker, show);
+        return true;
+      }
+    }
     show();
+    return true;
   }
+  const props = propsForFocusPoint(point);
+  if (!props || point.lat == null || point.lng == null) return false;
+  if (selectionMarker) {
+    map.removeLayer(selectionMarker);
+    selectionMarker = null;
+  }
+  selectionMarker = L.marker([point.lat, point.lng], {
+    icon: pinIcon(props.dataset_key, true),
+    zIndexOffset: 900,
+    recordId: props.id,
+  }).addTo(map);
+  selectionMarker.bindPopup(pinCard(props), pinPopup).openPopup();
+  rememberFitPoint(point.lat, point.lng, props.id);
   return true;
 }
 /** Zoom past clustering and reopen the selected pin after Fit India. */
@@ -729,15 +766,19 @@ function revealFocusPoint(point) {
   const targetZoom = Math.min(15, MAP_PIN_ZOOM + 1.5);
   const latlng = L.latLng(point.lat, point.lng);
   const finish = () => {
-    if (openFocusPin(point)) return;
-    /* India view uses state overview, so pins are rebuilt on zoomend. */
-    if (mapPointMode() === "detail" && mapDrawMode !== "detail") drawMap();
-    else if (mapPointMode() === "detail" && !pinMarkersById.has(point.id))
-      drawMap();
-    requestAnimationFrame(() => {
+    const tryOpen = (attempt) => {
+      if (mapPointMode() === "detail" && mapDrawMode !== "detail") drawMap();
+      else if (
+        mapPointMode() === "detail" &&
+        focusPointIdKey(point.id) &&
+        !pinMarkersById.has(focusPointIdKey(point.id))
+      ) {
+        drawMap();
+      }
       if (openFocusPin(point)) return;
-      requestAnimationFrame(() => openFocusPin(point));
-    });
+      if (attempt < 10) setTimeout(() => tryOpen(attempt + 1), 70);
+    };
+    tryOpen(0);
   };
   map.once("moveend", finish);
   if (mapMotion() && typeof map.flyTo === "function") {
@@ -1313,7 +1354,8 @@ function drawDetailClusters(points) {
       el?.classList.remove("is-selected");
       if (el) el.style.zIndex = "";
     });
-    if (props.id) pinMarkersById.set(props.id, marker);
+    if (props.id != null && props.id !== "")
+      pinMarkersById.set(String(props.id), marker);
     batch.push(marker);
   }
   if (typeof markers.addLayers === "function") markers.addLayers(batch);
@@ -1370,7 +1412,7 @@ function rememberFitPoint(lat, lng, id) {
   const next = {
     lat: Number(lat),
     lng: Number(lng),
-    id: id || null,
+    id: id == null || id === "" ? null : String(id),
   };
   if (!Number.isFinite(next.lat) || !Number.isFinite(next.lng)) return;
   state.focusPoint = next;
