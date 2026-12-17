@@ -90,10 +90,13 @@ test(
             ),
           );
           assert.ok(
-            geo.features.every(
-              (f) =>
-                !["mandis", "cold-chain"].includes(f.properties.dataset_key),
-            ),
+            geo.features.every((f) => {
+              const key = f.properties.dataset_key;
+              return (
+                typeof key === "string" &&
+                !["mandis", "cold-chain"].includes(key)
+              );
+            }),
           );
           const f = geo.features[0];
           const near = await service.nearby({
