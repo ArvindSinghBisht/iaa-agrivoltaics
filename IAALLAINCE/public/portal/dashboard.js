@@ -1,4 +1,4 @@
-import { api, escape as e, label, value } from "./api.js?v=fixnb1";
+import { api, escape as e, label, value } from "./api.js?v=fixnb2";
 const $ = (id) => document.getElementById(id);
 /** Interactive Kubai line icon markup for dynamic chrome. */
 function kubai(name, size = 16) {
@@ -666,43 +666,105 @@ function paintHighlight(shape) {
 }
 function areaFitPadding() {
   const toolbar = $("map-toolbar");
-  const padTop = Math.max(64, Math.round((toolbar?.offsetHeight || 52) + 18));
+  const farm = $("layer-control");
+  const padTop = Math.max(84, Math.round((toolbar?.offsetHeight || 52) + 32));
+  const farmH =
+    farm && farm.offsetParent && !farm.hidden
+      ? Math.min(170, Math.round(farm.getBoundingClientRect().height + 20))
+      : 0;
+  const padBottom = Math.max(56, farmH || 56);
   return {
-    paddingTopLeft: [52, padTop],
-    paddingBottomRight: [52, 56],
+    paddingTopLeft: [56, padTop],
+    paddingBottomRight: [64, padBottom],
   };
 }
-/** Fit a state/district outline without maxBounds viscosity clipping edge states. */
+function shapeTallRatio(bounds) {
+  const south = bounds.getSouth();
+  const north = bounds.getNorth();
+  const west = bounds.getWest();
+  const east = bounds.getEast();
+  const midLat = ((north + south) / 2) * (Math.PI / 180);
+  const latSpan = Math.abs(north - south);
+  const lngSpan = Math.abs(east - west) * Math.cos(midLat);
+  return latSpan / Math.max(lngSpan, 0.01);
+}
+/** True when the shape corners sit inside the padded map frame (not under chrome). */
+function shapeInsidePaddedView(bounds, pad) {
+  const size = map.getSize();
+  if (!size || size.y < 80) return true;
+  const [padLeft, padTop] = pad.paddingTopLeft;
+  const [padRight, padBottom] = pad.paddingBottomRight;
+  const corners = [
+    bounds.getNorthWest(),
+    bounds.getNorthEast(),
+    bounds.getSouthWest(),
+    bounds.getSouthEast(),
+  ].map((ll) => map.latLngToContainerPoint(ll));
+  let top = Infinity,
+    bottom = -Infinity,
+    left = Infinity,
+    right = -Infinity;
+  for (const pt of corners) {
+    top = Math.min(top, pt.y);
+    bottom = Math.max(bottom, pt.y);
+    left = Math.min(left, pt.x);
+    right = Math.max(right, pt.x);
+  }
+  return (
+    top >= padTop - 1 &&
+    bottom <= size.y - padBottom + 1 &&
+    left >= padLeft - 1 &&
+    right <= size.x - padRight + 1
+  );
+}
+/** Fit a state/district outline inside the visible map frame (below toolbar). */
 function fitShapeBounds(bounds, { maxZoom = 8 } = {}) {
   if (!bounds) return;
   map.stop();
+  map.invalidateSize({ pan: false });
+  const pad = areaFitPadding();
+  const tall = shapeTallRatio(bounds);
+  let zoomCap = Number(maxZoom) || 8;
+  /* Tall coastal states (Kerala, Goa strip) need a lower cap so padding is honored. */
+  if (tall > 1.55) zoomCap = Math.min(zoomCap, 6.8);
+  if (tall > 2.1) zoomCap = Math.min(zoomCap, 6.2);
   const prevViscosity = map.options.maxBoundsViscosity;
   map.options.maxBoundsViscosity = 0;
-  const pad = areaFitPadding();
-  const opts = {
-    ...pad,
-    maxZoom,
-    animate: false,
-  };
+  map.setMaxBounds(null);
   try {
-    map.fitBounds(bounds, opts);
-    const view = map.getBounds();
-    if (view && !view.contains(bounds)) {
-      map.fitBounds(bounds, {
-        ...opts,
-        maxZoom: Math.max(5.5, Math.min(Number(maxZoom) || 8, 7.2) - 0.6),
-        paddingTopLeft: [64, pad.paddingTopLeft[1] + 12],
-        paddingBottomRight: [64, 64],
-      });
+    map.fitBounds(bounds, {
+      ...pad,
+      maxZoom: zoomCap,
+      animate: false,
+    });
+    for (let step = 0; step < 10; step++) {
+      if (shapeInsidePaddedView(bounds, pad)) break;
+      const size = map.getSize();
+      const [padLeft, padTop] = pad.paddingTopLeft;
+      const [padRight, padBottom] = pad.paddingBottomRight;
+      const nw = map.latLngToContainerPoint(bounds.getNorthWest());
+      const se = map.latLngToContainerPoint(bounds.getSouthEast());
+      let dx = 0;
+      let dy = 0;
+      if (nw.y < padTop) dy = nw.y - padTop;
+      else if (se.y > size.y - padBottom) dy = se.y - (size.y - padBottom);
+      if (nw.x < padLeft) dx = nw.x - padLeft;
+      else if (se.x > size.x - padRight) dx = se.x - (size.x - padRight);
+      if (dx || dy) map.panBy([dx, dy], { animate: false });
+      if (!shapeInsidePaddedView(bounds, pad)) {
+        map.setZoom(map.getZoom() - 0.35, { animate: false });
+        map.panInsideBounds(bounds.pad(0.04), { animate: false });
+      }
     }
   } finally {
+    map.setMaxBounds(indiaMaxBounds);
     map.options.maxBoundsViscosity = prevViscosity;
   }
 }
 function showArea(shape, maxZoom) {
   paintHighlight(shape);
   if (!shape?.bounds) return;
-  fitShapeBounds(shape.bounds, { maxZoom: maxZoom ?? 8 });
+  fitShapeBounds(shape.bounds, { maxZoom: maxZoom ?? 7.2 });
 }
 function holdArea(shape) {
   paintHighlight(shape);
@@ -838,7 +900,7 @@ function revealFocusPoint(point) {
 function zoomToState(name) {
   const shape = shapeFor(name);
   if (!shape) return false;
-  showArea(shape, 8);
+  showArea(shape, 7.2);
   return true;
 }
 function zoomToDistrict(stateName, districtName) {
