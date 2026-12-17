@@ -65,6 +65,8 @@ const state = {
   points: [],
   pin: null,
   fit: true,
+  /** Fit-results toggle: next click focuses the state, then returns to India. */
+  fitCycle: "india",
   explore: {
     q: "",
     active: new Set(),
@@ -1203,6 +1205,7 @@ function drawStateOverview(points) {
       state.explore.listState = row.name;
       state.explore.showAllState = true;
       state.explore.focus = "";
+      resetFitCycle();
       state.hiddenLayers.clear();
       state.offset = 0;
       state.fit = true;
@@ -1311,19 +1314,43 @@ function frameFilters() {
   if (filters.state && zoomToState(filters.state)) return;
   if (!filters.state && !filters.district) clearStateHighlight();
 }
+function activeFitState() {
+  return (filters.state || state.explore.listState || "").trim();
+}
+function syncFitButton() {
+  const btn = $("map-fit");
+  if (!btn) return;
+  const atState = state.fitCycle === "focus";
+  btn.setAttribute("aria-pressed", atState ? "true" : "false");
+  btn.title = atState
+    ? "Zoom out to the full India map"
+    : "Zoom to the selected state";
+  btn.innerHTML = kubai("locate", 14) + (atState ? "Fit India" : "Fit state");
+}
+function resetFitCycle() {
+  state.fitCycle = "india";
+  syncFitButton();
+}
 function fitMap() {
-  if(indiaReferenceBounds&&!filters.state&&!filters.district&&!filters.dataset&&!filters.q){clearStateHighlight();fitIndiaReference();return;}
-  if (filters.state && !filters.district && !filters.q && zoomToState(filters.state)) return;
+  const name = activeFitState();
+  /* Second click: always return to the full India country frame. */
+  if (state.fitCycle === "focus") {
+    state.fitCycle = "india";
+    clearStateHighlight();
+    fitIndiaReference();
+    syncFitButton();
+    return;
+  }
+  /* First click: zoom to the active state only. */
+  if (name && zoomToState(name)) {
+    state.fitCycle = "focus";
+    syncFitButton();
+    return;
+  }
+  state.fitCycle = "india";
   clearStateHighlight();
-  const points = state.points
-    .filter((f) => !state.hiddenLayers.has(f.properties.dataset_key))
-    .map((f) => [f.geometry.coordinates[1], f.geometry.coordinates[0]]);
-  if (points.length)
-    map.fitBounds(L.latLngBounds(points), {
-      paddingTopLeft: [70, 80],
-      paddingBottomRight: [40, 60],
-      maxZoom: 12,
-    });
+  fitIndiaReference();
+  syncFitButton();
 }
 function exploreCount(key) {
   return (
@@ -2513,6 +2540,7 @@ for (const key of [
       state.explore.listState = $(key).value;
       state.explore.showAllState = Boolean($(key).value);
       state.explore.focus = "";
+      resetFitCycle();
       if ($(key).value) state.hiddenLayers.clear();
       document.body.classList.add("atlas-area-switching");
       document.dispatchEvent(
@@ -2544,6 +2572,7 @@ $("reset").onclick = () => {
   state.explore.showAllState = false;
   state.explore.focus = "";
   state.explore.task = "";
+  resetFitCycle();
   load();
 };
 $("refresh").onclick = () => load();
@@ -2775,6 +2804,7 @@ document.addEventListener("click", async (event) => {
         filters.district = "";
         if ($("district")) $("district").value = "";
         if ($("state")) $("state").value = picked;
+        resetFitCycle();
         if (picked) state.hiddenLayers.clear();
         state.offset = 0;
         state.fit = true;
@@ -2964,6 +2994,7 @@ if (typeof matchMedia === "function") {
   );
 }
 syncLayerControlForViewport();
+syncFitButton();
 load();
 
 function toggleFilters(open) {

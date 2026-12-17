@@ -288,7 +288,13 @@
                 Satellite
               </button>
             </div>
-            <button type="button" id="map-fit" class="with-kubai">
+            <button
+              type="button"
+              id="map-fit"
+              class="with-kubai"
+              aria-pressed="false"
+              title="Zoom to the selected state"
+            >
               <kubai-icon
                 name="locate"
                 icon-style="line"
@@ -296,7 +302,7 @@
                 trigger="parent"
                 aria-hidden="true"
               ></kubai-icon>
-              Fit results
+              Fit state
             </button>
             <button
               type="button"
@@ -457,6 +463,6 @@
     <script src="/portal/vendor/leaflet.markercluster.js"></script>
     <script src="/portal/vendor/anime.js"></script>
     <script type="module" src="/portal/motion-kit.js"></script>
-    <script type="module" src="/portal/dashboard.js?v=indiafit4"></script>
+    <script type="module" src="/portal/dashboard.js?v=fitcycle1"></script>
   </body>
 </html>
