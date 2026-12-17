@@ -214,7 +214,7 @@ test(
         ).rows[0].status,
         "superseded",
       );
-      const assessment = await createAssessment({
+      const assessment = await createAssessment(a, {
         name: "Test",
         areaId: area.id,
         lat: 28,

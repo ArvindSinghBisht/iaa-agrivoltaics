@@ -16,11 +16,25 @@ export function hostedSurface() {
   );
 }
 
+/** Cursor/Vercel app hosts — never accept shared ADMIN_USERNAME/PASSWORD login. */
+export function hostedPlatform() {
+  return !!(process.env.CURSOR_APP_ID || process.env.VERCEL);
+}
+
+/**
+ * Shared-password /backend login is local (or private VPS) only.
+ * On Cursor/Vercel it stays closed even when the admin console is enabled.
+ */
+export function passwordAdminAuthAllowed() {
+  return !hostedPlatform();
+}
+
 /**
  * Admin API console (/backend) and /api/admin/* are off by default on hosted
  * production. Enabling them on a hosted surface requires all of:
  * ENABLE_ADMIN_CONSOLE=true, ALLOW_HOSTED_ADMIN_CONSOLE=true, and AUTH_MODE=oidc
- * (or unset, which defaults to oidc). Local password mode never unlocks it.
+ * (or unset, which defaults to oidc). Local password mode never unlocks it,
+ * and hosted platforms still refuse ADMIN_USERNAME/PASSWORD login.
  */
 export function adminConsoleEnabled() {
   const flag = process.env.ENABLE_ADMIN_CONSOLE;

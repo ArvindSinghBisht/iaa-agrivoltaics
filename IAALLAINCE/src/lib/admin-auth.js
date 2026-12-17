@@ -38,7 +38,13 @@ function safeEqualStr(a, b) {
   return timingSafeEqual(aa, bb);
 }
 
+/** Shared password admin auth is refused on Cursor/Vercel hosts. */
+export function passwordAdminAuthAllowed() {
+  return !(process.env.CURSOR_APP_ID || process.env.VERCEL);
+}
+
 export function adminConfigured() {
+  if (!passwordAdminAuthAllowed()) return false;
   return requiredPassword().length > 0 && expectedUser().length > 0;
 }
 

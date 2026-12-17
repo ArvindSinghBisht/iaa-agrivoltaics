@@ -23,9 +23,20 @@ export function countActivePlanAssessments(
   );
 }
 
+export function countActivePlanAssessmentsForUser(
+  values: unknown[] = [],
+  tx?: PoolClient,
+) {
+  return execute(
+    "SELECT count(*)::int AS n FROM plan.assessments WHERE expires_at>now() AND created_by=$1::uuid",
+    values,
+    tx,
+  );
+}
+
 export function insertPlanAssessments(values: unknown[] = [], tx?: PoolClient) {
   return execute(
-    `INSERT INTO plan.assessments(name,area_id,point,access_token_hash,expires_at) VALUES($1,$2,ST_SetSRID(ST_MakePoint($3,$4),4326),$5,now()+interval '7 days') RETURNING id,name,area_id,expires_at`,
+    `INSERT INTO plan.assessments(name,area_id,point,access_token_hash,expires_at,created_by) VALUES($1,$2,ST_SetSRID(ST_MakePoint($3,$4),4326),$5,now()+interval '7 days',$6::uuid) RETURNING id,name,area_id,expires_at,created_by`,
     values,
     tx,
   );

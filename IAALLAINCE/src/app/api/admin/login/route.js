@@ -1,5 +1,6 @@
 import {
   adminConfigured,
+  passwordAdminAuthAllowed,
   verifyCredentials,
   mintSession,
   sessionCookie,
@@ -17,7 +18,7 @@ function assertSameSiteMutation(request) {
 }
 
 export async function POST(request) {
-  if (!adminConsoleEnabled()) {
+  if (!adminConsoleEnabled() || !passwordAdminAuthAllowed()) {
     return Response.json(
       { ok: false, error: "not_available" },
       { status: 404, headers: { "cache-control": "private, no-store" } },

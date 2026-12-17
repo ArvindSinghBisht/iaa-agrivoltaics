@@ -3,6 +3,7 @@ import { randomBytes, createHash, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import type { PoolClient } from "pg";
 import { unitOfWork as transaction } from "@/infrastructure/database/unit-of-work";
+import type { Actor } from "@/lib/auth";
 import { ApiError, uuid } from "@/lib/http";
 import { estimateEnergy, energyInput } from "./calculations";
 import { runEngine, implementationDigest } from "./planning-engines";
@@ -38,7 +39,13 @@ export const scenarioInput = z
       ),
   })
   .strict();
-export async function createAssessment(input: unknown) {
+export async function createAssessment(actor: Actor, input: unknown) {
+  if (!actor?.id)
+    throw new ApiError(
+      401,
+      "UNAUTHENTICATED",
+      "Sign in before creating a planning assessment",
+    );
   const p = z
     .object({
       name: z.string().trim().min(1).max(150),
@@ -56,8 +63,24 @@ export async function createAssessment(input: unknown) {
       Number(process.env.PUBLIC_PLANNING_MAX_ACTIVE || 200) || 200,
     ),
   );
+  const maxPerUser = Math.min(
+    maxActive,
+    Math.max(
+      1,
+      Number(process.env.PUBLIC_PLANNING_MAX_PER_USER || 20) || 20,
+    ),
+  );
   return transaction(async (c) => {
     await repository.deleteExpiredPlanAssessments([], c);
+    const mine = (
+      await repository.countActivePlanAssessmentsForUser([actor.id], c)
+    ).rows[0]?.n;
+    if (Number(mine) >= maxPerUser)
+      throw new ApiError(
+        429,
+        "PLANNING_USER_CAPACITY",
+        "Too many active assessments for this account; let older ones expire or reuse an existing assessment",
+      );
     const active = (
       await repository.countActivePlanAssessments([], c)
     ).rows[0]?.n;
@@ -69,7 +92,7 @@ export async function createAssessment(input: unknown) {
       );
     const a = (
       await repository.insertPlanAssessments(
-        [p.name, p.areaId, p.lon, p.lat, hash(token)],
+        [p.name, p.areaId, p.lon, p.lat, hash(token), actor.id],
         c,
       )
     ).rows[0];

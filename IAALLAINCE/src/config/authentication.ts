@@ -7,11 +7,6 @@ function hostedProduction() {
   );
 }
 
-function flagTrue(value: string | undefined) {
-  const v = value?.trim().toLowerCase();
-  return v === "true" || v === "1" || v === "yes";
-}
-
 export function authenticationMode() {
   const external = !!(
     process.env.OIDC_JWKS_URL &&
@@ -20,8 +15,8 @@ export function authenticationMode() {
     !process.env.OIDC_JWKS_URL.includes(".example")
   );
   const configured = process.env.AUTH_MODE?.trim();
-  // Hosted production must not use local password auth, even when AUTH_MODE=local,
-  // unless ALLOW_HOSTED_LOCAL_AUTH is explicitly set.
+  // Hosted Cursor/Vercel production never uses local password auth.
+  // ALLOW_HOSTED_LOCAL_AUTH is ignored so a single env flag cannot reopen it.
   const hosted = hostedProduction();
   let mode =
     configured ||
@@ -31,8 +26,7 @@ export function authenticationMode() {
       "AUTH_CONFIGURATION",
       "AUTH_MODE must be local or oidc",
     );
-  if (hosted && mode === "local" && !flagTrue(process.env.ALLOW_HOSTED_LOCAL_AUTH))
-    mode = "oidc";
+  if (hosted && mode === "local") mode = "oidc";
   return mode;
 }
 export function sessionHours() {

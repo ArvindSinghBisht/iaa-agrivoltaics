@@ -26,7 +26,7 @@ npm run dev
 
 Use your working `.env` database settings. Setup applies internal application updates, initializes administrator sign-in, and imports all seven supplied CSVs automatically. No manual SQL execution is required.
 
-Open **http://localhost:3000/portal/index.html** (or the site root) for WP1. Public browsing requires no login. Local development can open the API console at **http://localhost:3000/backend/**; hosted production keeps it off unless `ENABLE_ADMIN_CONSOLE=true`, `ALLOW_HOSTED_ADMIN_CONSOLE=true`, and `AUTH_MODE=oidc`. Hosted surfaces ignore `AUTH_MODE=local` unless `ALLOW_HOSTED_LOCAL_AUTH=true`. Public WP1 reads are rate-limited. WP2 assessment creation requires a signed-in account.
+Open **http://localhost:3000/portal/index.html** (or the site root) for WP1. Public browsing requires no login. Local development can open the API console at **http://localhost:3000/backend/**; hosted production keeps it off unless `ENABLE_ADMIN_CONSOLE=true`, `ALLOW_HOSTED_ADMIN_CONSOLE=true`, and `AUTH_MODE=oidc`. Cursor/Vercel production always uses OIDC (local password auth cannot be reopened) and never accepts shared admin password login. Public WP1 reads are rate-limited. WP2 assessment creation requires a signed-in account and is capped per user.
 
 On Grok Build the app declares its own Postgres database (`cursor-app.json`). Publish builds migrate the WP1 schema and seed the bundled snapshot so `/api/v1/ready` and the portal use live tables instead of the in-memory fallback.
 
