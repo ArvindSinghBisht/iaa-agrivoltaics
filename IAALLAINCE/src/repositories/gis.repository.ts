@@ -81,13 +81,18 @@ export function selectDataDatasetVersions(
   );
 }
 
-export function selectSession(
+/**
+ * Public CSV export rows for one approved, export-allowed dataset version.
+ * fragments: [select list, schema.table, publicVersion predicate]
+ * values: [dataset_version_id, limit, offset]
+ */
+export function selectPublicExport(
   values: unknown[] = [],
   tx?: PoolClient,
   fragments: readonly unknown[] = [],
 ) {
   return execute(
-    `SELECT ${fragments[0]} FROM ${fragments[1]} t WHERE dataset_version_id=$1 ORDER BY id LIMIT $2 OFFSET $3`,
+    `SELECT ${fragments[0]} FROM ${fragments[1]} t INNER JOIN data.dataset_versions v ON v.id=t.dataset_version_id INNER JOIN data.datasets d ON d.id=v.dataset_id WHERE t.dataset_version_id=$1::uuid AND ${fragments[2]} AND v.export_allowed ORDER BY t.id LIMIT $2 OFFSET $3`,
     values,
     tx,
   );

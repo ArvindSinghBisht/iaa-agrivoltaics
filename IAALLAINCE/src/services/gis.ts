@@ -149,6 +149,12 @@ export async function exportDataset(
   params: Record<string, string>,
 ) {
   uuid.parse(id);
+  if (!/^[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*$/.test(resource))
+    throw new ApiError(
+      400,
+      "EXPORT_RESOURCE",
+      "Choose a version-bound GIS or content resource",
+    );
   const d = definition(resource);
   if (d.scope !== "admin" || !d.columns.dataset_version_id)
     throw new ApiError(
@@ -166,10 +172,13 @@ export async function exportDataset(
       "EXPORT_NOT_PERMITTED",
       "This version does not permit public export",
     );
+  // Scope rows in the same query as the public-release rules so export never
+  // returns another version's data even if the permission check is skipped.
   const rows = (
-    await repository.selectSession([id, p.limit, p.offset], undefined, [
+    await repository.selectPublicExport([id, p.limit, p.offset], undefined, [
       selectColumns(resource),
       resource,
+      publicVersion,
     ])
   ).rows;
   const columns = Object.keys(d.columns).filter(
