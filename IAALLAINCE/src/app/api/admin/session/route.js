@@ -1,8 +1,15 @@
 import { adminConfigured, sessionFromRequest } from "../../../../lib/admin-auth.js";
+import { adminConsoleEnabled } from "@/lib/admin-console";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request) {
+  if (!adminConsoleEnabled()) {
+    return Response.json(
+      { ok: false, error: "not_available" },
+      { status: 404, headers: { "cache-control": "private, no-store" } },
+    );
+  }
   if (!adminConfigured()) {
     return Response.json(
       { ok: false, configured: false },

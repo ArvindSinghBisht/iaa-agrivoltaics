@@ -6,6 +6,7 @@ import {
 } from "../../../../lib/admin-auth.js";
 import { ApiError } from "@/lib/http";
 import { publicAdminLoginLimit } from "@/lib/rate-limit";
+import { adminConsoleEnabled } from "@/lib/admin-console";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +17,12 @@ function assertSameSiteMutation(request) {
 }
 
 export async function POST(request) {
+  if (!adminConsoleEnabled()) {
+    return Response.json(
+      { ok: false, error: "not_available" },
+      { status: 404, headers: { "cache-control": "private, no-store" } },
+    );
+  }
   if (!assertSameSiteMutation(request)) {
     return Response.json(
       { ok: false, error: "forbidden" },

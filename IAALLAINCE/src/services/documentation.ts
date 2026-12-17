@@ -1,24 +1,15 @@
 import { openApiDocument } from "@/repositories/documentation.repository";
 
-/** Paths that must not appear in the unauthenticated OpenAPI document. */
-function isSensitiveOpenApiPath(path: string) {
+import { adminConsoleEnabled } from "@/lib/admin-console";
+
+/** Only public portal and health paths appear in the unauthenticated OpenAPI. */
+function isPublicOpenApiPath(path: string) {
   return (
-    path.startsWith("/admin") ||
-    path.startsWith("/manage") ||
-    path.startsWith("/internal") ||
-    path.startsWith("/users") ||
-    path.startsWith("/auth/sessions") ||
-    path.startsWith("/auth/password") ||
-    path.startsWith("/auth/profile") ||
-    path.startsWith("/auth/refresh") ||
-    path.startsWith("/auth/logout") ||
-    path.startsWith("/files") ||
-    path.startsWith("/notifications") ||
-    path.startsWith("/queries") ||
-    path.startsWith("/project") ||
-    path.startsWith("/returns") ||
-    path.startsWith("/wp2") ||
-    path.startsWith("/wp3")
+    path === "/health" ||
+    path === "/ready" ||
+    path.startsWith("/wp1/") ||
+    path === "/reference" ||
+    path.startsWith("/reference/")
   );
 }
 
@@ -29,31 +20,20 @@ function publicOpenApiDocument(doc: Record<string, unknown>) {
       : {};
   const paths: Record<string, unknown> = {};
   for (const [path, operations] of Object.entries(sourcePaths)) {
-    if (isSensitiveOpenApiPath(path)) continue;
+    if (!isPublicOpenApiPath(path)) continue;
     paths[path] = operations;
   }
   return {
-    ...doc,
+    openapi: doc.openapi,
     info: {
-      ...((doc.info as Record<string, unknown>) || {}),
+      title: "IAA public portal API",
+      version:
+        ((doc.info as Record<string, unknown>) || {}).version || "0.5.0",
       description:
-        "Public IAA portal API surface. Administrative and authenticated routes are omitted from this document.",
+        "Public IAA portal API surface. Administrative, auth, and workflow routes are omitted.",
     },
     paths,
   };
-}
-
-function adminConsoleAdvertised() {
-  const flag = process.env.ENABLE_ADMIN_CONSOLE?.trim().toLowerCase();
-  if (flag !== "true" && flag !== "1" && flag !== "yes") return false;
-  const hosted = !!(
-    process.env.CURSOR_APP_ID ||
-    process.env.VERCEL ||
-    process.env.NODE_ENV === "production"
-  );
-  if (!hosted) return true;
-  const mode = (process.env.AUTH_MODE || "oidc").trim().toLowerCase();
-  return mode === "oidc";
 }
 
 export function apiIndex() {
@@ -62,7 +42,7 @@ export function apiIndex() {
     version: "0.5.0",
     modules: ["wp1", "health"],
     openapi: "/api/v1/openapi",
-    ...(adminConsoleAdvertised()
+    ...(adminConsoleEnabled()
       ? { administration: "/backend/", login: "/api/v1/auth/login" }
       : {}),
     health: "/api/v1/health",

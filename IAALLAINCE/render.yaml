@@ -10,9 +10,9 @@ services:
         value: production
       - key: HOSTNAME
         value: 0.0.0.0
-      # Prefer oidc in production. Do not ship password/local auth as the default.
+      # Prefer oidc on shared hosts. Set explicitly; do not default to local.
       - key: AUTH_MODE
-        sync: false
+        value: oidc
       - key: ENABLE_ADMIN_CONSOLE
         value: "false"
       - key: DATABASE_URL
