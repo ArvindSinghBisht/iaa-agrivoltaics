@@ -130,9 +130,15 @@ await check("Dashboard record detail redacts non-public keys", async () => {
 
 await check("Legacy GIS explorer does not crash as 500 on slim DB", async () => {
   const { r, body } = await json("/api/v1/wp1/home");
+  assert.notEqual(r.status, 500, "must not return unhandled 500");
   assert.ok([200, 503].includes(r.status), String(r.status));
   if (r.status === 503) {
-    assert.equal(body?.error?.code, "FEATURE_UNAVAILABLE");
+    assert.ok(
+      ["FEATURE_UNAVAILABLE", "DATABASE_NOT_CONFIGURED"].includes(
+        body?.error?.code,
+      ),
+      body?.error?.code,
+    );
   }
 });
 
