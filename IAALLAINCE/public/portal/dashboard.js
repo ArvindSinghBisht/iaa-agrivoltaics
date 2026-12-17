@@ -647,11 +647,18 @@ function holdArea(shape) {
     map.fitBounds(shape.bounds, { ...opts, animate: mapMotion() });
   }
 }
-function revealPoint(lat, lng) {
+function revealPoint(lat, lng, zoom = 11) {
   if (lat == null || lng == null) return;
   const point = L.latLng(lat, lng);
-  if (!map.getBounds().contains(point))
-    map.panTo(point, { animate: mapMotion(), duration: 0.55 });
+  const targetZoom = Math.min(
+    Math.max(Number(zoom) || 11, MAP_STATE_MAX_ZOOM + 0.5),
+    MAP_PIN_ZOOM,
+  );
+  if (mapMotion() && typeof map.flyTo === "function") {
+    map.flyTo(point, targetZoom, { duration: 0.7, easeLinearity: 0.28 });
+  } else {
+    map.setView(point, targetZoom, { animate: mapMotion() });
+  }
 }
 function zoomToState(name) {
   const shape = shapeFor(name);
@@ -1163,8 +1170,17 @@ function drawStateOverview(points) {
     marker.on("click", (event) => {
       L.DomEvent.stop(event);
       filters.state = row.name;
+      filters.district = "";
       if ($("state")) $("state").value = row.name;
-      if ($("context-label")) $("context-label").textContent = row.name;
+      if ($("district")) $("district").value = "";
+      if ($("context-label"))
+        $("context-label").textContent = "Exploring " + row.name;
+      state.explore.listState = row.name;
+      state.explore.showAllState = true;
+      state.explore.focus = "";
+      state.hiddenLayers.clear();
+      state.offset = 0;
+      state.fit = true;
       const stateBounds = expandClusterBounds(
         row.bounds?.isValid?.() ? row.bounds : L.latLngBounds([row.center]),
       );
@@ -2447,11 +2463,17 @@ $("map-toggle").onclick = () => {
   shell.style.bottom = "";
   shell.style.width = "";
   shell.style.height = "";
+  const layers = $("layer-control");
+  if (layers) layers.open = !state.floating;
   requestAnimationFrame(() => {
     map.invalidateSize();
     setTimeout(() => map.invalidateSize(), 120);
   });
 };
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape") return;
+  if (map.isPopupOpen?.() || map._popup) map.closePopup();
+});
 new ResizeObserver(() => map.invalidateSize()).observe($("map-shell"));
 $("map-toolbar").onpointerdown = (event) => {
   if (!state.floating || event.target.closest("button, a, input, select, summary"))
@@ -2576,6 +2598,11 @@ document.addEventListener("click", async (event) => {
           : [...state.explore.active][0] || "";
         state.explore.listState = "";
         state.explore.focus = "";
+        /* Keep the farm-map legend / markers in sync with the chosen task. */
+        state.hiddenLayers = new Set(
+          [...keys].filter((key) => !state.explore.active.has(key)),
+        );
+        drawMap();
       } else if (kind === "layer") {
         state.explore.task = "";
         if (state.explore.active.has(picked)) state.explore.active.delete(picked);
@@ -2584,6 +2611,10 @@ document.addEventListener("click", async (event) => {
           state.explore.reading = [...state.explore.active][0] || "";
         state.explore.listState = "";
         state.explore.focus = "";
+        state.hiddenLayers = new Set(
+          [...keys].filter((key) => !state.explore.active.has(key)),
+        );
+        drawMap();
       } else if (kind === "read") {
         state.explore.reading = picked;
         state.explore.listState = "";

@@ -409,7 +409,7 @@ dl {
   font-size: 12px;
 }
 dt {
-  color: var(--muted);
+  color: var(--muted-foreground, var(--muted-ink, #5c5a52));
   overflow-wrap: anywhere;
 }
 dd {
@@ -815,7 +815,7 @@ nav {
 }
 .learning-list p {
   font-size: 13px;
-  color: var(--muted);
+  color: var(--muted-foreground, var(--muted-ink, #5c5a52));
   line-height: 1.7;
 }
 .learning-list {

@@ -17,9 +17,11 @@
   filter: saturate(1.05) contrast(1.02);
 }
 
-/* Float glass toolbar over the map */
-.watermelon-atlas #map-shell {
-  position: absolute;
+/* Float glass toolbar over the map (desktop side-by-side only) */
+@media (min-width: 701px) {
+  .watermelon-atlas #map-shell {
+    position: absolute;
+  }
 }
 .watermelon-atlas #map-shell > #map {
   flex: 1 1 auto;
@@ -203,4 +205,120 @@
     font-size: 11px;
     padding: 5px 9px;
   }
+}
+
+/* Mobile: stack map above the list; stop header overflow */
+@media (max-width: 700px) {
+  .watermelon-atlas #workspace {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    margin: 0 !important;
+    overflow-x: hidden;
+  }
+  .watermelon-atlas #map-shell {
+    position: relative !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: min(42vh, 360px);
+    min-height: 260px;
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+  }
+  .watermelon-atlas #panel {
+    position: relative !important;
+    width: 100% !important;
+    max-height: none;
+    margin: 0;
+    border-radius: 0;
+    z-index: 1;
+  }
+  .watermelon-atlas .site-header {
+    gap: 6px;
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+  .watermelon-atlas .wm-status {
+    display: none;
+  }
+  .watermelon-atlas .header-cta .admin-link {
+    display: none;
+  }
+  .watermelon-atlas .header-cta #help-toggle {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+  .watermelon-atlas #search {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: auto !important;
+    max-width: none;
+  }
+  .watermelon-atlas #layer-control {
+    max-height: min(28vh, 220px);
+    max-width: min(240px, calc(100% - 24px));
+  }
+}
+
+/* Floating mini-map: keep chrome compact so India stays visible */
+.watermelon-atlas #workspace.floating #map-shell {
+  width: min(460px, calc(100vw - 32px));
+  height: min(380px, 55vh);
+  min-height: 300px;
+}
+.watermelon-atlas #workspace.floating #map-toolbar {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  right: 8px;
+  padding: 6px 8px;
+  gap: 6px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+}
+.watermelon-atlas #workspace.floating #map-toolbar .map-coordinates {
+  display: none;
+}
+.watermelon-atlas #workspace.floating #layer-control {
+  max-width: 180px;
+  max-height: 120px;
+  overflow: auto;
+  font-size: 11px;
+}
+.watermelon-atlas #workspace.floating #layer-control[open] .farm-legend {
+  display: none;
+}
+.watermelon-atlas #workspace.floating #layer-control:not([open]) {
+  max-height: none;
+}
+
+/* Location drawer below the tab strip, not over it */
+.watermelon-atlas #filter-drawer {
+  top: calc(var(--header-offset, 148px) + 8px);
+  left: max(12px, env(safe-area-inset-left));
+  z-index: 1100;
+}
+.watermelon-atlas #filter-drawer .filters label {
+  color: var(--secondary-ink, #5c5a52);
+  font-size: 11px;
+}
+
+/* Nearby card after Locate */
+.watermelon-atlas #location-nearby {
+  max-height: 220px;
+  overflow: auto;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+}
+.watermelon-atlas #location-nearby .detail-nearby-label {
+  font-weight: 600;
+  color: var(--ink, #1f1e1b);
+}
+.watermelon-atlas .pin-card-copy::after {
+  content: "Open record";
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent-ink, #0f4a2e);
 }

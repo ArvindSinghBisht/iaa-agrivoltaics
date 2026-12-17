@@ -683,13 +683,13 @@ h3 {
 }
 #filter-drawer {
   position: absolute;
-  top: 107px;
+  top: 148px;
   left: 18px;
   width: 420px;
   max-width: calc(100vw - 36px);
-  max-height: 80vh;
+  max-height: min(70vh, calc(100dvh - 170px));
   overflow: auto;
-  z-index: 1200;
+  z-index: 1100;
   border: 1px solid #d7e1d0;
   border-radius: 3px;
   box-shadow: 0 12px 35px #29452326;
