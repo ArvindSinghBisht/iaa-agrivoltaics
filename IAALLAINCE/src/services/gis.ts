@@ -1,6 +1,7 @@
 import * as repository from "@/repositories/gis.repository";
 import { z } from "zod";
 
+import { isMissingGisRelation, withGisSchema } from "@/lib/gis-schema";
 import { ApiError, pageQuery, uuid } from "@/lib/http";
 import {
   pickAllowed,
@@ -13,19 +14,21 @@ import { selectColumns, definition } from "./resources";
 const publicVersion = `v.status='approved' AND v.is_current AND v.public_allowed AND NOT v.is_demo AND d.is_active`;
 export async function search(params: Record<string, string>) {
   const p = pageQuery.parse(params);
-  const r = await repository.selectGeoAreas(
-    [p.q, p.limit, p.offset],
-    undefined,
-  );
-  return {
-    data: r.rows.map((row) =>
-      pickAllowed(
-        row as Record<string, unknown>,
-        new Set(["id", "code_system", "code", "name", "level", "parent_id"]),
+  return withGisSchema(async () => {
+    const r = await repository.selectGeoAreas(
+      [p.q, p.limit, p.offset],
+      undefined,
+    );
+    return {
+      data: r.rows.map((row) =>
+        pickAllowed(
+          row as Record<string, unknown>,
+          new Set(["id", "code_system", "code", "name", "level", "parent_id"]),
+        ),
       ),
-    ),
-    meta: p,
-  };
+      meta: p,
+    };
+  });
 }
 export async function districtDomain(
   id: string,
@@ -49,7 +52,7 @@ export async function districtDomain(
       "DOMAIN_NOT_FOUND",
       "Use crops, land, irrigation or environment",
     );
-  return {
+  return withGisSchema(async () => ({
     data: (
       await repository.selectVId([id, p.limit, p.offset], undefined, [
         selectColumns(table),
@@ -64,13 +67,13 @@ export async function districtDomain(
       coverage:
         "Exact-area records. Missing observations are not zero; compare matching units, categories and periods.",
     },
-  };
+  }));
 }
 export async function layers() {
-  return {
+  return withGisSchema(async () => ({
     data: (await repository.selectGeoLayers([], undefined, [publicVersion]))
       .rows,
-  };
+  }));
 }
 export async function layerFeatures(
   id: string,
@@ -93,38 +96,36 @@ export async function layerFeatures(
       p.south! >= p.north!)
   )
     throw new ApiError(400, "BBOX", "Provide ordered west,south,east,north");
-  const r = await repository.selectGeoFeatures(
-    [id, p.limit, p.offset, ...bbox.map((x) => x ?? null)],
-    undefined,
-    [publicVersion],
-  );
-  return {
-    type: "FeatureCollection",
-    features: r.rows.map(({ geometry, ...properties }) => {
-      const props = properties as Record<string, unknown>;
-      return {
-        type: "Feature",
-        geometry,
-        properties: {
-          id: props.id,
-          attributes: redactAttributes(props.attributes),
-        },
-      };
-    }),
-    meta: p,
-  };
+  return withGisSchema(async () => {
+    const r = await repository.selectGeoFeatures(
+      [id, p.limit, p.offset, ...bbox.map((x) => x ?? null)],
+      undefined,
+      [publicVersion],
+    );
+    return {
+      type: "FeatureCollection",
+      features: r.rows.map(({ geometry, ...properties }) => {
+        const props = properties as Record<string, unknown>;
+        return {
+          type: "Feature",
+          geometry,
+          properties: {
+            id: props.id,
+            attributes: redactAttributes(props.attributes),
+          },
+        };
+      }),
+      meta: p,
+    };
+  });
 }
 export async function boundary(id: string) {
   uuid.parse(id);
-  return {
+  return withGisSchema(async () => ({
     data: (
       await repository.selectGeoBoundaries([id], undefined, [publicVersion])
     ).rows,
-  };
-}
-function missingRelation(error: unknown) {
-  const code = (error as { code?: string })?.code;
-  return code === "42P01" || code === "3F000" || code === "42703";
+  }));
 }
 
 export async function compare(input: unknown) {
@@ -156,7 +157,7 @@ export async function compare(input: unknown) {
       )
     ).rows as Record<string, unknown>[];
   } catch (error) {
-    if (!missingRelation(error)) throw error;
+    if (!isMissingGisRelation(error)) throw error;
     // Hosted Field Atlas DBs may omit legacy GIS observation tables.
     return {
       data: p.areaIds.map((areaId) => ({
@@ -213,132 +214,140 @@ export async function exportDataset(
       "Choose a version-bound GIS or content resource",
     );
   const p = pageQuery.parse(params);
-  const v = (
-    await repository.selectDataDatasetVersions([id], undefined, [publicVersion])
-  ).rows[0];
-  if (!v)
-    throw new ApiError(
-      403,
-      "EXPORT_NOT_PERMITTED",
-      "This version does not permit public export",
-    );
-  // Scope rows in the same query as the public-release rules so export never
-  // returns another version's data even if the permission check is skipped.
-  const rows = (
-    await repository.selectPublicExport([id, p.limit, p.offset], undefined, [
-      selectColumns(resource),
-      resource,
-      publicVersion,
-    ])
-  ).rows;
-  const columns = publicExportColumns(Object.keys(d.columns));
-  const text = [
-    columns.map(csvCell).join(","),
-    ...rows.map((row) =>
-      columns
-        .map((k) => csvCell(scrubPublicValue((row as Record<string, unknown>)[k])))
-        .join(","),
-    ),
-  ].join("\r\n");
-  return new Response(text, {
-    headers: {
-      "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": 'attachment; filename="iaa-export.csv"',
-      "X-Content-Type-Options": "nosniff",
-      "Cache-Control": "no-store",
-      "X-Page-Limit": String(p.limit),
-      "X-Page-Offset": String(p.offset),
-    },
+  return withGisSchema(async () => {
+    const v = (
+      await repository.selectDataDatasetVersions([id], undefined, [publicVersion])
+    ).rows[0];
+    if (!v)
+      throw new ApiError(
+        403,
+        "EXPORT_NOT_PERMITTED",
+        "This version does not permit public export",
+      );
+    // Scope rows in the same query as the public-release rules so export never
+    // returns another version's data even if the permission check is skipped.
+    const rows = (
+      await repository.selectPublicExport([id, p.limit, p.offset], undefined, [
+        selectColumns(resource),
+        resource,
+        publicVersion,
+      ])
+    ).rows;
+    const columns = publicExportColumns(Object.keys(d.columns));
+    const text = [
+      columns.map(csvCell).join(","),
+      ...rows.map((row) =>
+        columns
+          .map((k) =>
+            csvCell(scrubPublicValue((row as Record<string, unknown>)[k])),
+          )
+          .join(","),
+      ),
+    ].join("\r\n");
+    return new Response(text, {
+      headers: {
+        "Content-Type": "text/csv; charset=utf-8",
+        "Content-Disposition": 'attachment; filename="iaa-export.csv"',
+        "X-Content-Type-Options": "nosniff",
+        "Cache-Control": "no-store",
+        "X-Page-Limit": String(p.limit),
+        "X-Page-Offset": String(p.offset),
+      },
+    });
   });
 }
 export async function publicProfile(id: string) {
   uuid.parse(id);
-  const r = (await repository.selectProjectVersions([id], undefined)).rows[0];
-  if (!r) throw new ApiError(404, "NOT_FOUND", "No released profile");
-  const out: Record<string, unknown> = { project_id: id, version_id: r.id };
-  for (const f of r.public_fields)
-    if (
-      [
-        "name",
-        "code",
-        "area_id",
-        "model_id",
-        "typology_id",
-        "status",
-        "capacity_dc_mwp",
-        "summary",
-        "objective",
-        "capacity_ac_mw",
-        "site_area_ha",
-        "cultivated_area_ha",
-        "commissioned_on",
-        "ownership_model_id",
-        "land_ownership_model_id",
-      ].includes(f)
-    )
-      out[f] = r[f];
-  if (r.public_fields.includes("point"))
-    out.geometry = (
-      await repository.selectProjectVersions2([r.id], undefined)
-    ).rows[0].geometry;
-  for (const child of [
-    "notes",
-    "designs",
-    "crop_plans",
-    "grid_connections",
-    "land_uses",
-    "partners",
-  ])
-    if (r.public_fields.includes(child)) {
-      const table =
-        child === "notes" ? "project.profile_notes" : "project." + child;
-      let cols = Object.keys(definition(table).columns).filter(
-        (c) =>
-          ![
-            "id",
-            "created_at",
-            "project_version_id",
-            "approval_file_id",
-          ].includes(c),
-      );
-      if (child === "grid_connections")
-        cols = cols.filter(
+  return withGisSchema(async () => {
+    const r = (await repository.selectProjectVersions([id], undefined)).rows[0];
+    if (!r) throw new ApiError(404, "NOT_FOUND", "No released profile");
+    const out: Record<string, unknown> = { project_id: id, version_id: r.id };
+    for (const f of r.public_fields)
+      if (
+        [
+          "name",
+          "code",
+          "area_id",
+          "model_id",
+          "typology_id",
+          "status",
+          "capacity_dc_mwp",
+          "summary",
+          "objective",
+          "capacity_ac_mw",
+          "site_area_ha",
+          "cultivated_area_ha",
+          "commissioned_on",
+          "ownership_model_id",
+          "land_ownership_model_id",
+        ].includes(f)
+      )
+        out[f] = r[f];
+    if (r.public_fields.includes("point"))
+      out.geometry = (
+        await repository.selectProjectVersions2([r.id], undefined)
+      ).rows[0].geometry;
+    for (const child of [
+      "notes",
+      "designs",
+      "crop_plans",
+      "grid_connections",
+      "land_uses",
+      "partners",
+    ])
+      if (r.public_fields.includes(child)) {
+        const table =
+          child === "notes" ? "project.profile_notes" : "project." + child;
+        let cols = Object.keys(definition(table).columns).filter(
           (c) =>
-            !["connection_code", "tariff_inr_kwh", "tariff_category"].includes(
-              c,
-            ),
+            ![
+              "id",
+              "created_at",
+              "project_version_id",
+              "approval_file_id",
+            ].includes(c),
         );
-      out[child] = (
-        await repository.selectSession2([r.id], undefined, [
-          cols,
-          table,
-          child === "notes" ? "AND visibility='public'" : "",
-        ])
+        if (child === "grid_connections")
+          cols = cols.filter(
+            (c) =>
+              !["connection_code", "tariff_inr_kwh", "tariff_category"].includes(
+                c,
+              ),
+          );
+        out[child] = (
+          await repository.selectSession2([r.id], undefined, [
+            cols,
+            table,
+            child === "notes" ? "AND visibility='public'" : "",
+          ])
+        ).rows.map((row) =>
+          redactObservationRow(row as Record<string, unknown>),
+        );
+      }
+    if (r.public_fields.includes("documents"))
+      out.documents = (
+        await repository.selectProjectDocuments([r.id], undefined)
       ).rows.map((row) =>
-        redactObservationRow(row as Record<string, unknown>),
+        pickAllowed(
+          row as Record<string, unknown>,
+          new Set(["id", "title", "document_type", "file_id", "public_allowed"]),
+        ),
       );
-    }
-  if (r.public_fields.includes("documents"))
-    out.documents = (
-      await repository.selectProjectDocuments([r.id], undefined)
-    ).rows.map((row) =>
-      pickAllowed(
-        row as Record<string, unknown>,
-        new Set(["id", "title", "document_type", "file_id", "public_allowed"]),
-      ),
-    );
-  return { data: out };
+    return { data: out };
+  });
 }
 export async function home() {
-  const coverage = (await repository.selectSession3([], undefined)).rows;
-  const updates = (
-    await repository.selectDataDatasets([], undefined, [publicVersion])
-  ).rows;
-  return {
-    data: { coverage, updates },
-    meta: {
-      coverage:
-        "Counts describe published records only, not total national infrastructure. Livestock facilities require actual source records with that facility type.",
-    },
-  };
+  return withGisSchema(async () => {
+    const coverage = (await repository.selectSession3([], undefined)).rows;
+    const updates = (
+      await repository.selectDataDatasets([], undefined, [publicVersion])
+    ).rows;
+    return {
+      data: { coverage, updates },
+      meta: {
+        coverage:
+          "Counts describe published records only, not total national infrastructure. Livestock facilities require actual source records with that facility type.",
+      },
+    };
+  });
 }
