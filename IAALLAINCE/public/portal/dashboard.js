@@ -28,7 +28,14 @@ const filters = {
 /** Serialize portal filters for dashboard API query params. */
 function filterParams(extra = {}) {
   const params = { ...filters, ...extra };
-  const crops = Array.isArray(params.crops) ? params.crops : [];
+  const cropList = Array.isArray(params.crops)
+    ? params.crops
+    : typeof params.crops === "string"
+      ? params.crops.split(",")
+      : [];
+  const crops = [
+    ...new Set(cropList.map((name) => String(name).trim()).filter(Boolean)),
+  ];
   if (crops.length) {
     params.crops = crops.join(",");
     delete params.crop;
