@@ -28,6 +28,8 @@ Use your working `.env` database settings. Setup applies internal application up
 
 Open **http://localhost:3000/portal/index.html** (or the site root) for WP1. Public browsing requires no login. Local development can open the API console at **http://localhost:3000/backend/**; hosted production keeps it off unless `ENABLE_ADMIN_CONSOLE=true` (and not with local passwords unless `ALLOW_LOCAL_ADMIN_CONSOLE=true`). WP2 assessment creation requires a signed-in account. Set `AUTH_MODE=oidc` (or leave unset on Cursor/Vercel production) rather than shipping local password auth as the hosted default.
 
+To match the Vercel Neon database on Grok Build, set App Secret **IAA_DATABASE_URL** to the same pooled Postgres URL as Vercel’s `DATABASE_URL` ([Apps → App Secrets](https://cursor.com/dashboard/apps/security/secrets)).
+
 Portal UI polish follows [unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky (CC BY 4.0): quiet chrome, map as the color moment. Line icons from [Kubai Icons](https://github.com/kubai087/kubai-icons). Map clusters follow [Highcharts Maps marker-clusters](https://www.highcharts.com/docs/maps/marker-clusters) behavior (drill-to-zoom, 500ms animation, dark hover, zoom-aware grid radius) on [Leaflet.markercluster](https://github.com/Leaflet/Leaflet.markercluster).
 
 See [START_HERE.md](START_HERE.md) for Windows setup, [docs/WP1_FULLSTACK.md](docs/WP1_FULLSTACK.md) for data flow and endpoints, and [docs/DEPLOYMENT_WP1.md](docs/DEPLOYMENT_WP1.md) for Render/Vercel deployment.
