@@ -8,7 +8,7 @@ On your Windows machine, use your working `.env` and run `npm ci` then `npm run 
 
 - **Private single-operator installs** may use `AUTH_MODE=local` with strong administrator credentials.
 - **Shared or public production** (Render, Vercel, Grok Build / Cursor Apps, and similar) should use `AUTH_MODE=oidc` with a real identity provider. On Cursor/Vercel-style hosted production, `AUTH_MODE=local` is ignored unless `ALLOW_HOSTED_LOCAL_AUTH=true` is set deliberately.
-- Leave the interactive `/backend` console off in production (`ENABLE_ADMIN_CONSOLE` unset or `false`). Enabling it on hosted surfaces also requires `AUTH_MODE=oidc`.
+- Leave the interactive `/backend` console off in production (`ENABLE_ADMIN_CONSOLE` unset or `false`). Enabling it on hosted surfaces requires `ENABLE_ADMIN_CONSOLE=true`, `ALLOW_HOSTED_ADMIN_CONSOLE=true`, and `AUTH_MODE=oidc`.
 
 ## Render
 

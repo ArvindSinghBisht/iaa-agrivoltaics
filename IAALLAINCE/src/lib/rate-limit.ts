@@ -124,6 +124,28 @@ export async function publicComputeLimit(req: Request) {
   );
 }
 
+/**
+ * Throttle unauthenticated public GET/HEAD traffic (WP1 dashboard and related).
+ * Health and readiness stay unlimited so probes keep working.
+ */
+export async function publicReadLimit(req: Request) {
+  if (req.method !== "GET" && req.method !== "HEAD") return;
+  const path = new URL(req.url).pathname;
+  if (
+    path.endsWith("/health") ||
+    path.endsWith("/ready") ||
+    path.includes("/api/v1/health") ||
+    path.includes("/api/v1/ready")
+  )
+    return;
+  const identity = clientIdentity(req);
+  await enforceLimit(
+    rateBucket("public-read", identity),
+    Number(process.env.PUBLIC_READ_REQUESTS_PER_MINUTE || 120),
+    "Too many requests; retry in one minute",
+  );
+}
+
 /** Persist admin login attempts in ops.api_rate_limits when DB is available. */
 export async function publicAdminLoginLimit(req: Request) {
   const identity = clientIdentity(req);

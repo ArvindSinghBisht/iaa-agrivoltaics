@@ -3,6 +3,7 @@ import { ApiError, body, handle, response, uuid } from "@/lib/http";
 import {
   publicComputeLimit,
   publicPlanningLimit,
+  publicReadLimit,
 } from "@/lib/rate-limit";
 export type RequestContext = {
   request: Request;
@@ -118,6 +119,7 @@ export function route(options: RouteOptions, action: Action) {
       for (const [key, value] of Object.entries(params))
         if (key === "id" || key === "recordId" || key.endsWith("Id"))
           uuid.parse(value);
+      if (options.access === "public") await publicReadLimit(request);
       if (options.planningLimit) await publicPlanningLimit(request);
       if (options.computeLimit) await publicComputeLimit(request);
       let input: unknown;
