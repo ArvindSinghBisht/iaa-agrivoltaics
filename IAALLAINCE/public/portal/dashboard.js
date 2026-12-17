@@ -1,4 +1,4 @@
-import { api, escape as e, label, value } from "./api.js?v=dock5";
+import { api, escape as e, label, value } from "./api.js?v=focus1";
 const $ = (id) => document.getElementById(id);
 /** Interactive Kubai line icon markup for dynamic chrome. */
 function kubai(name, size = 16) {
@@ -1600,7 +1600,84 @@ function syncCompareTab() {
   const count = $("compare-count");
   if (count) count.textContent = n || "";
 }
-/** Docked map is the default; float is temporary while reading a long panel. */
+/** Measure chrome so focus-mode map/panel clear the site header. */
+function syncFocusLayoutMetrics() {
+  const header = $("siteHeader");
+  const loc = $("location-context");
+  let bottom = 0;
+  if (header) bottom = Math.max(bottom, header.getBoundingClientRect().bottom);
+  if (loc && loc.offsetParent)
+    bottom = Math.max(bottom, loc.getBoundingClientRect().bottom);
+  if (!bottom) bottom = 132;
+  document.documentElement.style.setProperty(
+    "--header-offset",
+    Math.round(bottom) + "px",
+  );
+  try {
+    const saved = sessionStorage.getItem("atlas-focus-reader");
+    if (saved) {
+      const px = Number(saved);
+      if (px >= 280 && px <= 520)
+        document.documentElement.style.setProperty("--focus-reader", px + "px");
+    }
+  } catch {
+    /* ignore */
+  }
+}
+function ensureMapFocusSnap() {
+  let snap = document.querySelector(".map-focus-snap");
+  if (snap) return snap;
+  snap = document.createElement("div");
+  snap.className = "map-focus-snap";
+  snap.setAttribute("aria-hidden", "true");
+  snap.innerHTML =
+    '<i data-corner="tl"></i><i data-corner="tr"></i><i data-corner="bl"></i><i data-corner="br"></i>';
+  document.body.appendChild(snap);
+  return snap;
+}
+function clearMapShellInlineBox(shell) {
+  if (!shell) return;
+  shell.style.left = "";
+  shell.style.top = "";
+  shell.style.right = "";
+  shell.style.bottom = "";
+  shell.style.width = "";
+  shell.style.height = "";
+  shell.classList.remove("is-free-float");
+  document.body.classList.remove("is-free-float-layout", "is-map-dragging");
+}
+/** Nearest viewport corner for a free-float map shell. */
+function snapMapShellToCorner(shell) {
+  if (!shell) return;
+  const box = shell.getBoundingClientRect();
+  const header = parseFloat(
+    getComputedStyle(document.documentElement).getPropertyValue(
+      "--header-offset",
+    ),
+  ) || 132;
+  const pad = 16;
+  const corners = [
+    { id: "tl", left: pad, top: header + pad },
+    { id: "tr", left: innerWidth - box.width - pad, top: header + pad },
+    { id: "bl", left: pad, top: innerHeight - box.height - pad },
+    { id: "br", left: innerWidth - box.width - pad, top: innerHeight - box.height - pad },
+  ];
+  let best = corners[0];
+  let bestDist = Infinity;
+  for (const corner of corners) {
+    const d =
+      (box.left - corner.left) ** 2 + (box.top - corner.top) ** 2;
+    if (d < bestDist) {
+      bestDist = d;
+      best = corner;
+    }
+  }
+  shell.style.right = "auto";
+  shell.style.bottom = "auto";
+  shell.style.left = Math.max(0, best.left) + "px";
+  shell.style.top = Math.max(0, best.top) + "px";
+}
+/** Docked map is the default; Focus map gives the map the main stage. */
 function setFloatingMap(on) {
   state.floating = !!on;
   $("workspace")?.classList.toggle("floating", state.floating);
@@ -1608,19 +1685,17 @@ function setFloatingMap(on) {
   const btn = $("map-toggle");
   if (btn) {
     btn.innerHTML =
-      kubai("panels-top-left", 14) + (state.floating ? "Dock map" : "Float map");
+      kubai("panels-top-left", 14) +
+      (state.floating ? "Dock map" : "Focus map");
     btn.title = state.floating
-      ? "Dock the map beside the panel"
-      : "Float a movable mini-map while you read the panel";
+      ? "Return to the side-by-side docked layout"
+      : "Give the map the main stage with a slim list beside it";
   }
   const shell = $("map-shell");
-  if (shell) {
-    shell.style.left = "";
-    shell.style.top = "";
-    shell.style.right = "";
-    shell.style.bottom = "";
-    shell.style.width = "";
-    shell.style.height = "";
+  clearMapShellInlineBox(shell);
+  if (state.floating) {
+    syncFocusLayoutMetrics();
+    ensureMapFocusSnap();
   }
   const layers = $("layer-control");
   if (layers) layers.open = !state.floating;
@@ -1631,6 +1706,13 @@ function setFloatingMap(on) {
 }
 function dockMap() {
   if (state.floating) setFloatingMap(false);
+}
+/** Enter map focus on desktop when a located list row is opened. */
+function maybeEnterMapFocus() {
+  if (state.floating) return;
+  if (typeof matchMedia === "function" && matchMedia("(max-width: 700px)").matches)
+    return;
+  setFloatingMap(true);
 }
 function syncWorkbenchChrome() {
   const view = state.view || "home";
@@ -2306,6 +2388,7 @@ function focusExploreRecord(row) {
     /* List picks should always move the map, even after Fit-point lock. */
     fitPointLock = false;
     fitPointCooldownUntil = 0;
+    maybeEnterMapFocus();
     placeSelectionPin(row, row.latitude, row.longitude, {
       openPopup: false,
       autoPan: false,
@@ -3193,37 +3276,144 @@ if ($("clear-location"))
 $("map-toggle").onclick = () => setFloatingMap(!state.floating);
 document.addEventListener("keydown", (event) => {
   if (event.key !== "Escape") return;
-  if (map.isPopupOpen?.() || map._popup) map.closePopup();
+  if (map.isPopupOpen?.() || map._popup) {
+    map.closePopup();
+    return;
+  }
+  if (state.floating) {
+    dockMap();
+    return;
+  }
 });
 new ResizeObserver(() => map.invalidateSize()).observe($("map-shell"));
+window.addEventListener("resize", () => {
+  if (state.floating) syncFocusLayoutMetrics();
+});
+/* Drag toolbar in focus mode → free-float PiP, then snap to a corner. */
 $("map-toolbar").onpointerdown = (event) => {
   if (!state.floating || event.target.closest("button, a, input, select, summary"))
     return;
   event.preventDefault();
   const bar = $("map-toolbar");
   const shell = $("map-shell");
+  syncFocusLayoutMetrics();
+  ensureMapFocusSnap();
   const box = shell.getBoundingClientRect();
-  const dx = event.clientX - box.left;
-  const dy = event.clientY - box.top;
+  if (!shell.classList.contains("is-free-float")) {
+    shell.classList.add("is-free-float");
+    document.body.classList.add("is-free-float-layout");
+    shell.style.width = Math.min(560, Math.max(320, box.width * 0.55)) + "px";
+    shell.style.height = Math.min(420, Math.max(260, box.height * 0.55)) + "px";
+  }
+  const live = shell.getBoundingClientRect();
+  const dx = event.clientX - live.left;
+  const dy = event.clientY - live.top;
+  document.body.classList.add("is-map-dragging");
   const move = (ev) => {
-    const nextLeft = Math.max(0, Math.min(innerWidth - box.width, ev.clientX - dx));
-    const nextTop = Math.max(0, Math.min(innerHeight - box.height, ev.clientY - dy));
+    const w = shell.offsetWidth;
+    const h = shell.offsetHeight;
+    const nextLeft = Math.max(0, Math.min(innerWidth - w, ev.clientX - dx));
+    const nextTop = Math.max(0, Math.min(innerHeight - h, ev.clientY - dy));
     shell.style.right = "auto";
     shell.style.bottom = "auto";
     shell.style.left = nextLeft + "px";
     shell.style.top = nextTop + "px";
   };
   const stop = () => {
+    document.body.classList.remove("is-map-dragging");
+    snapMapShellToCorner(shell);
     bar.releasePointerCapture?.(event.pointerId);
     bar.removeEventListener("pointermove", move);
     bar.removeEventListener("pointerup", stop);
     bar.removeEventListener("pointercancel", stop);
+    requestAnimationFrame(() => map.invalidateSize());
   };
   bar.setPointerCapture(event.pointerId);
   bar.addEventListener("pointermove", move);
   bar.addEventListener("pointerup", stop);
   bar.addEventListener("pointercancel", stop);
 };
+/* Resize the slim reader vs map stage. */
+$("map-focus-resize")?.addEventListener("pointerdown", (event) => {
+  if (!state.floating) return;
+  const shell = $("map-shell");
+  if (shell?.classList.contains("is-free-float")) return;
+  event.preventDefault();
+  event.stopPropagation();
+  const handle = event.currentTarget;
+  const move = (ev) => {
+    const max = Math.min(520, Math.floor(innerWidth * 0.48));
+    const next = Math.max(280, Math.min(max, ev.clientX));
+    document.documentElement.style.setProperty("--focus-reader", next + "px");
+  };
+  const stop = () => {
+    handle.releasePointerCapture?.(event.pointerId);
+    handle.removeEventListener("pointermove", move);
+    handle.removeEventListener("pointerup", stop);
+    handle.removeEventListener("pointercancel", stop);
+    try {
+      const raw = getComputedStyle(document.documentElement)
+        .getPropertyValue("--focus-reader")
+        .trim();
+      const px = parseFloat(raw);
+      if (px) sessionStorage.setItem("atlas-focus-reader", String(Math.round(px)));
+    } catch {
+      /* ignore */
+    }
+    requestAnimationFrame(() => map.invalidateSize());
+  };
+  handle.setPointerCapture(event.pointerId);
+  handle.addEventListener("pointermove", move);
+  handle.addEventListener("pointerup", stop);
+  handle.addEventListener("pointercancel", stop);
+});
+/* Resize free-float PiP from the SE corner. */
+$("map-focus-pip-resize")?.addEventListener("pointerdown", (event) => {
+  if (!state.floating) return;
+  const shell = $("map-shell");
+  if (!shell?.classList.contains("is-free-float")) return;
+  event.preventDefault();
+  event.stopPropagation();
+  const handle = event.currentTarget;
+  const startX = event.clientX;
+  const startY = event.clientY;
+  const startW = shell.offsetWidth;
+  const startH = shell.offsetHeight;
+  const move = (ev) => {
+    const w = Math.max(
+      280,
+      Math.min(innerWidth - 24, startW + (ev.clientX - startX)),
+    );
+    const h = Math.max(
+      220,
+      Math.min(innerHeight - 24, startH + (ev.clientY - startY)),
+    );
+    shell.style.width = w + "px";
+    shell.style.height = h + "px";
+  };
+  const stop = () => {
+    handle.releasePointerCapture?.(event.pointerId);
+    handle.removeEventListener("pointermove", move);
+    handle.removeEventListener("pointerup", stop);
+    handle.removeEventListener("pointercancel", stop);
+    requestAnimationFrame(() => map.invalidateSize());
+  };
+  handle.setPointerCapture(event.pointerId);
+  handle.addEventListener("pointermove", move);
+  handle.addEventListener("pointerup", stop);
+  handle.addEventListener("pointercancel", stop);
+});
+/* Double-click toolbar restores the map stage (exits free-float PiP). */
+$("map-toolbar")?.addEventListener("dblclick", (event) => {
+  if (
+    !state.floating ||
+    event.target.closest("button, a, input, select, summary")
+  )
+    return;
+  clearMapShellInlineBox($("map-shell"));
+  syncFocusLayoutMetrics();
+  requestAnimationFrame(() => map.invalidateSize());
+});
 $("map-legend").onchange = (event) => {
   const groupId = event.target.dataset.groupToggle;
   if (groupId) {

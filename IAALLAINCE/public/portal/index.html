@@ -25,7 +25,7 @@
     <link rel="stylesheet" href="/portal/unslop-atlas.css?v=3" />
     <link rel="stylesheet" href="/portal/premium-map.css?v=bugfix3" />
     <link rel="stylesheet" href="/portal/farm-map-typology.css?v=layers2" />
-    <link rel="stylesheet" href="/portal/dock-workbench.css?v=dock5" />
+    <link rel="stylesheet" href="/portal/dock-workbench.css?v=focus1" />
     <script type="module" src="/portal/vendor/kubai/element.js"></script>
   </head>
   <body class="field-workbench watermelon-atlas">
@@ -336,7 +336,7 @@
               type="button"
               id="map-toggle"
               class="with-kubai"
-              title="Float a movable mini-map while you read the panel"
+              title="Give the map the main stage; keep a slim list beside it"
             >
               <kubai-icon
                 name="panels-top-left"
@@ -345,11 +345,23 @@
                 trigger="parent"
                 aria-hidden="true"
               ></kubai-icon>
-              Float map
+              Focus map
             </button>
           </div>
           <span class="map-coordinates" id="map-coordinates">Loading places…</span>
         </div>
+        <div
+          class="map-focus-resize"
+          id="map-focus-resize"
+          title="Drag to resize the list"
+          aria-hidden="true"
+        ></div>
+        <div
+          class="map-focus-pip-resize"
+          id="map-focus-pip-resize"
+          title="Drag to resize the map"
+          aria-hidden="true"
+        ></div>
         <div id="map"></div>
         <details id="layer-control">
           <summary class="with-kubai layer-control-summary">
@@ -384,12 +396,16 @@
         </details>
       </section>
       <section id="panel">
+        <p class="map-focus-hint">
+          Map focus is on — the map leads; this list stays beside it. Drag the
+          map toolbar to pop it out, or press Esc / Dock map to return.
+        </p>
         <div id="wb-job-context" class="wb-job-context" hidden></div>
         <section id="explore-shell" aria-label="Explore places">
           <div class="inspire">
             <h2>Find a place</h2>
             <p class="inspire-lead">
-              Pick a layer, then a state — the docked map stays with you
+              Pick a layer, then a state — use Focus map when the map should lead
             </p>
             <label class="inspire-search with-kubai"
               ><kubai-icon
@@ -459,19 +475,19 @@
         ></kubai-icon>
         Close
       </button>
-      <h1>Use the docked map in three steps</h1>
+      <h1>Use the map in three steps</h1>
       <ol>
         <li>
           On Explore, search or open a layer, then pick a state. Rows with a
           map location are marked.
         </li>
         <li>
-          Switch to Projects or Plan layout when you need that job — the map
-          docks again and stays as context.
+          Use Focus map when you want the map to lead — a slim list stays
+          beside it. Esc or Dock map returns to the side-by-side layout.
         </li>
         <li>
-          Select records to Compare, or use Float map only while you read a
-          long list.
+          Switch to Projects or Plan layout for those jobs — the map docks
+          again as context. Select records to Compare when you need it.
         </li>
       </ol>
       <p>
@@ -495,7 +511,7 @@
     <script src="/portal/vendor/leaflet.js"></script>
     <script src="/portal/vendor/leaflet.markercluster.js"></script>
     <script src="/portal/vendor/anime.js"></script>
-    <script type="module" src="/portal/motion-kit.js?v=dock5"></script>
-    <script type="module" src="/portal/dashboard.js?v=dock5"></script>
+    <script type="module" src="/portal/motion-kit.js?v=focus1"></script>
+    <script type="module" src="/portal/dashboard.js?v=focus1"></script>
   </body>
 </html>
