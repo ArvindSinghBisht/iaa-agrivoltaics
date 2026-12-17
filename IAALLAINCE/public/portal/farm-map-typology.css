@@ -132,11 +132,12 @@
   transform: rotate(180deg);
 }
 
-/* Keep legend from eating the south/west map */
+/* Keep legend from eating the south/west map; scroll so Buildings stays reachable */
 .watermelon-atlas #layer-control {
-  max-height: min(42vh, 360px);
-  overflow: auto;
-  max-width: min(280px, calc(100% - 28px));
+  max-height: min(52vh, 420px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  max-width: min(300px, calc(100% - 28px));
 }
 
 /* Soft area / water zone rings under landmarks */

@@ -9,11 +9,28 @@ import { ApiError } from "./http";
  * headers are ignored. Without it, bucket by a soft browser fingerprint so
  * one caller cannot starve every visitor via a shared "anonymous" key.
  */
+function parseTrustedClientIp(raw: string) {
+  /* Proxies append hops; use the rightmost address the trusted proxy wrote. */
+  const hops = raw
+    .split(",")
+    .map((part) => part.trim())
+    .filter(Boolean);
+  const candidate = hops[hops.length - 1] || "";
+  if (
+    !/^(?:\d{1,3}(?:\.\d{1,3}){3}|\[?[A-Fa-f0-9:]+\]?)(?::\d+)?$/.test(
+      candidate,
+    )
+  ) {
+    return "";
+  }
+  return candidate.slice(0, 200);
+}
+
 export function clientIdentity(req: Request) {
   const header = process.env.TRUSTED_CLIENT_IP_HEADER?.trim();
   if (header) {
-    const trusted = req.headers.get(header)?.trim();
-    if (trusted) return trusted.slice(0, 200);
+    const trusted = parseTrustedClientIp(req.headers.get(header) || "");
+    if (trusted) return trusted;
   }
   const ua = req.headers.get("user-agent") || "";
   const lang = req.headers.get("accept-language") || "";

@@ -1745,7 +1745,7 @@ async function load() {
       if (!filters.state && !filters.district && !filters.q && !state.pin)
         fitIndiaReference();
     }, 0);
-    refreshExplore();
+    await refreshExplore();
     $("status").textContent =
       summary.total.toLocaleString() +
       " matching records · " +
@@ -2096,9 +2096,16 @@ async function render(generation = state.request) {
       "Show my shading</button></form><div id=\"shading-result\"></div><p class=\"warning\">The selected map location provides context only. The supplied CSVs contain no hourly weather, irradiance or soil temperature data. This calculation uses your entered sun elevation; it cannot produce a weather-based ground heatmap.</p>";
   }
 }
-function selectView(view) {
-  if(["home","district"].includes(view)){filters.dataset="";filters.crop="";filters.season="";filters.unit="";filters.year="";filters.q="";$("query").value="";}
+async function selectView(view) {
   const previous = state.view;
+  /* Clear project/facet locks when returning to the map — keep the active search. */
+  if (["home", "district"].includes(view)) {
+    filters.dataset = "";
+    filters.crop = "";
+    filters.season = "";
+    filters.unit = "";
+    filters.year = "";
+  }
   state.view = view;
   state.offset = 0;
   document.querySelectorAll("#tabs button").forEach((b) => {
@@ -2112,6 +2119,9 @@ function selectView(view) {
     filters.crop = "";
     filters.season = "";
     filters.unit = "";
+  } else if (previous === "projects") {
+    /* Projects auto-scopes the map to agrivoltaics — drop that lock when leaving. */
+    filters.dataset = "";
   }
   history.replaceState(null, "", "#" + view);
   $("filter-drawer").hidden = true;
@@ -2123,7 +2133,7 @@ function selectView(view) {
     }),
   );
   map.invalidateSize();
-  load();
+  await load();
 }
 function openPointStack(group) {
   const first = group[0].properties;
@@ -2282,9 +2292,10 @@ async function openRecord(id) {
 async function nearby(lat, lng, target) {
   const result = await api("nearby", { lat, lng, radius: 50 });
   const items = (result.items || []).slice(0, 4);
+  const radius = String(result.radiusKm ?? 50);
   const block = items.length
     ? '<div class="detail-nearby"><p class="detail-nearby-label">Nearby · ' +
-      e(String(result.radiusKm)) +
+      e(radius) +
       " km</p><ul>" +
       items
         .map(
@@ -2299,7 +2310,9 @@ async function nearby(lat, lng, target) {
         )
         .join("") +
       "</ul></div>"
-    : "";
+    : '<p class="muted">No other mapped records within ' +
+      e(radius) +
+      " km.</p>";
   if ($(target)) $(target).innerHTML = block;
 }
 map.on("click", async (event) => {
@@ -2339,20 +2352,29 @@ $("tabs").onclick = (event) => {
 };
 $("search").onsubmit = (event) => {
   event.preventDefault();
-  state.explore.q = $("query").value.trim();
+  const q = $("query").value.trim();
+  state.explore.q = q;
+  filters.q = q;
   state.explore.listState = "";
   state.explore.focus = "";
+  state.offset = 0;
+  state.fit = true;
   const box = $("explore-q");
-  if (box) box.value = state.explore.q;
+  if (box) box.value = q;
   if (state.view !== "home") selectView("home");
-  else refreshExplore();
+  else load();
 };
 $("explore-q").addEventListener("input", () => {
   state.explore.q = $("explore-q").value;
   $("query").value = state.explore.q;
+  filters.q = state.explore.q.trim();
   state.explore.listState = "";
   clearTimeout(state.explore.timer);
-  state.explore.timer = setTimeout(() => refreshExplore(), 250);
+  state.explore.timer = setTimeout(() => {
+    state.offset = 0;
+    state.fit = true;
+    load();
+  }, 280);
 });
 for (const key of [
   "dataset",
@@ -2398,9 +2420,11 @@ for (const key of [
 $("reset").onclick = () => {
   for (const k in filters) filters[k] = "";
   $("query").value = "";
+  if ($("explore-q")) $("explore-q").value = "";
   state.offset = 0;
   state.fit = true;
   state.hiddenLayers.clear();
+  state.explore.q = "";
   state.explore.listState = "";
   state.explore.showAllState = false;
   state.explore.focus = "";
@@ -2520,11 +2544,18 @@ document.addEventListener("click", async (event) => {
     if (b.dataset.locate) {
       const r = await api("records/" + encodeURIComponent(b.dataset.locate));
       if (r.latitude !== null) {
+        if (state.view !== "home") await selectView("home");
         if ($("map-shell").offsetParent) revealPoint(r.latitude, r.longitude);
-        content.insertAdjacentHTML(
-          "afterbegin",
-          '<div class="card" id="location-nearby">Loading nearby records…</div>',
-        );
+        const host = $("explore-dynamic") || content;
+        let box = $("location-nearby");
+        if (!box) {
+          host.insertAdjacentHTML(
+            "afterbegin",
+            '<div class="card" id="location-nearby">Loading nearby records…</div>',
+          );
+        } else {
+          box.textContent = "Loading nearby records…";
+        }
         await nearby(r.latitude, r.longitude, "location-nearby");
       }
       return;

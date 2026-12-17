@@ -93,7 +93,7 @@ export async function POST(request) {
       { status: 401, headers: { "cache-control": "private, no-store" } }
     );
   }
-  const user = String(username || "").trim() || "admin";
+  const user = String(username || "").trim();
   const token = mintSession(user);
   if (!token) {
     return Response.json(

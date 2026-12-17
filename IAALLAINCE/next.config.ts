@@ -10,6 +10,26 @@ const config: NextConfig = {
     "/api/v1/wp1/information-layer": ["./data/*.json"],
     "/api/v1/openapi": ["./docs/openapi.json"],
   },
+  async headers() {
+    const security = [
+      { key: "X-Frame-Options", value: "SAMEORIGIN" },
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      {
+        key: "Content-Security-Policy",
+        value: [
+          "frame-ancestors 'self'",
+          "base-uri 'self'",
+          "object-src 'none'",
+        ].join("; "),
+      },
+    ];
+    return [
+      { source: "/portal/:path*", headers: security },
+      { source: "/backend/:path*", headers: security },
+      { source: "/backend", headers: security },
+    ];
+  },
   async rewrites() {
     return [{ source: "/backend", destination: "/backend/index.html" }];
   },

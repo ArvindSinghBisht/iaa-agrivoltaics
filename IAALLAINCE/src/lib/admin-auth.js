@@ -8,7 +8,8 @@ function requiredPassword() {
 }
 
 function expectedUser() {
-  return String(process.env.ADMIN_USERNAME || "admin").trim() || "admin";
+  /* Require an explicit username — do not default to "admin". */
+  return String(process.env.ADMIN_USERNAME || "").trim();
 }
 
 function signingKey() {
@@ -38,12 +39,14 @@ function safeEqualStr(a, b) {
 }
 
 export function adminConfigured() {
-  return requiredPassword().length > 0;
+  return requiredPassword().length > 0 && expectedUser().length > 0;
 }
 
 export function verifyCredentials(username, password) {
   if (!adminConfigured()) return false;
-  const userOk = safeEqualStr(String(username || "").trim(), expectedUser());
+  const expected = expectedUser();
+  if (!expected) return false;
+  const userOk = safeEqualStr(String(username || "").trim(), expected);
   const passOk = safeEqualStr(String(password || ""), requiredPassword());
   return userOk && passOk;
 }
