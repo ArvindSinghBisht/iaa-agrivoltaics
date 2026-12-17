@@ -124,7 +124,9 @@ export function route(options: RouteOptions, action: Action) {
         if (key === "id" || key === "recordId" || key.endsWith("Id"))
           uuid.parse(value);
       if (options.access === "public") await publicReadLimit(request);
-      if (options.planningLimit) await publicPlanningLimit(request);
+      /* Token-gated planning reads/writes share the planning bucket. */
+      if (options.access === "planning" || options.planningLimit)
+        await publicPlanningLimit(request);
       if (options.computeLimit) await publicComputeLimit(request);
       if (options.loginLimit) await publicAuthLoginLimit(request);
       if (options.heavyReadLimit) await publicHeavyReadLimit(request);

@@ -125,12 +125,14 @@ async function enforceLimit(
   }
 }
 
+/**
+ * Throttle planning assessment traffic (token-gated GET/HEAD reads and
+ * POST writes under /wp2/assessments). OPTIONS stays unlimited.
+ */
 export async function publicPlanningLimit(req: Request) {
-  if (
-    req.method !== "POST" ||
-    !new URL(req.url).pathname.includes("/wp2/assessments")
-  )
-    return;
+  if (req.method === "OPTIONS") return;
+  const path = new URL(req.url).pathname;
+  if (!path.includes("/wp2/assessments")) return;
   const identity = clientIdentity(req);
   await enforceLimit(
     rateBucket("planning", identity),
