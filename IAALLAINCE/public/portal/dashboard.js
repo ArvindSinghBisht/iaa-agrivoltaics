@@ -160,14 +160,14 @@ const colours = [
   "#61743b",
   "#697c76",
 ];
-const indiaBounds = L.latLngBounds([6.5, 67.8], [37.3, 97.6]);
+const indiaBounds = L.latLngBounds([6.7, 68.1], [37.15, 97.5]);
 const indiaReferenceBounds = indiaBounds;
-/** Extra pad so a zoomed-out country frame still pans without fighting maxBounds. */
-const indiaMaxBounds = indiaBounds.pad(0.14);
+/** Slight pad so edge chips stay reachable; viscosity keeps pan inside India. */
+const indiaMaxBounds = indiaBounds.pad(0.06);
 const map = L.map("map", {
   zoomControl: false,
   attributionControl: false,
-  minZoom: 4,
+  minZoom: 4.4,
   maxZoom: 18,
   maxBounds: indiaMaxBounds,
   maxBoundsViscosity: 1,
@@ -176,7 +176,7 @@ const map = L.map("map", {
   scrollWheelZoom: true,
   preferCanvas: true,
   worldCopyJump: false,
-}).setView([22.5, 82.8], 4.5);
+}).setView([22.8, 82.0], 5);
 L.control.zoom({ position: "topright" }).addTo(map);
 L.control.scale({ position: "bottomright", imperial: false }).addTo(map);
 map.createPane("iaaBase");
@@ -233,23 +233,34 @@ function fitIndiaReference() {
   const size = map.getSize();
   if (!size || size.y < 80) return;
   const animated = mapMotion();
-  /* Keep India fully inside the frame with breathing room — do not stretch to fill height. */
-  const padX = Math.max(36, Math.round(size.x * 0.07));
-  const padY = Math.max(44, Math.round(size.y * 0.09));
-  const opts = {
-    paddingTopLeft: [padX, padY],
-    paddingBottomRight: [padX, padY + 28],
-    maxZoom: 5.1,
-  };
-  if (animated && typeof map.flyToBounds === "function") {
-    map.flyToBounds(indiaBounds, {
-      ...opts,
-      duration: 0.72,
-      easeLinearity: 0.28,
+  /* Fit India end-to-end top → bottom of the map frame; keep horizontally centered. */
+  const padTop = 8;
+  const padBottom = 10;
+  const north = indiaBounds.getNorth();
+  const south = indiaBounds.getSouth();
+  const center = indiaBounds.getCenter();
+  map.fitBounds(indiaBounds, {
+    padding: [0, 0],
+    animate: false,
+    maxZoom: 8,
+  });
+  const span =
+    map.latLngToContainerPoint([south, center.lng]).y -
+    map.latLngToContainerPoint([north, center.lng]).y;
+  const available = size.y - padTop - padBottom;
+  if (span > 0 && available > 0) {
+    const snap = map.options.zoomSnap;
+    map.options.zoomSnap = 0;
+    map.setZoom(map.getZoom() + Math.log2(available / span), {
+      animate: false,
     });
-  } else {
-    map.fitBounds(indiaBounds, { ...opts, animate: animated });
+    map.options.zoomSnap = snap;
   }
+  const northY = map.latLngToContainerPoint([north, center.lng]).y;
+  const southY = map.latLngToContainerPoint([south, center.lng]).y;
+  const midY = (northY + southY) / 2;
+  const targetMidY = padTop + available / 2;
+  map.panBy([0, midY - targetMidY], { animate: animated, duration: 0.45 });
 }
 async function loadPortalBasemap() {
   try {
