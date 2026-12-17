@@ -67,6 +67,13 @@ body:not(.wb-view-home) #panel .wb-job-context {
   align-self: flex-start;
 }
 
+/* Brief pulse when a list record has no coordinates to show. */
+#map-shell.map-no-location {
+  outline: 2px solid #bd7525;
+  outline-offset: -2px;
+  transition: outline-color 0.2s ease;
+}
+
 /* Phone: docked Explore keeps map on top; panel reads as a sheet. */
 @media (max-width: 700px) {
   body.wb-view-home:not(.wb-floating) #workspace {
