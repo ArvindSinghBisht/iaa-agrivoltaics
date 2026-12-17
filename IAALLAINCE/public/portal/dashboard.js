@@ -192,7 +192,8 @@ function paintIndiaOnlyMask(indiaGeo) {
   indiaMask = L.polygon([world, ...holes], {
     pane: "iaaMask",
     stroke: false,
-    fillColor: "#8a9e8c",
+    /* Match Vercel Map paper outside the country outline. */
+    fillColor: "#e7efe9",
     fillOpacity: 1,
     interactive: false,
   }).addTo(map);
@@ -254,19 +255,19 @@ async function loadPortalBasemap() {
     ]);
     const base = { pane: "iaaBase", interactive: false };
     paintIndiaOnlyMask(india);
-    /* Light wash only — modern basemap tiles carry the terrain and detail. */
+    /* Vercel Map mode: solid India land fill + outlines (no street tiles). */
     landFill = L.geoJSON(india, {
       ...base,
       style: {
-        color: "#4d6a5c",
-        weight: 0.6,
-        fillColor: "#e7efe8",
-        fillOpacity: 0.04,
+        color: "#8aa394",
+        weight: 1.1,
+        fillColor: "#d7e6d8",
+        fillOpacity: 0.92,
       },
     }).addTo(map);
     L.geoJSON(indiaStates, {
       ...base,
-      style: { color: "#5a6f78", weight: 0.55, opacity: 0.38, fill: false },
+      style: { color: "#8ea0a8", weight: 0.8, opacity: 0.85, fill: false },
       onEachFeature(feature, layer) {
         const key = stateKey(feature.properties?.name || "");
         if (!key || key.startsWith("disputed") || !layer.getBounds) return;
@@ -275,7 +276,7 @@ async function loadPortalBasemap() {
     }).addTo(map);
     L.geoJSON(india, {
       ...base,
-      style: { color: "#173447", weight: 1.85, opacity: 0.82, fill: false },
+      style: { color: "#16324a", weight: 2, fill: false },
     }).addTo(map);
     applyBasemapLandStyle();
     indexDistricts(indiaDistricts);
@@ -393,39 +394,32 @@ function mapPointMode() {
   return mapShouldShowStates() ? "states" : "detail";
 }
 let landFill = null;
-/** @type {"map" | "terrain" | "satellite"} */
+/** @type {"map" | "satellite"} */
 let basemapMode = "map";
-const ESRI_ATTR = "Tiles &copy; Esri";
-/* Esri tiles — no third-party API key; Carto free CDN now watermarks without one. */
-const indiaTileOpts = {
-  maxZoom: 19,
-  bounds: indiaBounds,
-  attribution: ESRI_ATTR,
-};
 /*
- * Vercel-style India basemap only (Map / Satellite).
- * Surrounding atlas features (typology, clusters, India lock) stay as-is.
+ * Match agrivoltaics-atlas.vercel.app Map / Satellite:
+ * Map = filled India landmass (no street tiles); Satellite = Esri imagery.
+ * Typology, clusters, India lock, and surrounding UI stay as-is.
  */
-const streetTiles = L.tileLayer(
-  "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
-  indiaTileOpts,
-);
 const satelliteTiles = L.tileLayer(
   "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-  indiaTileOpts,
+  {
+    maxZoom: 19,
+    bounds: indiaBounds,
+    attribution: "Tiles &copy; Esri",
+  },
 );
-const basemapLayers = [streetTiles, satelliteTiles];
 function applyBasemapLandStyle() {
   if (!landFill) return;
   if (basemapMode === "satellite") {
-    landFill.setStyle({ fillOpacity: 0, opacity: 0.28, weight: 0.55 });
+    landFill.setStyle({ fillOpacity: 0 });
     return;
   }
   landFill.setStyle({
-    fillOpacity: 0.06,
+    fillOpacity: 0.92,
     fillColor: "#d7e6d8",
-    opacity: 0.5,
-    weight: 0.9,
+    opacity: 1,
+    weight: 1.1,
     color: "#8aa394",
   });
 }
@@ -436,15 +430,11 @@ function setBasemapMode(mode) {
   frame.classList.toggle("satellite", mode === "satellite");
   frame.classList.remove("terrain");
   frame.dataset.basemap = mode;
-  for (const layer of basemapLayers) {
-    if (map.hasLayer(layer)) map.removeLayer(layer);
-  }
-  if (mode === "map") {
-    streetTiles.addTo(map);
-    streetTiles.bringToBack();
-  } else {
+  if (mode === "satellite") {
     satelliteTiles.addTo(map);
     satelliteTiles.bringToBack();
+  } else if (map.hasLayer(satelliteTiles)) {
+    map.removeLayer(satelliteTiles);
   }
   applyBasemapLandStyle();
   const pressed = {

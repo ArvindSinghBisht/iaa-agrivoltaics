@@ -1,6 +1,6 @@
 # Farm map typology
 
-Map layers are grouped like a farm map: **Areas** (production), **Water** (irrigation), **Infrastructure** (solar, markets, cold chain), and **Buildings & orgs** (FPOs). Area/water records show soft zone rings; the rest stay as landmarks. Read-only — no paddock drawing. The India basemap matches agrivoltaics-atlas.vercel.app (**Map** / **Satellite**); surrounding atlas features stay the same.
+Map layers are grouped like a farm map: **Areas** (production), **Water** (irrigation), **Infrastructure** (solar, markets, cold chain), and **Buildings & orgs** (FPOs). Area/water records show soft zone rings; the rest stay as landmarks. Read-only — no paddock drawing. The India basemap matches agrivoltaics-atlas.vercel.app: **Map** is the filled India landmass (not street tiles); **Satellite** is Esri imagery. Surrounding atlas features stay the same.
 
 # WP1 field-atlas layout
 

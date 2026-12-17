@@ -1,19 +1,20 @@
 /* Premium Field Atlas — glass chrome, quiet pins, soft basemap grading */
 
 .watermelon-atlas #map-shell {
-  background: #c5d0c2;
+  background: #e9eee5;
 }
 
 .watermelon-atlas #map {
-  background: #8a9e8c;
+  /* Soft paper behind the filled India landmass (Vercel Map mode). */
+  background: #e7efe9;
 }
 
-/* Vercel-style street / satellite tiles — light grading only */
-.watermelon-atlas #map[data-basemap="map"] .leaflet-tile-pane {
-  filter: saturate(1.02) contrast(1.01) brightness(1.01);
+.watermelon-atlas #map.satellite {
+  background: #1a2420;
 }
+
 .watermelon-atlas #map.satellite .leaflet-tile-pane {
-  filter: saturate(1.06) contrast(1.02) brightness(1.01);
+  filter: saturate(1.05) contrast(1.02);
 }
 
 /* Float glass toolbar over the map */
