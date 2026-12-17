@@ -65,6 +65,10 @@ body:not(.wb-view-home) #panel .wb-job-context {
 }
 .inspire-list .inspire-back {
   align-self: flex-start;
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: #f7faf6;
 }
 
 /* Brief pulse when a list record has no coordinates to show. */

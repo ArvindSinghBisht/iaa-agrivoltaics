@@ -1,4 +1,4 @@
-import { api, escape as e, label, value } from "./api.js?v=dock4";
+import { api, escape as e, label, value } from "./api.js?v=dock5";
 const $ = (id) => document.getElementById(id);
 /** Interactive Kubai line icon markup for dynamic chrome. */
 function kubai(name, size = 16) {
@@ -1974,7 +1974,9 @@ function rowButton(row) {
     "</strong><small>" +
     e(meta.bits) +
     (meta.located ? "" : " · no location") +
-    "</small></span></button>"
+    "</small></span></button>" +
+    /* Keep detail under the row so All states stays reachable. */
+    (on ? detailHtml(row) : "")
   );
 }
 function detailLines(row) {
@@ -2060,7 +2062,6 @@ function paintSearch(page) {
           " more in this result</p>"
         : "");
   }
-  const hit = page.items.find((row) => row.id === state.explore.focus);
   $("explore-dynamic").innerHTML =
     '<p class="inspire-stats">' +
     summary +
@@ -2073,8 +2074,7 @@ function paintSearch(page) {
       : "") +
     '</p><div class="inspire-list">' +
     body +
-    "</div>" +
-    (hit ? detailHtml(hit) : "");
+    "</div>";
   document.dispatchEvent(new CustomEvent("atlas:list-updated"));
 }
 /** Drill-down chrome: leave the state list behind; one clear way back. */
@@ -2131,7 +2131,6 @@ function paintLayer(key, facet, page) {
         page.total.toLocaleString("en-IN") +
         ".</p>";
   }
-  const hit = page.items.find((row) => row.id === state.explore.focus);
   const statsTitle = picked
     ? "<b>" +
       e(picked) +
@@ -2158,8 +2157,7 @@ function paintLayer(key, facet, page) {
     ) +
     '</p><div class="inspire-list">' +
     body +
-    "</div>" +
-    (hit ? detailHtml(hit) : "");
+    "</div>";
   document.dispatchEvent(new CustomEvent("atlas:list-updated"));
 }
 async function refreshExplore() {
@@ -2270,7 +2268,6 @@ function paintAreaResults(last) {
           " more in this collection</p>"
         : "");
   });
-  const hit = (page.items || []).find((row) => row.id === state.explore.focus);
   $("explore-dynamic").innerHTML =
     '<p class="inspire-stats"><b>' +
     e(place) +
@@ -2280,15 +2277,16 @@ function paintAreaResults(last) {
     mapped.toLocaleString("en-IN") +
     ' on the map</p><p class="small muted">Showing this place only. Use All states to browse others.</p><div class="inspire-list">' +
     (body || '<p class="inspire-empty">No records for this state.</p>') +
-    "</div>" +
-    (hit ? detailHtml(hit) : "");
+    "</div>";
   document.dispatchEvent(new CustomEvent("atlas:list-updated"));
 }
-/** Scroll the selected record card into the Explore panel viewport. */
+/** Keep the selected row (and its detail) in the Explore panel viewport. */
 function revealExploreDetail() {
-  const detail = $("explore-dynamic")?.querySelector(".inspire-detail");
-  if (!detail) return;
-  detail.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  const row =
+    $("explore-dynamic")?.querySelector(".inspire-row.on") ||
+    $("explore-dynamic")?.querySelector(".inspire-detail");
+  if (!row) return;
+  row.scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 /** Highlight a list record on the map, or explain when it has no coordinates. */
 function focusExploreRecord(row) {
