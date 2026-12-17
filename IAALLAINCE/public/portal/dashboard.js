@@ -64,9 +64,14 @@ const state = {
   floating: false,
   points: [],
   pin: null,
+  /** Last opened map record — Fit cycles back here after India. */
+  focusPoint: null,
   fit: true,
-  /** Fit-results toggle: next click focuses the state, then returns to India. */
-  fitCycle: "india",
+  /**
+   * Fit button cycle:
+   * ready → state → india → point (if a pin was opened) → ready…
+   */
+  fitCycle: "ready",
   explore: {
     q: "",
     active: new Set(),
@@ -1260,6 +1265,7 @@ function drawDetailClusters(points) {
       const el = marker.getElement();
       el?.classList.add("is-selected");
       if (el) el.style.zIndex = "700";
+      rememberFitPoint(lat, lng, props.id);
     });
     marker.on("popupclose", () => {
       const el = marker.getElement();
@@ -1317,37 +1323,71 @@ function frameFilters() {
 function activeFitState() {
   return (filters.state || state.explore.listState || "").trim();
 }
+function rememberFitPoint(lat, lng, id) {
+  if (lat == null || lng == null) return;
+  const next = {
+    lat: Number(lat),
+    lng: Number(lng),
+    id: id || null,
+  };
+  if (!Number.isFinite(next.lat) || !Number.isFinite(next.lng)) return;
+  state.focusPoint = next;
+  state.pin = { lat: next.lat, lng: next.lng };
+  if (state.fitCycle === "ready") syncFitButton();
+}
 function syncFitButton() {
   const btn = $("map-fit");
   if (!btn) return;
-  const atState = state.fitCycle === "focus";
-  btn.setAttribute("aria-pressed", atState ? "true" : "false");
-  btn.title = atState
-    ? "Zoom out to the full India map"
-    : "Zoom to the selected state";
-  btn.innerHTML = kubai("locate", 14) + (atState ? "Fit India" : "Fit state");
+  const cycle = state.fitCycle;
+  const hasPoint = !!state.focusPoint;
+  let label = "Fit state";
+  let title = "Zoom to the selected state";
+  let pressed = false;
+  if (cycle === "at-state") {
+    label = "Fit India";
+    title = "Zoom out to the full India map";
+    pressed = true;
+  } else if (cycle === "at-india" && hasPoint) {
+    label = "Fit point";
+    title = "Return to the selected data point";
+    pressed = true;
+  } else if (cycle === "at-point") {
+    label = "Fit state";
+    title = "Zoom to the selected state";
+  }
+  btn.setAttribute("aria-pressed", pressed ? "true" : "false");
+  btn.title = title;
+  btn.innerHTML = kubai("locate", 14) + label;
 }
 function resetFitCycle() {
-  state.fitCycle = "india";
+  state.fitCycle = "ready";
   syncFitButton();
 }
 function fitMap() {
   const name = activeFitState();
-  /* Second click: always return to the full India country frame. */
-  if (state.fitCycle === "focus") {
-    state.fitCycle = "india";
+  const point = state.focusPoint;
+  /* State → India */
+  if (state.fitCycle === "at-state") {
+    state.fitCycle = "at-india";
     clearStateHighlight();
     fitIndiaReference();
     syncFitButton();
     return;
   }
-  /* First click: zoom to the active state only. */
-  if (name && zoomToState(name)) {
-    state.fitCycle = "focus";
+  /* India → selected data point */
+  if (state.fitCycle === "at-india" && point) {
+    state.fitCycle = "at-point";
+    revealPoint(point.lat, point.lng);
     syncFitButton();
     return;
   }
-  state.fitCycle = "india";
+  /* Ready / after point / India with no pin → selected state */
+  if (name && zoomToState(name)) {
+    state.fitCycle = "at-state";
+    syncFitButton();
+    return;
+  }
+  state.fitCycle = "ready";
   clearStateHighlight();
   fitIndiaReference();
   syncFitButton();
@@ -2417,6 +2457,7 @@ async function openRecord(id) {
       }),
     );
     if (row.latitude !== null) {
+      rememberFitPoint(row.latitude, row.longitude, row.id);
       mountDetailMap(row.latitude, row.longitude, row.dataset_key);
       if ($("map-shell").offsetParent) revealPoint(row.latitude, row.longitude);
       await nearby(row.latitude, row.longitude, "nearby-content");
@@ -2572,6 +2613,7 @@ $("reset").onclick = () => {
   state.explore.showAllState = false;
   state.explore.focus = "";
   state.explore.task = "";
+  state.focusPoint = null;
   resetFitCycle();
   load();
 };
@@ -2831,6 +2873,7 @@ document.addEventListener("click", async (event) => {
           selectionMarker = null;
         }
         if (row?.latitude != null && row?.longitude != null) {
+          rememberFitPoint(row.latitude, row.longitude, row.id);
           selectionMarker = L.marker([row.latitude, row.longitude], {
             icon: pinIcon(row.dataset_key, true),
             zIndexOffset: 900,
