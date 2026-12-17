@@ -327,6 +327,11 @@ const HC_CLUSTER_ANIM_MS = 380;
 const MAP_STATE_MAX_ZOOM = 5.5;
 /** Individual pins instead of clusters at and above this zoom. */
 const MAP_PIN_ZOOM = 12;
+/**
+ * Fit-point framing: district context around the pin (not street-level).
+ * Matches the usual pin-card view (~10 km–district scale), not MAP_PIN_ZOOM.
+ */
+const MAP_FIT_POINT_ZOOM = 9.5;
 /** Cap cluster drill just below pin zoom so one click can resolve the group. */
 const MAP_CLUSTER_DRILL_MAX_ZOOM = MAP_PIN_ZOOM - 0.25;
 /** Prefer spiderfy when a cluster is this small — one click expands it. */
@@ -726,12 +731,12 @@ function propsForFocusPoint(point) {
   }
   return null;
 }
-/** Open the remembered pin once detail markers exist (after India → point). */
-function openFocusPin(point) {
+/** Show the focus record at the current framing without drilling into clusters. */
+function openFocusPin(point, { drillClusters = false } = {}) {
   if (!point) return false;
   const key = focusPointIdKey(point.id);
   const marker = key ? pinMarkersById.get(key) : null;
-  if (marker) {
+  if (marker && drillClusters) {
     const show = () => {
       if (typeof marker.openPopup === "function") marker.openPopup();
     };
@@ -744,6 +749,16 @@ function openFocusPin(point) {
     }
     show();
     return true;
+  }
+  if (marker && !drillClusters) {
+    const parent =
+      markers && typeof markers.getVisibleParent === "function"
+        ? markers.getVisibleParent(marker)
+        : marker;
+    if (parent === marker && typeof marker.openPopup === "function") {
+      marker.openPopup();
+      return true;
+    }
   }
   const props = propsForFocusPoint(point);
   if (!props || point.lat == null || point.lng == null) return false;
@@ -760,10 +775,10 @@ function openFocusPin(point) {
   rememberFitPoint(point.lat, point.lng, props.id);
   return true;
 }
-/** Zoom past clustering and reopen the selected pin after Fit India. */
+/** Return to the selected pin at district framing after Fit India (not street zoom). */
 function revealFocusPoint(point) {
   if (!point || point.lat == null || point.lng == null) return;
-  const targetZoom = Math.min(15, MAP_PIN_ZOOM + 1.5);
+  const targetZoom = MAP_FIT_POINT_ZOOM;
   const latlng = L.latLng(point.lat, point.lng);
   const finish = () => {
     const tryOpen = (attempt) => {
@@ -775,7 +790,7 @@ function revealFocusPoint(point) {
       ) {
         drawMap();
       }
-      if (openFocusPin(point)) return;
+      if (openFocusPin(point, { drillClusters: false })) return;
       if (attempt < 10) setTimeout(() => tryOpen(attempt + 1), 70);
     };
     tryOpen(0);
