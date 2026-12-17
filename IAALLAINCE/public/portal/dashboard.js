@@ -1,4 +1,4 @@
-import { api, escape as e, label, value } from "./api.js?v=focus2";
+import { api, escape as e, label, value } from "./api.js?v=float3";
 const $ = (id) => document.getElementById(id);
 /** Interactive Kubai line icon markup for dynamic chrome. */
 function kubai(name, size = 16) {
@@ -1600,7 +1600,7 @@ function syncCompareTab() {
   const count = $("compare-count");
   if (count) count.textContent = n || "";
 }
-/** Measure chrome so focus-mode map/panel clear the site header. */
+/** Measure chrome so the floating PiP clears the site header. */
 function syncFocusLayoutMetrics() {
   const header = $("siteHeader");
   const loc = $("location-context");
@@ -1613,16 +1613,6 @@ function syncFocusLayoutMetrics() {
     "--header-offset",
     Math.round(bottom) + "px",
   );
-  try {
-    const saved = sessionStorage.getItem("atlas-focus-reader");
-    if (saved) {
-      const px = Number(saved);
-      if (px >= 280 && px <= 520)
-        document.documentElement.style.setProperty("--focus-reader", px + "px");
-    }
-  } catch {
-    /* ignore */
-  }
 }
 function ensureMapFocusSnap() {
   let snap = document.querySelector(".map-focus-snap");
@@ -1646,27 +1636,58 @@ function clearMapShellInlineBox(shell) {
   shell.classList.remove("is-free-float");
   document.body.classList.remove("is-free-float-layout", "is-map-dragging");
 }
-/** Nearest viewport corner for a free-float map shell. */
+/** Place the floating PiP in the bottom-right with a usable default size. */
+function placeDefaultFloatPip(shell) {
+  if (!shell) return;
+  const narrow =
+    typeof matchMedia === "function" && matchMedia("(max-width: 700px)").matches;
+  const w = narrow
+    ? Math.max(240, innerWidth - 24)
+    : Math.min(480, Math.max(300, innerWidth - 32));
+  const h = narrow
+    ? Math.min(240, Math.floor(innerHeight * 0.34))
+    : Math.min(340, Math.max(240, Math.floor(innerHeight * 0.42)));
+  const pad = 16;
+  const header =
+    parseFloat(
+      getComputedStyle(document.documentElement).getPropertyValue(
+        "--header-offset",
+      ),
+    ) || 132;
+  shell.style.width = w + "px";
+  shell.style.height = h + "px";
+  shell.style.right = "auto";
+  shell.style.bottom = "auto";
+  shell.style.left = Math.max(pad, innerWidth - w - pad) + "px";
+  shell.style.top = Math.max(header + pad, innerHeight - h - pad) + "px";
+  document.documentElement.style.setProperty("--float-pip-w", w + "px");
+  document.documentElement.style.setProperty("--float-pip-h", h + "px");
+}
+/** Nearest viewport corner for the floating map. */
 function snapMapShellToCorner(shell) {
   if (!shell) return;
   const box = shell.getBoundingClientRect();
-  const header = parseFloat(
-    getComputedStyle(document.documentElement).getPropertyValue(
-      "--header-offset",
-    ),
-  ) || 132;
+  const header =
+    parseFloat(
+      getComputedStyle(document.documentElement).getPropertyValue(
+        "--header-offset",
+      ),
+    ) || 132;
   const pad = 16;
   const corners = [
     { id: "tl", left: pad, top: header + pad },
     { id: "tr", left: innerWidth - box.width - pad, top: header + pad },
     { id: "bl", left: pad, top: innerHeight - box.height - pad },
-    { id: "br", left: innerWidth - box.width - pad, top: innerHeight - box.height - pad },
+    {
+      id: "br",
+      left: innerWidth - box.width - pad,
+      top: innerHeight - box.height - pad,
+    },
   ];
   let best = corners[0];
   let bestDist = Infinity;
   for (const corner of corners) {
-    const d =
-      (box.left - corner.left) ** 2 + (box.top - corner.top) ** 2;
+    const d = (box.left - corner.left) ** 2 + (box.top - corner.top) ** 2;
     if (d < bestDist) {
       bestDist = d;
       best = corner;
@@ -1677,7 +1698,7 @@ function snapMapShellToCorner(shell) {
   shell.style.left = Math.max(0, best.left) + "px";
   shell.style.top = Math.max(0, best.top) + "px";
 }
-/** Docked map is the default; Focus map gives the map the main stage. */
+/** Docked = map beside list; Float = full-width list + movable map PiP. */
 function setFloatingMap(on) {
   state.floating = !!on;
   $("workspace")?.classList.toggle("floating", state.floating);
@@ -1686,16 +1707,17 @@ function setFloatingMap(on) {
   if (btn) {
     btn.innerHTML =
       kubai("panels-top-left", 14) +
-      (state.floating ? "Dock map" : "Focus map");
+      (state.floating ? "Dock map" : "Float map");
     btn.title = state.floating
-      ? "Return to the side-by-side docked layout"
-      : "Give the map the main stage with a slim list beside it";
+      ? "Dock the map beside the list again"
+      : "Float the map so the list has full width for states and analysis";
   }
   const shell = $("map-shell");
   clearMapShellInlineBox(shell);
   if (state.floating) {
     syncFocusLayoutMetrics();
     ensureMapFocusSnap();
+    placeDefaultFloatPip(shell);
   }
   const layers = $("layer-control");
   if (layers) layers.open = !state.floating;
@@ -1706,13 +1728,6 @@ function setFloatingMap(on) {
 }
 function dockMap() {
   if (state.floating) setFloatingMap(false);
-}
-/** Enter map focus on desktop when a located list row is opened. */
-function maybeEnterMapFocus() {
-  if (state.floating) return;
-  if (typeof matchMedia === "function" && matchMedia("(max-width: 700px)").matches)
-    return;
-  setFloatingMap(true);
 }
 function syncWorkbenchChrome() {
   const view = state.view || "home";
@@ -2388,7 +2403,6 @@ function focusExploreRecord(row) {
     /* List picks should always move the map, even after Fit-point lock. */
     fitPointLock = false;
     fitPointCooldownUntil = 0;
-    maybeEnterMapFocus();
     placeSelectionPin(row, row.latitude, row.longitude, {
       openPopup: false,
       autoPan: false,
@@ -3276,7 +3290,7 @@ if ($("clear-location"))
 $("map-toggle").onclick = () => setFloatingMap(!state.floating);
 document.addEventListener("keydown", (event) => {
   if (event.key !== "Escape") return;
-  /* In Focus mode, Esc always docks (hint: Esc / Dock map). */
+  /* While floating, Esc docks so the list returns beside the map. */
   if (state.floating) {
     try {
       map.closePopup();
@@ -3295,7 +3309,7 @@ new ResizeObserver(() => map.invalidateSize()).observe($("map-shell"));
 window.addEventListener("resize", () => {
   if (state.floating) syncFocusLayoutMetrics();
 });
-/* Drag toolbar in focus mode → free-float PiP, then snap to a corner. */
+/* Drag the floating map toolbar, then snap to a corner. */
 $("map-toolbar").onpointerdown = (event) => {
   if (!state.floating || event.target.closest("button, a, input, select, summary"))
     return;
@@ -3304,22 +3318,6 @@ $("map-toolbar").onpointerdown = (event) => {
   const shell = $("map-shell");
   syncFocusLayoutMetrics();
   ensureMapFocusSnap();
-  const box = shell.getBoundingClientRect();
-  if (!shell.classList.contains("is-free-float")) {
-    shell.classList.add("is-free-float");
-    document.body.classList.add("is-free-float-layout");
-    const w = Math.min(560, Math.max(320, box.width * 0.55));
-    const h = Math.min(420, Math.max(260, box.height * 0.55));
-    shell.style.width = w + "px";
-    shell.style.height = h + "px";
-    /* Seed position from the pointer so CSS defaults do not pin TL. */
-    shell.style.right = "auto";
-    shell.style.bottom = "auto";
-    shell.style.left =
-      Math.max(0, Math.min(innerWidth - w, event.clientX - w / 2)) + "px";
-    shell.style.top =
-      Math.max(0, Math.min(innerHeight - h, event.clientY - 24)) + "px";
-  }
   const live = shell.getBoundingClientRect();
   const dx = event.clientX - live.left;
   const dy = event.clientY - live.top;
@@ -3348,47 +3346,12 @@ $("map-toolbar").onpointerdown = (event) => {
   bar.addEventListener("pointerup", stop);
   bar.addEventListener("pointercancel", stop);
 };
-/* Resize the slim reader vs map stage. */
-$("map-focus-resize")?.addEventListener("pointerdown", (event) => {
-  if (!state.floating) return;
-  const shell = $("map-shell");
-  if (shell?.classList.contains("is-free-float")) return;
-  event.preventDefault();
-  event.stopPropagation();
-  const handle = event.currentTarget;
-  const move = (ev) => {
-    const max = Math.min(520, Math.floor(innerWidth * 0.48));
-    const next = Math.max(280, Math.min(max, ev.clientX));
-    document.documentElement.style.setProperty("--focus-reader", next + "px");
-  };
-  const stop = () => {
-    handle.releasePointerCapture?.(event.pointerId);
-    handle.removeEventListener("pointermove", move);
-    handle.removeEventListener("pointerup", stop);
-    handle.removeEventListener("pointercancel", stop);
-    try {
-      const raw = getComputedStyle(document.documentElement)
-        .getPropertyValue("--focus-reader")
-        .trim();
-      const px = parseFloat(raw);
-      if (px) sessionStorage.setItem("atlas-focus-reader", String(Math.round(px)));
-    } catch {
-      /* ignore */
-    }
-    requestAnimationFrame(() => map.invalidateSize());
-  };
-  handle.setPointerCapture(event.pointerId);
-  handle.addEventListener("pointermove", move);
-  handle.addEventListener("pointerup", stop);
-  handle.addEventListener("pointercancel", stop);
-});
-/* Resize free-float PiP from the SE corner. */
+/* Resize the floating PiP from the SE corner. */
 $("map-focus-pip-resize")?.addEventListener("pointerdown", (event) => {
   if (!state.floating) return;
-  const shell = $("map-shell");
-  if (!shell?.classList.contains("is-free-float")) return;
   event.preventDefault();
   event.stopPropagation();
+  const shell = $("map-shell");
   const handle = event.currentTarget;
   const startX = event.clientX;
   const startY = event.clientY;
@@ -3396,15 +3359,17 @@ $("map-focus-pip-resize")?.addEventListener("pointerdown", (event) => {
   const startH = shell.offsetHeight;
   const move = (ev) => {
     const w = Math.max(
-      280,
+      260,
       Math.min(innerWidth - 24, startW + (ev.clientX - startX)),
     );
     const h = Math.max(
-      220,
+      200,
       Math.min(innerHeight - 24, startH + (ev.clientY - startY)),
     );
     shell.style.width = w + "px";
     shell.style.height = h + "px";
+    document.documentElement.style.setProperty("--float-pip-w", w + "px");
+    document.documentElement.style.setProperty("--float-pip-h", h + "px");
   };
   const stop = () => {
     handle.releasePointerCapture?.(event.pointerId);
@@ -3418,15 +3383,14 @@ $("map-focus-pip-resize")?.addEventListener("pointerdown", (event) => {
   handle.addEventListener("pointerup", stop);
   handle.addEventListener("pointercancel", stop);
 });
-/* Double-click toolbar restores the map stage (exits free-float PiP). */
+/* Double-click toolbar resets the PiP to the bottom-right. */
 $("map-toolbar")?.addEventListener("dblclick", (event) => {
   if (
     !state.floating ||
     event.target.closest("button, a, input, select, summary")
   )
     return;
-  clearMapShellInlineBox($("map-shell"));
-  syncFocusLayoutMetrics();
+  placeDefaultFloatPip($("map-shell"));
   requestAnimationFrame(() => map.invalidateSize());
 });
 $("map-legend").onchange = (event) => {

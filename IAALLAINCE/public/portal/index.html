@@ -25,7 +25,7 @@
     <link rel="stylesheet" href="/portal/unslop-atlas.css?v=3" />
     <link rel="stylesheet" href="/portal/premium-map.css?v=bugfix3" />
     <link rel="stylesheet" href="/portal/farm-map-typology.css?v=layers2" />
-    <link rel="stylesheet" href="/portal/dock-workbench.css?v=focus2" />
+    <link rel="stylesheet" href="/portal/dock-workbench.css?v=float3" />
     <script type="module" src="/portal/vendor/kubai/element.js"></script>
   </head>
   <body class="field-workbench watermelon-atlas">
@@ -336,7 +336,7 @@
               type="button"
               id="map-toggle"
               class="with-kubai"
-              title="Give the map the main stage; keep a slim list beside it"
+              title="Float the map so the list has full width for states and analysis"
             >
               <kubai-icon
                 name="panels-top-left"
@@ -345,7 +345,7 @@
                 trigger="parent"
                 aria-hidden="true"
               ></kubai-icon>
-              Focus map
+              Float map
             </button>
           </div>
           <span class="map-coordinates" id="map-coordinates">Loading places…</span>
@@ -397,15 +397,15 @@
       </section>
       <section id="panel">
         <p class="map-focus-hint">
-          Map focus is on — the map leads; this list stays beside it. Drag the
-          map toolbar to pop it out, or press Esc / Dock map to return.
+          Map is floating — this list has the full width for states and
+          analysis. Drag or resize the map, or press Esc / Dock map to return.
         </p>
         <div id="wb-job-context" class="wb-job-context" hidden></div>
         <section id="explore-shell" aria-label="Explore places">
           <div class="inspire">
             <h2>Find a place</h2>
             <p class="inspire-lead">
-              Pick a layer, then a state — use Focus map when the map should lead
+              Pick a layer, then a state — Float map when you need more list space
             </p>
             <label class="inspire-search with-kubai"
               ><kubai-icon
@@ -482,8 +482,9 @@
           map location are marked.
         </li>
         <li>
-          Use Focus map when you want the map to lead — a slim list stays
-          beside it. Esc or Dock map returns to the side-by-side layout.
+          Use Float map when you need more room to browse states and analyse
+          records — the map stays as a movable window. Esc or Dock map returns
+          to the side-by-side layout.
         </li>
         <li>
           Switch to Projects or Plan layout for those jobs — the map docks
@@ -511,7 +512,7 @@
     <script src="/portal/vendor/leaflet.js"></script>
     <script src="/portal/vendor/leaflet.markercluster.js"></script>
     <script src="/portal/vendor/anime.js"></script>
-    <script type="module" src="/portal/motion-kit.js?v=focus2"></script>
-    <script type="module" src="/portal/dashboard.js?v=focus2"></script>
+    <script type="module" src="/portal/motion-kit.js?v=float3"></script>
+    <script type="module" src="/portal/dashboard.js?v=float3"></script>
   </body>
 </html>

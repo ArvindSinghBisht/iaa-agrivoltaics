@@ -1,7 +1,7 @@
 /**
  * Docked-map workbench chrome (revertible).
  * One search on Explore, one location strip, job tabs.
- * Float = Map focus mode: map-led stage + slim reader.
+ * Float = full-width list for state pick / analysis + movable map PiP.
  */
 
 /* Explore already has a search field in the left panel. */
@@ -79,76 +79,52 @@ body:not(.wb-view-home) #panel .wb-job-context {
   transition: outline-color 0.2s ease;
 }
 
-/* ——— Map focus mode (Float) ——— */
+/* ——— Float map: room to browse + analyse; map stays as a movable PiP ——— */
 body.wb-floating {
-  --focus-reader: clamp(300px, 34vw, 400px);
-  --focus-gap: 12px;
+  --float-pip-w: min(480px, calc(100vw - 32px));
+  --float-pip-h: min(340px, 48vh);
 }
 
-/* Slim reader panel — not full-width essay mode. */
+/* Panel takes the page — wide state lists and detail. */
 body.wb-floating #workspace.floating #panel,
 #workspace.floating #panel {
-  position: fixed !important;
+  position: relative !important;
   left: 0 !important;
-  top: var(--header-offset, 132px) !important;
-  bottom: 0 !important;
-  width: var(--focus-reader) !important;
+  top: 0 !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: 100% !important;
   max-width: none !important;
   height: auto !important;
-  min-height: 0 !important;
-  padding: 14px 16px 28px !important;
-  overflow: auto;
-  z-index: 860;
+  min-height: calc(100vh - var(--header-offset, 132px)) !important;
+  padding: 24px max(24px, calc((100vw - 920px) / 2)) !important;
+  padding-bottom: calc(var(--float-pip-h) + 48px) !important;
+  overflow: visible;
+  z-index: 1;
   border: 0 !important;
-  border-right: 1px solid #d6dfd3 !important;
-  background: #fffdf8;
+  background: transparent;
   box-shadow: none;
 }
 
-/* Map owns the rest of the viewport (stage mode only). */
-body.wb-floating #workspace.floating #map-shell:not(.is-free-float),
-#workspace.floating #map-shell:not(.is-free-float) {
-  position: fixed !important;
-  left: calc(var(--focus-reader) + var(--focus-gap)) !important;
-  right: var(--focus-gap) !important;
-  top: calc(var(--header-offset, 132px) + 8px) !important;
-  bottom: var(--focus-gap) !important;
-  width: auto !important;
-  height: auto !important;
-  min-height: 0 !important;
-  max-width: none !important;
-  border: 1px solid #bacbb0 !important;
-  border-radius: 12px !important;
-  z-index: 850;
-  box-shadow: 0 12px 36px #243a2816;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
-/* Shared chrome for both stage and free-float shells. */
+/* Movable map — never a fixed half-screen stage. */
 body.wb-floating #workspace.floating #map-shell,
 #workspace.floating #map-shell {
   position: fixed !important;
+  left: auto;
+  top: auto;
+  right: 16px;
+  bottom: 16px;
+  width: var(--float-pip-w) !important;
+  height: var(--float-pip-h) !important;
+  min-height: 240px !important;
+  max-width: none !important;
   border: 1px solid #bacbb0 !important;
   border-radius: 12px !important;
-  box-shadow: 0 12px 36px #243a2816;
+  z-index: 920;
+  box-shadow: 0 14px 40px #243a2822;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-}
-
-/* Free-float PiP: position from inline left/top only (no !important). */
-body.wb-floating #workspace.floating #map-shell.is-free-float,
-#workspace.floating #map-shell.is-free-float {
-  left: 16px;
-  top: calc(var(--header-offset, 132px) + 16px);
-  right: auto;
-  bottom: auto;
-  width: min(560px, 46vw);
-  height: min(420px, 56vh);
-  min-height: 280px;
-  z-index: 920;
 }
 
 body.wb-floating #workspace.floating #map-toolbar,
@@ -162,7 +138,7 @@ body.wb-floating #workspace.floating #map-toolbar,
   padding: 8px 10px !important;
   gap: 6px !important;
   flex-wrap: wrap;
-  background: #fffdf8e8 !important;
+  background: #fffdf8ee !important;
   border-bottom: 1px solid #e2eadc !important;
   backdrop-filter: blur(6px);
 }
@@ -190,13 +166,12 @@ body.wb-floating #workspace.floating .map-foot,
   display: none !important;
 }
 
-/* Layers: icon sheet, collapsed by default. */
 body.wb-floating #workspace.floating #layer-control,
 #workspace.floating #layer-control {
   left: 10px !important;
   bottom: 10px !important;
-  max-width: min(220px, 70%) !important;
-  max-height: 42% !important;
+  max-width: min(200px, 70%) !important;
+  max-height: 40% !important;
   overflow: auto;
   font-size: 11px;
   z-index: 500;
@@ -205,41 +180,39 @@ body.wb-floating #workspace.floating #layer-control:not([open]),
 #workspace.floating #layer-control:not([open]) {
   max-height: none !important;
 }
-body.wb-floating #workspace.floating #layer-control[open] .farm-legend,
-#workspace.floating #layer-control[open] .farm-legend {
-  display: block;
+
+/* Stage divider not used in list-first float. */
+.map-focus-resize {
+  display: none !important;
 }
 
-/* Divider resize between reader and map stage. */
-.map-focus-resize {
+/* SE resize for the floating PiP. */
+.map-focus-pip-resize {
   display: none;
   position: absolute;
-  left: 0;
-  top: 0;
+  right: 0;
   bottom: 0;
-  width: 8px;
-  margin-left: -4px;
-  cursor: ew-resize;
+  width: 18px;
+  height: 18px;
+  cursor: nwse-resize;
   z-index: 600;
   touch-action: none;
 }
-body.wb-floating #workspace.floating #map-shell:not(.is-free-float) .map-focus-resize {
+body.wb-floating #workspace.floating #map-shell .map-focus-pip-resize {
   display: block;
 }
-.map-focus-resize::after {
+.map-focus-pip-resize::before {
   content: "";
   position: absolute;
-  left: 3px;
-  top: 50%;
-  width: 2px;
-  height: 36px;
-  margin-top: -18px;
-  border-radius: 2px;
-  background: #c5d2c0;
-  opacity: 0.9;
+  right: 4px;
+  bottom: 4px;
+  width: 10px;
+  height: 10px;
+  border-right: 2px solid #8aa08c;
+  border-bottom: 2px solid #8aa08c;
 }
 
-/* Corner snap targets (shown while dragging). */
+/* Corner snap targets while dragging the PiP. */
 .map-focus-snap {
   display: none;
   pointer-events: none;
@@ -260,7 +233,7 @@ body.wb-floating.is-map-dragging .map-focus-snap {
 }
 .map-focus-snap i[data-corner="tl"] {
   top: calc(var(--header-offset, 132px) + 16px);
-  left: calc(var(--focus-reader) + 20px);
+  left: 16px;
 }
 .map-focus-snap i[data-corner="tr"] {
   top: calc(var(--header-offset, 132px) + 16px);
@@ -268,23 +241,16 @@ body.wb-floating.is-map-dragging .map-focus-snap {
 }
 .map-focus-snap i[data-corner="bl"] {
   bottom: 16px;
-  left: calc(var(--focus-reader) + 20px);
+  left: 16px;
 }
 .map-focus-snap i[data-corner="br"] {
   bottom: 16px;
   right: 16px;
 }
-body.wb-floating #workspace.floating #map-shell.is-free-float ~ .map-focus-snap i[data-corner="tl"],
-body.wb-floating.is-free-float-layout .map-focus-snap i[data-corner="tl"] {
-  left: 16px;
-}
-body.wb-floating.is-free-float-layout .map-focus-snap i[data-corner="bl"] {
-  left: 16px;
-}
 
 .map-focus-hint {
   display: none;
-  margin: 0 0 10px;
+  margin: 0 0 14px;
   padding: 8px 10px;
   border: 1px solid #d6dfd3;
   border-radius: 8px;
@@ -297,30 +263,12 @@ body.wb-floating.wb-view-home #panel .map-focus-hint {
   display: block;
 }
 
-/* Free-float PiP: SE resize grip */
-.map-focus-pip-resize {
-  display: none;
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 18px;
-  height: 18px;
-  cursor: nwse-resize;
-  z-index: 600;
-  touch-action: none;
+/* Wider state chips / lists while floating. */
+body.wb-floating #explore-dynamic .inspire-list {
+  max-width: 920px;
 }
-body.wb-floating #workspace.floating #map-shell.is-free-float .map-focus-pip-resize {
-  display: block;
-}
-.map-focus-pip-resize::before {
-  content: "";
-  position: absolute;
-  right: 4px;
-  bottom: 4px;
-  width: 10px;
-  height: 10px;
-  border-right: 2px solid #8aa08c;
-  border-bottom: 2px solid #8aa08c;
+body.wb-floating #explore-dynamic .inspire-stats {
+  max-width: 920px;
 }
 
 /* Phone: docked Explore keeps map on top; panel reads as a sheet. */
@@ -360,49 +308,26 @@ body.wb-floating #workspace.floating #map-shell.is-free-float .map-focus-pip-res
     background: #c5d2c0;
   }
 
-  /* Focus on phone: map full-bleed, list as bottom sheet. */
+  /* Float on phone: list first, compact map PiP. */
   body.wb-floating {
-    --focus-reader: 100%;
-  }
-
-  body.wb-floating #workspace.floating #map-shell,
-  #workspace.floating #map-shell {
-    left: 8px !important;
-    right: 8px !important;
-    top: calc(var(--header-offset, 120px) + 6px) !important;
-    bottom: calc(42dvh + 8px) !important;
-    width: auto !important;
-    height: auto !important;
-    border-radius: 10px !important;
-  }
-
-  body.wb-floating #workspace.floating #map-shell.is-free-float,
-  #workspace.floating #map-shell.is-free-float {
-    width: auto !important;
-    height: auto !important;
-    left: 8px !important;
-    right: 8px !important;
-    top: calc(var(--header-offset, 120px) + 6px) !important;
-    bottom: calc(42dvh + 8px) !important;
+    --float-pip-w: calc(100vw - 24px);
+    --float-pip-h: min(240px, 34vh);
   }
 
   body.wb-floating #workspace.floating #panel,
   #workspace.floating #panel {
-    left: 0 !important;
-    right: 0 !important;
-    top: auto !important;
-    bottom: 0 !important;
-    width: 100% !important;
-    max-height: 42dvh !important;
-    border-right: 0 !important;
-    border-top: 1px solid #d6e1ce !important;
-    border-radius: 14px 14px 0 0;
-    box-shadow: 0 -8px 24px #243a2814;
-    z-index: 870;
+    padding: 16px 16px calc(var(--float-pip-h) + 28px) !important;
+    min-height: 0 !important;
   }
 
-  body.wb-floating #workspace.floating #map-shell:not(.is-free-float) .map-focus-resize {
-    display: none;
+  body.wb-floating #workspace.floating #map-shell,
+  #workspace.floating #map-shell {
+    left: 12px !important;
+    right: 12px !important;
+    bottom: 12px !important;
+    top: auto !important;
+    width: auto !important;
+    height: var(--float-pip-h) !important;
   }
 
   .map-focus-snap {
