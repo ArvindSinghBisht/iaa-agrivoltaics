@@ -1,4 +1,4 @@
-import { api, escape as e, label, value } from "./api.js?v=dock1";
+import { api, escape as e, label, value } from "./api.js?v=dock2";
 const $ = (id) => document.getElementById(id);
 /** Interactive Kubai line icon markup for dynamic chrome. */
 function kubai(name, size = 16) {
@@ -2065,6 +2065,15 @@ function paintSearch(page) {
     (hit ? detailHtml(hit) : "");
   document.dispatchEvent(new CustomEvent("atlas:list-updated"));
 }
+/** Drill-down chrome: leave the state list behind; one clear way back. */
+function exploreBackToStates(label = "All states") {
+  return (
+    '<button type="button" class="inspire-back" data-explore="state:">' +
+    "<span aria-hidden=\"true\">←</span> " +
+    e(label) +
+    "</button>"
+  );
+}
 function paintLayer(key, facet, page) {
   state.explore.last = { mode: "layer", key, facet, page };
   const dataset = state.summary.datasets.find((x) => x.key === key);
@@ -2082,29 +2091,23 @@ function paintLayer(key, facet, page) {
   const states = facet.facets?.states || [];
   const picked = state.explore.listState;
   if (states.length) state.explore.stateChoices = states;
+  const showStatePicker = states.length > 1 && count.records > 18 && !picked;
   let body = "";
-  if (states.length > 1 && count.records > 18) {
+  if (showStatePicker) {
     body = states
-      .map((name) => {
-        const on = stateKey(name) === stateKey(picked);
-        return (
-          '<button type="button" class="inspire-row' +
-          (on ? " on" : "") +
-          '" data-explore="state:' +
+      .map(
+        (name) =>
+          '<button type="button" class="inspire-row" data-explore="state:' +
           encodeURIComponent(name) +
           '"><i style="background:' +
           colour(key) +
           '"></i><span><strong>' +
           e(name) +
-          "</strong></span></button>"
-        );
-      })
+          "</strong></span></button>",
+      )
       .join("");
-  }
-  if (picked || !(states.length > 1 && count.records > 18)) {
-    if (picked)
-      body +=
-        '<p><button type="button" class="quiet" data-explore="state:">All states</button></p>';
+  } else {
+    if (picked) body += exploreBackToStates();
     body +=
       page.items.map(rowButton).join("") ||
       '<p class="inspire-empty">No record matches this list.</p>';
@@ -2117,15 +2120,30 @@ function paintLayer(key, facet, page) {
         ".</p>";
   }
   const hit = page.items.find((row) => row.id === state.explore.focus);
+  const statsTitle = picked
+    ? "<b>" +
+      e(picked) +
+      "</b> · " +
+      Number(count.records || 0).toLocaleString("en-IN") +
+      " " +
+      e((dataset?.title || "records").toLowerCase()) +
+      " · " +
+      located
+    : "<b>" +
+      Number(count.records || 0).toLocaleString("en-IN") +
+      "</b> " +
+      e((dataset?.title || "records").toLowerCase()) +
+      " · " +
+      located;
   $("explore-dynamic").innerHTML =
-    '<p class="inspire-stats"><b>' +
-    Number(count.records || 0).toLocaleString("en-IN") +
-    "</b> " +
-    e((dataset?.title || "records").toLowerCase()) +
-    " · " +
-    located +
+    '<p class="inspire-stats">' +
+    statsTitle +
     '</p><p class="small muted">' +
-    e(dataset?.note || "") +
+    e(
+      picked
+        ? "Records in this state. Use All states to pick another."
+        : dataset?.note || "",
+    ) +
     '</p><div class="inspire-list">' +
     body +
     "</div>" +
@@ -2235,25 +2253,7 @@ async function paintAllForState(name, generation) {
   const total = counts.reduce((sum, row) => sum + row.records, 0);
   const mapped = counts.reduce((sum, row) => sum + row.mapped, 0);
   const place = [filters.district, name].filter(Boolean).join(", ");
-  const choices = state.explore.stateChoices || [];
-  let body =
-    (choices.length > 1
-      ? choices
-          .map((choice) => {
-            const on = stateKey(choice) === stateKey(name) && !filters.district;
-            return (
-              '<button type="button" class="inspire-row' +
-              (on ? " on" : "") +
-              '" data-explore="state:' +
-              encodeURIComponent(choice) +
-              '"><span><strong>' +
-              e(choice) +
-              "</strong></span></button>"
-            );
-          })
-          .join("")
-      : "") +
-    '<p><button type="button" class="quiet" data-explore="state:">All areas</button></p>';
+  let body = exploreBackToStates(filters.district ? "All areas" : "All states");
   counts.forEach((row, index) => {
     const dataset = state.summary.datasets.find((item) => item.key === row.dataset_key);
     const shown = pages[index].items.slice(0, 6);
@@ -2280,7 +2280,7 @@ async function paintAllForState(name, generation) {
     total.toLocaleString("en-IN") +
     " records · " +
     mapped.toLocaleString("en-IN") +
-    " on the map</p><div class=\"inspire-list\">" +
+    " on the map</p><p class=\"small muted\">Showing this place only. Use All states to browse others.</p><div class=\"inspire-list\">" +
     (body || '<p class="inspire-empty">No records for this state.</p>') +
     "</div>" +
     (hit ? detailHtml(hit) : "");

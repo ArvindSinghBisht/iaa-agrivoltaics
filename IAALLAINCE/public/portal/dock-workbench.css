@@ -44,6 +44,29 @@ body:not(.wb-view-home) #panel .wb-job-context {
   margin-left: 4px;
 }
 
+/* State drill-down: back control above the place's records. */
+.inspire-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 10px;
+  padding: 6px 10px;
+  border: 1px solid #d5ded1;
+  border-radius: 8px;
+  background: #f7faf6;
+  color: #2f4636;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.inspire-back:hover {
+  background: #eef5ee;
+  border-color: #c5d2c0;
+}
+.inspire-list .inspire-back {
+  align-self: flex-start;
+}
+
 /* Phone: docked Explore keeps map on top; panel reads as a sheet. */
 @media (max-width: 700px) {
   body.wb-view-home:not(.wb-floating) #workspace {
