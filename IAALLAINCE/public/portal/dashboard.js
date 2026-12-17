@@ -1,4 +1,4 @@
-import { api, escape as e, label, value } from "./api.js?v=detailcard4";
+import { api, escape as e, label, value } from "./api.js?v=clearselect1";
 const $ = (id) => document.getElementById(id);
 /** Interactive Kubai line icon markup for dynamic chrome. */
 function kubai(name, size = 16) {
@@ -1412,6 +1412,7 @@ function drawDetailClusters(points) {
       el?.classList.add("is-selected");
       if (el) el.style.zIndex = "700";
       rememberFitPoint(lat, lng, props.id);
+      syncClearSelectionButton();
     });
     marker.on("popupclose", () => {
       const el = marker.getElement();
@@ -1485,6 +1486,41 @@ function rememberFitPoint(lat, lng, id) {
   state.focusPoint = next;
   state.pin = { lat: next.lat, lng: next.lng };
   if (state.fitCycle === "ready") syncFitButton();
+  syncClearSelectionButton();
+}
+function hasMapSelection() {
+  return !!(state.focusPoint || state.pin || selectionMarker);
+}
+function syncClearSelectionButton() {
+  const btn = $("map-clear-selection");
+  if (!btn) return;
+  btn.hidden = !hasMapSelection();
+}
+function clearMapSelection({ reload = true } = {}) {
+  clearFocusOverlay();
+  state.focusPoint = null;
+  state.pin = null;
+  state.explore.focus = "";
+  fitPointLock = false;
+  fitPointCooldownUntil = 0;
+  resetFitCycle();
+  syncClearSelectionButton();
+  const place =
+    [filters.district, filters.state].filter(Boolean).join(", ") ||
+    (filters.q ? "Search: " + filters.q : "All of India");
+  if ($("context-label"))
+    $("context-label").textContent = filters.district || filters.state
+      ? "Exploring " + place
+      : place;
+  if ($("map-coordinates"))
+    $("map-coordinates").textContent =
+      (state.summary?.mapped != null
+        ? Number(state.summary.mapped).toLocaleString("en-IN") + " mapped records"
+        : "Map ready");
+  if (reload) {
+    state.offset = 0;
+    load();
+  }
 }
 function syncFitButton() {
   const btn = $("map-fit");
@@ -1509,6 +1545,7 @@ function syncFitButton() {
   btn.setAttribute("aria-pressed", pressed ? "true" : "false");
   btn.title = title;
   btn.innerHTML = kubai("locate", 14) + label;
+  syncClearSelectionButton();
 }
 function resetFitCycle() {
   state.fitCycle = "ready";
@@ -2725,6 +2762,7 @@ map.on("click", async (event) => {
   try {
     const { lat, lng } = event.latlng.wrap();
     state.pin = { lat, lng };
+    syncClearSelectionButton();
     $("map-coordinates").textContent =
       lat.toFixed(4) + "°, " + lng.toFixed(4) + "°";
     if (selectionMarker) map.removeLayer(selectionMarker);
@@ -2741,7 +2779,10 @@ map.on("click", async (event) => {
         "What is near this point?",
         "Select a source record below to learn more. Distances are based on supplied coordinates.",
       ) +
-      '<div class="journey"><span>1 · Location selected</span><span class="current">2 · Nearby on the map</span></div><div id="point-nearby">Finding nearby records…</div>';
+      '<div class="journey"><span>1 · Location selected</span><span class="current">2 · Nearby on the map</span></div><div id="point-nearby">Finding nearby records…</div>' +
+      '<p class="actions"><button type="button" class="quiet with-kubai" data-action="clear-selection">' +
+      kubai("x", 14) +
+      "Clear selection</button></p>";
     await nearby(lat, lng, "point-nearby");
   } catch (error) {
     showError(error);
@@ -2842,9 +2883,7 @@ $("reset").onclick = () => {
   state.explore.showAllState = false;
   state.explore.focus = "";
   state.explore.task = "";
-  state.focusPoint = null;
-  resetFitCycle();
-  load();
+  clearMapSelection({ reload: true });
 };
 $("refresh").onclick = () => load();
 $("more-filters").onclick = () => {
@@ -2852,6 +2891,8 @@ $("more-filters").onclick = () => {
   setTimeout(() => map.invalidateSize(), 0);
 };
 $("map-fit").onclick = fitMap;
+if ($("map-clear-selection"))
+  $("map-clear-selection").onclick = () => clearMapSelection({ reload: true });
 $("map-toggle").onclick = () => {
   state.floating = !state.floating;
   $("workspace").classList.toggle("floating", state.floating);
@@ -2972,6 +3013,10 @@ document.addEventListener("click", async (event) => {
     if (b.dataset.action === "choose") {
       $("filter-drawer").hidden = false;
       map.invalidateSize();
+      return;
+    }
+    if (b.dataset.action === "clear-selection") {
+      clearMapSelection({ reload: true });
       return;
     }
     if (b.dataset.locate) {

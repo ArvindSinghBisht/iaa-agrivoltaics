@@ -306,6 +306,22 @@
             </button>
             <button
               type="button"
+              id="map-clear-selection"
+              class="with-kubai"
+              title="Clear the selected map point and explore again"
+              hidden
+            >
+              <kubai-icon
+                name="x"
+                icon-style="line"
+                size="14"
+                trigger="parent"
+                aria-hidden="true"
+              ></kubai-icon>
+              Clear selection
+            </button>
+            <button
+              type="button"
               id="map-toggle"
               class="with-kubai"
               title="Toggle movable mini-map"
@@ -462,7 +478,7 @@
     <script src="/portal/vendor/leaflet.js"></script>
     <script src="/portal/vendor/leaflet.markercluster.js"></script>
     <script src="/portal/vendor/anime.js"></script>
-    <script type="module" src="/portal/motion-kit.js?v=detailcard4"></script>
-    <script type="module" src="/portal/dashboard.js?v=detailcard4"></script>
+    <script type="module" src="/portal/motion-kit.js?v=clearselect1"></script>
+    <script type="module" src="/portal/dashboard.js?v=clearselect1"></script>
   </body>
 </html>
