@@ -4,6 +4,6 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const OPTIONS = options;
 export const GET = route(
-  { access: "public", status: 200 },
+  { access: "public", status: 200, heavyReadLimit: true },
   explorer.wp1_files_id,
 );

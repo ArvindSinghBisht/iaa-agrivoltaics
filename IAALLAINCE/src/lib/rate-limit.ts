@@ -139,7 +139,7 @@ export async function publicPlanningLimit(req: Request) {
   );
 }
 
-/** Throttle anonymous compute POSTs (shading, energy estimate). */
+/** Throttle anonymous compute POSTs (shading, energy estimate, GIS compare). */
 export async function publicComputeLimit(req: Request) {
   if (req.method !== "POST") return;
   const identity = clientIdentity(req);
@@ -147,6 +147,30 @@ export async function publicComputeLimit(req: Request) {
     rateBucket("compute", identity),
     Number(process.env.PUBLIC_COMPUTE_REQUESTS_PER_MINUTE || 30),
     "Too many compute requests; retry in one minute",
+  );
+}
+
+/** Throttle public account login attempts. */
+export async function publicAuthLoginLimit(req: Request) {
+  if (req.method !== "POST") return;
+  const identity = clientIdentity(req);
+  await enforceLimit(
+    rateBucket("auth-login", identity),
+    Number(process.env.AUTH_LOGIN_REQUESTS_PER_MINUTE || 20),
+    "Too many login attempts; retry in one minute",
+  );
+}
+
+/**
+ * Throttle heavier public downloads/exports more tightly than normal reads.
+ */
+export async function publicHeavyReadLimit(req: Request) {
+  if (req.method !== "GET" && req.method !== "HEAD") return;
+  const identity = clientIdentity(req);
+  await enforceLimit(
+    rateBucket("public-heavy", identity),
+    Number(process.env.PUBLIC_HEAVY_READS_PER_MINUTE || 20),
+    "Too many export or file requests; retry in one minute",
   );
 }
 

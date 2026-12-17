@@ -1,7 +1,9 @@
 import { authenticate, type Actor } from "@/lib/auth";
 import { ApiError, body, handle, response, uuid } from "@/lib/http";
 import {
+  publicAuthLoginLimit,
   publicComputeLimit,
+  publicHeavyReadLimit,
   publicPlanningLimit,
   publicReadLimit,
 } from "@/lib/rate-limit";
@@ -20,6 +22,8 @@ export type RouteOptions = {
   status?: number;
   planningLimit?: boolean;
   computeLimit?: boolean;
+  loginLimit?: boolean;
+  heavyReadLimit?: boolean;
 };
 type NextContext = { params?: Promise<Record<string, string>> };
 function loopbackHost(hostname: string) {
@@ -122,6 +126,8 @@ export function route(options: RouteOptions, action: Action) {
       if (options.access === "public") await publicReadLimit(request);
       if (options.planningLimit) await publicPlanningLimit(request);
       if (options.computeLimit) await publicComputeLimit(request);
+      if (options.loginLimit) await publicAuthLoginLimit(request);
+      if (options.heavyReadLimit) await publicHeavyReadLimit(request);
       let input: unknown;
       if (options.body === "json") {
         const media = request.headers.get("content-type");

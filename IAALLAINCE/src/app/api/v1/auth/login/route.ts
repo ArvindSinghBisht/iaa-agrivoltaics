@@ -4,6 +4,6 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const OPTIONS = options;
 export const POST = route(
-  { access: "public", status: 200, body: "json" },
+  { access: "public", status: 200, body: "json", loginLimit: true },
   controller.login,
 );
