@@ -432,6 +432,8 @@ function createMarkerClusterGroup() {
   return group;
 }
 let markers = createMarkerClusterGroup().addTo(map);
+/** @type {Map<string, L.Marker>} */
+const pinMarkersById = new Map();
 let mapDrawMode = "";
 function mapShouldShowStates() {
   return map.getZoom() < MAP_STATE_MAX_ZOOM;
@@ -705,6 +707,18 @@ function revealPoint(lat, lng, zoom = 11) {
   } else {
     map.setView(point, targetZoom, { animate: mapMotion() });
   }
+}
+/** Zoom past clustering and reopen the selected pin after Fit India. */
+function revealFocusPoint(point) {
+  if (!point || point.lat == null || point.lng == null) return;
+  const marker = point.id ? pinMarkersById.get(point.id) : null;
+  if (marker && markers && typeof markers.zoomToShowLayer === "function") {
+    markers.zoomToShowLayer(marker, () => {
+      if (typeof marker.openPopup === "function") marker.openPopup();
+    });
+    return;
+  }
+  revealPoint(point.lat, point.lng, Math.min(15, MAP_PIN_ZOOM + 1.5));
 }
 function zoomToState(name) {
   const shape = shapeFor(name);
@@ -1048,6 +1062,7 @@ function clearAreaZones() {
 }
 function clearMapLayers() {
   clearAreaZones();
+  pinMarkersById.clear();
   if (markers) {
     markers.clearLayers();
     if (map.hasLayer(markers)) map.removeLayer(markers);
@@ -1272,6 +1287,7 @@ function drawDetailClusters(points) {
       el?.classList.remove("is-selected");
       if (el) el.style.zIndex = "";
     });
+    if (props.id) pinMarkersById.set(props.id, marker);
     batch.push(marker);
   }
   if (typeof markers.addLayers === "function") markers.addLayers(batch);
@@ -1377,7 +1393,7 @@ function fitMap() {
   /* India → selected data point */
   if (state.fitCycle === "at-india" && point) {
     state.fitCycle = "at-point";
-    revealPoint(point.lat, point.lng);
+    revealFocusPoint(point);
     syncFitButton();
     return;
   }
