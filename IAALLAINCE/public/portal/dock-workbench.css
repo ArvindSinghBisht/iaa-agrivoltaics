@@ -105,9 +105,9 @@ body.wb-floating #workspace.floating #panel,
   box-shadow: none;
 }
 
-/* Map owns the rest of the viewport. */
-body.wb-floating #workspace.floating #map-shell,
-#workspace.floating #map-shell {
+/* Map owns the rest of the viewport (stage mode only). */
+body.wb-floating #workspace.floating #map-shell:not(.is-free-float),
+#workspace.floating #map-shell:not(.is-free-float) {
   position: fixed !important;
   left: calc(var(--focus-reader) + var(--focus-gap)) !important;
   right: var(--focus-gap) !important;
@@ -126,16 +126,28 @@ body.wb-floating #workspace.floating #map-shell,
   overflow: hidden;
 }
 
-/* Free-float PiP after the user drags the toolbar. */
+/* Shared chrome for both stage and free-float shells. */
+body.wb-floating #workspace.floating #map-shell,
+#workspace.floating #map-shell {
+  position: fixed !important;
+  border: 1px solid #bacbb0 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 12px 36px #243a2816;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Free-float PiP: position from inline left/top only (no !important). */
 body.wb-floating #workspace.floating #map-shell.is-free-float,
 #workspace.floating #map-shell.is-free-float {
-  left: auto !important;
-  right: auto !important;
-  top: auto !important;
-  bottom: auto !important;
-  width: min(560px, 46vw) !important;
-  height: min(420px, 56vh) !important;
-  min-height: 280px !important;
+  left: 16px;
+  top: calc(var(--header-offset, 132px) + 16px);
+  right: auto;
+  bottom: auto;
+  width: min(560px, 46vw);
+  height: min(420px, 56vh);
+  min-height: 280px;
   z-index: 920;
 }
 

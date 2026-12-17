@@ -1,4 +1,4 @@
-import { api, escape as e, label, value } from "./api.js?v=focus1";
+import { api, escape as e, label, value } from "./api.js?v=focus2";
 const $ = (id) => document.getElementById(id);
 /** Interactive Kubai line icon markup for dynamic chrome. */
 function kubai(name, size = 16) {
@@ -3276,14 +3276,20 @@ if ($("clear-location"))
 $("map-toggle").onclick = () => setFloatingMap(!state.floating);
 document.addEventListener("keydown", (event) => {
   if (event.key !== "Escape") return;
-  if (map.isPopupOpen?.() || map._popup) {
-    map.closePopup();
-    return;
-  }
+  /* In Focus mode, Esc always docks (hint: Esc / Dock map). */
   if (state.floating) {
+    try {
+      map.closePopup();
+    } catch {
+      /* ignore */
+    }
     dockMap();
     return;
   }
+  const popupOpen =
+    (typeof map.isPopupOpen === "function" && map.isPopupOpen()) ||
+    !!document.querySelector("#map .leaflet-popup");
+  if (popupOpen) map.closePopup();
 });
 new ResizeObserver(() => map.invalidateSize()).observe($("map-shell"));
 window.addEventListener("resize", () => {
@@ -3302,8 +3308,17 @@ $("map-toolbar").onpointerdown = (event) => {
   if (!shell.classList.contains("is-free-float")) {
     shell.classList.add("is-free-float");
     document.body.classList.add("is-free-float-layout");
-    shell.style.width = Math.min(560, Math.max(320, box.width * 0.55)) + "px";
-    shell.style.height = Math.min(420, Math.max(260, box.height * 0.55)) + "px";
+    const w = Math.min(560, Math.max(320, box.width * 0.55));
+    const h = Math.min(420, Math.max(260, box.height * 0.55));
+    shell.style.width = w + "px";
+    shell.style.height = h + "px";
+    /* Seed position from the pointer so CSS defaults do not pin TL. */
+    shell.style.right = "auto";
+    shell.style.bottom = "auto";
+    shell.style.left =
+      Math.max(0, Math.min(innerWidth - w, event.clientX - w / 2)) + "px";
+    shell.style.top =
+      Math.max(0, Math.min(innerHeight - h, event.clientY - 24)) + "px";
   }
   const live = shell.getBoundingClientRect();
   const dx = event.clientX - live.left;
