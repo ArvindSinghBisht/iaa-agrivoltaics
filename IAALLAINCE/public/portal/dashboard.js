@@ -778,10 +778,19 @@ function openFocusPin(point, { drillClusters = false } = {}) {
 /** Return to the selected pin at district framing after Fit India (not street zoom). */
 function revealFocusPoint(point) {
   if (!point || point.lat == null || point.lng == null) return;
+  clearFocusOverlay();
   const targetZoom = MAP_FIT_POINT_ZOOM;
   const latlng = L.latLng(point.lat, point.lng);
   const finish = () => {
+    /* Never open the pin card while still at country/state overview. */
+    if (map.getZoom() < MAP_STATE_MAX_ZOOM + 0.5) {
+      map.setView(latlng, targetZoom, { animate: false });
+    }
     const tryOpen = (attempt) => {
+      if (map.getZoom() < MAP_FIT_POINT_ZOOM - 0.75) {
+        if (attempt < 10) setTimeout(() => tryOpen(attempt + 1), 70);
+        return;
+      }
       if (mapPointMode() === "detail" && mapDrawMode !== "detail") drawMap();
       else if (
         mapPointMode() === "detail" &&
@@ -1142,8 +1151,22 @@ function clearAreaZones() {
     areaZones = null;
   }
 }
+function clearFocusOverlay() {
+  if (selectionMarker) {
+    try {
+      if (typeof selectionMarker.closePopup === "function")
+        selectionMarker.closePopup();
+    } catch {
+      /* Popup may already be gone with the layer. */
+    }
+    if (map.hasLayer(selectionMarker)) map.removeLayer(selectionMarker);
+    selectionMarker = null;
+  }
+  if (typeof map.closePopup === "function") map.closePopup();
+}
 function clearMapLayers() {
   clearAreaZones();
+  clearFocusOverlay();
   pinMarkersById.clear();
   if (markers) {
     markers.clearLayers();
@@ -1468,6 +1491,7 @@ function fitMap() {
   /* State → India */
   if (state.fitCycle === "at-state") {
     state.fitCycle = "at-india";
+    clearFocusOverlay();
     clearStateHighlight();
     fitIndiaReference();
     syncFitButton();
@@ -1483,10 +1507,12 @@ function fitMap() {
   /* Ready / after point / India with no pin → selected state */
   if (name && zoomToState(name)) {
     state.fitCycle = "at-state";
+    clearFocusOverlay();
     syncFitButton();
     return;
   }
   state.fitCycle = "ready";
+  clearFocusOverlay();
   clearStateHighlight();
   fitIndiaReference();
   syncFitButton();
