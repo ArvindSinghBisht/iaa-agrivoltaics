@@ -327,12 +327,7 @@ const HC_CLUSTER_ANIM_MS = 380;
 const MAP_STATE_MAX_ZOOM = 5.5;
 /** Individual pins instead of clusters at and above this zoom. */
 const MAP_PIN_ZOOM = 12;
-/**
- * Fit-point framing: district context around the pin (not street-level, not full state).
- * ~10 km scale — closer than Fit state, wider than pin-drill zoom.
- */
-const MAP_FIT_POINT_ZOOM = 10;
-/** Ignore frameFilters / state-fit while Fit point is flying. */
+/** Ignore frameFilters while Fit point is restoring the pin on the state frame. */
 let fitPointLock = false;
 let fitPointGen = 0;
 /** Cap cluster drill just below pin zoom so one click can resolve the group. */
@@ -735,7 +730,7 @@ function propsForFocusPoint(point) {
   return null;
 }
 /** Always reopen via a free selection pin — never cluster drill (that over-zooms). */
-function openFocusPin(point) {
+function openFocusPin(point, { autoPan = false } = {}) {
   if (!point || point.lat == null || point.lng == null) return false;
   const props = propsForFocusPoint(point);
   if (!props) return false;
@@ -748,26 +743,25 @@ function openFocusPin(point) {
     zIndexOffset: 900,
     recordId: props.id,
   }).addTo(map);
-  selectionMarker.bindPopup(pinCard(props), pinPopup).openPopup();
+  selectionMarker
+    .bindPopup(pinCard(props), { ...pinPopup, autoPan })
+    .openPopup();
   rememberFitPoint(point.lat, point.lng, props.id);
   return true;
 }
-/** Return to the selected pin at district framing after Fit India (not state, not street). */
+/** After Fit India: Fit-state framing with the pin card open (never street-zoom into the pin). */
 function revealFocusPoint(point) {
   if (!point || point.lat == null || point.lng == null) return;
   const token = ++fitPointGen;
   fitPointLock = true;
   clearFocusOverlay();
-  clearStateHighlight();
   map.stop();
-  const targetZoom = MAP_FIT_POINT_ZOOM;
-  const latlng = L.latLng(point.lat, point.lng);
+  const props = propsForFocusPoint(point);
+  const stateName =
+    activeFitState() || String(props?.state || "").trim() || "";
   let settled = false;
-  const finish = () => {
-    if (settled || token !== fitPointGen) return;
-    settled = true;
-    /* Hard snap so state-fit / cluster drill cannot leave us at the wrong zoom. */
-    map.setView(latlng, targetZoom, { animate: false });
+  const openCard = () => {
+    if (token !== fitPointGen) return;
     const tryOpen = (attempt) => {
       if (token !== fitPointGen) return;
       if (mapPointMode() === "detail" && mapDrawMode !== "detail") drawMap();
@@ -787,14 +781,18 @@ function revealFocusPoint(point) {
     };
     tryOpen(0);
   };
-  if (mapMotion() && typeof map.flyTo === "function") {
+  const finish = () => {
+    if (settled || token !== fitPointGen) return;
+    settled = true;
+    openCard();
+  };
+  if (stateName && zoomToState(stateName)) {
     map.once("moveend", finish);
-    map.flyTo(latlng, targetZoom, { duration: 0.65, easeLinearity: 0.28 });
-    /* moveend can be eaten by map.stop() inside flyTo — always settle. */
-    setTimeout(finish, 750);
+    setTimeout(finish, 950);
   } else {
-    map.setView(latlng, targetZoom, { animate: false });
-    finish();
+    map.setView(L.latLng(point.lat, point.lng), 8, { animate: mapMotion() });
+    map.once("moveend", finish);
+    setTimeout(finish, 500);
   }
 }
 function zoomToState(name) {
@@ -1470,7 +1468,7 @@ function syncFitButton() {
     pressed = true;
   } else if (cycle === "at-india" && hasPoint) {
     label = "Fit point";
-    title = "Return to the selected data point";
+    title = "Return to the selected point on the state map";
     pressed = true;
   } else if (cycle === "at-point") {
     label = "Fit state";
