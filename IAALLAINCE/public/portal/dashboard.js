@@ -1,4 +1,4 @@
-import { api, escape as e, label, value } from "./api.js?v=dock3";
+import { api, escape as e, label, value } from "./api.js?v=dock4";
 const $ = (id) => document.getElementById(id);
 /** Interactive Kubai line icon markup for dynamic chrome. */
 function kubai(name, size = 16) {
@@ -192,6 +192,9 @@ map.getPane("iaaBase").style.pointerEvents = "none";
 map.createPane("iaaMask");
 map.getPane("iaaMask").style.zIndex = "340";
 map.getPane("iaaMask").style.pointerEvents = "none";
+/* List/Fit selection pin sits above clustered markers (markerPane = 600). */
+map.createPane("iaaSelection");
+map.getPane("iaaSelection").style.zIndex = "650";
 let indiaMask = null;
 /** Cover everything outside the India outline so neighbors do not show. */
 function paintIndiaOnlyMask(indiaGeo) {
@@ -808,25 +811,34 @@ function propsForFocusPoint(point) {
   }
   return null;
 }
+/** Place the free selection pin (outside clusters) and optionally open its card. */
+function placeSelectionPin(props, lat, lng, { openPopup = true, autoPan = true } = {}) {
+  if (!props || lat == null || lng == null) return null;
+  if (selectionMarker) {
+    map.removeLayer(selectionMarker);
+    selectionMarker = null;
+  }
+  selectionMarker = L.marker([lat, lng], {
+    pane: "iaaSelection",
+    icon: pinIcon(props.dataset_key, true),
+    zIndexOffset: 1200,
+    recordId: props.id,
+    interactive: true,
+  }).addTo(map);
+  selectionMarker.bindPopup(pinCard(props), { ...pinPopup, autoPan });
+  if (openPopup) selectionMarker.openPopup();
+  rememberFitPoint(lat, lng, props.id);
+  return selectionMarker;
+}
 /** Always reopen via a free selection pin — never cluster drill (that over-zooms). */
 function openFocusPin(point, { autoPan = false } = {}) {
   if (!point || point.lat == null || point.lng == null) return false;
   const props = propsForFocusPoint(point);
   if (!props) return false;
-  if (selectionMarker) {
-    map.removeLayer(selectionMarker);
-    selectionMarker = null;
-  }
-  selectionMarker = L.marker([point.lat, point.lng], {
-    icon: pinIcon(props.dataset_key, true),
-    zIndexOffset: 900,
-    recordId: props.id,
-  }).addTo(map);
-  selectionMarker
-    .bindPopup(pinCard(props), { ...pinPopup, autoPan })
-    .openPopup();
-  rememberFitPoint(point.lat, point.lng, props.id);
-  return true;
+  return !!placeSelectionPin(props, point.lat, point.lng, {
+    openPopup: true,
+    autoPan,
+  });
 }
 /** After Fit India: Fit-state framing with the pin card open (never street-zoom into the pin). */
 function revealFocusPoint(point) {
@@ -1262,7 +1274,7 @@ function clearFocusOverlay() {
 }
 function clearMapLayers() {
   clearAreaZones();
-  clearFocusOverlay();
+  /* Keep list/Fit selection pin across cluster redraws. */
   pinMarkersById.clear();
   if (markers) {
     markers.clearLayers();
@@ -2272,36 +2284,60 @@ function paintAreaResults(last) {
     (hit ? detailHtml(hit) : "");
   document.dispatchEvent(new CustomEvent("atlas:list-updated"));
 }
+/** Scroll the selected record card into the Explore panel viewport. */
+function revealExploreDetail() {
+  const detail = $("explore-dynamic")?.querySelector(".inspire-detail");
+  if (!detail) return;
+  detail.scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
 /** Highlight a list record on the map, or explain when it has no coordinates. */
 function focusExploreRecord(row) {
   if (selectionMarker) {
     map.removeLayer(selectionMarker);
     selectionMarker = null;
   }
+  if (focusExploreRecord._openPopup) {
+    map.off("moveend", focusExploreRecord._openPopup);
+    focusExploreRecord._openPopup = null;
+  }
   if (!row) {
     syncClearSelectionButton();
     return;
   }
   if (row.latitude != null && row.longitude != null) {
-    rememberFitPoint(row.latitude, row.longitude, row.id);
-    selectionMarker = L.marker([row.latitude, row.longitude], {
-      icon: pinIcon(row.dataset_key, true),
-      zIndexOffset: 900,
-      recordId: row.id,
-    }).addTo(map);
-    selectionMarker
-      .bindPopup(pinCard(row), { ...pinPopup, autoPan: true })
-      .openPopup();
     /* List picks should always move the map, even after Fit-point lock. */
     fitPointLock = false;
     fitPointCooldownUntil = 0;
+    placeSelectionPin(row, row.latitude, row.longitude, {
+      openPopup: false,
+      autoPan: false,
+    });
     const point = L.latLng(row.latitude, row.longitude);
-    const zoom = Math.min(Math.max(map.getZoom() || 6, 8), 12);
+    const zoom = Math.min(
+      Math.max(map.getZoom() || 6, MAP_STATE_MAX_ZOOM + 1.5, 8),
+      MAP_PIN_ZOOM,
+    );
+    const openCard = () => {
+      focusExploreRecord._openPopup = null;
+      if (!selectionMarker || !map.hasLayer(selectionMarker)) return;
+      selectionMarker.setPopupContent(pinCard(row));
+      selectionMarker.openPopup();
+    };
+    focusExploreRecord._openPopup = openCard;
+    map.once("moveend", openCard);
     if (mapMotion() && typeof map.flyTo === "function") {
       map.flyTo(point, zoom, { duration: 0.55, easeLinearity: 0.25 });
     } else {
-      map.setView(point, zoom, { animate: mapMotion() });
+      map.setView(point, zoom, { animate: false });
     }
+    /* If the camera does not move, moveend may not fire — open the card anyway. */
+    clearTimeout(focusExploreRecord._popupFallback);
+    focusExploreRecord._popupFallback = setTimeout(() => {
+      if (focusExploreRecord._openPopup) {
+        map.off("moveend", focusExploreRecord._openPopup);
+        openCard();
+      }
+    }, 700);
     if ($("map-coordinates"))
       $("map-coordinates").textContent =
         Number(row.latitude).toFixed(4) +
@@ -3398,6 +3434,9 @@ document.addEventListener("click", async (event) => {
         else if (last?.mode === "search") paintSearch(last.page);
         else if (last?.mode === "layer")
           paintLayer(last.key, last.facet, last.page);
+        if (row) {
+          requestAnimationFrame(() => revealExploreDetail());
+        }
         return;
       }
       await refreshExplore();
