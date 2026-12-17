@@ -814,9 +814,9 @@ nav {
   font-size: 14px;
 }
 .learning-list p {
-  font-size: 13px;
-  color: var(--muted-foreground, var(--muted-ink, #5c5a52));
-  line-height: 1.7;
+  font-size: 14px;
+  color: var(--secondary-ink, var(--foreground, #3a3832));
+  line-height: 1.65;
 }
 .learning-list {
   margin: 18px 0 24px;

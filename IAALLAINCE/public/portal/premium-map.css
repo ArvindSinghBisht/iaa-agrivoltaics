@@ -234,29 +234,54 @@
     z-index: 1;
   }
   .watermelon-atlas .site-header {
-    gap: 6px;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
     padding-left: 10px;
     padding-right: 10px;
+    overflow: hidden;
   }
-  .watermelon-atlas .wm-status {
-    display: none;
+  .watermelon-atlas .wm-status,
+  .watermelon-atlas .header-cta .admin-link,
+  .watermelon-atlas .header-cta #choose-location {
+    display: none !important;
   }
-  .watermelon-atlas .header-cta .admin-link {
-    display: none;
+  .watermelon-atlas .header-cta {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
   }
   .watermelon-atlas .header-cta #help-toggle {
-    padding-left: 8px;
-    padding-right: 8px;
+    flex: none;
+    padding: 6px 8px;
   }
   .watermelon-atlas #search {
     flex: 1 1 auto;
     min-width: 0;
     width: auto !important;
-    max-width: none;
+    max-width: none !important;
   }
+  .watermelon-atlas #search input {
+    min-width: 0;
+    width: 100%;
+  }
+  .watermelon-atlas #search button {
+    flex: none;
+  }
+  /* Collapsed legend chip only — open panel covers the short map */
   .watermelon-atlas #layer-control {
-    max-height: min(28vh, 220px);
-    max-width: min(240px, calc(100% - 24px));
+    max-width: min(200px, calc(100% - 20px));
+    max-height: none;
+  }
+  .watermelon-atlas #layer-control[open] {
+    max-height: min(34vh, 240px);
+    overflow: auto;
+  }
+  .watermelon-atlas #map-toolbar .map-coordinates {
+    display: none;
   }
 }
 

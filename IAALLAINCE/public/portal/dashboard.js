@@ -2789,6 +2789,25 @@ try {
 } catch {
   /* ignore */
 }
+function syncLayerControlForViewport() {
+  const layers = $("layer-control");
+  if (!layers) return;
+  const narrow =
+    typeof matchMedia === "function" && matchMedia("(max-width: 700px)").matches;
+  /* Keep the short mobile map clear; desktop can show the legend open. */
+  if (narrow || state.floating) layers.open = false;
+  else if (!layers.dataset.userToggled) layers.open = true;
+}
+$("layer-control")?.addEventListener("toggle", () => {
+  $("layer-control").dataset.userToggled = "1";
+});
+if (typeof matchMedia === "function") {
+  matchMedia("(max-width: 700px)").addEventListener?.(
+    "change",
+    syncLayerControlForViewport,
+  );
+}
+syncLayerControlForViewport();
 load();
 
 function toggleFilters(open) {
