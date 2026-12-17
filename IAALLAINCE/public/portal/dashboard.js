@@ -403,72 +403,45 @@ const indiaTileOpts = {
   attribution: ESRI_ATTR,
 };
 /*
- * Agriculture-first basemaps — landform only, no city/street label clutter.
- * Land = terrain + soft hillshade; Relief = physical; Satellite = imagery.
+ * Vercel-style India basemap only (Map / Satellite).
+ * Surrounding atlas features (typology, clusters, India lock) stay as-is.
  */
-const landBaseTiles = L.tileLayer(
-  "https://server.arcgisonline.com/ArcGIS/rest/services/World_Terrain_Base/MapServer/tile/{z}/{y}/{x}",
-  indiaTileOpts,
-);
-const landShadeTiles = L.tileLayer(
-  "https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}",
-  { ...indiaTileOpts, opacity: 0.32 },
-);
-const terrainTiles = L.tileLayer(
-  "https://server.arcgisonline.com/ArcGIS/rest/services/World_Physical_Map/MapServer/tile/{z}/{y}/{x}",
+const streetTiles = L.tileLayer(
+  "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
   indiaTileOpts,
 );
 const satelliteTiles = L.tileLayer(
   "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
   indiaTileOpts,
 );
-const basemapLayers = [
-  landBaseTiles,
-  landShadeTiles,
-  terrainTiles,
-  satelliteTiles,
-];
+const basemapLayers = [streetTiles, satelliteTiles];
 function applyBasemapLandStyle() {
   if (!landFill) return;
   if (basemapMode === "satellite") {
     landFill.setStyle({ fillOpacity: 0, opacity: 0.28, weight: 0.55 });
     return;
   }
-  if (basemapMode === "terrain") {
-    landFill.setStyle({
-      fillOpacity: 0.06,
-      fillColor: "#d8e8d4",
-      opacity: 0.45,
-      weight: 0.7,
-      color: "#3f5f4a",
-    });
-    return;
-  }
   landFill.setStyle({
-    fillOpacity: 0.1,
-    fillColor: "#d4e6cf",
-    opacity: 0.48,
-    weight: 0.7,
-    color: "#3f5f4a",
+    fillOpacity: 0.06,
+    fillColor: "#d7e6d8",
+    opacity: 0.5,
+    weight: 0.9,
+    color: "#8aa394",
   });
 }
 function setBasemapMode(mode) {
-  if (mode !== "map" && mode !== "terrain" && mode !== "satellite") return;
+  if (mode !== "map" && mode !== "satellite") return;
   basemapMode = mode;
   const frame = map.getContainer();
   frame.classList.toggle("satellite", mode === "satellite");
-  frame.classList.toggle("terrain", mode === "terrain");
+  frame.classList.remove("terrain");
   frame.dataset.basemap = mode;
   for (const layer of basemapLayers) {
     if (map.hasLayer(layer)) map.removeLayer(layer);
   }
   if (mode === "map") {
-    landBaseTiles.addTo(map);
-    landShadeTiles.addTo(map);
-    landBaseTiles.bringToBack();
-  } else if (mode === "terrain") {
-    terrainTiles.addTo(map);
-    terrainTiles.bringToBack();
+    streetTiles.addTo(map);
+    streetTiles.bringToBack();
   } else {
     satelliteTiles.addTo(map);
     satelliteTiles.bringToBack();
@@ -476,13 +449,14 @@ function setBasemapMode(mode) {
   applyBasemapLandStyle();
   const pressed = {
     "map-streets": mode === "map",
-    "map-terrain": mode === "terrain",
     "map-basemap": mode === "satellite",
   };
   for (const [id, on] of Object.entries(pressed)) {
     const button = $(id);
     if (button) button.setAttribute("aria-pressed", on ? "true" : "false");
   }
+  const terrain = $("map-terrain");
+  if (terrain) terrain.hidden = true;
 }
 function setSatellite(on) {
   setBasemapMode(on ? "satellite" : "map");
@@ -2934,9 +2908,9 @@ if (placeLabel) {
     subtree: true,
   });
 }
-mapControl("map-streets", "Land").onclick = () => setBasemapMode("map");
-mapControl("map-terrain", "Relief").onclick = () => setBasemapMode("terrain");
-mapControl("map-basemap", "Fields").onclick = () => setBasemapMode("satellite");
+mapControl("map-streets", "Map").onclick = () => setBasemapMode("map");
+mapControl("map-basemap", "Satellite").onclick = () => setBasemapMode("satellite");
+if ($("map-terrain")) $("map-terrain").hidden = true;
 setBasemapMode("map");
 loadPortalBasemap();
 map.on("zoomend", () => {

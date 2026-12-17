@@ -8,15 +8,12 @@
   background: #8a9e8c;
 }
 
-/* Agriculture landform — green cast, no urban basemap clutter */
+/* Vercel-style street / satellite tiles — light grading only */
 .watermelon-atlas #map[data-basemap="map"] .leaflet-tile-pane {
-  filter: saturate(1.15) hue-rotate(18deg) contrast(0.98) brightness(1.04);
-}
-.watermelon-atlas #map[data-basemap="terrain"] .leaflet-tile-pane {
-  filter: saturate(1.05) hue-rotate(12deg) contrast(1.02) brightness(1.02);
+  filter: saturate(1.02) contrast(1.01) brightness(1.01);
 }
 .watermelon-atlas #map.satellite .leaflet-tile-pane {
-  filter: saturate(1.12) contrast(1.04) brightness(1.02);
+  filter: saturate(1.06) contrast(1.02) brightness(1.01);
 }
 
 /* Float glass toolbar over the map */
