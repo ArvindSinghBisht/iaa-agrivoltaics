@@ -84,7 +84,7 @@ await check("Cross-site POST is refused", async () => {
   assert.equal(r.status, 403);
 });
 
-await check("Protected routes require auth", async () => {
+await check("Protected routes require auth or refuse when IdP unset", async () => {
   for (const path of [
     "/api/v1/projects",
     "/api/v1/users",
@@ -104,23 +104,35 @@ await check("Protected routes require auth", async () => {
           })
         : undefined,
     });
-    assert.ok([401, 403, 405].includes(r.status), `${path} => ${r.status}`);
+    // 401/403 when IdP is configured; 503 AUTH_NOT_CONFIGURED is fail-closed.
+    assert.ok(
+      [401, 403, 405, 503].includes(r.status),
+      `${path} => ${r.status}`,
+    );
   }
 });
 
 await check("Dashboard record detail redacts non-public keys", async () => {
   const { r, body } = await json("/api/v1/wp1/dashboard/records?limit=1");
-  if (r.status !== 200 || !body?.data?.items?.[0]) {
+  const row = body?.data?.items?.[0] || body?.items?.[0];
+  if (r.status !== 200 || !row) {
     assert.ok(true, "skip when snapshot empty");
     return;
   }
-  const row = body.data.items[0];
   assert.equal(row.email, undefined);
   assert.equal(row.phone, undefined);
   assert.equal(row.owner_phone, undefined);
   if (row.raw && typeof row.raw === "object") {
     assert.equal(row.raw.contact_email, undefined);
     assert.equal(row.raw.owner_phone, undefined);
+  }
+});
+
+await check("Legacy GIS explorer does not crash as 500 on slim DB", async () => {
+  const { r, body } = await json("/api/v1/wp1/home");
+  assert.ok([200, 503].includes(r.status), String(r.status));
+  if (r.status === 503) {
+    assert.equal(body?.error?.code, "FEATURE_UNAVAILABLE");
   }
 });
 

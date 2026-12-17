@@ -122,6 +122,11 @@ export async function boundary(id: string) {
     ).rows,
   };
 }
+function missingRelation(error: unknown) {
+  const code = (error as { code?: string })?.code;
+  return code === "42P01" || code === "3F000" || code === "42703";
+}
+
 export async function compare(input: unknown) {
   const p = z
     .object({
@@ -134,27 +139,47 @@ export async function compare(input: unknown) {
     })
     .strict()
     .parse(input);
-  const r = await repository.selectVId2(
-    [
-      p.areaIds,
-      p.metricCode,
-      p.categoryCode,
-      p.periodStart,
-      p.periodEnd,
-      p.unitId,
-    ],
-    undefined,
-    [publicVersion],
-  );
+  let rows: Record<string, unknown>[] = [];
+  try {
+    rows = (
+      await repository.selectVId2(
+        [
+          p.areaIds,
+          p.metricCode,
+          p.categoryCode,
+          p.periodStart,
+          p.periodEnd,
+          p.unitId,
+        ],
+        undefined,
+        [publicVersion],
+      )
+    ).rows as Record<string, unknown>[];
+  } catch (error) {
+    if (!missingRelation(error)) throw error;
+    // Hosted Field Atlas DBs may omit legacy GIS observation tables.
+    return {
+      data: p.areaIds.map((areaId) => ({
+        areaId,
+        status: "unavailable" as const,
+        observations: [],
+      })),
+      meta: {
+        ...p,
+        coverage:
+          "Area comparison needs published environment observations; they are not available in this database.",
+      },
+    };
+  }
   return {
     data: p.areaIds.map((areaId) => ({
       areaId,
-      status: r.rows.some((x) => x.area_id === areaId)
+      status: rows.some((x) => x.area_id === areaId)
         ? "available"
         : "unavailable",
-      observations: r.rows
+      observations: rows
         .filter((x) => x.area_id === areaId)
-        .map((row) => redactObservationRow(row as Record<string, unknown>)),
+        .map((row) => redactObservationRow(row)),
     })),
     meta: p,
   };

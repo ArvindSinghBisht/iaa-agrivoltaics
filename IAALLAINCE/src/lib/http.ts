@@ -58,6 +58,18 @@ export async function handle(fn: () => Promise<Response>) {
       code = "DATABASE_CONSTRAINT";
       message =
         "Duplicate record, invalid reference, missing field or out-of-range value";
+    } else if (
+      e &&
+      typeof e === "object" &&
+      "code" in e &&
+      // Slim hosted databases only ship the Field Atlas WP1 tables; legacy GIS
+      // explorer routes must not surface as unhandled 500s.
+      ["42P01", "3F000", "42703"].includes(String(e.code))
+    ) {
+      status = 503;
+      code = "FEATURE_UNAVAILABLE";
+      message =
+        "This API feature needs the full GIS schema, which is not provisioned on this database";
     } else
       log.error(
         { requestId, errorType: e instanceof Error ? e.name : "unknown" },
