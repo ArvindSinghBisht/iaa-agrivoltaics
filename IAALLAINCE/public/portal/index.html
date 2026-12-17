@@ -261,6 +261,22 @@
         ></kubai-icon>
         Change location
       </button>
+      <button
+        class="quiet with-kubai"
+        id="clear-location"
+        type="button"
+        title="Clear location filters and explore all of India"
+        hidden
+      >
+        <kubai-icon
+          name="x"
+          icon-style="line"
+          size="15"
+          trigger="parent"
+          aria-hidden="true"
+        ></kubai-icon>
+        Explore India
+      </button>
     </div>
     <main id="workspace">
       <section id="map-shell" aria-label="Interactive location map">
@@ -308,7 +324,7 @@
               type="button"
               id="map-clear-selection"
               class="with-kubai"
-              title="Clear the selected map point and explore again"
+              title="Clear selection and explore all of India"
               hidden
             >
               <kubai-icon
@@ -318,7 +334,7 @@
                 trigger="parent"
                 aria-hidden="true"
               ></kubai-icon>
-              Clear selection
+              Explore India
             </button>
             <button
               type="button"
@@ -478,7 +494,7 @@
     <script src="/portal/vendor/leaflet.js"></script>
     <script src="/portal/vendor/leaflet.markercluster.js"></script>
     <script src="/portal/vendor/anime.js"></script>
-    <script type="module" src="/portal/motion-kit.js?v=clearselect1"></script>
-    <script type="module" src="/portal/dashboard.js?v=clearselect1"></script>
+    <script type="module" src="/portal/motion-kit.js?v=exploreindia1"></script>
+    <script type="module" src="/portal/dashboard.js?v=exploreindia1"></script>
   </body>
 </html>

@@ -1,4 +1,4 @@
-import { api, escape as e, label, value } from "./api.js?v=clearselect1";
+import { api, escape as e, label, value } from "./api.js?v=exploreindia1";
 const $ = (id) => document.getElementById(id);
 /** Interactive Kubai line icon markup for dynamic chrome. */
 function kubai(name, size = 16) {
@@ -1491,36 +1491,59 @@ function rememberFitPoint(lat, lng, id) {
 function hasMapSelection() {
   return !!(state.focusPoint || state.pin || selectionMarker);
 }
-function syncClearSelectionButton() {
-  const btn = $("map-clear-selection");
-  if (!btn) return;
-  btn.hidden = !hasMapSelection();
+function hasLocationFilter() {
+  return !!(filters.state || filters.district || filters.q || state.explore.listState);
 }
-function clearMapSelection({ reload = true } = {}) {
+function canExploreIndiaAgain() {
+  return hasMapSelection() || hasLocationFilter();
+}
+function syncClearSelectionButton() {
+  const narrowed = canExploreIndiaAgain();
+  const mapBtn = $("map-clear-selection");
+  if (mapBtn) {
+    mapBtn.hidden = !narrowed;
+    mapBtn.title = hasLocationFilter()
+      ? "Clear location filters and explore all of India"
+      : "Clear the selected map point and explore all of India";
+    mapBtn.innerHTML = kubai("globe", 14) + "Explore India";
+  }
+  const locBtn = $("clear-location");
+  if (locBtn) locBtn.hidden = !hasLocationFilter();
+}
+/** Drop pin + place filters and return to the full India map. */
+function exploreIndiaAgain({ reload = true } = {}) {
   clearFocusOverlay();
   state.focusPoint = null;
   state.pin = null;
   state.explore.focus = "";
+  state.explore.listState = "";
+  state.explore.showAllState = false;
+  state.explore.q = "";
+  filters.state = "";
+  filters.district = "";
+  filters.q = "";
+  if ($("state")) $("state").value = "";
+  if ($("district")) $("district").value = "";
+  if ($("query")) $("query").value = "";
+  if ($("explore-q")) $("explore-q").value = "";
   fitPointLock = false;
   fitPointCooldownUntil = 0;
   resetFitCycle();
+  clearStateHighlight();
   syncClearSelectionButton();
-  const place =
-    [filters.district, filters.state].filter(Boolean).join(", ") ||
-    (filters.q ? "Search: " + filters.q : "All of India");
-  if ($("context-label"))
-    $("context-label").textContent = filters.district || filters.state
-      ? "Exploring " + place
-      : place;
+  if ($("context-label")) $("context-label").textContent = "All of India";
   if ($("map-coordinates"))
     $("map-coordinates").textContent =
-      (state.summary?.mapped != null
+      state.summary?.mapped != null
         ? Number(state.summary.mapped).toLocaleString("en-IN") + " mapped records"
-        : "Map ready");
-  if (reload) {
-    state.offset = 0;
-    load();
-  }
+        : "Map ready";
+  state.offset = 0;
+  state.fit = true;
+  if (reload) load();
+  else fitIndiaReference();
+}
+function clearMapSelection({ reload = true } = {}) {
+  exploreIndiaAgain({ reload });
 }
 function syncFitButton() {
   const btn = $("map-fit");
@@ -2132,6 +2155,7 @@ async function load() {
       : summary.mapped.toLocaleString("en-IN") + " mapped records";
     syncFacets();
     drawMap();
+    syncClearSelectionButton();
     document.body.classList.add("is-ready");
     setTimeout(() => {
       map.invalidateSize();
@@ -2780,9 +2804,9 @@ map.on("click", async (event) => {
         "Select a source record below to learn more. Distances are based on supplied coordinates.",
       ) +
       '<div class="journey"><span>1 · Location selected</span><span class="current">2 · Nearby on the map</span></div><div id="point-nearby">Finding nearby records…</div>' +
-      '<p class="actions"><button type="button" class="quiet with-kubai" data-action="clear-selection">' +
-      kubai("x", 14) +
-      "Clear selection</button></p>";
+      '<p class="actions"><button type="button" class="quiet with-kubai" data-action="explore-india">' +
+      kubai("globe", 14) +
+      "Explore India</button></p>";
     await nearby(lat, lng, "point-nearby");
   } catch (error) {
     showError(error);
@@ -2892,7 +2916,9 @@ $("more-filters").onclick = () => {
 };
 $("map-fit").onclick = fitMap;
 if ($("map-clear-selection"))
-  $("map-clear-selection").onclick = () => clearMapSelection({ reload: true });
+  $("map-clear-selection").onclick = () => exploreIndiaAgain({ reload: true });
+if ($("clear-location"))
+  $("clear-location").onclick = () => exploreIndiaAgain({ reload: true });
 $("map-toggle").onclick = () => {
   state.floating = !state.floating;
   $("workspace").classList.toggle("floating", state.floating);
@@ -3015,8 +3041,11 @@ document.addEventListener("click", async (event) => {
       map.invalidateSize();
       return;
     }
-    if (b.dataset.action === "clear-selection") {
-      clearMapSelection({ reload: true });
+    if (
+      b.dataset.action === "clear-selection" ||
+      b.dataset.action === "explore-india"
+    ) {
+      exploreIndiaAgain({ reload: true });
       return;
     }
     if (b.dataset.locate) {
