@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "next build && node scripts/prepare-standalone.mjs",
+    "build": "next build && node scripts/prepare-standalone.mjs && node scripts/migrate-app-db.mjs && node scripts/seed-wp1-from-snapshot.mjs",
     "start": "node --import ./scripts/runtime-environment.mjs .next/standalone/server.js",
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test tests/*.test.ts tests/embedded/*.test.ts",
