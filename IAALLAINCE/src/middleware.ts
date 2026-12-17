@@ -21,8 +21,8 @@ function hostedSurface() {
 
 /**
  * Admin API console at /backend is off by default on hosted production.
- * Even with ENABLE_ADMIN_CONSOLE=true, hosted surfaces refuse the console when
- * AUTH_MODE=local unless ALLOW_LOCAL_ADMIN_CONSOLE=true is also set.
+ * Hosted surfaces never serve the console with local password auth — only
+ * ENABLE_ADMIN_CONSOLE=true with AUTH_MODE=oidc (or unset, which defaults to oidc).
  */
 export function adminConsoleEnabled() {
   const flag = process.env.ENABLE_ADMIN_CONSOLE;
@@ -30,11 +30,9 @@ export function adminConsoleEnabled() {
 
   const hosted = hostedSurface();
   if (!flagTrue(flag)) return !hosted;
-
   if (!hosted) return true;
 
   const mode = (process.env.AUTH_MODE || "oidc").trim().toLowerCase();
-  if (mode === "local") return flagTrue(process.env.ALLOW_LOCAL_ADMIN_CONSOLE);
   return mode === "oidc";
 }
 

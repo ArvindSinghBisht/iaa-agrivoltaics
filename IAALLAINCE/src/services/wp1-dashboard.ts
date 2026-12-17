@@ -18,52 +18,130 @@ const schema = z.object({
 
 type DataSource = typeof repository | typeof snapshot;
 
-const PUBLIC_RAW_BLOCK =
-  /^(contact|phone|mobile|email|whatsapp|contact_|address|full_?address|street|village|pin_?code|pincode|postal|zip|house|h_?no|door|landmark|location_detail)/i;
-const PUBLIC_RAW_KEY =
-  /(^|_)(address|street|village|pincode|pin_code|houseno|house_no|full_address)(_|$)/i;
+/** Keys safe to expose on the public WP1 API (allowlist, not blocklist). */
+const PUBLIC_TOP_KEYS = new Set([
+  "id",
+  "dataset_key",
+  "source_row",
+  "name",
+  "state",
+  "district",
+  "year",
+  "latitude",
+  "longitude",
+  "raw",
+  "quality_notes",
+  "search_text",
+  "dataset_title",
+  "filename",
+  "unit",
+  "dataset_note",
+  "imported_at",
+  "distance_km",
+]);
+
+const PUBLIC_RAW_ALLOW = new Set([
+  "code",
+  "name",
+  "status",
+  "is_demo",
+  "facility_type",
+  "established_year",
+  "latitude",
+  "longitude",
+  "location_accuracy",
+  "state_name",
+  "city_town",
+  "city",
+  "source_state",
+  "source_district",
+  "state_code",
+  "dist_code",
+  "year",
+  "agricultural_year",
+  "area_name",
+  "crop_name",
+  "season_name",
+  "unit_name",
+  "production",
+  "source_value",
+  "deshi_production_lakh",
+  "improved_production_lakh",
+  "total_production_lakh",
+  "capacity_mw",
+  "phase",
+  "sector",
+  "agency_name",
+  "project_name",
+  "approval_date",
+  "source_serial",
+  "project_cost_inr",
+  "approved_grant_inr",
+  "released_grant_inr",
+  "programme",
+  "legal_form",
+  "resource_inst",
+  "crops",
+  "reg_no",
+  "reg_date",
+  "area_ha",
+  "area_acres",
+  "serial_no",
+  "surfaced_wbm_km",
+  "total_length_km",
+  "surfaced_bt_cc_km",
+  "surfaced_total_km",
+  "unsurfaced_length_km",
+]);
+
 const PUBLIC_PII =
   /(?:\+91[\s\-_]*)?0?[6-9]\d{9}|[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/g;
 
-function isBlockedPublicKey(key: string) {
-  return PUBLIC_RAW_BLOCK.test(key) || PUBLIC_RAW_KEY.test(key);
+function scrubPublicText(value: string) {
+  return value.replace(PUBLIC_PII, " ").replace(/\s{2,}/g, " ").trim();
 }
 
-function scrubPublicText(value: string, extra: string[] = []) {
-  let next = value.replace(PUBLIC_PII, " ");
-  for (const fragment of extra) {
-    const trimmed = fragment.trim();
-    if (trimmed.length < 6) continue;
-    const escaped = trimmed.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    next = next.replace(new RegExp(escaped, "ig"), " ");
+function scrubPublicValue(value: unknown): unknown {
+  if (typeof value === "string") return scrubPublicText(value);
+  if (Array.isArray(value)) return value.map(scrubPublicValue);
+  if (value && typeof value === "object") {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      out[k] = scrubPublicValue(v);
+    }
+    return out;
   }
-  return next.replace(/\s{2,}/g, " ").trim();
+  return value;
 }
 
-/** Drop personal contact and street-address fields before any public WP1 response. */
+/** Keep only allowlisted public fields; omit contact/address and scrub residual PII. */
 function redactPublicRecord<T>(row: T): T {
   if (!row || typeof row !== "object") return row;
-  const copy = { ...(row as Record<string, unknown>) };
-  const cleared: string[] = [];
-  if (copy.raw && typeof copy.raw === "object" && !Array.isArray(copy.raw)) {
-    const raw = { ...(copy.raw as Record<string, unknown>) };
-    for (const key of Object.keys(raw)) {
-      if (!isBlockedPublicKey(key)) continue;
-      const value = raw[key];
-      if (typeof value === "string" && value.trim()) cleared.push(value);
-      raw[key] = "";
-    }
-    copy.raw = raw;
+  const source = row as Record<string, unknown>;
+  const copy: Record<string, unknown> = {};
+  for (const key of Object.keys(source)) {
+    if (!PUBLIC_TOP_KEYS.has(key)) continue;
+    copy[key] = source[key];
   }
-  for (const key of Object.keys(copy)) {
-    if (key === "raw" || key === "search_text" || !isBlockedPublicKey(key))
-      continue;
-    const value = copy[key];
-    if (typeof value === "string" && value.trim()) cleared.push(value);
-    copy[key] = "";
+  if (copy.raw && typeof copy.raw === "object" && !Array.isArray(copy.raw)) {
+    const rawIn = copy.raw as Record<string, unknown>;
+    const rawOut: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(rawIn)) {
+      if (!PUBLIC_RAW_ALLOW.has(key)) continue;
+      rawOut[key] = scrubPublicValue(value);
+    }
+    copy.raw = rawOut;
   }
   if (typeof copy.search_text === "string") {
-    copy.search_text = scrubPublicText(copy.search_text, cleared);
+    copy.search_text = scrubPublicText(copy.search_text);
+  }
+  if (Array.isArray(copy.quality_notes)) {
+    copy.quality_notes = copy.quality_notes.map((note) =>
+      typeof note === "string" ? scrubPublicText(note) : note,
+    );
+  }
+  for (const key of ["name", "state", "district", "dataset_title", "dataset_note"]) {
+    if (typeof copy[key] === "string") copy[key] = scrubPublicText(copy[key] as string);
   }
   return copy as T;
 }

@@ -53,10 +53,6 @@ function adminConsoleAdvertised() {
   );
   if (!hosted) return true;
   const mode = (process.env.AUTH_MODE || "oidc").trim().toLowerCase();
-  if (mode === "local") {
-    const allow = process.env.ALLOW_LOCAL_ADMIN_CONSOLE?.trim().toLowerCase();
-    return allow === "true" || allow === "1" || allow === "yes";
-  }
   return mode === "oidc";
 }
 
