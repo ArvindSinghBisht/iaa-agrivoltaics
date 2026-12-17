@@ -327,9 +327,11 @@ const HC_CLUSTER_ANIM_MS = 380;
 const MAP_STATE_MAX_ZOOM = 5.5;
 /** Individual pins instead of clusters at and above this zoom. */
 const MAP_PIN_ZOOM = 12;
-/** Ignore frameFilters while Fit point is restoring the pin on the state frame. */
+/** Ignore frameFilters / revealPoint while Fit point restores the state frame. */
 let fitPointLock = false;
 let fitPointGen = 0;
+/** Block pin-drill zoom briefly after Fit point so openRecord cannot steal the camera. */
+let fitPointCooldownUntil = 0;
 /** Cap cluster drill just below pin zoom so one click can resolve the group. */
 const MAP_CLUSTER_DRILL_MAX_ZOOM = MAP_PIN_ZOOM - 0.25;
 /** Prefer spiderfy when a cluster is this small — one click expands it. */
@@ -700,6 +702,12 @@ function holdArea(shape) {
 }
 function revealPoint(lat, lng, zoom = 11) {
   if (lat == null || lng == null) return;
+  /* Fit point owns the camera at state framing — do not drill into the pin. */
+  if (fitPointLock || Date.now() < fitPointCooldownUntil) return;
+  if (state.fitCycle === "at-point") {
+    rememberFitPoint(lat, lng);
+    return;
+  }
   const point = L.latLng(lat, lng);
   const targetZoom = Math.min(
     Math.max(Number(zoom) || 11, MAP_STATE_MAX_ZOOM + 0.5),
@@ -754,12 +762,36 @@ function revealFocusPoint(point) {
   if (!point || point.lat == null || point.lng == null) return;
   const token = ++fitPointGen;
   fitPointLock = true;
+  fitPointCooldownUntil = Date.now() + 4000;
   clearFocusOverlay();
   map.stop();
   const props = propsForFocusPoint(point);
-  const stateName =
+  let stateName =
     activeFitState() || String(props?.state || "").trim() || "";
+  /* Keep state filter so Fit point can reuse the same outline as Fit state. */
+  if (stateName) {
+    if (!filters.state) filters.state = stateName;
+    if (!state.explore.listState) state.explore.listState = stateName;
+  }
   let settled = false;
+  const frameStateOrPad = () => {
+    if (stateName && zoomToState(stateName)) return true;
+    /* No state shape: wide pad around the pin (~state scale), never pin-drill. */
+    const pad = 1.35;
+    map.fitBounds(
+      [
+        [point.lat - pad, point.lng - pad],
+        [point.lat + pad, point.lng + pad],
+      ],
+      {
+        animate: mapMotion(),
+        duration: 0.65,
+        maxZoom: 8,
+        padding: [40, 40],
+      },
+    );
+    return false;
+  };
   const openCard = () => {
     if (token !== fitPointGen) return;
     const tryOpen = (attempt) => {
@@ -772,12 +804,16 @@ function revealFocusPoint(point) {
       ) {
         drawMap();
       }
-      if (openFocusPin(point)) {
+      if (openFocusPin(point, { autoPan: false })) {
         fitPointLock = false;
+        fitPointCooldownUntil = Date.now() + 2500;
         return;
       }
       if (attempt < 12) setTimeout(() => tryOpen(attempt + 1), 60);
-      else fitPointLock = false;
+      else {
+        fitPointLock = false;
+        fitPointCooldownUntil = Date.now() + 2500;
+      }
     };
     tryOpen(0);
   };
@@ -786,14 +822,9 @@ function revealFocusPoint(point) {
     settled = true;
     openCard();
   };
-  if (stateName && zoomToState(stateName)) {
-    map.once("moveend", finish);
-    setTimeout(finish, 950);
-  } else {
-    map.setView(L.latLng(point.lat, point.lng), 8, { animate: mapMotion() });
-    map.once("moveend", finish);
-    setTimeout(finish, 500);
-  }
+  frameStateOrPad();
+  map.once("moveend", finish);
+  setTimeout(finish, 950);
 }
 function zoomToState(name) {
   const shape = shapeFor(name);
