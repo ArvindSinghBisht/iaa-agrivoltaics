@@ -97,11 +97,9 @@ function enforceMemoryLimit(bucket: string, limit: number, message: string) {
 }
 
 function hostedRateLimitSurface() {
-  return !!(
-    process.env.CURSOR_APP_ID ||
-    process.env.VERCEL ||
-    process.env.NODE_ENV === "production"
-  );
+  // Cursor/Vercel app hosts only — bare NODE_ENV=production (local smoke /
+  // private VPS) keeps an in-memory fallback so offline checks still work.
+  return !!(process.env.CURSOR_APP_ID || process.env.VERCEL);
 }
 
 async function enforceLimit(
