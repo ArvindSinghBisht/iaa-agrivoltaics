@@ -141,14 +141,29 @@ export async function publicPlanningLimit(req: Request) {
   );
 }
 
-/** Throttle anonymous compute POSTs (shading, energy estimate, GIS compare). */
+/**
+ * Throttle anonymous compute POSTs (shading, energy estimate, GIS compare).
+ * Per-client buckets alone are not enough: soft fingerprints can be rotated, so
+ * a shared global ceiling caps total host work each minute.
+ */
 export async function publicComputeLimit(req: Request) {
   if (req.method !== "POST") return;
   const identity = clientIdentity(req);
+  const perClient = Number(
+    process.env.PUBLIC_COMPUTE_REQUESTS_PER_MINUTE || 10,
+  );
+  const globalCap = Number(
+    process.env.PUBLIC_COMPUTE_GLOBAL_PER_MINUTE || 90,
+  );
   await enforceLimit(
     rateBucket("compute", identity),
-    Number(process.env.PUBLIC_COMPUTE_REQUESTS_PER_MINUTE || 30),
+    perClient,
     "Too many compute requests; retry in one minute",
+  );
+  await enforceLimit(
+    rateBucket("compute-global", "all"),
+    globalCap,
+    "Compute capacity is busy; retry in one minute",
   );
 }
 

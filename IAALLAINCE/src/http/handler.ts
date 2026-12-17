@@ -74,6 +74,11 @@ function sameSiteOrigin(req: Request, origin: string) {
   return false;
 }
 
+function corsAllowCredentials() {
+  const v = process.env.CORS_ALLOW_CREDENTIALS?.trim().toLowerCase();
+  return v === "true" || v === "1" || v === "yes";
+}
+
 function originHeaders(req: Request): Record<string, string> {
   const origin = req.headers.get("origin");
   const allowed = (process.env.CORS_ALLOWED_ORIGINS ?? "")
@@ -87,11 +92,16 @@ function originHeaders(req: Request): Record<string, string> {
       "ORIGIN_NOT_ALLOWED",
       "This origin is not allowed by the API",
     );
-  return {
+  /* Cross-origin allowlists default to non-credentialed responses. Cookie /
+   * Authorization credentialed CORS needs an explicit CORS_ALLOW_CREDENTIALS. */
+  const headers: Record<string, string> = {
     "Access-Control-Allow-Origin": origin,
-    "Access-Control-Allow-Credentials": "true",
     Vary: "Origin",
   };
+  if (corsAllowCredentials()) {
+    headers["Access-Control-Allow-Credentials"] = "true";
+  }
+  return headers;
 }
 /** Block cross-site state-changing requests when browsers send Sec-Fetch-Site. */
 function assertSameSiteMutation(req: Request) {

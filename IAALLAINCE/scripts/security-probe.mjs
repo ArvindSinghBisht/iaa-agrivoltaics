@@ -174,7 +174,7 @@ await check("Compare POST is rate-limited like compute", async () => {
   }
   assert.ok(
     sawLimit,
-    "expected compare POSTs to hit compute rate limiting within 40 calls",
+    "expected compare POSTs to hit compute rate limiting within 40 calls (per-client or global)",
   );
 });
 
