@@ -233,8 +233,9 @@ function fitIndiaReference() {
   const size = map.getSize();
   if (!size || size.y < 80) return;
   const animated = mapMotion();
-  /* Fit India end-to-end top → bottom of the map frame; keep horizontally centered. */
-  const padTop = 8;
+  /* Fit India end-to-end in the usable map frame (below the toolbar). */
+  const toolbar = $("map-toolbar");
+  const padTop = Math.max(8, Math.round((toolbar?.offsetHeight || 52) + 10));
   const padBottom = 10;
   const north = indiaBounds.getNorth();
   const south = indiaBounds.getSouth();
