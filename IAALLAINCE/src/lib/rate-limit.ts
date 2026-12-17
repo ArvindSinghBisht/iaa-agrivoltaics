@@ -5,10 +5,29 @@ import { ApiError } from "./http";
 
 /**
  * Soft client identity for rate buckets.
- * Only TRUSTED_CLIENT_IP_HEADER is trusted for real IPs; spoofable proxy
- * headers are ignored. Without it, bucket by a soft browser fingerprint so
- * one caller cannot starve every visitor via a shared "anonymous" key.
+ *
+ * TRUSTED_CLIENT_IP_HEADER is only honored for headers that edge proxies
+ * typically *overwrite* with a single client address (not append). That avoids
+ * treating a client-supplied X-Forwarded-For chain as a real IP when the proxy
+ * is misconfigured. Without a trusted IP, bucket by a soft browser fingerprint.
  */
+const OVERWRITE_IP_HEADERS = new Set([
+  "x-real-ip",
+  "cf-connecting-ip",
+  "true-client-ip",
+  "fly-client-ip",
+]);
+
+function softFingerprint(req: Request) {
+  const ua = req.headers.get("user-agent") || "";
+  const lang = req.headers.get("accept-language") || "";
+  const ch = req.headers.get("sec-ch-ua") || "";
+  return createHash("sha256")
+    .update(`${ua}\n${lang}\n${ch}`)
+    .digest("hex")
+    .slice(0, 32);
+}
+
 function parseTrustedClientIp(raw: string) {
   /* Proxies append hops; use the rightmost address the trusted proxy wrote. */
   const hops = raw
@@ -27,21 +46,28 @@ function parseTrustedClientIp(raw: string) {
 }
 
 export function clientIdentity(req: Request) {
-  const header = process.env.TRUSTED_CLIENT_IP_HEADER?.trim();
-  if (header) {
-    const trusted = parseTrustedClientIp(req.headers.get(header) || "");
-    if (trusted) return trusted;
+  const header = process.env.TRUSTED_CLIENT_IP_HEADER?.trim().toLowerCase();
+  const fp = softFingerprint(req);
+
+  if (header && OVERWRITE_IP_HEADERS.has(header)) {
+    const raw = (req.headers.get(header) || "").trim();
+    /* Overwrite-style headers must be a single value, not a client-built chain. */
+    if (raw && !raw.includes(",")) {
+      const ip = parseTrustedClientIp(raw);
+      if (ip) return ip;
+    }
   }
-  const ua = req.headers.get("user-agent") || "";
-  const lang = req.headers.get("accept-language") || "";
-  const ch = req.headers.get("sec-ch-ua") || "";
-  return (
-    "fp:" +
-    createHash("sha256")
-      .update(`${ua}\n${lang}\n${ch}`)
-      .digest("hex")
-      .slice(0, 32)
-  );
+
+  if (
+    header === "x-forwarded-for" &&
+    process.env.TRUSTED_CLIENT_IP_TRUST_FORWARDED === "true"
+  ) {
+    const ip = parseTrustedClientIp(req.headers.get(header) || "");
+    /* Mix fingerprint so a bare spoofed chain cannot monopolize one bucket. */
+    if (ip) return `${ip}|${fp}`;
+  }
+
+  return "fp:" + fp;
 }
 
 function rateBucket(prefix: string, identity: string) {
@@ -107,5 +133,15 @@ export async function publicComputeLimit(req: Request) {
     rateBucket("compute", identity),
     Number(process.env.PUBLIC_COMPUTE_REQUESTS_PER_MINUTE || 30),
     "Too many compute requests; retry in one minute",
+  );
+}
+
+/** Persist admin login attempts in ops.api_rate_limits when DB is available. */
+export async function publicAdminLoginLimit(req: Request) {
+  const identity = clientIdentity(req);
+  await enforceLimit(
+    rateBucket("admin-login", identity),
+    Number(process.env.ADMIN_LOGIN_REQUESTS_PER_MINUTE || 10),
+    "Too many login attempts; retry in one minute",
   );
 }

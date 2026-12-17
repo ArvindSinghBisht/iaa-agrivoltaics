@@ -199,8 +199,13 @@ export async function record(id: string) {
 
 export async function points(f: Partial<Filters>) {
   const snap = await load();
+  const cap = Math.min(
+    5000,
+    Math.max(100, Number(process.env.WP1_PUBLIC_MAP_FEATURES_MAX || 2500) || 2500),
+  );
   return snap.records
     .filter((r) => match(f, r) && r.latitude != null && r.longitude != null)
+    .slice(0, cap + 1)
     .map((r) => ({
       id: r.id,
       dataset_key: r.dataset_key,

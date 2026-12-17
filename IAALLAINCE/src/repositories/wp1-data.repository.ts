@@ -112,12 +112,19 @@ export async function record(id: string) {
     )
   ).rows[0];
 }
+/** Public map payload cap (+1 so callers can detect truncation). */
+export function publicMapFeatureCap() {
+  const n = Number(process.env.WP1_PUBLIC_MAP_FEATURES_MAX || 2500);
+  return Math.min(5000, Math.max(100, Number.isFinite(n) ? n : 2500));
+}
+
 export async function points(f: Partial<Filters>) {
   const w = where(f);
+  const cap = publicMapFeatureCap();
   return (
     await execute(
-      `SELECT r.id,r.dataset_key,r.name,r.state,r.district,r.latitude,r.longitude,r.quality_notes,r.raw->>'location_accuracy' AS location_accuracy FROM wp1.records r${w.sql}${w.sql ? " AND " : " WHERE "}r.latitude IS NOT NULL ORDER BY r.id LIMIT 10001`,
-      w.values,
+      `SELECT r.id,r.dataset_key,r.name,r.state,r.district,r.latitude,r.longitude,r.quality_notes,r.raw->>'location_accuracy' AS location_accuracy FROM wp1.records r${w.sql}${w.sql ? " AND " : " WHERE "}r.latitude IS NOT NULL ORDER BY r.id LIMIT $${w.values.length + 1}`,
+      [...w.values, cap + 1],
     )
   ).rows;
 }

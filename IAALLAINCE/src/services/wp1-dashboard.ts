@@ -154,10 +154,17 @@ export async function detail(id: string) {
 export async function features(query: Record<string, string>) {
   return withData(async (source) => {
     const rows = await source.points(schema.parse(query));
+    const cap = Math.min(
+      5000,
+      Math.max(
+        100,
+        Number(process.env.WP1_PUBLIC_MAP_FEATURES_MAX || 2500) || 2500,
+      ),
+    );
     return {
       type: "FeatureCollection",
-      truncated: rows.length > 10000,
-      features: rows.slice(0, 10000).map(({ latitude, longitude, ...properties }) => ({
+      truncated: rows.length > cap,
+      features: rows.slice(0, cap).map(({ latitude, longitude, ...properties }) => ({
         type: "Feature",
         geometry: { type: "Point", coordinates: [longitude, latitude] },
         properties,
