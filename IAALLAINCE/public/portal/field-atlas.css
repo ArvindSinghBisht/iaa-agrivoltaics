@@ -147,7 +147,7 @@ header .quiet {
 }
 #help-toggle {
   border-color: transparent;
-  color: #6e7c71;
+  color: var(--secondary-ink, #5c5a52);
 }
 nav {
   height: 48px;

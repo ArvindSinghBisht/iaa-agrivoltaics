@@ -18,7 +18,8 @@
   --raised: #eceae4;
   --ink: #1f1e1b;
   --secondary-ink: #5c5a52;
-  --muted-ink: #8a877c;
+  /* ≥4.5:1 on --paper (#fafaf8) for WCAG 2 AA body text */
+  --muted-ink: #5f5c54;
   --line: rgba(31, 30, 27, 0.08);
   --brand: #17633e;
   --accent-ink: #0f4a2e;

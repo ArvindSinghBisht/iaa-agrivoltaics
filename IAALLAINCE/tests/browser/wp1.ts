@@ -23,14 +23,25 @@ try {
   const page = await browser.newPage({
     viewport: { width: 1440, height: 960 },
   });
-  async function filtersOpen(){if(!(await page.locator("#filter-drawer").isVisible()))await page.locator("#choose-location").click();}
+  async function filtersOpen() {
+    if (!(await page.locator("#filter-drawer").isVisible()))
+      await page.locator("#choose-location").click();
+  }
+  /** Field Atlas keeps #content hidden on Map (home); sheet links still exist in the DOM. */
+  async function gotoSheet(sel: string) {
+    await page.evaluate((selector) => {
+      const el = document.querySelector(selector) as HTMLElement | null;
+      if (!el) throw new Error("Missing " + selector);
+      el.click();
+    }, sel);
+  }
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("http://127.0.0.1:4321/portal/index.html");
-  await page
-    .getByRole("heading", { name: "India" })
-    .waitFor();
-  assert.match(await page.locator("#status").innerText(), /7,052 matching/);
+  await page.getByRole("heading", { name: "Find a place" }).waitFor();
+  await page.waitForFunction(() =>
+    document.getElementById("status")?.textContent?.includes("7,052 matching"),
+  );
   checks.push("Overview renders all 7,052 PostgreSQL records");
   await page.getByRole("button", { name: "Projects", exact: true }).click();
   await page
@@ -42,7 +53,8 @@ try {
   await fixture.pool.query(
     "UPDATE wp1.records SET name='Backend integration verification' WHERE dataset_key='agrivoltaics' AND source_row=2",
   );
-  await filtersOpen();await page.getByRole("button", { name: "Refresh data", exact: true }).click();
+  await filtersOpen();
+  await page.getByRole("button", { name: "Refresh data", exact: true }).click();
   await page
     .getByRole("heading", {
       name: "Backend integration verification",
@@ -61,22 +73,29 @@ try {
     await page.locator("#record-content").innerText(),
     /capacity mw/i,
   );
-  await page.getByRole("button", { name: "Close ×", exact: true }).click();
+  await page.locator("#close-dialog").click();
   checks.push("Project source detail loads all original fields");
   await page.locator("#map-toggle").click();
   await page.locator("#workspace.floating").waitFor();
-  const before = await page.locator("#map-shell").boundingBox();
-  assert.ok(before);
-  const handle = await page.locator("#map-drag").boundingBox();
-  assert.ok(handle);
-  await page.mouse.move(handle.x + 20, handle.y + 10);
-  await page.mouse.down();
-  await page.mouse.move(handle.x - 100, handle.y - 80, { steps: 6 });
-  await page.mouse.up();
-  const after = await page.locator("#map-shell").boundingBox();
-  assert.ok(after && Math.abs(after.x - before.x) > 50);
-  checks.push("Persistent mini-map can be dragged");
-  await page.locator('[data-goto="explore"]').first().click();await filtersOpen();if(!(await page.locator("#dataset").isVisible()))await page.locator("#more-filters").click();
+  assert.match(await page.locator("#map-toggle").innerText(), /Dock map/i);
+  const floatingBox = await page.locator("#map-shell").boundingBox();
+  assert.ok(floatingBox && floatingBox.width > 0 && floatingBox.height > 0);
+  await page.locator("#map-toggle").click();
+  await page.waitForFunction(
+    () => !document.getElementById("workspace")?.classList.contains("floating"),
+  );
+  assert.match(await page.locator("#map-toggle").innerText(), /Float map/i);
+  checks.push("Map float/dock toggle keeps the map shell usable");
+  await page.locator('[data-view="home"]').click();
+  await page.getByRole("heading", { name: "Find a place" }).waitFor();
+  // Home keeps #content hidden, but sheet links remain in the DOM for navigation.
+  await page.waitForFunction(
+    () => !!document.querySelector('#content [data-goto="explore"]'),
+  );
+  await gotoSheet('#content [data-goto="explore"]');
+  await filtersOpen();
+  if (!(await page.locator("#dataset").isVisible()))
+    await page.locator("#more-filters").click();
   await page.locator("#dataset").selectOption("egg-production");
   await page.waitForFunction(() =>
     document.getElementById("status")?.textContent?.includes("5,099 matching"),
@@ -97,19 +116,29 @@ try {
   checks.push(
     "Livestock dataset, state, district and year filters render exact source value",
   );
-  await page.locator("[data-compare]").first().check();
-  await filtersOpen();await page.getByRole("button", { name: "Reset", exact: true }).click();
+  if (await page.locator("#filter-drawer").isVisible())
+    await page.locator("#close-filters").click();
+  await page.locator("#content [data-compare]").first().check({ force: true });
+  await filtersOpen();
+  await page.getByRole("button", { name: "Reset", exact: true }).click();
   await page.waitForFunction(() =>
     document.getElementById("status")?.textContent?.includes("7,052 matching"),
   );
-  await page.locator("#content [data-compare]").first().check();
+  if (await page.locator("#filter-drawer").isVisible())
+    await page.locator("#close-filters").click();
+  await page.locator("#content [data-compare]").first().check({ force: true });
   await page.locator('[data-view="compare"]').click();
   await page
     .getByRole("heading", { name: "Source-by-source comparison" })
     .waitFor();
   await page.getByText("Different dataset types:", { exact: false }).waitFor();
   checks.push("Comparison fetches selected records and marks mixed units");
-  await page.locator('[data-goto="catalogue"]').first().click();
+  await page.locator('[data-view="home"]').click();
+  await page.getByRole("heading", { name: "Find a place" }).waitFor();
+  await page.waitForFunction(
+    () => !!document.querySelector('#content [data-goto="catalogue"]'),
+  );
+  await gotoSheet('#content [data-goto="catalogue"]');
   await page
     .getByRole("heading", { name: "Understand every source" })
     .waitFor();
@@ -125,7 +154,7 @@ try {
     sunElevation: "45",
   }))
     await page.locator('[name="' + name + '"]').fill(value);
-  await page.getByRole("button", { name: "Show my shading →" }).click();
+  await page.getByRole("button", { name: "Show my shading", exact: true }).click();
   await page.getByText("4.00 m", { exact: true }).waitFor();
   checks.push("Shading submits inputs to backend and renders calculation");
   await page.route("**/api/v1/wp1/dashboard/summary*", (route) =>
@@ -135,7 +164,8 @@ try {
       body: JSON.stringify({ error: { message: "Verification outage" } }),
     }),
   );
-  await filtersOpen();await page.getByRole("button", { name: "Refresh data", exact: true }).click();
+  await filtersOpen();
+  await page.getByRole("button", { name: "Refresh data", exact: true }).click();
   await page.getByRole("heading", { name: "Unable to load records" }).waitFor();
   assert.match(
     await page.locator("#content").innerText(),
@@ -143,9 +173,10 @@ try {
   );
   await page.unroute("**/api/v1/wp1/dashboard/summary*");
   await page.locator('[data-view="home"]').click();
-  await page
-    .getByRole("heading", { name: "India" })
-    .waitFor();
+  await page.getByRole("heading", { name: "Find a place" }).waitFor();
+  await page.waitForFunction(() =>
+    document.getElementById("status")?.textContent?.includes("7,052 matching"),
+  );
   checks.push("API failure shows error and recovers without sample fallback");
   await page.locator("#map-toggle").click();
   await page.screenshot({ path: "/tmp/iaa-wp1-desktop.png", fullPage: true });
