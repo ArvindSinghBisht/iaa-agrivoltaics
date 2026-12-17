@@ -1239,6 +1239,59 @@ dialog::backdrop {
   background: #e7f6ee;
   font-weight: 650;
 }
+.explore-crop-panel {
+  margin: 0 0 14px;
+  padding: 10px;
+  border: 1px solid #d5e3d8;
+  border-radius: 10px;
+  background: #f7fbf8;
+}
+.explore-crop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: #16324a;
+}
+.explore-crop-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  max-height: 220px;
+  overflow: auto;
+  margin: 0 0 10px;
+  padding-right: 2px;
+}
+.explore-crop-grid .iaa-check {
+  margin: 0;
+  padding: 6px 8px;
+  border-radius: 8px;
+  font-size: 12.5px;
+}
+.explore-year-range {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.explore-year-range label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 650;
+  color: #16324a;
+}
+.explore-year-range select {
+  width: 100%;
+  border: 1px solid #c9d5cc;
+  border-radius: 8px;
+  background: #fff;
+  padding: 7px 8px;
+  font: inherit;
+  color: #16324a;
+}
 .explore-more {
   margin: 0 0 14px;
   border: 1px solid #d5dbe3;

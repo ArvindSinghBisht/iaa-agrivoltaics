@@ -1,12 +1,16 @@
 import { execute, pool } from "@/infrastructure/database/connection";
 import type { PoolClient } from "pg";
+import { parseCropList, periodStartYear } from "@/lib/wp1-period";
 export type Filters = {
   dataset?: string;
   state?: string;
   district?: string;
   year?: string;
+  yearFrom?: string;
+  yearTo?: string;
   q?: string;
   crop?: string;
+  crops?: string[];
   season?: string;
   unit?: string;
   limit: number;
@@ -15,15 +19,41 @@ export type Filters = {
 export function where(f: Partial<Filters>, alias = "r") {
   const values: unknown[] = [];
   const parts: string[] = [];
-  for (const key of ["dataset", "state", "district", "year"] as const)
+  for (const key of ["dataset", "state", "district"] as const)
     if (f[key]) {
       values.push(f[key]);
       parts.push(
         `${alias}.${key === "dataset" ? "dataset_key" : key}=$${values.length}`,
       );
     }
+  if (f.year) {
+    values.push(f.year);
+    parts.push(`${alias}.year=$${values.length}`);
+  } else {
+    const from = periodStartYear(f.yearFrom);
+    const to = periodStartYear(f.yearTo);
+    if (from != null) {
+      values.push(from);
+      parts.push(
+        `NULLIF(substring(${alias}.year from '^[0-9]{4}'), '')::int >= $${values.length}`,
+      );
+    }
+    if (to != null) {
+      values.push(to);
+      parts.push(
+        `NULLIF(substring(${alias}.year from '^[0-9]{4}'), '')::int <= $${values.length}`,
+      );
+    }
+  }
+  const crops = parseCropList(f.crops, f.crop);
+  if (crops.length === 1) {
+    values.push(crops[0]);
+    parts.push(`${alias}.raw->>'crop_name'=$${values.length}`);
+  } else if (crops.length > 1) {
+    values.push(crops);
+    parts.push(`${alias}.raw->>'crop_name'=ANY($${values.length}::text[])`);
+  }
   for (const [key, field] of [
-    ["crop", "crop_name"],
     ["season", "season_name"],
     ["unit", "unit_name"],
   ] as const)
@@ -45,12 +75,19 @@ export async function datasets() {
   ).rows;
 }
 export async function facets(f: Partial<Filters>) {
-  const w = where({
+  const base = {
     ...f,
     q: undefined,
+    crop: undefined,
+    crops: undefined,
+    year: undefined,
+    yearFrom: undefined,
+    yearTo: undefined,
+  };
+  const w = where({
+    ...base,
     state: undefined,
     district: undefined,
-    year: undefined,
   });
   const states = (
     await execute(
@@ -58,14 +95,14 @@ export async function facets(f: Partial<Filters>) {
       w.values,
     )
   ).rows.map((x) => x.state);
-  const d = where({ ...f, q: undefined, district: undefined, year: undefined });
+  const d = where({ ...base, district: undefined });
   const districts = (
     await execute(
       `SELECT DISTINCT r.district FROM wp1.records r${d.sql}${d.sql ? " AND " : " WHERE "}r.district IS NOT NULL ORDER BY r.district`,
       d.values,
     )
   ).rows.map((x) => x.district);
-  const y = where({ ...f, q: undefined, year: undefined });
+  const y = where(base);
   const years = (
     await execute(
       `SELECT DISTINCT r.year FROM wp1.records r${y.sql}${y.sql ? " AND " : " WHERE "}r.year IS NOT NULL ORDER BY r.year DESC`,

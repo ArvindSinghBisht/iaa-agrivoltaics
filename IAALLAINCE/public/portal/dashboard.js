@@ -17,11 +17,35 @@ const filters = {
   state: "",
   district: "",
   year: "",
+  yearFrom: "",
+  yearTo: "",
   q: "",
   crop: "",
+  crops: [],
   season: "",
   unit: "",
 };
+/** Serialize portal filters for dashboard API query params. */
+function filterParams(extra = {}) {
+  const params = { ...filters, ...extra };
+  const crops = Array.isArray(params.crops) ? params.crops : [];
+  if (crops.length) {
+    params.crops = crops.join(",");
+    delete params.crop;
+  } else {
+    delete params.crops;
+  }
+  if (params.year) {
+    delete params.yearFrom;
+    delete params.yearTo;
+  }
+  for (const key of Object.keys(params)) {
+    const value = params[key];
+    if (value === "" || value == null || (Array.isArray(value) && !value.length))
+      delete params[key];
+  }
+  return params;
+}
 const state = {
   view: "home",
   offset: 0,
@@ -99,10 +123,10 @@ function farmMarkFor(key) {
 }
 const EXPLORE_TASKS = [
   {
-    id: "areas",
-    label: "Browse production areas",
+    id: "crops",
+    label: "Browse by crop",
     icon: "sprout",
-    layers: ["food-grains", "egg-production"],
+    layers: ["food-grains"],
     reading: "food-grains",
   },
   {
@@ -1264,7 +1288,15 @@ map.on("zoomend", () => {
 });
 function frameFilters() {
   const narrowed =
-    filters.dataset || filters.q || filters.crop || filters.season || filters.year || filters.unit;
+    filters.dataset ||
+    filters.q ||
+    filters.crop ||
+    (filters.crops && filters.crops.length) ||
+    filters.season ||
+    filters.year ||
+    filters.yearFrom ||
+    filters.yearTo ||
+    filters.unit;
   if (
     indiaReferenceBounds &&
     !filters.state &&
@@ -1316,13 +1348,80 @@ function ensureExplore() {
     const first = keys.includes("agrivoltaics") ? "agrivoltaics" : keys[0] || "";
     state.explore.active = new Set(first ? [first] : []);
     state.explore.reading = first;
-    state.explore.task = first === "agrivoltaics" ? "infra" : first === "food-grains" ? "areas" : "";
+    state.explore.task =
+      first === "agrivoltaics"
+        ? "infra"
+        : first === "food-grains"
+          ? "crops"
+          : "";
     state.explore.ready = true;
   }
   for (const key of [...state.explore.active])
     if (!keys.includes(key)) state.explore.active.delete(key);
   if (state.explore.reading && !keys.includes(state.explore.reading))
     state.explore.reading = [...state.explore.active][0] || "";
+}
+function cropYearOptions(selected) {
+  const years = state.summary?.facets?.years || [];
+  return (
+    '<option value="">Any</option>' +
+    years
+      .map(
+        (year) =>
+          '<option value="' +
+          e(year) +
+          '"' +
+          (year === selected ? " selected" : "") +
+          ">" +
+          e(year) +
+          "</option>",
+      )
+      .join("")
+  );
+}
+function paintCropPanel() {
+  const panel = $("explore-crop-panel");
+  if (!panel) return;
+  const on = state.explore.task === "crops";
+  panel.hidden = !on;
+  if (!on) {
+    panel.innerHTML = "";
+    return;
+  }
+  const crops = state.summary?.facets?.crops || [];
+  const selected = new Set(filters.crops || []);
+  const cropButtons = crops.length
+    ? crops
+        .map((name) => {
+          const active = selected.has(name);
+          return (
+            '<button type="button" class="iaa-check' +
+            (active ? " on" : "") +
+            '" data-explore="crop:' +
+            encodeURIComponent(name) +
+            '" aria-pressed="' +
+            (active ? "true" : "false") +
+            '"><span class="box" aria-hidden="true"></span><span>' +
+            e(name) +
+            "</span></button>"
+          );
+        })
+        .join("")
+    : '<p class="small muted">Crop names load with food-grain records.</p>';
+  panel.innerHTML =
+    '<div class="explore-crop-head"><strong>Crops</strong>' +
+    (selected.size
+      ? '<button type="button" class="quiet" data-explore="crops-clear">Clear</button>'
+      : '<span class="small muted">Select one or more</span>') +
+    '</div><div class="explore-crop-grid" role="group" aria-label="Crop types">' +
+    cropButtons +
+    '</div><div class="explore-year-range" role="group" aria-label="Year range">' +
+    "<label>From<select id=\"crop-year-from\">" +
+    cropYearOptions(filters.yearFrom) +
+    "</select></label>" +
+    "<label>To<select id=\"crop-year-to\">" +
+    cropYearOptions(filters.yearTo) +
+    "</select></label></div>";
 }
 function paintExploreChrome() {
   ensureExplore();
@@ -1347,6 +1446,7 @@ function paintExploreChrome() {
       );
     })
     .join("");
+  paintCropPanel();
   $("explore-layers").innerHTML = datasets
     .map((d) => {
       const on = state.explore.active.has(d.key);
@@ -1620,23 +1720,37 @@ async function refreshExplore() {
     return;
   }
   box.innerHTML = '<p class="inspire-empty">Loading the source records…</p>';
-  const shared = { district: filters.district, year: filters.year };
+  const shared = filterParams({
+    district: filters.district,
+    state: undefined,
+    dataset: undefined,
+    q: undefined,
+  });
   try {
     if (q.length >= 2) {
-      const page = await api("records", { ...shared, state: filters.state, q, limit: 200 });
+      const page = await api(
+        "records",
+        filterParams({ ...shared, state: filters.state, q, limit: 200 }),
+      );
       if (generation !== state.explore.generation) return;
       paintSearch(page);
       return;
     }
     const reading = state.explore.reading;
     const [facet, page] = await Promise.all([
-      api("summary", { dataset: reading, state: filters.state, ...shared }),
-      api("records", {
-        dataset: reading,
-        state: state.explore.listState || filters.state,
-        ...shared,
-        limit: 40,
-      }),
+      api(
+        "summary",
+        filterParams({ ...shared, dataset: reading, state: filters.state }),
+      ),
+      api(
+        "records",
+        filterParams({
+          ...shared,
+          dataset: reading,
+          state: state.explore.listState || filters.state,
+          limit: 40,
+        }),
+      ),
     ]);
     if (generation !== state.explore.generation) return;
     paintLayer(reading, facet, page);
@@ -1649,7 +1763,12 @@ async function refreshExplore() {
   }
 }
 function areaFilters(name) {
-  const query = { year: filters.year };
+  const query = filterParams({
+    dataset: undefined,
+    state: undefined,
+    district: undefined,
+    q: undefined,
+  });
   if (name) query.state = name;
   if (filters.district) query.district = filters.district;
   return query;
@@ -1730,9 +1849,9 @@ async function load() {
   $("status").textContent = "Fetching backend records…";
   try {
     const [summary, features, page] = await Promise.all([
-      api("summary", filters),
-      api("features", filters),
-      api("records", { ...filters, limit: 50, offset: state.offset }),
+      api("summary", filterParams()),
+      api("features", filterParams()),
+      api("records", filterParams({ limit: 50, offset: state.offset })),
     ]);
     if (generation !== state.request) return;
     state.summary = summary;
@@ -2118,9 +2237,12 @@ async function selectView(view) {
   if (["home", "district"].includes(view)) {
     filters.dataset = "";
     filters.crop = "";
+    filters.crops = [];
     filters.season = "";
     filters.unit = "";
     filters.year = "";
+    filters.yearFrom = "";
+    filters.yearTo = "";
   }
   state.view = view;
   state.offset = 0;
@@ -2133,6 +2255,7 @@ async function selectView(view) {
     filters.dataset =
       state.summary?.datasets.find((d) => d.theme === "Projects")?.key || "";
     filters.crop = "";
+    filters.crops = [];
     filters.season = "";
     filters.unit = "";
   } else if (previous === "projects") {
@@ -2405,8 +2528,14 @@ for (const key of [
     filters[key] = $(key).value;
     if (key === "dataset") {
       filters.crop = "";
+      filters.crops = [];
       filters.season = "";
       filters.unit = "";
+    }
+    if (key === "crop" && filters.crop) filters.crops = [];
+    if (key === "year" && filters.year) {
+      filters.yearFrom = "";
+      filters.yearTo = "";
     }
     if (key === "state") {
       state.explore.areaPick += 1;
@@ -2434,7 +2563,7 @@ for (const key of [
     load();
   };
 $("reset").onclick = () => {
-  for (const k in filters) filters[k] = "";
+  for (const k in filters) filters[k] = k === "crops" ? [] : "";
   $("query").value = "";
   if ($("explore-q")) $("explore-q").value = "";
   state.offset = 0;
@@ -2444,6 +2573,7 @@ $("reset").onclick = () => {
   state.explore.listState = "";
   state.explore.showAllState = false;
   state.explore.focus = "";
+  state.explore.task = "";
   load();
 };
 $("refresh").onclick = () => load();
@@ -2524,6 +2654,17 @@ $("map-legend").onchange = (event) => {
 };
 document.addEventListener("change", (event) => {
   const input = event.target;
+  if (input.id === "crop-year-from" || input.id === "crop-year-to") {
+    filters.yearFrom = $("crop-year-from")?.value || "";
+    filters.yearTo = $("crop-year-to")?.value || "";
+    filters.year = "";
+    filters.dataset = "food-grains";
+    state.explore.task = "crops";
+    state.offset = 0;
+    state.fit = true;
+    load();
+    return;
+  }
   if (!input.dataset.compare) return;
   const id = input.dataset.compare;
   if (input.checked && state.selected.size >= 4) {
@@ -2602,9 +2743,45 @@ document.addEventListener("click", async (event) => {
         state.hiddenLayers = new Set(
           [...keys].filter((key) => !state.explore.active.has(key)),
         );
+        if (task.id === "crops") {
+          filters.dataset = "food-grains";
+          filters.crop = "";
+        } else {
+          filters.dataset = "";
+          filters.crops = [];
+          filters.yearFrom = "";
+          filters.yearTo = "";
+        }
         drawMap();
+        state.offset = 0;
+        state.fit = true;
+        await load();
+        return;
+      } else if (kind === "crops-clear") {
+        filters.crops = [];
+        filters.crop = "";
+        state.offset = 0;
+        state.fit = true;
+        await load();
+        return;
+      } else if (kind === "crop") {
+        if (!picked) return;
+        const next = new Set(filters.crops || []);
+        if (next.has(picked)) next.delete(picked);
+        else next.add(picked);
+        filters.crops = [...next];
+        filters.crop = "";
+        filters.dataset = "food-grains";
+        state.explore.task = "crops";
+        state.offset = 0;
+        state.fit = true;
+        await load();
+        return;
       } else if (kind === "layer") {
         state.explore.task = "";
+        filters.crops = [];
+        filters.yearFrom = "";
+        filters.yearTo = "";
         if (state.explore.active.has(picked)) state.explore.active.delete(picked);
         else state.explore.active.add(picked);
         if (!state.explore.active.has(state.explore.reading))
@@ -2672,6 +2849,7 @@ document.addEventListener("click", async (event) => {
     if (b.dataset.dataset) {
       filters.dataset = b.dataset.dataset;
       filters.crop = "";
+      filters.crops = [];
       filters.season = "";
       filters.unit = "";
       state.fit = true;

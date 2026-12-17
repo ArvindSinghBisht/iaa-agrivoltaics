@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { parseCropList, periodStartYear } from "@/lib/wp1-period";
 import type { Filters } from "@/repositories/wp1-data.repository";
 
 type SnapshotDataset = {
@@ -73,8 +74,18 @@ function match(f: Partial<Filters>, row: SnapshotRecord) {
   if (f.dataset && row.dataset_key !== f.dataset) return false;
   if (f.state && row.state !== f.state) return false;
   if (f.district && row.district !== f.district) return false;
-  if (f.year && row.year !== f.year) return false;
-  if (f.crop && row.raw.crop_name !== f.crop) return false;
+  if (f.year) {
+    if (row.year !== f.year) return false;
+  } else {
+    const rowYear = periodStartYear(row.year);
+    const from = periodStartYear(f.yearFrom);
+    const to = periodStartYear(f.yearTo);
+    if (from != null && (rowYear == null || rowYear < from)) return false;
+    if (to != null && (rowYear == null || rowYear > to)) return false;
+  }
+  const crops = parseCropList(f.crops, f.crop);
+  if (crops.length && !crops.includes(String(row.raw.crop_name || "")))
+    return false;
   if (f.season && row.raw.season_name !== f.season) return false;
   if (f.unit && row.raw.unit_name !== f.unit) return false;
   if (f.q) {
@@ -112,15 +123,22 @@ export async function datasets() {
 
 export async function facets(f: Partial<Filters>) {
   const snap = await load();
+  const scope = {
+    ...f,
+    crop: undefined,
+    crops: undefined,
+    year: undefined,
+    yearFrom: undefined,
+    yearTo: undefined,
+    q: undefined,
+  };
   const base = snap.records.filter((r) =>
-    match({ ...f, state: undefined, district: undefined, year: undefined, q: undefined }, r),
+    match({ ...scope, state: undefined, district: undefined }, r),
   );
   const withState = base.filter((r) =>
-    match({ ...f, district: undefined, year: undefined, q: undefined }, r),
+    match({ ...scope, district: undefined }, r),
   );
-  const withDistrict = withState.filter((r) =>
-    match({ ...f, year: undefined, q: undefined }, r),
-  );
+  const withDistrict = withState.filter((r) => match(scope, r));
   return {
     states: [...new Set(base.map((r) => r.state).filter(Boolean))].sort() as string[],
     districts: [

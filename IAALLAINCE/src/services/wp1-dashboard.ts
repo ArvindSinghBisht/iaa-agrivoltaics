@@ -12,8 +12,11 @@ const schema = z.object({
   state: z.string().max(150).optional(),
   district: z.string().max(150).optional(),
   year: z.string().max(30).optional(),
+  yearFrom: z.string().max(30).optional(),
+  yearTo: z.string().max(30).optional(),
   q: z.string().max(200).optional(),
   crop: z.string().max(150).optional(),
+  crops: z.string().max(2000).optional(),
   season: z.string().max(150).optional(),
   unit: z.string().max(80).optional(),
   limit: z.coerce.number().int().min(1).max(200).default(50),
@@ -21,6 +24,25 @@ const schema = z.object({
 });
 
 type DataSource = typeof repository | typeof snapshot;
+
+function parseFilters(query: Record<string, string>) {
+  const parsed = schema.parse(query);
+  const crops = parsed.crops
+    ? [
+        ...new Set(
+          parsed.crops
+            .split(",")
+            .map((name) => name.trim())
+            .filter(Boolean),
+        ),
+      ].slice(0, 40)
+    : undefined;
+  return {
+    ...parsed,
+    crops,
+    crop: crops?.length ? undefined : parsed.crop,
+  };
+}
 
 function isDbUnavailable(error: unknown) {
   if (error instanceof InfrastructureError && error.code === "DATABASE_NOT_CONFIGURED")
@@ -47,7 +69,7 @@ async function withData<T>(
 }
 
 export async function overview(query: Record<string, string>) {
-  const f = schema.parse(query);
+  const f = parseFilters(query);
   return withData(async (source, mode) => {
     const [datasets, facets, counts] = await Promise.all([
       source.datasets(),
@@ -87,7 +109,7 @@ export async function overview(query: Record<string, string>) {
 
 export async function records(query: Record<string, string>) {
   return withData(async (source) => {
-    const page = await source.records(schema.parse(query));
+    const page = await source.records(parseFilters(query));
     return { ...page, items: redactPublicRecords(page.items) };
   });
 }
@@ -103,7 +125,7 @@ export async function detail(id: string) {
 
 export async function features(query: Record<string, string>) {
   return withData(async (source) => {
-    const rows = await source.points(schema.parse(query));
+    const rows = await source.points(parseFilters(query));
     const cap = Math.min(
       5000,
       Math.max(
