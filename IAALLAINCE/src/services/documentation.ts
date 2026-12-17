@@ -43,16 +43,32 @@ function publicOpenApiDocument(doc: Record<string, unknown>) {
   };
 }
 
+function adminConsoleAdvertised() {
+  const flag = process.env.ENABLE_ADMIN_CONSOLE?.trim().toLowerCase();
+  if (flag !== "true" && flag !== "1" && flag !== "yes") return false;
+  const hosted = !!(
+    process.env.CURSOR_APP_ID ||
+    process.env.VERCEL ||
+    process.env.NODE_ENV === "production"
+  );
+  if (!hosted) return true;
+  const mode = (process.env.AUTH_MODE || "oidc").trim().toLowerCase();
+  if (mode === "local") {
+    const allow = process.env.ALLOW_LOCAL_ADMIN_CONSOLE?.trim().toLowerCase();
+    return allow === "true" || allow === "1" || allow === "yes";
+  }
+  return mode === "oidc";
+}
+
 export function apiIndex() {
-  const consoleEnabled =
-    process.env.ENABLE_ADMIN_CONSOLE?.trim().toLowerCase() === "true" ||
-    process.env.ENABLE_ADMIN_CONSOLE?.trim() === "1";
   return {
     service: "IAA portal backend",
     version: "0.5.0",
     modules: ["wp1", "health"],
     openapi: "/api/v1/openapi",
-    ...(consoleEnabled ? { administration: "/backend/", login: "/api/v1/auth/login" } : {}),
+    ...(adminConsoleAdvertised()
+      ? { administration: "/backend/", login: "/api/v1/auth/login" }
+      : {}),
     health: "/api/v1/health",
     readiness: "/api/v1/ready",
   };

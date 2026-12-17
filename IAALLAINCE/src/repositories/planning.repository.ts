@@ -1,6 +1,28 @@
 import type { PoolClient } from "pg";
 import { execute } from "@/infrastructure/database/connection";
 
+export function deleteExpiredPlanAssessments(
+  values: unknown[] = [],
+  tx?: PoolClient,
+) {
+  return execute(
+    "DELETE FROM plan.assessments WHERE expires_at<=now()",
+    values,
+    tx,
+  );
+}
+
+export function countActivePlanAssessments(
+  values: unknown[] = [],
+  tx?: PoolClient,
+) {
+  return execute(
+    "SELECT count(*)::int AS n FROM plan.assessments WHERE expires_at>now()",
+    values,
+    tx,
+  );
+}
+
 export function insertPlanAssessments(values: unknown[] = [], tx?: PoolClient) {
   return execute(
     `INSERT INTO plan.assessments(name,area_id,point,access_token_hash,expires_at) VALUES($1,$2,ST_SetSRID(ST_MakePoint($3,$4),4326),$5,now()+interval '7 days') RETURNING id,name,area_id,expires_at`,

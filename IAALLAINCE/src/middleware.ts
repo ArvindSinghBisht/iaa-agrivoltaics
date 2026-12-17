@@ -1,22 +1,41 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-/**
- * Admin API console at /backend is off by default on hosted production
- * surfaces. Set ENABLE_ADMIN_CONSOLE=true to expose it deliberately.
- */
-export function adminConsoleEnabled() {
-  const flag = process.env.ENABLE_ADMIN_CONSOLE?.trim().toLowerCase();
-  if (flag === "true" || flag === "1" || flag === "yes") return true;
-  if (flag === "false" || flag === "0" || flag === "no") return false;
-  if (
+function flagTrue(value: string | undefined) {
+  const v = value?.trim().toLowerCase();
+  return v === "true" || v === "1" || v === "yes";
+}
+
+function flagFalse(value: string | undefined) {
+  const v = value?.trim().toLowerCase();
+  return v === "false" || v === "0" || v === "no";
+}
+
+function hostedSurface() {
+  return !!(
     process.env.CURSOR_APP_ID ||
     process.env.VERCEL ||
     process.env.NODE_ENV === "production"
-  ) {
-    return false;
-  }
-  return true;
+  );
+}
+
+/**
+ * Admin API console at /backend is off by default on hosted production.
+ * Even with ENABLE_ADMIN_CONSOLE=true, hosted surfaces refuse the console when
+ * AUTH_MODE=local unless ALLOW_LOCAL_ADMIN_CONSOLE=true is also set.
+ */
+export function adminConsoleEnabled() {
+  const flag = process.env.ENABLE_ADMIN_CONSOLE;
+  if (flagFalse(flag)) return false;
+
+  const hosted = hostedSurface();
+  if (!flagTrue(flag)) return !hosted;
+
+  if (!hosted) return true;
+
+  const mode = (process.env.AUTH_MODE || "oidc").trim().toLowerCase();
+  if (mode === "local") return flagTrue(process.env.ALLOW_LOCAL_ADMIN_CONSOLE);
+  return mode === "oidc";
 }
 
 export function middleware(request: NextRequest) {

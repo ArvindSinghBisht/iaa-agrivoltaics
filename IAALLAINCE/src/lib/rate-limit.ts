@@ -78,24 +78,6 @@ function rateBucket(prefix: string, identity: string) {
   );
 }
 
-const memoryBuckets = new Map<string, { start: number; n: number }>();
-
-function enforceMemoryLimit(bucket: string, limit: number, message: string) {
-  const now = Date.now();
-  let entry = memoryBuckets.get(bucket);
-  if (!entry || now - entry.start > 60_000) {
-    entry = { start: now, n: 0 };
-    memoryBuckets.set(bucket, entry);
-  }
-  entry.n += 1;
-  if (memoryBuckets.size > 5000) {
-    for (const [key, value] of memoryBuckets) {
-      if (now - value.start > 60_000) memoryBuckets.delete(key);
-    }
-  }
-  if (entry.n > limit) throw new ApiError(429, "RATE_LIMIT", message);
-}
-
 async function enforceLimit(
   bucket: string,
   limit: number,
@@ -107,7 +89,13 @@ async function enforceLimit(
     if (r.requests > limit) throw new ApiError(429, "RATE_LIMIT", message);
   } catch (error) {
     if (error instanceof ApiError) throw error;
-    enforceMemoryLimit(bucket, limit, message);
+    // Fail closed: do not fall back to process-local counters that reset on
+    // restart and cannot coordinate across instances.
+    throw new ApiError(
+      503,
+      "RATE_LIMIT_UNAVAILABLE",
+      "Request limiting is temporarily unavailable; retry shortly",
+    );
   }
 }
 

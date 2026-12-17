@@ -49,7 +49,24 @@ export async function createAssessment(input: unknown) {
     .strict()
     .parse(input);
   const token = randomBytes(32).toString("base64url");
+  const maxActive = Math.min(
+    5000,
+    Math.max(
+      10,
+      Number(process.env.PUBLIC_PLANNING_MAX_ACTIVE || 200) || 200,
+    ),
+  );
   return transaction(async (c) => {
+    await repository.deleteExpiredPlanAssessments([], c);
+    const active = (
+      await repository.countActivePlanAssessments([], c)
+    ).rows[0]?.n;
+    if (Number(active) >= maxActive)
+      throw new ApiError(
+        503,
+        "PLANNING_CAPACITY",
+        "Too many active assessments; retry after older ones expire",
+      );
     const a = (
       await repository.insertPlanAssessments(
         [p.name, p.areaId, p.lon, p.lat, hash(token)],
