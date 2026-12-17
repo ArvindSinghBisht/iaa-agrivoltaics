@@ -1,0 +1,83 @@
+/**
+ * Docked-map workbench chrome (revertible).
+ * One search on Explore, one location strip, job tabs, float as temporary.
+ */
+
+/* Explore already has a search field in the left panel. */
+body.wb-view-home header.site-header #search {
+  display: none;
+}
+
+/* Non-explore jobs: panel owns the form; map is context. */
+body:not(.wb-view-home) #explore-shell {
+  display: none !important;
+}
+
+body.wb-view-home #content {
+  display: none !important;
+}
+
+#panel .wb-job-context {
+  display: none;
+  margin: 0 0 18px;
+  padding: 10px 12px;
+  border: 1px solid #d6dfd3;
+  background: #f7faf6;
+  color: #4a5d4f;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+body:not(.wb-view-home) #panel .wb-job-context {
+  display: block;
+}
+
+#panel .wb-job-context strong {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: #2f4636;
+  margin-bottom: 2px;
+}
+
+#tabs .tab-compare:not([hidden]) {
+  margin-left: 4px;
+}
+
+/* Phone: docked Explore keeps map on top; panel reads as a sheet. */
+@media (max-width: 700px) {
+  body.wb-view-home:not(.wb-floating) #workspace {
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - 150px);
+    min-height: 480px;
+  }
+
+  body.wb-view-home:not(.wb-floating) #map-shell {
+    order: 0;
+    flex: 0 0 42dvh;
+    height: 42dvh;
+    min-height: 240px;
+    max-height: 48dvh;
+  }
+
+  body.wb-view-home:not(.wb-floating) #panel {
+    order: 1;
+    flex: 1 1 auto;
+    max-height: none;
+    border-top: 1px solid #d6e1ce;
+    border-radius: 14px 14px 0 0;
+    box-shadow: 0 -8px 24px #243a2814;
+    padding-top: 12px;
+  }
+
+  body.wb-view-home:not(.wb-floating) #panel::before {
+    content: "";
+    display: block;
+    width: 42px;
+    height: 4px;
+    margin: 0 auto 12px;
+    border-radius: 999px;
+    background: #c5d2c0;
+  }
+}

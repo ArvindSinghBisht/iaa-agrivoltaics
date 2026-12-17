@@ -1,4 +1,4 @@
-import { api, escape as e, label, value } from "./api.js?v=fixnb2";
+import { api, escape as e, label, value } from "./api.js?v=dock1";
 const $ = (id) => document.getElementById(id);
 /** Interactive Kubai line icon markup for dynamic chrome. */
 function kubai(name, size = 16) {
@@ -1576,14 +1576,85 @@ function syncClearSelectionButton() {
     clearBtn.title = "Clear the selected map point";
     clearBtn.innerHTML = kubai("x", 14) + "Clear selection";
   }
-  const exploreBtn = $("map-explore-india");
-  if (exploreBtn) {
-    exploreBtn.hidden = !locationOn;
-    exploreBtn.title = "Clear location filters and explore all of India";
-    exploreBtn.innerHTML = kubai("globe", 14) + "Explore India";
-  }
+  /* Explore India lives only on the location strip — not duplicated on the map toolbar. */
   const locBtn = $("clear-location");
   if (locBtn) locBtn.hidden = !locationOn;
+}
+function syncCompareTab() {
+  const tab = $("tab-compare");
+  if (!tab) return;
+  const n = state.selected.size;
+  tab.hidden = n < 1 && state.view !== "compare";
+  const count = $("compare-count");
+  if (count) count.textContent = n || "";
+}
+/** Docked map is the default; float is temporary while reading a long panel. */
+function setFloatingMap(on) {
+  state.floating = !!on;
+  $("workspace")?.classList.toggle("floating", state.floating);
+  document.body.classList.toggle("wb-floating", state.floating);
+  const btn = $("map-toggle");
+  if (btn) {
+    btn.innerHTML =
+      kubai("panels-top-left", 14) + (state.floating ? "Dock map" : "Float map");
+    btn.title = state.floating
+      ? "Dock the map beside the panel"
+      : "Float a movable mini-map while you read the panel";
+  }
+  const shell = $("map-shell");
+  if (shell) {
+    shell.style.left = "";
+    shell.style.top = "";
+    shell.style.right = "";
+    shell.style.bottom = "";
+    shell.style.width = "";
+    shell.style.height = "";
+  }
+  const layers = $("layer-control");
+  if (layers) layers.open = !state.floating;
+  requestAnimationFrame(() => {
+    map.invalidateSize();
+    setTimeout(() => map.invalidateSize(), 120);
+  });
+}
+function dockMap() {
+  if (state.floating) setFloatingMap(false);
+}
+function syncWorkbenchChrome() {
+  const view = state.view || "home";
+  for (const cls of [...document.body.classList]) {
+    if (cls.startsWith("wb-view-")) document.body.classList.remove(cls);
+  }
+  document.body.classList.add("wb-view-" + view);
+  document.body.classList.toggle("wb-floating", !!state.floating);
+  const job = $("wb-job-context");
+  if (job) {
+    if (view === "home") {
+      job.hidden = true;
+      job.innerHTML = "";
+    } else {
+      const place =
+        ($("context-label")?.textContent || "All of India").trim() ||
+        "All of India";
+      const titles = {
+        projects: "Projects",
+        shading: "Plan layout",
+        knowledge: "Guide",
+        compare: "Compare",
+        explore: "All records",
+        district: "Location profile",
+        catalogue: "Data catalogue",
+      };
+      job.hidden = false;
+      job.innerHTML =
+        "<strong>" +
+        e(titles[view] || "Workbench") +
+        "</strong><span>Map stays docked as context · " +
+        e(place) +
+        "</span>";
+    }
+  }
+  syncCompareTab();
 }
 /** Clear only the selected pin/popup; keep the current state/district filter. */
 function clearPinSelection() {
@@ -1627,6 +1698,7 @@ function exploreIndiaAgain({ reload = true } = {}) {
       state.summary?.mapped != null
         ? Number(state.summary.mapped).toLocaleString("en-IN") + " mapped records"
         : "Map ready";
+  syncWorkbenchChrome();
   state.offset = 0;
   state.fit = true;
   if (reload) load();
@@ -2618,6 +2690,8 @@ async function selectView(view) {
   }
   state.view = view;
   state.offset = 0;
+  /* Leaving Explore docks the map — float is only for reading long panels. */
+  if (previous !== view) dockMap();
   document.querySelectorAll("#tabs button").forEach((b) => {
     const on = b.dataset.view === view;
     b.classList.toggle("active", on);
@@ -2638,6 +2712,7 @@ async function selectView(view) {
   $("filter-drawer").hidden = true;
   if ($("explore-shell")) $("explore-shell").hidden = view !== "home";
   if (content) content.hidden = view === "home";
+  syncWorkbenchChrome();
   document.dispatchEvent(
     new CustomEvent("atlas:view-changed", {
       detail: { from: previous, to: view },
@@ -3007,28 +3082,9 @@ $("more-filters").onclick = () => {
 $("map-fit").onclick = fitMap;
 if ($("map-clear-selection"))
   $("map-clear-selection").onclick = () => clearPinSelection();
-if ($("map-explore-india"))
-  $("map-explore-india").onclick = () => exploreIndiaAgain({ reload: true });
 if ($("clear-location"))
   $("clear-location").onclick = () => exploreIndiaAgain({ reload: true });
-$("map-toggle").onclick = () => {
-  state.floating = !state.floating;
-  $("workspace").classList.toggle("floating", state.floating);
-  $("map-toggle").textContent = state.floating ? "Dock map" : "Float map";
-  const shell = $("map-shell");
-  shell.style.left = "";
-  shell.style.top = "";
-  shell.style.right = "";
-  shell.style.bottom = "";
-  shell.style.width = "";
-  shell.style.height = "";
-  const layers = $("layer-control");
-  if (layers) layers.open = !state.floating;
-  requestAnimationFrame(() => {
-    map.invalidateSize();
-    setTimeout(() => map.invalidateSize(), 120);
-  });
-};
+$("map-toggle").onclick = () => setFloatingMap(!state.floating);
 document.addEventListener("keydown", (event) => {
   if (event.key !== "Escape") return;
   if (map.isPopupOpen?.() || map._popup) map.closePopup();
@@ -3102,7 +3158,7 @@ document.addEventListener("change", (event) => {
     return;
   }
   input.checked ? state.selected.add(id) : state.selected.delete(id);
-  $("compare-count").textContent = state.selected.size || "";
+  syncCompareTab();
   document
     .querySelectorAll('[data-compare="' + id + '"]')
     .forEach((x) => (x.checked = state.selected.has(id)));
@@ -3305,7 +3361,7 @@ document.addEventListener("click", async (event) => {
     }
     if (b.id === "clear-compare") {
       state.selected.clear();
-      $("compare-count").textContent = "";
+      syncCompareTab();
       render();
     }
     if (b.id === "download-page") {
@@ -3398,6 +3454,7 @@ document.querySelectorAll("#tabs button").forEach((b) => {
 });
 if ($("explore-shell")) $("explore-shell").hidden = state.view !== "home";
 if (content) content.hidden = state.view === "home";
+syncWorkbenchChrome();
 document.body.classList.remove("dark");
 document.documentElement.classList.remove("dark");
 try {
@@ -3440,7 +3497,8 @@ function toggleFilters(open) {
   map.invalidateSize();
   if (open) $("state").focus();
 }
-$("choose-location").onclick = () => toggleFilters(true);
+if ($("choose-location"))
+  $("choose-location").onclick = () => toggleFilters(true);
 $("change-location").onclick = () => toggleFilters(true);
 $("close-filters").onclick = () => {
   toggleFilters(false);

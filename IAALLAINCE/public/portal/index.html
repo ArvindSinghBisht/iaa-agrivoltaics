@@ -25,6 +25,7 @@
     <link rel="stylesheet" href="/portal/unslop-atlas.css?v=3" />
     <link rel="stylesheet" href="/portal/premium-map.css?v=bugfix3" />
     <link rel="stylesheet" href="/portal/farm-map-typology.css?v=layers2" />
+    <link rel="stylesheet" href="/portal/dock-workbench.css?v=dock1" />
     <script type="module" src="/portal/vendor/kubai/element.js"></script>
   </head>
   <body class="field-workbench watermelon-atlas">
@@ -56,16 +57,6 @@
             Search
           </button>
         </form>
-        <button id="choose-location" class="quiet with-kubai" type="button">
-          <kubai-icon
-            name="map-pin"
-            icon-style="line"
-            size="16"
-            trigger="parent"
-            aria-hidden="true"
-          ></kubai-icon>
-          Choose location
-        </button>
         <button id="help-toggle" class="quiet with-kubai" type="button">
           <kubai-icon
             name="circle-help"
@@ -88,7 +79,7 @@
         </a>
       </div>
     </header>
-    <nav id="tabs" aria-label="Dashboard tools">
+    <nav id="tabs" aria-label="Main jobs">
       <button data-view="home" class="active with-kubai">
         <kubai-icon
           name="map"
@@ -97,7 +88,7 @@
           trigger="parent"
           aria-hidden="true"
         ></kubai-icon>
-        Map
+        Explore
       </button>
       <button data-view="explore" class="with-kubai" hidden>
         <kubai-icon
@@ -139,15 +130,15 @@
         ></kubai-icon>
         Data catalogue
       </button>
-      <button data-view="compare" class="with-kubai">
+      <button data-view="shading" class="with-kubai">
         <kubai-icon
-          name="git-compare-arrows"
+          name="sun"
           icon-style="line"
           size="16"
           trigger="parent"
           aria-hidden="true"
         ></kubai-icon>
-        Compare <span id="compare-count"></span>
+        Plan layout
       </button>
       <button data-view="knowledge" class="with-kubai">
         <kubai-icon
@@ -159,15 +150,20 @@
         ></kubai-icon>
         Guide
       </button>
-      <button data-view="shading" class="with-kubai">
+      <button
+        data-view="compare"
+        class="with-kubai tab-compare"
+        id="tab-compare"
+        hidden
+      >
         <kubai-icon
-          name="sun"
+          name="git-compare-arrows"
           icon-style="line"
           size="16"
           trigger="parent"
           aria-hidden="true"
         ></kubai-icon>
-        Layout & shade
+        Compare <span id="compare-count"></span>
       </button>
     </nav>
     <div id="filter-drawer" hidden>
@@ -338,25 +334,9 @@
             </button>
             <button
               type="button"
-              id="map-explore-india"
-              class="with-kubai"
-              title="Clear location filters and explore all of India"
-              hidden
-            >
-              <kubai-icon
-                name="globe"
-                icon-style="line"
-                size="14"
-                trigger="parent"
-                aria-hidden="true"
-              ></kubai-icon>
-              Explore India
-            </button>
-            <button
-              type="button"
               id="map-toggle"
               class="with-kubai"
-              title="Toggle movable mini-map"
+              title="Float a movable mini-map while you read the panel"
             >
               <kubai-icon
                 name="panels-top-left"
@@ -404,11 +384,12 @@
         </details>
       </section>
       <section id="panel">
-        <section id="explore-shell" aria-label="Map">
+        <div id="wb-job-context" class="wb-job-context" hidden></div>
+        <section id="explore-shell" aria-label="Explore places">
           <div class="inspire">
             <h2>Find a place</h2>
             <p class="inspire-lead">
-              Browse by crop, infrastructure and buildings with a mapped location
+              Pick a layer, then a state — the docked map stays with you
             </p>
             <label class="inspire-search with-kubai"
               ><kubai-icon
@@ -478,16 +459,20 @@
         ></kubai-icon>
         Close
       </button>
-      <h1>Use the map in three simple steps</h1>
+      <h1>Use the docked map in three steps</h1>
       <ol>
         <li>
-          Search a name, or open a layer on the Map. A row is marked when the
-          source supplied a location.
+          On Explore, search or open a layer, then pick a state. Rows with a
+          map location are marked.
         </li>
         <li>
-          Open a project or information category to see what is available.
+          Switch to Projects or Plan layout when you need that job — the map
+          docks again and stays as context.
         </li>
-        <li>Compare records or try a solar layout. Your map stays with you.</li>
+        <li>
+          Select records to Compare, or use Float map only while you read a
+          long list.
+        </li>
       </ol>
       <p>
         “View details” shows original source fields. Missing information is
@@ -510,7 +495,7 @@
     <script src="/portal/vendor/leaflet.js"></script>
     <script src="/portal/vendor/leaflet.markercluster.js"></script>
     <script src="/portal/vendor/anime.js"></script>
-    <script type="module" src="/portal/motion-kit.js?v=fixnb2"></script>
-    <script type="module" src="/portal/dashboard.js?v=fixnb2"></script>
+    <script type="module" src="/portal/motion-kit.js?v=dock1"></script>
+    <script type="module" src="/portal/dashboard.js?v=dock1"></script>
   </body>
 </html>
