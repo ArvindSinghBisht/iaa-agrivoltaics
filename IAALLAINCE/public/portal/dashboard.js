@@ -2952,8 +2952,16 @@ function syncLayerControlForViewport() {
   else if (!layers.dataset.userToggled) layers.open = true;
 }
 $("layer-control")?.addEventListener("toggle", () => {
-  $("layer-control").dataset.userToggled = "1";
+  const layers = $("layer-control");
+  layers.dataset.userToggled = "1";
+  layers.setAttribute("aria-expanded", layers.open ? "true" : "false");
 });
+if ($("layer-control")) {
+  $("layer-control").setAttribute(
+    "aria-expanded",
+    $("layer-control").open ? "true" : "false",
+  );
+}
 if (typeof matchMedia === "function") {
   matchMedia("(max-width: 700px)").addEventListener?.(
     "change",

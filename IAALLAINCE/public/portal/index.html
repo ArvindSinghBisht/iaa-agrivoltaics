@@ -24,7 +24,7 @@
     <link rel="stylesheet" href="/portal/marker-clusters.css?v=soft2" />
     <link rel="stylesheet" href="/portal/unslop-atlas.css?v=3" />
     <link rel="stylesheet" href="/portal/premium-map.css?v=bugfix3" />
-    <link rel="stylesheet" href="/portal/farm-map-typology.css?v=bugfix3" />
+    <link rel="stylesheet" href="/portal/farm-map-typology.css?v=layers2" />
     <script type="module" src="/portal/vendor/kubai/element.js"></script>
   </head>
   <body class="field-workbench watermelon-atlas">
@@ -318,15 +318,33 @@
         </div>
         <div id="map"></div>
         <details id="layer-control">
-          <summary class="with-kubai">
-            <kubai-icon
-              name="layers"
-              icon-style="line"
-              size="15"
-              trigger="parent"
-              aria-hidden="true"
-            ></kubai-icon>
-            Farm map layers
+          <summary class="with-kubai layer-control-summary">
+            <span class="layer-control-title">
+              <kubai-icon
+                name="layers"
+                icon-style="line"
+                size="15"
+                trigger="parent"
+                aria-hidden="true"
+              ></kubai-icon>
+              Farm map layers
+            </span>
+            <span class="layer-control-action" aria-hidden="true">
+              <span class="layer-control-minimize">
+                <span class="layer-min-glyph"></span>
+                Minimize
+              </span>
+              <span class="layer-control-restore">
+                <kubai-icon
+                  name="layers"
+                  icon-style="line"
+                  size="14"
+                  trigger="parent"
+                  aria-hidden="true"
+                ></kubai-icon>
+                Open layers
+              </span>
+            </span>
           </summary>
           <div id="map-legend"></div>
         </details>
@@ -439,6 +457,6 @@
     <script src="/portal/vendor/leaflet.markercluster.js"></script>
     <script src="/portal/vendor/anime.js"></script>
     <script type="module" src="/portal/motion-kit.js"></script>
-    <script type="module" src="/portal/dashboard.js?v=cluster3"></script>
+    <script type="module" src="/portal/dashboard.js?v=layers2"></script>
   </body>
 </html>

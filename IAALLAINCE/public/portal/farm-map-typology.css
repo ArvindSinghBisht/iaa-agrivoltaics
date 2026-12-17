@@ -1,5 +1,82 @@
 /* AgriWebb-inspired farm map typology: Areas, Water, Infrastructure, Buildings */
 
+#layer-control > summary.layer-control-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+}
+
+#layer-control > summary.layer-control-summary::-webkit-details-marker {
+  display: none;
+}
+
+#layer-control .layer-control-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+  font-weight: 650;
+  color: #24323a;
+}
+
+#layer-control .layer-control-action {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+
+#layer-control .layer-control-minimize,
+#layer-control .layer-control-restore {
+  display: none;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 5px 9px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, #1c3344 16%, transparent);
+  background: color-mix(in srgb, #fff 78%, transparent);
+  color: #31424c;
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  line-height: 1;
+}
+
+#layer-control .layer-min-glyph {
+  display: block;
+  width: 10px;
+  height: 1.5px;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+#layer-control[open] .layer-control-minimize {
+  display: inline-flex;
+}
+
+#layer-control:not([open]) .layer-control-restore {
+  display: inline-flex;
+}
+
+#layer-control:not([open]) {
+  max-height: none;
+  overflow: visible;
+}
+
+#layer-control:not([open]) > summary.layer-control-summary {
+  padding: 9px 10px 9px 12px;
+}
+
+#layer-control[open] .layer-control-minimize:hover,
+#layer-control:not([open]) .layer-control-restore:hover {
+  border-color: color-mix(in srgb, #1f5a3d 40%, transparent);
+  background: #fff;
+  color: #1f5a3d;
+}
+
 #layer-control .farm-legend {
   display: flex;
   flex-direction: column;
