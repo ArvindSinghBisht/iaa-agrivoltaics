@@ -78,6 +78,12 @@ const state = {
   coverageRollup: null,
   coverageLoading: false,
   coverageToken: 0,
+  /** Per-district totals while a state is selected in Coverage. */
+  districtRollup: null,
+  districtRollupState: "",
+  /** Mandis / cold-chain placed on district centroids (approx). */
+  approxPoints: [],
+  approxReady: false,
   explore: {
     q: "",
     active: new Set(),
@@ -329,6 +335,13 @@ async function loadPortalBasemap() {
     if (state.mapMode === "coverage" && state.coverageRollup) {
       paintCoverageChoropleth(state.coverageRollup);
     }
+    if (!state.approxReady) {
+      ensureApproxPoints()
+        .then(() => {
+          if (state.approxPoints.length) paintApproxPins();
+        })
+        .catch(() => {});
+    }
     if (filters.district) zoomToDistrict(filters.state, filters.district);
     else if (filters.state) zoomToState(filters.state);
     else if (state.fit && !filters.q) fitIndiaReference();
@@ -460,7 +473,10 @@ function mapShouldShowStates() {
   return map.getZoom() < MAP_STATE_MAX_ZOOM;
 }
 function mapPointMode() {
-  if (state.mapMode === "coverage" && mapShouldShowStates()) return "coverage";
+  if (state.mapMode === "coverage") {
+    if (filters.state && !mapShouldShowStates()) return "coverage-district";
+    if (mapShouldShowStates() && !filters.state) return "coverage";
+  }
   return mapShouldShowStates() ? "states" : "detail";
 }
 let landFill = null;
@@ -524,8 +540,18 @@ function setSatellite(on) {
 }
 let selectionMarker = null;
 let stateHighlight = null;
-/** Coverage choropleth layer (GeoJSON fills by state). */
+/** Coverage choropleth layer (GeoJSON fills by state/district). */
 let coverageLayer = null;
+/** Approximate place pins (district centroids). */
+let approxLayer = null;
+const APPROX_DATASETS = new Set(["mandis", "cold-chain"]);
+const THEME_ORDER = [
+  "Projects",
+  "Markets",
+  "Livestock",
+  "Agriculture",
+  "Source review",
+];
 const stateShapes = new Map();
 const districtShapes = new Map();
 const districtByName = new Map();
@@ -1257,6 +1283,36 @@ function clearCoverageLayer() {
     coverageLayer = null;
   }
 }
+function clearApproxLayer() {
+  if (approxLayer) {
+    if (map.hasLayer(approxLayer)) map.removeLayer(approxLayer);
+    approxLayer = null;
+  }
+}
+function visibleRollupRow(row) {
+  if (!row) return { total: 0, mapped: 0, area: 0, name: "", counts: [] };
+  const counts = (row.counts || []).filter(
+    (c) => !state.hiddenLayers.has(c.dataset_key),
+  );
+  if (!row.counts?.length) {
+    return {
+      name: row.name,
+      total: row.total || 0,
+      mapped: row.mapped || 0,
+      area: row.area || 0,
+      counts: [],
+    };
+  }
+  const total = counts.reduce((sum, c) => sum + Number(c.records || 0), 0);
+  const mapped = counts.reduce((sum, c) => sum + Number(c.mapped || 0), 0);
+  return {
+    name: row.name,
+    total,
+    mapped,
+    area: areaListedCount(total, mapped),
+    counts,
+  };
+}
 function coverageFillColor(value, max) {
   if (!value || !max) return "#dce8df";
   const t = Math.min(1, Math.sqrt(value / max));
@@ -1287,27 +1343,35 @@ async function ensureCoverageRollup() {
   state.coverageLoading = true;
   syncMappedCountLabel();
   try {
-    const rows = await Promise.all(
-      names.map(async (name) => {
-        const sum = await api(
-          "summary",
-          filterParams({
-            state: name,
-            dataset: undefined,
-            district: undefined,
-            q: undefined,
-          }),
-        );
-        const total = Number(sum.total || 0);
-        const mapped = Number(sum.mapped || 0);
-        return {
-          name,
-          total,
-          mapped,
-          area: areaListedCount(total, mapped),
-        };
-      }),
-    );
+    const rows = [];
+    const batchSize = 6;
+    for (let i = 0; i < names.length; i += batchSize) {
+      if (token !== state.coverageToken) return null;
+      const chunk = names.slice(i, i + batchSize);
+      const part = await Promise.all(
+        chunk.map(async (name) => {
+          const sum = await api(
+            "summary",
+            filterParams({
+              state: name,
+              dataset: undefined,
+              district: undefined,
+              q: undefined,
+            }),
+          );
+          const total = Number(sum.total || 0);
+          const mapped = Number(sum.mapped || 0);
+          return {
+            name,
+            total,
+            mapped,
+            area: areaListedCount(total, mapped),
+            counts: sum.counts || [],
+          };
+        }),
+      );
+      rows.push(...part);
+    }
     if (token !== state.coverageToken) return null;
     state.coverageRollup = new Map(
       rows.map((row) => [stateKey(row.name), row]),
@@ -1317,6 +1381,153 @@ async function ensureCoverageRollup() {
     if (token === state.coverageToken) state.coverageLoading = false;
     syncMappedCountLabel();
   }
+}
+async function ensureDistrictRollup(stateName) {
+  const label = String(stateName || "").trim();
+  if (!label) {
+    state.districtRollup = null;
+    state.districtRollupState = "";
+    return null;
+  }
+  if (state.districtRollup && state.districtRollupState === label)
+    return state.districtRollup;
+  const items = await fetchRecordPages(
+    filterParams({
+      state: label,
+      dataset: undefined,
+      district: undefined,
+      q: undefined,
+    }),
+    2000,
+  );
+  const byDist = new Map();
+  for (const row of items) {
+    const name = String(row.district || "").trim() || "Unspecified";
+    const key = placeKey(name) || "unspecified";
+    if (!byDist.has(key)) {
+      byDist.set(key, {
+        name,
+        state: label,
+        total: 0,
+        mapped: 0,
+        area: 0,
+        counts: Object.create(null),
+      });
+    }
+    const entry = byDist.get(key);
+    entry.total += 1;
+    if (recordHasLocation(row)) entry.mapped += 1;
+    const dk = row.dataset_key || "record";
+    if (!entry.counts[dk]) entry.counts[dk] = { dataset_key: dk, records: 0, mapped: 0 };
+    entry.counts[dk].records += 1;
+    if (recordHasLocation(row)) entry.counts[dk].mapped += 1;
+  }
+  for (const entry of byDist.values()) {
+    entry.area = areaListedCount(entry.total, entry.mapped);
+    entry.counts = Object.values(entry.counts);
+  }
+  state.districtRollup = byDist;
+  state.districtRollupState = label;
+  return state.districtRollup;
+}
+function districtCentroid(entry) {
+  if (!entry?.bounds?.isValid?.()) return null;
+  const c = entry.bounds.getCenter();
+  return { lat: c.lat, lng: c.lng };
+}
+async function fetchRecordPages(params, maxItems = 500) {
+  const items = [];
+  let offset = 0;
+  while (items.length < maxItems) {
+    const page = await api("records", {
+      ...params,
+      limit: 100,
+      offset,
+    });
+    const batch = page.items || [];
+    items.push(...batch);
+    if (!batch.length || items.length >= Number(page.total || 0)) break;
+    offset += batch.length;
+  }
+  return items.slice(0, maxItems);
+}
+async function ensureApproxPoints() {
+  if (state.approxReady) return state.approxPoints;
+  /* District index comes from the basemap — wait until it is ready. */
+  if (!districtShapes.size) return state.approxPoints;
+  const points = [];
+  for (const dataset of APPROX_DATASETS) {
+    if (state.hiddenLayers.has(dataset)) continue;
+    const rows = await fetchRecordPages(
+      filterParams({
+        dataset,
+        q: undefined,
+      }),
+      dataset === "cold-chain" ? 400 : 120,
+    );
+    for (const row of rows) {
+      if (recordHasLocation(row)) continue;
+      const shape = districtShape(row.state, row.district);
+      const center = districtCentroid(shape);
+      if (!center) continue;
+      points.push({
+        ...row,
+        latitude: center.lat,
+        longitude: center.lng,
+        approx: true,
+      });
+    }
+  }
+  state.approxPoints = points;
+  state.approxReady = true;
+  const host = $("map");
+  if (host) host.dataset.approx = String(points.length);
+  return points;
+}
+function paintApproxPins() {
+  clearApproxLayer();
+  const show =
+    state.mapMode === "sites" ||
+    (state.mapMode === "coverage" && !mapShouldShowStates());
+  if (!show || !state.approxPoints?.length) return;
+  approxLayer = L.layerGroup().addTo(map);
+  let drawn = 0;
+  for (const row of state.approxPoints) {
+    if (state.hiddenLayers.has(row.dataset_key)) continue;
+    if (filters.state && row.state && stateKey(filters.state) !== stateKey(row.state))
+      continue;
+    const color = pinColor(row.dataset_key);
+    const marker = L.marker([row.latitude, row.longitude], {
+      icon: L.divIcon({
+        className: "approx-place-pin",
+        html:
+          '<span class="approx-dot" style="--pin:' +
+          color +
+          '" title="Approximate district centre"></span>',
+        iconSize: [16, 16],
+        iconAnchor: [8, 8],
+      }),
+      zIndexOffset: 200,
+      datasetKey: row.dataset_key,
+      recordId: row.id,
+      title: (row.name || "Record") + " · approx. district centre",
+    });
+    marker.bindPopup(
+      pinCard({
+        ...row,
+        name: (row.name || "Record") + " (approx. district)",
+      }),
+      pinPopup,
+    );
+    marker.on("click", () => {
+      state.explore.focus = row.id;
+      rememberFitPoint(row.latitude, row.longitude, row.id);
+    });
+    marker.addTo(approxLayer);
+    drawn += 1;
+  }
+  const host = $("map");
+  if (host) host.dataset.approxDrawn = String(drawn);
 }
 function drillMapToState(name) {
   const label = String(name || "").trim();
@@ -1337,30 +1548,53 @@ function drillMapToState(name) {
     ensureZoomToState(label);
   });
 }
-function paintCoverageChoropleth(rollup) {
+function paintCoverageChoropleth(rollup, { districtMode = false } = {}) {
   clearCoverageLayer();
-  if (!rollup?.size || !stateShapes.size) return;
+  if (!rollup?.size) return;
   let maxArea = 0;
-  for (const row of rollup.values()) maxArea = Math.max(maxArea, row.area || 0);
   const features = [];
-  for (const [key, shape] of stateShapes) {
-    if (!shape?.feature) continue;
-    const row = rollup.get(key);
-    const area = row?.area || 0;
-    const total = row?.total || 0;
-    const mapped = row?.mapped || 0;
-    features.push({
-      type: "Feature",
-      properties: {
-        name: row?.name || shape.feature.properties?.name || key,
-        area,
-        total,
-        mapped,
-        key,
-      },
-      geometry: shape.feature.geometry,
-    });
+  if (districtMode) {
+    const sk = stateKey(filters.state || state.districtRollupState || "");
+    for (const [key, entry] of districtShapes) {
+      if (!entry?.feature || (sk && !key.startsWith(sk + "|"))) continue;
+      const dk = key.slice(sk.length + 1);
+      const raw = rollup.get(dk) || rollup.get(placeKey(dk));
+      const row = visibleRollupRow(raw);
+      maxArea = Math.max(maxArea, row.area || 0);
+      features.push({
+        type: "Feature",
+        properties: {
+          name: row.name || entry.feature.properties?.district || dk,
+          area: row.area,
+          total: row.total,
+          mapped: row.mapped,
+          key: dk,
+          level: "district",
+        },
+        geometry: entry.feature.geometry,
+      });
+    }
+  } else {
+    if (!stateShapes.size) return;
+    for (const [key, shape] of stateShapes) {
+      if (!shape?.feature) continue;
+      const row = visibleRollupRow(rollup.get(key));
+      maxArea = Math.max(maxArea, row.area || 0);
+      features.push({
+        type: "Feature",
+        properties: {
+          name: row.name || shape.feature.properties?.name || key,
+          area: row.area,
+          total: row.total,
+          mapped: row.mapped,
+          key,
+          level: "state",
+        },
+        geometry: shape.feature.geometry,
+      });
+    }
   }
+  if (!features.length) return;
   coverageLayer = L.geoJSON(
     { type: "FeatureCollection", features },
     {
@@ -1370,16 +1604,16 @@ function paintCoverageChoropleth(rollup) {
         const area = Number(feature.properties?.area || 0);
         return {
           color: "#0e3b38",
-          weight: area ? 1.1 : 0.6,
-          opacity: area ? 0.75 : 0.35,
+          weight: area ? 1.15 : 0.55,
+          opacity: area ? 0.8 : 0.3,
           fillColor: coverageFillColor(area, maxArea),
-          fillOpacity: area ? 0.72 : 0.12,
+          fillOpacity: area ? 0.72 : 0.1,
         };
       },
       onEachFeature(feature, layer) {
         const props = feature.properties || {};
         const title =
-          String(props.name || "State") +
+          String(props.name || "Place") +
           " · " +
           Number(props.area || 0).toLocaleString("en-IN") +
           " by place · " +
@@ -1392,6 +1626,14 @@ function paintCoverageChoropleth(rollup) {
         });
         layer.on("click", (event) => {
           L.DomEvent.stop(event);
+          if (props.level === "district") {
+            filters.district = props.name;
+            if ($("district")) $("district").value = props.name;
+            state.offset = 0;
+            state.fit = true;
+            load();
+            return;
+          }
           drillMapToState(props.name);
         });
       },
@@ -1413,13 +1655,18 @@ async function setMapMode(mode) {
   syncMapModeButtons();
   if (next === "coverage") {
     state.coverageRollup = null;
+    state.districtRollup = null;
     state.coverageToken += 1;
     state.coverageLoading = false;
     await ensureCoverageRollup();
+    if (filters.state) await ensureDistrictRollup(filters.state);
     if (state.mapMode === "coverage") drawMap();
+    paintInsights();
   } else {
     clearCoverageLayer();
+    await ensureApproxPoints();
     drawMap();
+    paintInsights();
   }
 }
 function buildStateAggregates(points) {
@@ -1612,6 +1859,7 @@ function clearFocusOverlay() {
 }
 function clearMapLayers() {
   clearAreaZones();
+  clearApproxLayer();
   if (state.mapMode !== "coverage") clearCoverageLayer();
   /* Keep list/Fit selection pin across cluster redraws. */
   pinMarkersById.clear();
@@ -1644,87 +1892,84 @@ function paintAreaZones(points) {
 }
 function paintFarmLegend() {
   const datasets = state.summary?.datasets || [];
-  const byKey = Object.fromEntries(datasets.map((d) => [d.key, d]));
-  const html = FARM_MAP_GROUPS.map((group) => {
-    const items = group.keys.map((key) => byKey[key]).filter(Boolean);
-    if (!items.length) return "";
-    const mappedItems = items.filter((d) => (d.mapped_records || 0) > 0);
-    const visible = mappedItems.filter((d) => !state.hiddenLayers.has(d.key)).length;
-    const allOn = mappedItems.length > 0 && visible === mappedItems.length;
-    const markClass =
-      group.mark === "zone"
-        ? group.id === "water"
-          ? "is-zone is-water"
-          : "is-zone"
-        : "is-landmark";
-    const body =
-      mappedItems.length > 0
-        ? mappedItems
-            .map((d) => {
-              return (
-                "<label><input type=\"checkbox\" data-layer=\"" +
-                e(d.key) +
-                '" ' +
-                (!state.hiddenLayers.has(d.key) ? "checked" : "") +
-                '><span class="farm-legend-mark ' +
-                markClass +
-                '" style="--pin:' +
-                pinColor(d.key) +
-                '"></span>' +
-                e(d.title) +
-                "</label>"
-              );
-            })
-            .join("")
-        : '<p class="farm-legend-empty">Listed in source · none with coordinates yet</p>';
-    return (
-      '<div class="farm-legend-group' +
-      (mappedItems.length ? "" : " is-empty") +
-      '" data-group="' +
-      e(group.id) +
-      '"><label class="farm-legend-head" style="--group:' +
-      e(group.color) +
-      '"><input type="checkbox" data-group-toggle="' +
-      e(group.id) +
-      '" ' +
-      (allOn ? "checked" : "") +
-      (mappedItems.length ? "" : " disabled") +
-      '><span class="farm-legend-ico" aria-hidden="true">' +
-      kubai(group.icon, 13) +
-      "</span><span>" +
-      e(group.label) +
-      "</span><em>" +
-      e(group.hint) +
-      '</em></label><div class="farm-legend-items">' +
-      body +
-      "</div></div>"
-    );
-  }).join("");
-  const orphan = datasets.filter(
-    (d) =>
-      (d.mapped_records || 0) > 0 &&
-      !FARM_MAP_GROUPS.some((g) => g.keys.includes(d.key)),
+  const counts = Object.fromEntries(
+    (state.summary?.counts || []).map((c) => [c.dataset_key, c]),
   );
-  const orphanHtml = orphan.length
-    ? '<div class="farm-legend-group"><div class="farm-legend-items">' +
-      orphan
-        .map(
-          (d) =>
-            '<label><input type="checkbox" data-layer="' +
+  const themes = new Map();
+  for (const d of datasets) {
+    const theme = d.theme || "Other";
+    if (!themes.has(theme)) themes.set(theme, []);
+    themes.get(theme).push(d);
+  }
+  const ordered = [
+    ...THEME_ORDER.filter((t) => themes.has(t)),
+    ...[...themes.keys()].filter((t) => !THEME_ORDER.includes(t)),
+  ];
+  const html = ordered
+    .map((theme) => {
+      const items = themes.get(theme) || [];
+      if (!items.length) return "";
+      const body = items
+        .map((d) => {
+          const count = counts[d.key] || exploreCount(d.key);
+          const mapped = Number(count.mapped || d.mapped_records || 0);
+          const records = Number(count.records || d.record_count || 0);
+          const byPlace = areaListedCount(records, mapped);
+          const mark = farmMarkFor(d.key);
+          const markClass =
+            mark === "zone"
+              ? "is-zone"
+              : mapped
+                ? "is-landmark"
+                : "is-place";
+          const hint = mapped
+            ? mapped.toLocaleString("en-IN") +
+              " coords" +
+              (byPlace
+                ? " · " + byPlace.toLocaleString("en-IN") + " by place"
+                : "")
+            : byPlace.toLocaleString("en-IN") + " by place";
+          return (
+            "<label><input type=\"checkbox\" data-layer=\"" +
             e(d.key) +
             '" ' +
             (!state.hiddenLayers.has(d.key) ? "checked" : "") +
-            '><span class="farm-legend-mark is-landmark" style="--pin:' +
+            '><span class="farm-legend-mark ' +
+            markClass +
+            '" style="--pin:' +
             pinColor(d.key) +
-            '"></span>' +
+            '"></span><span class="farm-legend-copy"><strong>' +
             e(d.title) +
-            "</label>",
-        )
-        .join("") +
-      "</div></div>"
-    : "";
+            "</strong><em>" +
+            e(hint) +
+            "</em></span></label>"
+          );
+        })
+        .join("");
+      const onCount = items.filter((d) => !state.hiddenLayers.has(d.key)).length;
+      return (
+        '<div class="farm-legend-group" data-theme="' +
+        e(theme) +
+        '"><div class="farm-legend-head is-theme" style="--group:' +
+        pinColor(items[0].key) +
+        '"><span>' +
+        e(theme) +
+        "</span><em>" +
+        onCount +
+        "/" +
+        items.length +
+        ' on</em></div><div class="farm-legend-items">' +
+        body +
+        "</div></div>"
+      );
+    })
+    .join("");
+  const modeNote =
+    state.mapMode === "coverage"
+      ? '<p class="farm-legend-note">Coverage colours places by listed records. Toggle layers to reshape the fill.</p>'
+      : '<p class="farm-legend-note">Sites show coordinates. Mandis and cold-chain without pins use district centres (approx).</p>';
   $("map-legend").innerHTML =
-    '<div class="farm-legend">' + (html || "") + orphanHtml + "</div>";
+    '<div class="farm-legend">' + modeNote + (html || "") + "</div>";
 }
 function ensureClusterGroup() {
   if (markers && typeof markers.addLayers === "function") return markers;
@@ -1851,19 +2096,28 @@ function drawDetailClusters(points) {
 function drawMap() {
   const points = visiblePointFeatures();
   if (state.mapMode === "coverage" && state.coverageRollup) {
-    paintCoverageChoropleth(state.coverageRollup);
-    if (mapShouldShowStates()) {
-      /* Coverage owns the country view — skip pin badges on top. */
+    const useDistricts =
+      Boolean(filters.state) &&
+      state.districtRollup &&
+      state.districtRollupState === filters.state;
+    paintCoverageChoropleth(
+      useDistricts ? state.districtRollup : state.coverageRollup,
+      { districtMode: useDistricts },
+    );
+    if (mapShouldShowStates() && !filters.state) {
       clearMapLayers();
       markers = L.layerGroup().addTo(map);
       mapDrawMode = "coverage";
     } else {
       drawDetailClusters(points);
+      paintApproxPins();
+      mapDrawMode = useDistricts ? "coverage-district" : mapPointMode();
     }
   } else {
     clearCoverageLayer();
     if (mapShouldShowStates()) drawStateOverview(points);
     else drawDetailClusters(points);
+    paintApproxPins();
   }
 
   paintFarmLegend();
@@ -2334,6 +2588,169 @@ function paintCropPanel() {
     "<label>To<select id=\"crop-year-to\">" +
     cropYearOptions(filters.yearTo) +
     "</select></label></div>";
+}
+function paintTimeScrubber() {
+  const box = $("explore-time");
+  if (!box || !state.summary) return;
+  const years = (state.summary.facets?.years || [])
+    .map((y) => String(y || "").trim())
+    .filter(Boolean)
+    .slice(0, 16);
+  const seasons = (state.summary.facets?.seasons || [])
+    .map((s) => String(s || "").trim())
+    .filter(Boolean);
+  if (!years.length && !seasons.length) {
+    box.hidden = true;
+    box.innerHTML = "";
+    return;
+  }
+  box.hidden = false;
+  let html =
+    '<p class="inspire-section-label">Period<span>Filter the catalogue by year or season</span></p><div class="time-scrub">';
+  html +=
+    '<button type="button" class="time-chip' +
+    (!filters.year ? " on" : "") +
+    '" data-year="">All years</button>';
+  for (const year of years) {
+    html +=
+      '<button type="button" class="time-chip' +
+      (filters.year === year ? " on" : "") +
+      '" data-year="' +
+      e(year) +
+      '">' +
+      e(year) +
+      "</button>";
+  }
+  html += "</div>";
+  if (seasons.length) {
+    html += '<div class="time-scrub is-season">';
+    html +=
+      '<button type="button" class="time-chip' +
+      (!filters.season ? " on" : "") +
+      '" data-season="">All seasons</button>';
+    for (const season of seasons) {
+      html +=
+        '<button type="button" class="time-chip' +
+        (filters.season === season ? " on" : "") +
+        '" data-season="' +
+        e(season) +
+        '">' +
+        e(season) +
+        "</button>";
+    }
+    html += "</div>";
+  }
+  box.innerHTML = html;
+}
+function paintInsights() {
+  const box = $("explore-insights");
+  if (!box || !state.summary) return;
+  const gaps = [...(state.summary.gaps || [])];
+  for (const count of state.summary.counts || []) {
+    if (count.records > 0 && !count.mapped) {
+      gaps.push(
+        count.dataset_key.replace(/-/g, " ") +
+          ": " +
+          Number(count.records).toLocaleString("en-IN") +
+          " records listed by place, none with coordinates yet.",
+      );
+    }
+  }
+  const compareRows = [];
+  if (
+    state.coverageRollup?.size &&
+    !filters.state &&
+    !state.explore.listState
+  ) {
+    for (const row of state.coverageRollup.values()) {
+      const vis = visibleRollupRow(row);
+      if (vis.total > 0) compareRows.push(vis);
+    }
+    compareRows.sort((a, b) => b.total - a.total);
+  }
+  const top = compareRows.slice(0, 8);
+  const max = top[0]?.total || 1;
+  if (!gaps.length && !top.length) {
+    box.hidden = true;
+    box.innerHTML = "";
+    return;
+  }
+  box.hidden = false;
+  let html = "";
+  if (top.length) {
+    html +=
+      '<p class="inspire-section-label">Compare states<span>Records in the current filters</span></p><div class="compare-bars">';
+    for (const row of top) {
+      const pct = Math.max(4, Math.round((row.total / max) * 100));
+      html +=
+        '<button type="button" class="compare-bar" data-explore="state:' +
+        encodeURIComponent(row.name) +
+        '"><span class="compare-bar-label">' +
+        e(row.name) +
+        '</span><span class="compare-bar-track"><i style="width:' +
+        pct +
+        '%"></i></span><span class="compare-bar-value">' +
+        row.total.toLocaleString("en-IN") +
+        "</span></button>";
+    }
+    html += "</div>";
+  }
+  if (gaps.length) {
+    html +=
+      '<details class="gaps-panel"><summary>Coverage gaps</summary><ul>' +
+      gaps
+        .slice(0, 6)
+        .map((g) => "<li>" + e(g) + "</li>")
+        .join("") +
+      "</ul></details>";
+  }
+  box.innerHTML = html;
+}
+async function exportCurrentView() {
+  const rows = await fetchRecordPages(filterParams({ limit: undefined }), 2000);
+  if (!rows.length) {
+    showError(new Error("No records in the current view to export."));
+    return;
+  }
+  const fields = [
+    "id",
+    "dataset_key",
+    "dataset_title",
+    "name",
+    "state",
+    "district",
+    "year",
+    "latitude",
+    "longitude",
+    "unit",
+  ];
+  const csvCell = (v) =>
+    '"' +
+    String(v ?? "")
+      .replace(/^[=+\-@\t\r]/, "'$&")
+      .replace(/"/g, '""') +
+    '"';
+  const csv = [
+    fields.map(csvCell).join(","),
+    ...rows.map((r) =>
+      fields
+        .map((f) =>
+          csvCell(
+            f === "dataset_title"
+              ? r.dataset_title || r.dataset_key
+              : r[f],
+          ),
+        )
+        .join(","),
+    ),
+  ].join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(
+    new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" }),
+  );
+  a.download = "iaalliance-current-view.csv";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 function paintExploreChrome() {
   ensureExplore();
@@ -2942,9 +3359,15 @@ async function load() {
     ]);
     if (generation !== state.request) return;
     state.summary = summary;
-    /* Filters changed — rebuild Coverage colours on next use. */
-    state.coverageRollup = null;
-    state.coverageToken += 1;
+    /* Keep India coverage cache when only drilling state/district. */
+    state.districtRollup = null;
+    state.districtRollupState = "";
+    state.approxReady = false;
+    state.approxPoints = [];
+    if (filters.dataset || filters.q || filters.year || filters.season || filters.crop) {
+      state.coverageRollup = null;
+      state.coverageToken += 1;
+    }
     $("context-label").textContent =
       filters.district || filters.state
         ? "Exploring " +
@@ -2963,7 +3386,11 @@ async function load() {
       $("map-coordinates").textContent =
         state.pin.lat.toFixed(4) + "°, " + state.pin.lng.toFixed(4) + "°";
     syncFacets();
-    if (state.mapMode === "coverage") await ensureCoverageRollup();
+    if (state.mapMode === "coverage") {
+      await ensureCoverageRollup();
+      if (filters.state) await ensureDistrictRollup(filters.state);
+    }
+    if (state.mapMode === "sites" || filters.state) await ensureApproxPoints();
     drawMap();
     syncClearSelectionButton();
     document.body.classList.add("is-ready");
@@ -2973,6 +3400,8 @@ async function load() {
         fitIndiaReference();
     }, 0);
     await refreshExplore();
+    paintTimeScrubber();
+    paintInsights();
     syncMappedCountLabel();
     await render(generation);
   } catch (error) {
@@ -3858,21 +4287,42 @@ $("map-legend").onchange = (event) => {
       if (event.target.checked) state.hiddenLayers.delete(key);
       else state.hiddenLayers.add(key);
     }
+  } else {
+    const key = event.target.dataset.layer;
+    if (!key) return;
+    event.target.checked
+      ? state.hiddenLayers.delete(key)
+      : state.hiddenLayers.add(key);
+  }
+  state.approxReady = false;
+  ensureApproxPoints().then(() => {
     drawMap();
-    /* Keep Explore area headers in sync with visible layers. */
+    paintInsights();
     if (state.explore.showAllState || state.explore.last?.mode === "area")
       refreshExplore();
-    return;
-  }
-  const key = event.target.dataset.layer;
-  if (!key) return;
-  event.target.checked
-    ? state.hiddenLayers.delete(key)
-    : state.hiddenLayers.add(key);
-  drawMap();
-  if (state.explore.showAllState || state.explore.last?.mode === "area")
-    refreshExplore();
+  });
 };
+$("export-view")?.addEventListener("click", () => {
+  exportCurrentView().catch(showError);
+});
+$("explore-time")?.addEventListener("click", (event) => {
+  const yearBtn = event.target.closest("[data-year]");
+  const seasonBtn = event.target.closest("[data-season]");
+  if (!yearBtn && !seasonBtn) return;
+  if (yearBtn) {
+    filters.year = yearBtn.getAttribute("data-year") || "";
+    filters.yearFrom = "";
+    filters.yearTo = "";
+    if ($("year")) $("year").value = filters.year;
+  }
+  if (seasonBtn) {
+    filters.season = seasonBtn.getAttribute("data-season") || "";
+    if ($("season")) $("season").value = filters.season;
+  }
+  state.offset = 0;
+  state.fit = true;
+  load();
+});
 document.addEventListener("change", (event) => {
   const input = event.target;
   if (input.id === "crop-year-from" || input.id === "crop-year-to") {
