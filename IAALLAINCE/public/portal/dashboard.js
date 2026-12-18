@@ -1,4 +1,4 @@
-import { api, escape as e, label, value } from "./api.js?v=float5";
+import { api, escape as e, label, value } from "./api.js?v=data1";
 const $ = (id) => document.getElementById(id);
 /** Interactive Kubai line icon markup for dynamic chrome. */
 function kubai(name, size = 16) {
@@ -986,8 +986,14 @@ function syncFacets() {
       )
       .join("");
   $("dataset").value = prior;
-  options("state", s.facets.states, "All areas", filters.state);
-  options("district", s.facets.districts, "All locations", filters.district);
+  const placeStates = (s.facets.states || []).filter(
+    (name) => name && !/^india$/i.test(String(name).trim()),
+  );
+  const placeDistricts = (s.facets.districts || []).filter(
+    (name) => name && !/^\d+$/.test(String(name).trim()),
+  );
+  options("state", placeStates, "All areas", filters.state);
+  options("district", placeDistricts, "All locations", filters.district);
   options("year", s.facets.years, "All periods", filters.year);
   options("crop", s.facets.crops, "All crops", filters.crop);
   options("season", s.facets.seasons, "All seasons", filters.season);
@@ -1083,6 +1089,43 @@ function visiblePointFeatures() {
     list.push({ feature, props, lat, lng });
   }
   return list;
+}
+/** Datasets currently drawn on the map (null = every mapped layer). */
+function visibleDatasetKeys() {
+  const keys = (state.summary?.datasets || []).map((d) => d.key);
+  if (!keys.length) return null;
+  if (!state.hiddenLayers.size) return null;
+  return new Set(keys.filter((key) => !state.hiddenLayers.has(key)));
+}
+/** Keep chrome counts aligned with what the map actually draws. */
+function syncMappedCountLabel() {
+  if (state.pin) return;
+  const coords = $("map-coordinates");
+  const status = $("status");
+  const totalMapped = Number(state.summary?.mapped || 0);
+  const visible = visiblePointFeatures().length;
+  const filtered = state.hiddenLayers.size > 0 && visible !== totalMapped;
+  if (coords) {
+    coords.textContent = filtered
+      ? visible.toLocaleString("en-IN") +
+        " on map · " +
+        totalMapped.toLocaleString("en-IN") +
+        " mapped"
+      : totalMapped.toLocaleString("en-IN") + " mapped records";
+  }
+  if (status && state.summary) {
+    status.textContent = filtered
+      ? state.summary.total.toLocaleString("en-IN") +
+        " matching records · " +
+        visible.toLocaleString("en-IN") +
+        " on map (" +
+        totalMapped.toLocaleString("en-IN") +
+        " mapped)"
+      : state.summary.total.toLocaleString("en-IN") +
+        " matching records · " +
+        totalMapped.toLocaleString("en-IN") +
+        " mapped";
+  }
 }
 function buildStateAggregates(points) {
   const byState = new Map();
@@ -1515,6 +1558,7 @@ function drawMap() {
   else drawDetailClusters(points);
 
   paintFarmLegend();
+  syncMappedCountLabel();
   /* Fit point owns the camera — do not let state framing steal it. */
   if (state.fit && !fitPointLock) {
     state.fit = false;
@@ -1802,16 +1846,17 @@ function exploreIndiaAgain({ reload = true } = {}) {
   clearStateHighlight();
   syncClearSelectionButton();
   if ($("context-label")) $("context-label").textContent = "All of India";
-  if ($("map-coordinates"))
-    $("map-coordinates").textContent =
-      state.summary?.mapped != null
-        ? Number(state.summary.mapped).toLocaleString("en-IN") + " mapped records"
-        : "Map ready";
+  syncMappedCountLabel();
+  if (!$("map-coordinates")?.textContent)
+    $("map-coordinates").textContent = "Map ready";
   syncWorkbenchChrome();
   state.offset = 0;
   state.fit = true;
   if (reload) load();
-  else fitIndiaReference();
+  else {
+    drawMap();
+    fitIndiaReference();
+  }
 }
 function clearMapSelection({ reload = true } = {}) {
   exploreIndiaAgain({ reload });
@@ -2462,7 +2507,11 @@ function focusExploreRecord(row) {
 async function paintAllForState(name, generation) {
   const summary = await api("summary", areaFilters(name));
   if (generation !== state.explore.generation) return;
-  const counts = (summary.counts || []).filter((row) => row.records > 0);
+  const visibleKeys = visibleDatasetKeys();
+  const counts = (summary.counts || []).filter(
+    (row) =>
+      row.records > 0 && (!visibleKeys || visibleKeys.has(row.dataset_key)),
+  );
   const pages = await Promise.all(
     counts.map((row) =>
       api("records", {
@@ -2515,9 +2564,9 @@ async function load() {
             : "All of India";
     state.points = features.features;
     state.page = page;
-    $("map-coordinates").textContent = state.pin
-      ? state.pin.lat.toFixed(4) + "°, " + state.pin.lng.toFixed(4) + "°"
-      : summary.mapped.toLocaleString("en-IN") + " mapped records";
+    if (state.pin && $("map-coordinates"))
+      $("map-coordinates").textContent =
+        state.pin.lat.toFixed(4) + "°, " + state.pin.lng.toFixed(4) + "°";
     syncFacets();
     drawMap();
     syncClearSelectionButton();
@@ -2528,11 +2577,7 @@ async function load() {
         fitIndiaReference();
     }, 0);
     await refreshExplore();
-    $("status").textContent =
-      summary.total.toLocaleString() +
-      " matching records · " +
-      summary.mapped.toLocaleString() +
-      " mapped";
+    syncMappedCountLabel();
     await render(generation);
   } catch (error) {
     if (generation !== state.request) return;
@@ -3577,7 +3622,7 @@ document.addEventListener("click", async (event) => {
         if ($("district")) $("district").value = "";
         if ($("state")) $("state").value = picked;
         resetFitCycle();
-        if (picked) state.hiddenLayers.clear();
+        /* Keep task/layer map filters so list and map stay aligned. */
         state.offset = 0;
         state.fit = true;
         document.body.classList.add("atlas-area-switching");

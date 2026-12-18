@@ -140,9 +140,23 @@ export async function facets(f: Partial<Filters>) {
   );
   const withDistrict = withState.filter((r) => match(scope, r));
   return {
-    states: [...new Set(base.map((r) => r.state).filter(Boolean))].sort() as string[],
+    states: [
+      ...new Set(
+        base
+          .map((r) => r.state)
+          .filter(
+            (name) => name && !/^india$/i.test(String(name).trim()),
+          ),
+      ),
+    ].sort() as string[],
     districts: [
-      ...new Set(withState.map((r) => r.district).filter(Boolean)),
+      ...new Set(
+        withState
+          .map((r) => r.district)
+          .filter(
+            (name) => name && !/^\d+$/.test(String(name).trim()),
+          ),
+      ),
     ].sort() as string[],
     years: [
       ...new Set(withDistrict.map((r) => r.year).filter(Boolean)),

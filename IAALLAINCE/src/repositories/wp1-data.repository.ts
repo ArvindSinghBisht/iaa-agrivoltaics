@@ -94,14 +94,18 @@ export async function facets(f: Partial<Filters>) {
       `SELECT DISTINCT r.state FROM wp1.records r${w.sql}${w.sql ? " AND " : " WHERE "}r.state IS NOT NULL ORDER BY r.state`,
       w.values,
     )
-  ).rows.map((x) => x.state);
+  ).rows
+    .map((x) => x.state)
+    .filter((name) => name && !/^india$/i.test(String(name).trim()));
   const d = where({ ...base, district: undefined });
   const districts = (
     await execute(
       `SELECT DISTINCT r.district FROM wp1.records r${d.sql}${d.sql ? " AND " : " WHERE "}r.district IS NOT NULL ORDER BY r.district`,
       d.values,
     )
-  ).rows.map((x) => x.district);
+  ).rows
+    .map((x) => x.district)
+    .filter((name) => name && !/^\d+$/.test(String(name).trim()));
   const y = where(base);
   const years = (
     await execute(
