@@ -72,6 +72,12 @@ const state = {
    * ready → state → india → point (if a pin was opened) → ready…
    */
   fitCycle: "ready",
+  /** sites = pins only; coverage = state fills for area-listed records. */
+  mapMode: "sites",
+  /** Cached per-state totals for Coverage mode (null until loaded). */
+  coverageRollup: null,
+  coverageLoading: false,
+  coverageToken: 0,
   explore: {
     q: "",
     active: new Set(),
@@ -320,6 +326,9 @@ async function loadPortalBasemap() {
     }).addTo(map);
     applyBasemapLandStyle();
     indexDistricts(indiaDistricts);
+    if (state.mapMode === "coverage" && state.coverageRollup) {
+      paintCoverageChoropleth(state.coverageRollup);
+    }
     if (filters.district) zoomToDistrict(filters.state, filters.district);
     else if (filters.state) zoomToState(filters.state);
     else if (state.fit && !filters.q) fitIndiaReference();
@@ -451,6 +460,7 @@ function mapShouldShowStates() {
   return map.getZoom() < MAP_STATE_MAX_ZOOM;
 }
 function mapPointMode() {
+  if (state.mapMode === "coverage" && mapShouldShowStates()) return "coverage";
   return mapShouldShowStates() ? "states" : "detail";
 }
 let landFill = null;
@@ -514,6 +524,8 @@ function setSatellite(on) {
 }
 let selectionMarker = null;
 let stateHighlight = null;
+/** Coverage choropleth layer (GeoJSON fills by state). */
+let coverageLayer = null;
 const stateShapes = new Map();
 const districtShapes = new Map();
 const districtByName = new Map();
@@ -1175,34 +1187,239 @@ function visibleDatasetKeys() {
   if (!state.hiddenLayers.size) return null;
   return new Set(keys.filter((key) => !state.hiddenLayers.has(key)));
 }
+function recordHasLocation(row) {
+  return row != null && row.latitude != null && row.longitude != null;
+}
+function splitLocatedItems(items) {
+  const onMap = [];
+  const byPlace = [];
+  for (const row of items || []) {
+    if (recordHasLocation(row)) onMap.push(row);
+    else byPlace.push(row);
+  }
+  return { onMap, byPlace };
+}
+function areaListedCount(total, mapped) {
+  return Math.max(0, Number(total || 0) - Number(mapped || 0));
+}
 /** Keep chrome counts aligned with what the map actually draws. */
 function syncMappedCountLabel() {
   if (state.pin) return;
   const coords = $("map-coordinates");
   const status = $("status");
+  const totalRecords = Number(state.summary?.total || 0);
   const totalMapped = Number(state.summary?.mapped || 0);
+  const byPlace = areaListedCount(totalRecords, totalMapped);
   const visible = visiblePointFeatures().length;
   const filtered = state.hiddenLayers.size > 0 && visible !== totalMapped;
+  const mode = state.mapMode === "coverage" ? "coverage" : "sites";
   if (coords) {
-    coords.textContent = filtered
-      ? visible.toLocaleString("en-IN") +
-        " on map · " +
+    if (mode === "coverage" && state.coverageLoading) {
+      coords.textContent = "Loading place coverage…";
+    } else if (filtered) {
+      coords.textContent =
+        visible.toLocaleString("en-IN") +
+        " with coordinates · " +
+        byPlace.toLocaleString("en-IN") +
+        " by place";
+    } else {
+      coords.textContent =
         totalMapped.toLocaleString("en-IN") +
-        " mapped"
-      : totalMapped.toLocaleString("en-IN") + " mapped records";
+        " with coordinates · " +
+        byPlace.toLocaleString("en-IN") +
+        " by place";
+    }
   }
   if (status && state.summary) {
-    status.textContent = filtered
-      ? state.summary.total.toLocaleString("en-IN") +
-        " matching records · " +
-        visible.toLocaleString("en-IN") +
-        " on map (" +
-        totalMapped.toLocaleString("en-IN") +
-        " mapped)"
-      : state.summary.total.toLocaleString("en-IN") +
-        " matching records · " +
-        totalMapped.toLocaleString("en-IN") +
-        " mapped";
+    status.textContent =
+      totalRecords.toLocaleString("en-IN") +
+      " matching records · " +
+      (filtered ? visible : totalMapped).toLocaleString("en-IN") +
+      " with coordinates · " +
+      byPlace.toLocaleString("en-IN") +
+      " by place";
+  }
+  syncMapModeButtons();
+}
+function syncMapModeButtons() {
+  const sites = $("map-mode-sites");
+  const coverage = $("map-mode-coverage");
+  if (sites) sites.setAttribute("aria-pressed", state.mapMode === "sites" ? "true" : "false");
+  if (coverage)
+    coverage.setAttribute(
+      "aria-pressed",
+      state.mapMode === "coverage" ? "true" : "false",
+    );
+}
+function clearCoverageLayer() {
+  if (coverageLayer) {
+    if (map.hasLayer(coverageLayer)) map.removeLayer(coverageLayer);
+    coverageLayer = null;
+  }
+}
+function coverageFillColor(value, max) {
+  if (!value || !max) return "#dce8df";
+  const t = Math.min(1, Math.sqrt(value / max));
+  const stops = [
+    [220, 232, 223],
+    [168, 206, 186],
+    [95, 168, 138],
+    [30, 110, 92],
+    [14, 72, 62],
+  ];
+  const idx = Math.min(stops.length - 2, Math.floor(t * (stops.length - 1)));
+  const local = t * (stops.length - 1) - idx;
+  const a = stops[idx];
+  const b = stops[idx + 1];
+  const rgb = a.map((c, i) => Math.round(c + (b[i] - c) * local));
+  return "rgb(" + rgb.join(",") + ")";
+}
+/** Load per-state totals so Coverage can colour places without inventing pins. */
+async function ensureCoverageRollup() {
+  if (state.coverageRollup) return state.coverageRollup;
+  if (state.coverageLoading) return null;
+  const names = state.summary?.facets?.states || [];
+  if (!names.length) {
+    state.coverageRollup = new Map();
+    return state.coverageRollup;
+  }
+  const token = ++state.coverageToken;
+  state.coverageLoading = true;
+  syncMappedCountLabel();
+  try {
+    const rows = await Promise.all(
+      names.map(async (name) => {
+        const sum = await api(
+          "summary",
+          filterParams({
+            state: name,
+            dataset: undefined,
+            district: undefined,
+            q: undefined,
+          }),
+        );
+        const total = Number(sum.total || 0);
+        const mapped = Number(sum.mapped || 0);
+        return {
+          name,
+          total,
+          mapped,
+          area: areaListedCount(total, mapped),
+        };
+      }),
+    );
+    if (token !== state.coverageToken) return null;
+    state.coverageRollup = new Map(
+      rows.map((row) => [stateKey(row.name), row]),
+    );
+    return state.coverageRollup;
+  } finally {
+    if (token === state.coverageToken) state.coverageLoading = false;
+    syncMappedCountLabel();
+  }
+}
+function drillMapToState(name) {
+  const label = String(name || "").trim();
+  if (!label) return;
+  filters.state = label;
+  filters.district = "";
+  if ($("state")) $("state").value = label;
+  if ($("district")) $("district").value = "";
+  if ($("context-label")) $("context-label").textContent = "Exploring " + label;
+  state.explore.listState = label;
+  state.explore.showAllState = true;
+  state.explore.focus = "";
+  resetFitCycle();
+  state.offset = 0;
+  state.fit = true;
+  load().then(() => {
+    map.invalidateSize({ pan: false });
+    ensureZoomToState(label);
+  });
+}
+function paintCoverageChoropleth(rollup) {
+  clearCoverageLayer();
+  if (!rollup?.size || !stateShapes.size) return;
+  let maxArea = 0;
+  for (const row of rollup.values()) maxArea = Math.max(maxArea, row.area || 0);
+  const features = [];
+  for (const [key, shape] of stateShapes) {
+    if (!shape?.feature) continue;
+    const row = rollup.get(key);
+    const area = row?.area || 0;
+    const total = row?.total || 0;
+    const mapped = row?.mapped || 0;
+    features.push({
+      type: "Feature",
+      properties: {
+        name: row?.name || shape.feature.properties?.name || key,
+        area,
+        total,
+        mapped,
+        key,
+      },
+      geometry: shape.feature.geometry,
+    });
+  }
+  coverageLayer = L.geoJSON(
+    { type: "FeatureCollection", features },
+    {
+      pane: "iaaBase",
+      renderer: L.svg({ padding: 0.5 }),
+      style(feature) {
+        const area = Number(feature.properties?.area || 0);
+        return {
+          color: "#0e3b38",
+          weight: area ? 1.1 : 0.6,
+          opacity: area ? 0.75 : 0.35,
+          fillColor: coverageFillColor(area, maxArea),
+          fillOpacity: area ? 0.72 : 0.12,
+        };
+      },
+      onEachFeature(feature, layer) {
+        const props = feature.properties || {};
+        const title =
+          String(props.name || "State") +
+          " · " +
+          Number(props.area || 0).toLocaleString("en-IN") +
+          " by place · " +
+          Number(props.mapped || 0).toLocaleString("en-IN") +
+          " with coordinates";
+        layer.bindTooltip(title, {
+          sticky: true,
+          opacity: 0.95,
+          className: "coverage-tip",
+        });
+        layer.on("click", (event) => {
+          L.DomEvent.stop(event);
+          drillMapToState(props.name);
+        });
+      },
+    },
+  ).addTo(map);
+  const host = $("map");
+  if (host)
+    host.dataset.coverageStates = String(
+      features.filter((f) => Number(f.properties?.area || 0) > 0).length,
+    );
+}
+async function setMapMode(mode) {
+  const next = mode === "coverage" ? "coverage" : "sites";
+  if (state.mapMode === next && (next === "sites" || state.coverageRollup)) {
+    syncMapModeButtons();
+    return;
+  }
+  state.mapMode = next;
+  syncMapModeButtons();
+  if (next === "coverage") {
+    state.coverageRollup = null;
+    state.coverageToken += 1;
+    state.coverageLoading = false;
+    await ensureCoverageRollup();
+    if (state.mapMode === "coverage") drawMap();
+  } else {
+    clearCoverageLayer();
+    drawMap();
   }
 }
 function buildStateAggregates(points) {
@@ -1395,6 +1612,7 @@ function clearFocusOverlay() {
 }
 function clearMapLayers() {
   clearAreaZones();
+  if (state.mapMode !== "coverage") clearCoverageLayer();
   /* Keep list/Fit selection pin across cluster redraws. */
   pinMarkersById.clear();
   if (markers) {
@@ -1632,8 +1850,21 @@ function drawDetailClusters(points) {
 }
 function drawMap() {
   const points = visiblePointFeatures();
-  if (mapShouldShowStates()) drawStateOverview(points);
-  else drawDetailClusters(points);
+  if (state.mapMode === "coverage" && state.coverageRollup) {
+    paintCoverageChoropleth(state.coverageRollup);
+    if (mapShouldShowStates()) {
+      /* Coverage owns the country view — skip pin badges on top. */
+      clearMapLayers();
+      markers = L.layerGroup().addTo(map);
+      mapDrawMode = "coverage";
+    } else {
+      drawDetailClusters(points);
+    }
+  } else {
+    clearCoverageLayer();
+    if (mapShouldShowStates()) drawStateOverview(points);
+    else drawDetailClusters(points);
+  }
 
   paintFarmLegend();
   syncMappedCountLabel();
@@ -2317,15 +2548,18 @@ function paintLayer(key, facet, page) {
   const dataset = state.summary.datasets.find((x) => x.key === key);
   const count =
     (facet.counts || []).find((x) => x.dataset_key === key) || exploreCount(key);
+  const byPlace = areaListedCount(count.records, count.mapped);
   const located = !count.mapped
-    ? "none with a location"
+    ? "<b>" +
+      Number(count.records || 0).toLocaleString("en-IN") +
+      "</b> by place (no coordinates yet)"
     : count.mapped < count.records
       ? "<b>" +
         count.mapped.toLocaleString("en-IN") +
-        "</b> with a location · " +
-        (count.records - count.mapped).toLocaleString("en-IN") +
-        " listed without one"
-      : "<b>" + count.mapped.toLocaleString("en-IN") + "</b> with a location";
+        "</b> with coordinates · " +
+        byPlace.toLocaleString("en-IN") +
+        " by place"
+      : "<b>" + count.mapped.toLocaleString("en-IN") + "</b> with coordinates";
   const states = facet.facets?.states || [];
   const picked = state.explore.listState;
   if (states.length) state.explore.stateChoices = states;
@@ -2346,9 +2580,34 @@ function paintLayer(key, facet, page) {
       .join("");
   } else {
     if (picked) body += exploreBackToStates();
-    body +=
-      page.items.map(rowButton).join("") ||
-      '<p class="inspire-empty">No record matches this list.</p>';
+    const { onMap, byPlace: placeRows } = splitLocatedItems(page.items);
+    if (!page.items.length) {
+      body += '<p class="inspire-empty">No record matches this list.</p>';
+    } else if (!count.mapped) {
+      body += listSection(
+        "By place",
+        "Listed for this area — no map pins yet",
+        placeRows,
+        null,
+      );
+    } else {
+      body += listSection(
+        "On the map",
+        onMap.length
+          ? onMap.length.toLocaleString("en-IN") + " with coordinates"
+          : "",
+        onMap,
+        null,
+      );
+      body += listSection(
+        "By place",
+        placeRows.length
+          ? placeRows.length.toLocaleString("en-IN") + " without coordinates"
+          : "",
+        placeRows,
+        null,
+      );
+    }
     if (page.total > page.items.length)
       body +=
         '<p class="small muted">Showing ' +
@@ -2470,15 +2729,36 @@ function areaFilters(name) {
   if (filters.district) query.district = filters.district;
   return query;
 }
+function listSection(title, hint, rows, emptyNote) {
+  if (!rows?.length) {
+    return emptyNote
+      ? '<p class="inspire-section-label">' +
+          e(title) +
+          '</p><p class="small muted">' +
+          e(emptyNote) +
+          "</p>"
+      : "";
+  }
+  return (
+    '<p class="inspire-section-label">' +
+    e(title) +
+    (hint ? '<span>' + e(hint) + "</span>" : "") +
+    "</p>" +
+    rows.map(rowButton).join("")
+  );
+}
 function paintAreaResults(last) {
   if (!last || last.mode !== "area") return;
-  const { name, place, total, mapped, counts, pages, page } = last;
+  const { place, total, mapped, counts, pages } = last;
+  const byPlaceTotal = areaListedCount(total, mapped);
   let body = exploreBackToStates(filters.district ? "All areas" : "All states");
   counts.forEach((row, index) => {
     const dataset = state.summary.datasets.find(
       (item) => item.key === row.dataset_key,
     );
-    const shown = (pages[index]?.items || []).slice(0, 6);
+    const shown = pages[index]?.items || [];
+    const { onMap, byPlace } = splitLocatedItems(shown);
+    const areaCount = areaListedCount(row.records, row.mapped);
     body +=
       '<p class="small muted">' +
       e(dataset?.title || row.dataset_key) +
@@ -2486,13 +2766,33 @@ function paintAreaResults(last) {
       row.records.toLocaleString("en-IN") +
       " records · " +
       row.mapped.toLocaleString("en-IN") +
-      " on the map</p>" +
-      shown.map(rowButton).join("") +
-      (row.records > shown.length
-        ? '<p class="small muted">' +
-          (row.records - shown.length).toLocaleString("en-IN") +
-          " more in this collection</p>"
-        : "");
+      " with coordinates · " +
+      areaCount.toLocaleString("en-IN") +
+      " by place</p>";
+    body += listSection(
+      "On the map",
+      row.mapped
+        ? row.mapped.toLocaleString("en-IN") + " with coordinates"
+        : "",
+      onMap.slice(0, 6),
+      row.mapped
+        ? null
+        : "No coordinates in this collection — listed by place below.",
+    );
+    body += listSection(
+      "By place",
+      areaCount
+        ? areaCount.toLocaleString("en-IN") + " listed for this state"
+        : "",
+      byPlace.slice(0, 6),
+      null,
+    );
+    const shownCount = Math.min(6, onMap.length) + Math.min(6, byPlace.length);
+    if (row.records > shownCount)
+      body +=
+        '<p class="small muted">' +
+        (row.records - shownCount).toLocaleString("en-IN") +
+        " more in this collection</p>";
   });
   $("explore-dynamic").innerHTML =
     '<p class="inspire-stats"><b>' +
@@ -2501,7 +2801,9 @@ function paintAreaResults(last) {
     total.toLocaleString("en-IN") +
     " records · " +
     mapped.toLocaleString("en-IN") +
-    ' on the map</p><p class="small muted">Showing this place only. Use All states to browse others.</p><div class="inspire-list">' +
+    " with coordinates · " +
+    byPlaceTotal.toLocaleString("en-IN") +
+    ' by place</p><p class="small muted">Pins need coordinates. Other rows still belong to this state — switch to Coverage to see them on the map as regions.</p><div class="inspire-list">' +
     (body || '<p class="inspire-empty">No records for this state.</p>') +
     "</div>";
   document.dispatchEvent(new CustomEvent("atlas:list-updated"));
@@ -2575,7 +2877,13 @@ function focusExploreRecord(row) {
   state.pin = null;
   syncClearSelectionButton();
   if ($("map-coordinates"))
-    $("map-coordinates").textContent = "No map location for this record";
+    $("map-coordinates").textContent =
+      "No coordinates — showing the state" +
+      (row.state ? " (" + row.state + ")" : "");
+  if (row.state) {
+    paintHighlight(shapeFor(row.state));
+    if (state.mapMode !== "coverage") ensureZoomToState(row.state, 4);
+  }
   const shell = $("map-shell");
   if (shell) {
     shell.classList.remove("map-no-location");
@@ -2634,6 +2942,9 @@ async function load() {
     ]);
     if (generation !== state.request) return;
     state.summary = summary;
+    /* Filters changed — rebuild Coverage colours on next use. */
+    state.coverageRollup = null;
+    state.coverageToken += 1;
     $("context-label").textContent =
       filters.district || filters.state
         ? "Exploring " +
@@ -2652,6 +2963,7 @@ async function load() {
       $("map-coordinates").textContent =
         state.pin.lat.toFixed(4) + "°, " + state.pin.lng.toFixed(4) + "°";
     syncFacets();
+    if (state.mapMode === "coverage") await ensureCoverageRollup();
     drawMap();
     syncClearSelectionButton();
     document.body.classList.add("is-ready");
@@ -4085,9 +4397,12 @@ if (placeLabel) {
 mapControl("map-streets", "Map").onclick = () => setBasemapMode("map");
 mapControl("map-basemap", "Satellite").onclick = () => setBasemapMode("satellite");
 if ($("map-terrain")) $("map-terrain").hidden = true;
+$("map-mode-sites")?.addEventListener("click", () => setMapMode("sites"));
+$("map-mode-coverage")?.addEventListener("click", () => setMapMode("coverage"));
+syncMapModeButtons();
 setBasemapMode("map");
 loadPortalBasemap();
 map.on("zoomend", () => {
-  if (!state.points?.length) return;
+  if (!state.points?.length && state.mapMode !== "coverage") return;
   if (mapPointMode() !== mapDrawMode) drawMap();
 });
