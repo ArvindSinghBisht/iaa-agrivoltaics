@@ -77,6 +77,12 @@ test(
             ),
           );
           assert.equal(bad.status, 400);
+          const badOffset = await recordRoute(
+            new Request(
+              "http://localhost/api/v1/wp1/dashboard/records?offset=50000",
+            ),
+          );
+          assert.equal(badOffset.status, 400);
         },
       );
       await t.test(

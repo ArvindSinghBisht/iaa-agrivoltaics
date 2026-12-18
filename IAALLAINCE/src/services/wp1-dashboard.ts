@@ -19,8 +19,8 @@ const schema = z.object({
   crops: z.string().max(2000).optional(),
   season: z.string().max(150).optional(),
   unit: z.string().max(80).optional(),
-  limit: z.coerce.number().int().min(1).max(200).default(50),
-  offset: z.coerce.number().int().min(0).max(10000).default(0),
+  limit: z.coerce.number().int().min(1).max(100).default(50),
+  offset: z.coerce.number().int().min(0).max(2000).default(0),
 });
 
 type DataSource = typeof repository | typeof snapshot;
@@ -181,7 +181,7 @@ export async function profile(query: Record<string, string>) {
     .parse(query);
   return withData(async (source) => {
     const counts = await source.counts(p);
-    const data = await source.records({ ...p, limit: 200, offset: 0 });
+    const data = await source.records({ ...p, limit: 100, offset: 0 });
     return {
       location: p,
       counts,

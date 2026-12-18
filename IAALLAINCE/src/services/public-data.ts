@@ -2,7 +2,7 @@ import * as repository from "@/repositories/public-data.repository";
 import { z } from "zod";
 
 import { withGisSchema } from "@/lib/gis-schema";
-import { pageQuery, uuid, ApiError } from "@/lib/http";
+import { publicPageQuery, uuid, ApiError } from "@/lib/http";
 import {
   pickAllowed,
   PUBLIC_FIELD_ALLOW,
@@ -15,7 +15,7 @@ export const nearbyQuery = z.object({
   lat: z.coerce.number().min(-90).max(90),
   lon: z.coerce.number().min(-180).max(180),
   radiusKm: z.coerce.number().positive().max(50).default(10),
-  limit: z.coerce.number().int().min(1).max(200).default(50),
+  limit: z.coerce.number().int().min(1).max(100).default(50),
 });
 
 function redactAreaRow(row: Record<string, unknown>) {
@@ -49,7 +49,7 @@ export async function nearby(params: Record<string, string>) {
   });
 }
 export async function features(params: Record<string, string>) {
-  const p = pageQuery
+  const p = publicPageQuery
     .extend({
       kind: z.enum(["feeder", "facility", "substation", "project"]).optional(),
       areaId: uuid.optional(),
@@ -75,7 +75,7 @@ export async function features(params: Record<string, string>) {
   });
 }
 export async function projects(params: Record<string, string>) {
-  const p = pageQuery
+  const p = publicPageQuery
     .extend({
       areaId: uuid.optional(),
       status: z
@@ -142,7 +142,7 @@ export async function projectPublic(id: string) {
   });
 }
 export async function areas(params: Record<string, string>) {
-  const p = pageQuery
+  const p = publicPageQuery
     .extend({
       parentId: uuid.optional(),
       level: z

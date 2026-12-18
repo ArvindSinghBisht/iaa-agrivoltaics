@@ -1,10 +1,10 @@
 import * as repository from "@/repositories/catalogue.repository";
 import { z } from "zod";
 
-import { ApiError, pageQuery, uuid } from "@/lib/http";
+import { ApiError, publicPageQuery, uuid } from "@/lib/http";
 const released = `v.status='approved' AND v.is_current AND v.public_allowed AND NOT v.is_demo AND d.is_active`;
 export async function catalogue(kind: string, params: Record<string, string>) {
-  const p = pageQuery
+  const p = publicPageQuery
     .extend({ areaId: uuid.optional(), theme: z.string().max(100).optional() })
     .parse(params);
   if (kind === "resources")
@@ -37,7 +37,7 @@ export async function catalogue(kind: string, params: Record<string, string>) {
 }
 export async function district(id: string, params: Record<string, string>) {
   uuid.parse(id);
-  const p = pageQuery.parse(params);
+  const p = publicPageQuery.parse(params);
   const area = (await repository.selectGeoAreas([id], undefined)).rows[0];
   if (!area) throw new ApiError(404, "NOT_FOUND", "Area not found");
   const rows = (

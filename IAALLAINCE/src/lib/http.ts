@@ -81,8 +81,15 @@ export async function handle(fn: () => Promise<Response>) {
   }
 }
 export const uuid = z.uuid();
+/** Shared list paging. Keep caps tight — public WP1/catalogue reuse this. */
 export const pageQuery = z.object({
-  limit: z.coerce.number().int().min(1).max(200).default(50),
-  offset: z.coerce.number().int().min(0).max(100000).default(0),
+  limit: z.coerce.number().int().min(1).max(100).default(50),
+  offset: z.coerce.number().int().min(0).max(5000).default(0),
+  q: z.string().max(150).default(""),
+});
+/** Stricter paging for anonymous / public catalogue surfaces. */
+export const publicPageQuery = z.object({
+  limit: z.coerce.number().int().min(1).max(100).default(50),
+  offset: z.coerce.number().int().min(0).max(2000).default(0),
   q: z.string().max(150).default(""),
 });

@@ -1,4 +1,4 @@
-import { api, escape as e, label, value } from "./api.js?v=float4";
+import { api, escape as e, label, value } from "./api.js?v=float5";
 const $ = (id) => document.getElementById(id);
 /** Interactive Kubai line icon markup for dynamic chrome. */
 function kubai(name, size = 16) {
@@ -2298,7 +2298,7 @@ async function refreshExplore() {
     if (q.length >= 2) {
       const page = await api(
         "records",
-        filterParams({ ...shared, state: filters.state, q, limit: 200 }),
+        filterParams({ ...shared, state: filters.state, q, limit: 100 }),
       );
       if (generation !== state.explore.generation) return;
       paintSearch(page);
