@@ -1486,10 +1486,18 @@ async function ensureApproxPoints() {
 }
 function paintApproxPins() {
   clearApproxLayer();
+  /* Sites always; Coverage when drilled to a state or past country zoom.
+     Do not gate only on zoom — state fit can finish after drawMap, and
+     zoomend may keep mapDrawMode so approx never repaints. */
   const show =
     state.mapMode === "sites" ||
-    (state.mapMode === "coverage" && !mapShouldShowStates());
-  if (!show || !state.approxPoints?.length) return;
+    (state.mapMode === "coverage" &&
+      (Boolean(filters.state) || !mapShouldShowStates()));
+  const host = $("map");
+  if (!show || !state.approxPoints?.length) {
+    if (host) host.dataset.approxDrawn = "0";
+    return;
+  }
   approxLayer = L.layerGroup().addTo(map);
   let drawn = 0;
   for (const row of state.approxPoints) {
@@ -1526,7 +1534,6 @@ function paintApproxPins() {
     marker.addTo(approxLayer);
     drawn += 1;
   }
-  const host = $("map");
   if (host) host.dataset.approxDrawn = String(drawn);
 }
 function drillMapToState(name) {
@@ -1966,7 +1973,7 @@ function paintFarmLegend() {
     .join("");
   const modeNote =
     state.mapMode === "coverage"
-      ? '<p class="farm-legend-note">Coverage colours places by listed records. Toggle layers to reshape the fill.</p>'
+      ? '<p class="farm-legend-note">Coverage colours places by listed records. Open a state for district fills; mandis and cold-chain without coordinates use district centres (approx).</p>'
       : '<p class="farm-legend-note">Sites show coordinates. Mandis and cold-chain without pins use district centres (approx).</p>';
   $("map-legend").innerHTML =
     '<div class="farm-legend">' + modeNote + (html || "") + "</div>";
@@ -2134,7 +2141,16 @@ map.on("zoomend", () => {
   if (!state.points?.length) return;
   const next = mapPointMode();
   if (next !== mapDrawMode) drawMap();
-  else if (next === "detail") paintAreaZones(visiblePointFeatures());
+  else {
+    if (next === "detail") paintAreaZones(visiblePointFeatures());
+    if (
+      state.mapMode === "coverage" &&
+      filters.state &&
+      state.approxPoints?.length
+    ) {
+      paintApproxPins();
+    }
+  }
 });
 function frameFilters() {
   const narrowed =
