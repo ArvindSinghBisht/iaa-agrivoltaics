@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   redactMapFeature,
+  redactObservationRow,
   redactPublicRecord,
   publicExportColumns,
 } from "../src/lib/public-redaction";
@@ -12,6 +13,7 @@ test("Public records keep allowlisted fields and scrub contact patterns", () => 
     name: "Site call 9876543210",
     email: "hide@example.com",
     contact_person: "Hidden",
+    search_text: "site 9876543210 hide@example.com full address line",
     raw: {
       capacity_mw: 2,
       owner_phone: "9876543210",
@@ -20,6 +22,8 @@ test("Public records keep allowlisted fields and scrub contact patterns", () => 
       owner_name: "Hidden Owner",
       whatsapp: "9876543210",
       crop_name: "wheat",
+      address: "12 Farm Road",
+      contact: "9876543210",
     },
     secret: "nope",
   });
@@ -29,7 +33,32 @@ test("Public records keep allowlisted fields and scrub contact patterns", () => 
   assert.equal((out as { email?: string }).email, undefined);
   assert.equal((out as { contact_person?: string }).contact_person, undefined);
   assert.equal((out as { secret?: string }).secret, undefined);
+  assert.equal((out as { search_text?: string }).search_text, undefined);
   assert.deepEqual(out.raw, { capacity_mw: 2, crop_name: "wheat" });
+});
+
+test("Observation rows use the field allowlist, not a deny list", () => {
+  const out = redactObservationRow({
+    id: "obs-1",
+    crop_name: "Rice",
+    production: "12.5",
+    unit_name: "Lakh Tonnes",
+    mystery_internal_flag: true,
+    contact_desk: "desk@example.com",
+    attributes: {
+      capacity_mw: 1,
+      staff_phone: "9876543210",
+    },
+  });
+  assert.equal(out.id, "obs-1");
+  assert.equal(out.crop_name, "Rice");
+  assert.equal(out.production, "12.5");
+  assert.equal(
+    (out as { mystery_internal_flag?: boolean }).mystery_internal_flag,
+    undefined,
+  );
+  assert.equal((out as { contact_desk?: string }).contact_desk, undefined);
+  assert.deepEqual(out.attributes, { capacity_mw: 1 });
 });
 
 test("Map features only expose public keys and allowlisted attributes", () => {

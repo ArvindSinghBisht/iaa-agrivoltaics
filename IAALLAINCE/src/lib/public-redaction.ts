@@ -4,7 +4,8 @@
  * over blocklisting names.
  */
 
-/** Top-level keys on dashboard/source records. */
+/** Top-level keys on dashboard/source records.
+ * search_text is omitted: it is built from full raw imports and can retain PII. */
 export const PUBLIC_RECORD_KEYS = new Set([
   "id",
   "dataset_key",
@@ -17,7 +18,6 @@ export const PUBLIC_RECORD_KEYS = new Set([
   "longitude",
   "raw",
   "quality_notes",
-  "search_text",
   "dataset_title",
   "filename",
   "unit",
@@ -175,7 +175,7 @@ const PUBLIC_PII =
   /(?:\+91[\s\-_]*)?0?[6-9]\d{9}|[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/g;
 
 const SENSITIVE_NAME =
-  /^(?:.* co(?:ntact|ntacts)|.*email.*|.*phone.*|.*mobile.*|.*address.*|.*owner.*|.*tariff.*|.*password.*|.*secret.*|.*token.*)$/i;
+  /^(?:.*(?:contact|contacts|email|e-mail|phone|mobile|whatsapp|telegram|address|owner|tariff|password|secret|token|aadhaar|aadhar|pan|gstin|bank|account|ifsc|upi|person|staff|officer).*)$/i;
 
 export function scrubPublicText(value: string) {
   return value.replace(PUBLIC_PII, " ").replace(/\s{2,}/g, " ").trim();
@@ -221,9 +221,8 @@ export function redactPublicRecord<T>(row: T): T {
   if (copy.raw && typeof copy.raw === "object" && !Array.isArray(copy.raw)) {
     copy.raw = redactAttributes(copy.raw);
   }
-  if (typeof copy.search_text === "string") {
-    copy.search_text = scrubPublicText(copy.search_text);
-  }
+  /* Never echo the import search blob publicly. */
+  delete copy.search_text;
   if (Array.isArray(copy.quality_notes)) {
     copy.quality_notes = copy.quality_notes.map((note) =>
       typeof note === "string" ? scrubPublicText(note) : note,
@@ -250,21 +249,33 @@ export function redactProjectRow<T extends Record<string, unknown>>(row: T): T {
   return pickAllowed(row, PUBLIC_PROJECT_KEYS) as T;
 }
 
-/** Domain/observation rows: drop contact-like keys, scrub residual PII. */
+/** Extra keys that appear on GIS observation / domain rows. */
+const PUBLIC_OBSERVATION_KEYS = new Set([
+  ...PUBLIC_FIELD_ALLOW,
+  "id",
+  "area_id",
+  "dataset_version_id",
+  "geometry",
+  "attributes",
+]);
+
+/** Domain/observation rows: allowlist only, scrub residual PII. */
 export function redactObservationRow<T extends Record<string, unknown>>(
   row: T,
 ): T {
-  const out: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(row)) {
-    if (key === "source_record_id" || SENSITIVE_NAME.test(key)) continue;
-    out[key] = scrubPublicValue(value);
+  const copy = pickAllowed(row, PUBLIC_OBSERVATION_KEYS);
+  if (copy.attributes && typeof copy.attributes === "object") {
+    copy.attributes = redactAttributes(copy.attributes);
   }
-  return out as T;
+  return copy as T;
 }
 
-/** Public CSV exports: omit contact-like columns, keep published metrics. */
+/** Public CSV exports: keep allowlisted metric columns only. */
 export function publicExportColumns(columns: string[]) {
   return columns.filter(
-    (name) => name !== "source_record_id" && !SENSITIVE_NAME.test(name),
+    (name) =>
+      name !== "source_record_id" &&
+      !SENSITIVE_NAME.test(name) &&
+      PUBLIC_FIELD_ALLOW.has(name),
   );
 }
