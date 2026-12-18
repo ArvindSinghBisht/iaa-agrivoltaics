@@ -139,12 +139,24 @@ body.wb-floating #workspace.floating #map-toolbar,
   right: auto !important;
   flex: none;
   cursor: grab;
-  padding: 8px 10px !important;
-  gap: 6px !important;
-  flex-wrap: wrap;
+  padding: 6px 8px !important;
+  gap: 4px !important;
+  flex-wrap: nowrap;
+  overflow-x: auto;
   background: #fffdf8ee !important;
   border-bottom: 1px solid #e2eadc !important;
   backdrop-filter: blur(6px);
+}
+body.wb-floating #workspace.floating #map-toolbar .map-options,
+#workspace.floating #map-toolbar .map-options {
+  flex-wrap: nowrap;
+  gap: 4px;
+}
+body.wb-floating #workspace.floating #map-toolbar button,
+#workspace.floating #map-toolbar button {
+  padding: 5px 8px;
+  font-size: 12px;
+  white-space: nowrap;
 }
 body.wb-floating #workspace.floating #map-toolbar:active,
 #workspace.floating #map-toolbar:active {

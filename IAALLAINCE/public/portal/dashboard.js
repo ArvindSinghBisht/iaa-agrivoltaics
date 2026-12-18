@@ -1,4 +1,4 @@
-import { api, escape as e, label, value } from "./api.js?v=data1";
+import { api, escape as e, label, value } from "./api.js?v=data2";
 const $ = (id) => document.getElementById(id);
 /** Interactive Kubai line icon markup for dynamic chrome. */
 function kubai(name, size = 16) {
@@ -914,6 +914,18 @@ function zoomToState(name) {
   if (!shape) return false;
   showArea(shape, 7.2);
   return true;
+}
+/** Retry until state polygons are ready — first click can race the basemap load. */
+function ensureZoomToState(name, attempts = 10) {
+  const label = String(name || "").trim();
+  if (!label) return;
+  if (zoomToState(label)) {
+    state.fitCycle = "at-state";
+    syncFitButton();
+    return;
+  }
+  if (attempts <= 0) return;
+  setTimeout(() => ensureZoomToState(label, attempts - 1), 120);
 }
 function zoomToDistrict(stateName, districtName) {
   const shape = districtShape(stateName, districtName);
@@ -3633,8 +3645,9 @@ document.addEventListener("click", async (event) => {
         );
         await load();
         if (pick !== state.explore.areaPick) return;
-        if (picked) zoomToState(picked);
-        else {
+        if (picked) {
+          requestAnimationFrame(() => ensureZoomToState(picked));
+        } else {
           clearStateHighlight();
           fitIndiaReference();
         }
