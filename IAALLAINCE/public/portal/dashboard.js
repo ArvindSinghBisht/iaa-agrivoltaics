@@ -4750,36 +4750,38 @@ async function render(generation = state.request) {
   if (state.view === "shading") {
     content.innerHTML =
       heading(
-        "WP1 · Shading planner",
-        "Array and shading, together",
-        "Enter your design and sun elevation. Geometry is calculated by the backend; no weather or ground temperatures are fabricated.",
+        "Plan layout",
+        "Panel spacing and shade",
+        "Enter the array and the sun elevation. The result is the shadow geometry.",
       ) +
-      '<div class="journey"><span class="current">1 · Set your layout</span><span>2 · See the effect</span></div><form id="shading-form" class="card planner">' +
+      '<form id="shading-form" class="planner">' +
+      '<fieldset class="planner-group"><legend>Array</legend>' +
       [
-        ["height", "How high is the lower panel edge? (m)", "0.1", "100"],
-        ["width", "How wide is the panel? (m)", "0.1", "100"],
-        ["pitch", "How far apart are the rows? (m)", "0.1", "1000"],
-        ["tilt", "How steep is the panel? (degrees)", "0", "90"],
-        ["sunElevation", "How high is the sun? (degrees)", "0", "90"],
+        ["height", "Lower edge height", "m", "0.1", "100"],
+        ["width", "Panel width", "m", "0.1", "100"],
+        ["pitch", "Row spacing", "m", "0.1", "1000"],
+        ["tilt", "Panel tilt", "°", "0", "90"],
       ]
         .map(
-          ([key, name, min, max]) =>
-            "<label>" +
+          ([key, name, unit, min, max]) =>
+            '<label><span class="planner-label">' +
             e(name) +
-            '<input required type="number" step="any" min="' +
+            '</span><span class="planner-field"><input required type="number" step="any" min="' +
             min +
             '" max="' +
             max +
             '" name="' +
             key +
             '" value="' +
-            { height: "2", width: "1", pitch: "6", tilt: "25", sunElevation: "50" }[key] +
-            '"></label>',
+            { height: "2", width: "1", pitch: "6", tilt: "25" }[key] +
+            '"><span class="planner-unit">' +
+            e(unit) +
+            "</span></span></label>",
         )
         .join("") +
-      '<button type="submit" class="with-kubai">' +
-      kubai("sun", 16) +
-      "Show my shading</button></form><div id=\"shading-result\"></div><p class=\"warning\">The selected map location provides context only. The supplied CSVs contain no hourly weather, irradiance or soil temperature data. This calculation uses your entered sun elevation; it cannot produce a weather-based ground heatmap.</p>";
+      '</fieldset><fieldset class="planner-group"><legend>Sun</legend>' +
+      '<label><span class="planner-label">Sun elevation</span><span class="planner-field"><input required type="number" step="any" min="0" max="90" name="sunElevation" value="50"><span class="planner-unit">°</span></span></label>' +
+      '</fieldset><button type="submit">Calculate shade</button></form><div id="shading-result"></div><p class="planner-note">Uses the sun elevation you enter. Weather and soil temperature are not part of this calculation.</p>';
   }
 }
 async function selectView(view) {
@@ -5718,17 +5720,14 @@ document.addEventListener("submit", async (event) => {
       {},
       { method: "POST", body: JSON.stringify(data) },
     );
-    document.querySelectorAll(".journey span").forEach((span, index) => {
-      span.classList.toggle("current", index === 1);
-    });
     $("shading-result").innerHTML =
-      '<article class="card"><h2>What your layout means</h2><div id="array-illustration"></div><dl><dt>Cross-section shadow length</dt><dd>' +
+      '<article class="planner-result"><h2>Shade result</h2><div id="array-illustration"></div><dl><dt>Shadow length</dt><dd>' +
       e(
         result.shadowLength === null
           ? "Unavailable"
           : result.shadowLength.toFixed(2) + " m",
       ) +
-      "</dd><dt>Row-pitch shadow fraction</dt><dd>" +
+      "</dd><dt>Shadow share</dt><dd>" +
       e(
         result.coverage === null
           ? "Unavailable"
