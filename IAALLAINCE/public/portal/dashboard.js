@@ -310,9 +310,9 @@ function fitIndiaReference() {
   const padBottom = insets.bottom;
   const padLeft = insets.left;
   const padRight = insets.right;
-  const availableY = size.y - padTop - padBottom;
-  const availableX = size.x - padLeft - padRight;
-  if (availableY < 40 || availableX < 40) return;
+  const availableY = Math.max(size.y - padTop - padBottom, Math.round(size.y * 0.62));
+  const availableX = Math.max(size.x - padLeft - padRight, Math.round(size.x * 0.62));
+  if (size.y < 80 || size.x < 80) return;
   const north = indiaBounds.getNorth();
   const south = indiaBounds.getSouth();
   const west = indiaBounds.getWest();
@@ -3027,6 +3027,7 @@ function syncFitButton() {
   }
   btn.setAttribute("aria-pressed", pressed ? "true" : "false");
   btn.title = title;
+  btn.setAttribute("aria-label", label);
   btn.innerHTML = kubai("locate", 14) + label;
   syncClearSelectionButton();
 }
@@ -4110,15 +4111,16 @@ async function load() {
   }
 }
 function sourceLine(row) {
+  const place =
+    [row.district, row.state].filter(Boolean).join(", ") || "Area not supplied";
   return (
-    '<p class="muted">' +
+    '<p class="muted source-line"><span class="source-place">' +
+    e(place) +
+    '</span><span class="source-file">' +
     e(row.filename) +
     " · CSV row " +
     e(row.source_row) +
-    " · " +
-    e(row.state || "Area not supplied") +
-    (row.district ? " / " + e(row.district) : "") +
-    "</p>"
+    "</span></p>"
   );
 }
 function card(row) {
@@ -4477,6 +4479,18 @@ async function selectView(view) {
   );
   map.invalidateSize();
   await load();
+  if (
+    portalNext() &&
+    typeof matchMedia === "function" &&
+    matchMedia("(max-width: 700px)").matches &&
+    !filters.state &&
+    !filters.district &&
+    !filters.q &&
+    !state.pin
+  ) {
+    map.invalidateSize({ pan: false });
+    fitIndiaReference();
+  }
 }
 let detailMap = null;
 function clearDetailMap() {
@@ -4873,7 +4887,21 @@ document.addEventListener("keydown", (event) => {
     !!document.querySelector("#map .leaflet-popup");
   if (popupOpen) map.closePopup();
 });
-new ResizeObserver(() => map.invalidateSize()).observe($("map-shell"));
+let phoneMapBox = "";
+new ResizeObserver(() => {
+  map.invalidateSize({ pan: false });
+  if (!portalNext()) return;
+  const narrow =
+    typeof matchMedia === "function" && matchMedia("(max-width: 700px)").matches;
+  if (!narrow) return;
+  const size = map.getSize();
+  const key = size.x + "x" + size.y;
+  if (key === phoneMapBox || size.y < 80) return;
+  phoneMapBox = key;
+  if (filters.state || filters.district || filters.q || state.pin) return;
+  if (state.fitCycle === "at-state" || state.fitCycle === "at-point") return;
+  fitIndiaReference();
+}).observe($("map-shell"));
 window.addEventListener("resize", () => {
   if (state.floating) syncFocusLayoutMetrics();
 });
