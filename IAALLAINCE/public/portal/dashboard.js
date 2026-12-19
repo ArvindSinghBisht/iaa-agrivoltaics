@@ -73,7 +73,7 @@ const state = {
    */
   fitCycle: "ready",
   /** sites = pins only; coverage = state fills for area-listed records. */
-  mapMode: "sites",
+  mapMode: "coverage",
   /** Cached per-state totals for Coverage mode (null until loaded). */
   coverageRollup: null,
   coverageLoading: false,
