@@ -5055,6 +5055,10 @@ function mountDetailMap(lat, lng, key) {
   } catch {
     /* Circle marker alone is enough if the pin icon fails. */
   }
+  detailMap.on("zoomend", () => {
+    if (!detailMap) return;
+    detailMap.setView([latN, lngN], detailMap.getZoom(), { animate: false });
+  });
   const bump = () => refreshDetailMapSize();
   bump();
   requestAnimationFrame(bump);
