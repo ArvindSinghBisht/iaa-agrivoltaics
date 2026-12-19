@@ -17,6 +17,23 @@ test("parseCropList accepts comma lists and single crop fallback", () => {
   assert.deepEqual(parseCropList(""), []);
 });
 
+test("A year or season keeps map records that have no year or season", async () => {
+  const year = await service.overview({ year: "2015" });
+  assert.ok(year.mapped > 0, "year 2015 should keep undated map points");
+  const national = await service.overview({ year: "2024-25" });
+  assert.ok(national.mapped > 0, "a national year should keep undated map points");
+  const season = await service.overview({ season: "Kharif" });
+  assert.ok(season.mapped > 0, "Kharif should keep records that have no season");
+  const dated = await service.records({
+    dataset: "egg-production",
+    year: "2015",
+    limit: "20",
+    offset: "0",
+  });
+  assert.ok(dated.total > 0);
+  for (const row of dated.items) assert.equal(row.year, "2015");
+});
+
 test("Dashboard records filter by multiple crops and a year range", async () => {
   const page = await service.records({
     dataset: "food-grains",

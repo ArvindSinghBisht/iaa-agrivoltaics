@@ -1485,6 +1485,7 @@ function coverageFilterKey() {
     crop: filters.crop,
     crops: filters.crops,
     unit: filters.unit,
+    coverageDataset: coveragePeriodDataset(),
   });
 }
 function syncMappedCountLabel() {
@@ -1606,7 +1607,12 @@ async function ensureCoverageRollup() {
   const promise = (async () => {
     try {
       let places = null;
-      if (Array.isArray(state.summary?.places) && coverageFilterKey() === key) {
+      const datedOnly = coveragePeriodDataset();
+      if (
+        !datedOnly &&
+        Array.isArray(state.summary?.places) &&
+        coverageFilterKey() === key
+      ) {
         places = state.summary.places;
       } else {
         const sum = await api(
@@ -1614,6 +1620,7 @@ async function ensureCoverageRollup() {
           filterParams({
             state: undefined,
             district: undefined,
+            ...(datedOnly ? { dataset: datedOnly } : {}),
           }),
         );
         places = sum.places || [];
@@ -1646,7 +1653,7 @@ async function ensureDistrictRollup(stateName) {
   const items = await fetchRecordPages(
     filterParams({
       state: label,
-      dataset: undefined,
+      dataset: coveragePeriodDataset() || undefined,
       district: undefined,
       q: undefined,
     }),
@@ -2925,10 +2932,42 @@ function periodYears() {
   );
   return state.periodYears;
 }
+function periodKind(year) {
+  if (!year) return "All dated layers";
+  if (/^\d{4}-\d{2}$/.test(year)) return "National food-grain estimate";
+  return "State egg production";
+}
+function nationalFoodYear(year) {
+  return /^\d{4}-\d{2}$/.test(String(year || ""));
+}
+function coveragePeriodDataset() {
+  if (filters.dataset) return "";
+  if (filters.year && !nationalFoodYear(filters.year)) return "egg-production";
+  return "";
+}
+function periodNote() {
+  if (filters.year && nationalFoodYear(filters.year))
+    return (
+      filters.year +
+      " food-grain figures are national. Coverage colours the place records that have no year."
+    );
+  if (filters.year)
+    return (
+      filters.year +
+      " colours state egg production. Undated sites and hubs stay on the map."
+    );
+  if (filters.season)
+    return filters.season + " narrows national food-grain rows. Other layers stay on the map.";
+  return "Undated sites and hubs stay on the map while you slide.";
+}
 function syncYearSlideLabel() {
   const label = $("year-slide-value");
   const slide = $("year-slide");
+  const note = $("year-slide-note");
+  const kind = $("year-slide-kind");
   if (label) label.textContent = filters.year || "All years";
+  if (kind) kind.textContent = periodKind(filters.year);
+  if (note) note.textContent = periodNote();
   if (slide) {
     slide.setAttribute("aria-valuetext", filters.year || "All years");
     slide.classList.toggle("is-all", !filters.year);
@@ -2980,9 +3019,11 @@ function paintTimeScrubber() {
       '<button type="button" class="time-chip' +
       (!filters.year ? " on" : "") +
       '" data-year="">All years</button>' +
-      '<strong id="year-slide-value">' +
+      '<span class="year-slide-read"><strong id="year-slide-value">' +
       e(filters.year || "All years") +
-      "</strong></div>" +
+      '</strong><small id="year-slide-kind">' +
+      e(periodKind(filters.year)) +
+      "</small></span></div>" +
       '<input id="year-slide" type="range" min="0" max="' +
       Math.max(0, years.length - 1) +
       '" step="1" value="' +
@@ -2996,7 +3037,9 @@ function paintTimeScrubber() {
       e(years[0]) +
       "</span><span>" +
       e(years[years.length - 1]) +
-      "</span></div></div>";
+      '</span></div><p class="year-slide-note" id="year-slide-note">' +
+      e(periodNote()) +
+      "</p></div>";
   }
   if (seasons.length) {
     html += '<div class="time-scrub is-season">';

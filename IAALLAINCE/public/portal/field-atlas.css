@@ -626,6 +626,22 @@ h3 {
   font-weight: 650;
   color: #1d3b2c;
 }
+.year-slide-read {
+  display: grid;
+  justify-items: end;
+  gap: 1px;
+  text-align: right;
+}
+.year-slide-read small {
+  font-size: 11px;
+  color: #5d6f66;
+}
+.year-slide-note {
+  margin: 6px 0 2px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: #4d6158;
+}
 .year-slide-ends {
   margin-top: 2px;
   font-size: 11px;

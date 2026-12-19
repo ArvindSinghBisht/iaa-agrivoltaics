@@ -28,20 +28,23 @@ export function where(f: Partial<Filters>, alias = "r") {
     }
   if (f.year) {
     values.push(f.year);
-    parts.push(`${alias}.year=$${values.length}`);
+    /* Undated site and facility rows stay visible: those layers have no year. */
+    parts.push(
+      `(${alias}.year IS NULL OR ${alias}.year = '' OR ${alias}.year=$${values.length})`,
+    );
   } else {
     const from = periodStartYear(f.yearFrom);
     const to = periodStartYear(f.yearTo);
     if (from != null) {
       values.push(from);
       parts.push(
-        `NULLIF(substring(${alias}.year from '^[0-9]{4}'), '')::int >= $${values.length}`,
+        `(${alias}.year IS NULL OR ${alias}.year = '' OR NULLIF(substring(${alias}.year from '^[0-9]{4}'), '')::int >= $${values.length})`,
       );
     }
     if (to != null) {
       values.push(to);
       parts.push(
-        `NULLIF(substring(${alias}.year from '^[0-9]{4}'), '')::int <= $${values.length}`,
+        `(${alias}.year IS NULL OR ${alias}.year = '' OR NULLIF(substring(${alias}.year from '^[0-9]{4}'), '')::int <= $${values.length})`,
       );
     }
   }
@@ -53,14 +56,17 @@ export function where(f: Partial<Filters>, alias = "r") {
     values.push(crops);
     parts.push(`${alias}.raw->>'crop_name'=ANY($${values.length}::text[])`);
   }
-  for (const [key, field] of [
-    ["season", "season_name"],
-    ["unit", "unit_name"],
-  ] as const)
-    if (f[key]) {
-      values.push(f[key]);
-      parts.push(`${alias}.raw->>'${field}'=$${values.length}`);
-    }
+  if (f.season) {
+    values.push(f.season);
+    /* Annual and undated layers have no season, so a season chip must not hide them. */
+    parts.push(
+      `(${alias}.raw->>'season_name' IS NULL OR ${alias}.raw->>'season_name' = '' OR ${alias}.raw->>'season_name'=$${values.length})`,
+    );
+  }
+  if (f.unit) {
+    values.push(f.unit);
+    parts.push(`${alias}.raw->>'unit_name'=$${values.length}`);
+  }
   if (f.q) {
     values.push("%" + f.q.replace(/[\\%_]/g, "\\$&") + "%");
     parts.push(`${alias}.search_text ILIKE $${values.length}`);

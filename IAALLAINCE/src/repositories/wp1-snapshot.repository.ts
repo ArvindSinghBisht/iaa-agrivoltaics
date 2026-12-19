@@ -75,18 +75,22 @@ function match(f: Partial<Filters>, row: SnapshotRecord) {
   if (f.state && row.state !== f.state) return false;
   if (f.district && row.district !== f.district) return false;
   if (f.year) {
-    if (row.year !== f.year) return false;
+    /* Undated site and facility rows stay visible: those layers have no year. */
+    if (row.year && row.year !== f.year) return false;
   } else {
     const rowYear = periodStartYear(row.year);
     const from = periodStartYear(f.yearFrom);
     const to = periodStartYear(f.yearTo);
-    if (from != null && (rowYear == null || rowYear < from)) return false;
-    if (to != null && (rowYear == null || rowYear > to)) return false;
+    if (rowYear != null) {
+      if (from != null && rowYear < from) return false;
+      if (to != null && rowYear > to) return false;
+    }
   }
   const crops = parseCropList(f.crops, f.crop);
   if (crops.length && !crops.includes(String(row.raw.crop_name || "")))
     return false;
-  if (f.season && row.raw.season_name !== f.season) return false;
+  if (f.season && row.raw.season_name && row.raw.season_name !== f.season)
+    return false;
   if (f.unit && row.raw.unit_name !== f.unit) return false;
   if (f.q) {
     const needle = f.q.toLowerCase();
