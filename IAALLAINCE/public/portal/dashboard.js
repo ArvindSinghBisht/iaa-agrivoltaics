@@ -4466,9 +4466,11 @@ function sourceLine(row) {
 }
 function card(row) {
   return (
-    '<article class="card record-card"><span class="badge">' +
-    e(row.dataset_title) +
-    "</span><h3>" +
+    '<article class="card record-card">' +
+    (state.view === "projects"
+      ? ""
+      : '<span class="badge">' + e(row.dataset_title) + "</span>") +
+    "<h3>" +
     e(row.name) +
     "</h3>" +
     sourceLine(row) +
@@ -4507,7 +4509,7 @@ function card(row) {
           "</div>",
       )
       .join("") +
-    '</div><div class="actions"><button data-open="' +
+    '</div><div class="actions"><button class="quiet" data-open="' +
     e(row.id) +
     '">View source record</button>' +
     (row.latitude !== null
