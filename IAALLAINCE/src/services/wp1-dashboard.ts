@@ -20,7 +20,7 @@ const schema = z.object({
   season: z.string().max(150).optional(),
   unit: z.string().max(80).optional(),
   limit: z.coerce.number().int().min(1).max(100).default(50),
-  offset: z.coerce.number().int().min(0).max(2000).default(0),
+  offset: z.coerce.number().int().min(0).max(8000).default(0),
 });
 
 type DataSource = typeof repository | typeof snapshot;
@@ -71,10 +71,11 @@ async function withData<T>(
 export async function overview(query: Record<string, string>) {
   const f = parseFilters(query);
   return withData(async (source, mode) => {
-    const [datasets, facets, counts] = await Promise.all([
+    const [datasets, facets, counts, places] = await Promise.all([
       source.datasets(),
       source.facets(f),
       source.counts(f),
+      source.places(f),
     ]);
     const meta =
       mode === "snapshot" && "meta" in source
@@ -88,6 +89,7 @@ export async function overview(query: Record<string, string>) {
       datasets,
       facets,
       counts,
+      places,
       total: counts.reduce((a, x) => a + x.records, 0),
       mapped: counts.reduce((a, x) => a + x.mapped, 0),
       source: meta.source,
@@ -111,6 +113,81 @@ export async function records(query: Record<string, string>) {
   return withData(async (source) => {
     const page = await source.records(parseFilters(query));
     return { ...page, items: redactPublicRecords(page.items) };
+  });
+}
+
+function csvCell(value: unknown) {
+  const text = String(value ?? "");
+  const safe = /^[=+\-@\t\r]/.test(text) ? "'" + text : text;
+  return '"' + safe.replace(/"/g, '""') + '"';
+}
+
+/** One request CSV for the current atlas filters, including unmapped rows. */
+export async function exportView(query: Record<string, string>) {
+  const filters = parseFilters({ ...query, limit: "100", offset: "0" });
+  const wanted = String(query.datasets || "")
+    .split(",")
+    .map((key) => key.trim())
+    .filter(Boolean)
+    .slice(0, 20);
+  return withData(async (source) => {
+    const items: Record<string, unknown>[] = [];
+    let offset = 0;
+    const pageSize = 100;
+    const cap = 8000;
+    while (items.length < cap) {
+      const page = await source.records({
+        ...filters,
+        limit: pageSize,
+        offset,
+      });
+      const batch = redactPublicRecords(page.items) as Record<string, unknown>[];
+      for (const row of batch) {
+        if (wanted.length && !wanted.includes(String(row.dataset_key || "")))
+          continue;
+        items.push(row);
+        if (items.length >= cap) break;
+      }
+      if (!batch.length || offset + batch.length >= Number(page.total || 0))
+        break;
+      offset += batch.length;
+    }
+    const fields = [
+      "id",
+      "dataset_key",
+      "dataset_title",
+      "name",
+      "state",
+      "district",
+      "year",
+      "latitude",
+      "longitude",
+      "unit",
+    ];
+    const csv = [
+      fields.map(csvCell).join(","),
+      ...items.map((row) =>
+        fields
+          .map((field) =>
+            csvCell(
+              field === "dataset_title"
+                ? row.dataset_title || row.dataset_key
+                : row[field],
+            ),
+          )
+          .join(","),
+      ),
+    ].join("\r\n");
+    return new Response("\uFEFF" + csv, {
+      headers: {
+        "Content-Type": "text/csv; charset=utf-8",
+        "Content-Disposition":
+          'attachment; filename="iaalliance-current-view.csv"',
+        "X-Content-Type-Options": "nosniff",
+        "Cache-Control": "no-store",
+        "X-Export-Rows": String(items.length),
+      },
+    });
   });
 }
 

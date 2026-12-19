@@ -187,6 +187,44 @@ export async function counts(f: Partial<Filters>) {
     )
   ).rows;
 }
+/** Per-state totals so Coverage can colour India in one summary request. */
+export async function places(f: Partial<Filters>) {
+  const w = where({ ...f, state: undefined, district: undefined });
+  const rows = (
+    await execute(
+      `SELECT r.state,r.dataset_key,count(*)::int AS records,count(r.latitude)::int AS mapped FROM wp1.records r${w.sql}${w.sql ? " AND " : " WHERE "}r.state IS NOT NULL GROUP BY r.state,r.dataset_key ORDER BY r.state,r.dataset_key`,
+      w.values,
+    )
+  ).rows as {
+    state: string;
+    dataset_key: string;
+    records: number;
+    mapped: number;
+  }[];
+  const by = new Map<
+    string,
+    {
+      name: string;
+      total: number;
+      mapped: number;
+      counts: { dataset_key: string; records: number; mapped: number }[];
+    }
+  >();
+  for (const row of rows) {
+    const name = String(row.state || "").trim();
+    if (!name || /^india$/i.test(name)) continue;
+    const cur = by.get(name) ?? { name, total: 0, mapped: 0, counts: [] };
+    cur.total += row.records;
+    cur.mapped += row.mapped;
+    cur.counts.push({
+      dataset_key: row.dataset_key,
+      records: row.records,
+      mapped: row.mapped,
+    });
+    by.set(name, cur);
+  }
+  return [...by.values()];
+}
 export async function transaction<T>(fn: (client: PoolClient) => Promise<T>) {
   const client = await pool().connect();
   try {

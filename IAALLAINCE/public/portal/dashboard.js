@@ -78,9 +78,13 @@ const state = {
   coverageRollup: null,
   coverageLoading: false,
   coverageToken: 0,
+  coverageFilterKey: "",
+  coverageInflight: null,
   /** Per-district totals while a state is selected in Coverage. */
   districtRollup: null,
   districtRollupState: "",
+  /** Geo district highlighted after a Coverage district click. */
+  coverageDistrict: "",
   /** Mandis / cold-chain placed on district centroids (approx). */
   approxPoints: [],
   approxReady: false,
@@ -335,6 +339,11 @@ async function loadPortalBasemap() {
     if (state.mapMode === "coverage" && state.coverageRollup) {
       paintCoverageChoropleth(state.coverageRollup);
     }
+    if (state.mapMode === "coverage" && filters.state) {
+      ensureDistrictRollup(filters.state)
+        .then(() => drawMap())
+        .catch(() => {});
+    }
     if (!state.approxReady) {
       ensureApproxPoints()
         .then(() => {
@@ -570,9 +579,31 @@ const STATE_ALIAS = {
   "dadra and nagar haveli": "dadra and nagar haveli and daman and diu",
   "daman and diu": "dadra and nagar haveli and daman and diu",
 };
+const DISTRICT_STATE_ALIAS = {
+  odisha: "orissa",
+  orissa: "orissa",
+  uttarakhand: "uttaranchal",
+  uttaranchal: "uttaranchal",
+};
+const TELANGANA_DISTRICTS = new Set([
+  "adilabad",
+  "hyderabad",
+  "karimnagar",
+  "khammam",
+  "mahbubnagar",
+  "medak",
+  "nalgonda",
+  "nizamabad",
+  "rangareddi",
+  "warangal",
+]);
 function shapeFor(name) {
   const key = stateKey(name);
   return stateShapes.get(STATE_ALIAS[key] || key) || null;
+}
+function districtStateKey(name) {
+  const key = stateKey(name);
+  return DISTRICT_STATE_ALIAS[key] || key;
 }
 const prefersReducedMotion =
   typeof matchMedia === "function" &&
@@ -599,19 +630,112 @@ function placeKey(name) {
 }
 const DISTRICT_ALIAS = {
   ahmedabad: "ahmadabad",
+  ahemdabad: "ahmadabad",
   ananthapur: "anantapur",
   anantpur: "anantapur",
   kadapa: "cuddapah",
   "kadapa ysr": "cuddapah",
-  bangalore: "bengaluru",
-  "bangalore urban": "bengaluru",
-  bombay: "mumbai",
+  bangalore: "bangalore urban",
+  "bangalore urban": "bangalore urban",
+  bengaluru: "bangalore urban",
+  bombay: "greater bombay",
+  mumbai: "greater bombay",
   poona: "pune",
   calcutta: "kolkata",
   trivandrum: "thiruvananthapuram",
   gurugram: "gurgaon",
   prayagraj: "allahabad",
   "s p s nellore": "nellore",
+  hissar: "hisar",
+  sonipat: "sonepat",
+  palwal: "faridabad",
+  mewat: "gurgaon",
+  nuh: "gurgaon",
+  "nuh mewat": "gurgaon",
+  mehsana: "mahesana",
+  banaskantha: "banas kantha",
+  sabarkantha: "sabar kantha",
+  kutch: "kachchh",
+  panchmahal: "panch mahals",
+  panchmhal: "panch mahals",
+  dangs: "the dangs",
+  "vadodara baroda": "vadodara",
+  baroda: "vadodara",
+  balasore: "baleshwar",
+  balangir: "bolangir",
+  bhubaneswar: "khordha",
+  bhubaneshwar: "khordha",
+  khorda: "khordha",
+  khurda: "khordha",
+  kendujhar: "keonjhar",
+  mayurbhanja: "mayurbhanj",
+  cuttak: "cuttack",
+  "phulbani kandhamal": "kandhamal",
+  almorah: "almora",
+  dehradun: "dehra dun",
+  nainital: "naini tal",
+  pithorgarh: "pithoragarh",
+  "uttar kashi": "uttarkashi",
+  kashipur: "udham singh nagar",
+  garhwal: "pauri garhwal",
+  mahabubnagar: "mahbubnagar",
+  mehboobnagar: "mahbubnagar",
+  mabubnagar: "mahbubnagar",
+  nalagonda: "nalgonda",
+  nizambad: "nizamabad",
+  rangareddy: "rangareddi",
+  "medak district": "medak",
+  sangareddy: "medak",
+  vikarabad: "rangareddi",
+  malkajgiri: "hyderabad",
+  "yadadari bhavanagiri": "nalgonda",
+  tandur: "rangareddi",
+  kanyakumari: "kanniyakumari",
+  "the nilgiris": "nilgiris",
+  ramananthapuram: "ramanathapuram",
+  thirunelveli: "tirunelveli kattabo",
+  tirunilveli: "tirunelveli kattabo",
+  tiruchirappalli: "tiruchchirappalli",
+  tirucharipalli: "tiruchchirappalli",
+  "tiruchirapalli trichy": "tiruchchirappalli",
+  trichy: "tiruchchirappalli",
+  tuticorin: "thoothukudi",
+  "south arcot cuddalore": "cuddalore",
+  "north arcot vellore": "vellore",
+  "chengalpattu mgr kanchipuram": "kancheepuram",
+  kanchipuram: "kancheepuram",
+  "thiruvallur district": "thiruvallur",
+  tirupur: "tiruppur",
+  belagavi: "belgaum",
+  kalaburagi: "gulbarga",
+  "gulbarga kalaburagi": "gulbarga",
+  mysuru: "mysore",
+  hubli: "dharwad",
+  davangere: "davanagere",
+  shivamogga: "shimoga",
+  shimoge: "shimoga",
+  chickmagalur: "chikmagalur",
+  "bijapur vijayapura": "bijapur",
+  vijayapura: "bijapur",
+  tumakuru: "tumkur",
+  raigad: "raigarh",
+  navi: "thane",
+  "navi mumbai": "thane",
+  beed: "bid",
+  aurangabad: "aurangabad",
+  "chhatrapati sambhajinagar": "aurangabad",
+  howrah: "haora",
+  hooghly: "hugli",
+  bardhaman: "barddhaman",
+  siliguri: "darjiling",
+  mohali: "rupnagar",
+  visakhapatnam: "vishakhapatnam",
+  vijayawada: "krishna",
+  tirupati: "chittoor",
+  "gautam buddh nagar": "gautam buddha nagar",
+  faizabad: "ayodhya",
+  pondicherry: "puducherry",
+  orissa: "orissa",
 };
 function boundsOfGeometry(geometry) {
   let south = 90,
@@ -633,21 +757,47 @@ function boundsOfGeometry(geometry) {
   walk(geometry.coordinates);
   return L.latLngBounds([south, west], [north, east]);
 }
+function rememberDistrict(sk, dk, entry) {
+  if (!sk || !dk) return;
+  districtShapes.set(sk + "|" + dk, entry);
+  if (!districtByName.has(dk)) districtByName.set(dk, []);
+  districtByName.get(dk).push(entry);
+}
 function indexDistricts(collection) {
   for (const feature of collection.features || []) {
-    const sk = stateKey(feature.properties?.state || "");
+    const rawState = feature.properties?.state || "";
+    const sk = districtStateKey(rawState);
     const dk = placeKey(feature.properties?.district || "");
     if (!sk || !dk || !feature.geometry) continue;
-    const entry = { bounds: boundsOfGeometry(feature.geometry), feature, stateKey: sk };
-    districtShapes.set(sk + "|" + dk, entry);
-    if (!districtByName.has(dk)) districtByName.set(dk, []);
-    districtByName.get(dk).push(entry);
+    const entry = {
+      bounds: boundsOfGeometry(feature.geometry),
+      feature,
+      stateKey: sk,
+    };
+    rememberDistrict(sk, dk, entry);
+    if (stateKey(rawState) === "andhra pradesh" && TELANGANA_DISTRICTS.has(dk)) {
+      rememberDistrict("telangana", dk, { ...entry, stateKey: "telangana" });
+    }
   }
 }
+function districtLookupKey(districtName) {
+  const raw = placeKey(districtName);
+  if (!raw) return "";
+  if (DISTRICT_ALIAS[raw]) return DISTRICT_ALIAS[raw];
+  const parts = String(districtName || "")
+    .split(/[\/,&]| and /i)
+    .map((part) => placeKey(part))
+    .filter(Boolean);
+  for (const part of parts) {
+    if (DISTRICT_ALIAS[part]) return DISTRICT_ALIAS[part];
+  }
+  return raw;
+}
 function districtShape(stateName, districtName) {
-  const dk = DISTRICT_ALIAS[placeKey(districtName)] || placeKey(districtName);
-  const sk = stateKey(stateName);
-  if (sk && districtShapes.get(sk + "|" + dk)) return districtShapes.get(sk + "|" + dk);
+  const dk = districtLookupKey(districtName);
+  const sk = districtStateKey(stateName);
+  if (sk && districtShapes.get(sk + "|" + dk))
+    return districtShapes.get(sk + "|" + dk);
   const named = districtByName.get(dk) || [];
   if (named.length === 1) return named[0];
   if (sk) {
@@ -657,9 +807,19 @@ function districtShape(stateName, districtName) {
     for (const [key, entry] of districtShapes) {
       if (!key.startsWith(sk + "|")) continue;
       const label = key.slice(sk.length + 1);
-      if (label.includes(dk) || dk.includes(label)) soft.push(entry);
+      if (dk && (label.includes(dk) || dk.includes(label))) soft.push(entry);
     }
     if (soft.length === 1) return soft[0];
+  }
+  const parts = String(districtName || "")
+    .split(/[\/,&]/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+  if (parts.length > 1) {
+    for (const part of parts) {
+      const hit = districtShape(stateName, part);
+      if (hit) return hit;
+    }
   }
   return null;
 }
@@ -1229,40 +1389,64 @@ function areaListedCount(total, mapped) {
   return Math.max(0, Number(total || 0) - Number(mapped || 0));
 }
 /** Keep chrome counts aligned with what the map actually draws. */
+function visibleSummaryTotals() {
+  const counts = (state.summary?.counts || []).filter(
+    (row) => !state.hiddenLayers.has(row.dataset_key),
+  );
+  if (!counts.length && !state.hiddenLayers.size) {
+    const total = Number(state.summary?.total || 0);
+    const mapped = Number(state.summary?.mapped || 0);
+    return { total, mapped, byPlace: areaListedCount(total, mapped) };
+  }
+  const total = counts.reduce((sum, row) => sum + Number(row.records || 0), 0);
+  const mapped = counts.reduce((sum, row) => sum + Number(row.mapped || 0), 0);
+  return { total, mapped, byPlace: areaListedCount(total, mapped) };
+}
+function recordsErrorMessage(error) {
+  const message = error?.message || String(error || "");
+  if (/too many requests/i.test(message))
+    return "Too many requests. Wait a minute, then try again.";
+  return message || "The records did not load.";
+}
+function coverageFilterKey() {
+  return JSON.stringify({
+    dataset: filters.dataset,
+    q: filters.q,
+    year: filters.year,
+    yearFrom: filters.yearFrom,
+    yearTo: filters.yearTo,
+    season: filters.season,
+    crop: filters.crop,
+    crops: filters.crops,
+    unit: filters.unit,
+  });
+}
 function syncMappedCountLabel() {
   if (state.pin) return;
   const coords = $("map-coordinates");
   const status = $("status");
-  const totalRecords = Number(state.summary?.total || 0);
-  const totalMapped = Number(state.summary?.mapped || 0);
-  const byPlace = areaListedCount(totalRecords, totalMapped);
+  const totals = visibleSummaryTotals();
   const visible = visiblePointFeatures().length;
-  const filtered = state.hiddenLayers.size > 0 && visible !== totalMapped;
+  const filtered = state.hiddenLayers.size > 0;
   const mode = state.mapMode === "coverage" ? "coverage" : "sites";
   if (coords) {
     if (mode === "coverage" && state.coverageLoading) {
       coords.textContent = "Loading place coverage…";
-    } else if (filtered) {
-      coords.textContent =
-        visible.toLocaleString("en-IN") +
-        " with coordinates · " +
-        byPlace.toLocaleString("en-IN") +
-        " by place";
     } else {
       coords.textContent =
-        totalMapped.toLocaleString("en-IN") +
+        (filtered ? visible : totals.mapped).toLocaleString("en-IN") +
         " with coordinates · " +
-        byPlace.toLocaleString("en-IN") +
+        totals.byPlace.toLocaleString("en-IN") +
         " by place";
     }
   }
   if (status && state.summary) {
     status.textContent =
-      totalRecords.toLocaleString("en-IN") +
+      totals.total.toLocaleString("en-IN") +
       " matching records · " +
-      (filtered ? visible : totalMapped).toLocaleString("en-IN") +
+      (filtered ? visible : totals.mapped).toLocaleString("en-IN") +
       " with coordinates · " +
-      byPlace.toLocaleString("en-IN") +
+      totals.byPlace.toLocaleString("en-IN") +
       " by place";
   }
   syncMapModeButtons();
@@ -1330,57 +1514,58 @@ function coverageFillColor(value, max) {
   const rgb = a.map((c, i) => Math.round(c + (b[i] - c) * local));
   return "rgb(" + rgb.join(",") + ")";
 }
+function rollupFromPlaces(places) {
+  return new Map(
+    (places || []).map((row) => [
+      stateKey(row.name),
+      {
+        name: row.name,
+        total: Number(row.total || 0),
+        mapped: Number(row.mapped || 0),
+        area: areaListedCount(row.total, row.mapped),
+        counts: row.counts || [],
+      },
+    ]),
+  );
+}
 /** Load per-state totals so Coverage can colour places without inventing pins. */
 async function ensureCoverageRollup() {
   if (state.coverageRollup) return state.coverageRollup;
-  if (state.coverageLoading) return null;
-  const names = state.summary?.facets?.states || [];
-  if (!names.length) {
-    state.coverageRollup = new Map();
-    return state.coverageRollup;
-  }
+  const key = coverageFilterKey();
+  if (state.coverageInflight && state.coverageInflight.key === key)
+    return state.coverageInflight.promise;
   const token = ++state.coverageToken;
   state.coverageLoading = true;
   syncMappedCountLabel();
-  try {
-    const rows = [];
-    const batchSize = 6;
-    for (let i = 0; i < names.length; i += batchSize) {
-      if (token !== state.coverageToken) return null;
-      const chunk = names.slice(i, i + batchSize);
-      const part = await Promise.all(
-        chunk.map(async (name) => {
-          const sum = await api(
-            "summary",
-            filterParams({
-              state: name,
-              dataset: undefined,
-              district: undefined,
-              q: undefined,
-            }),
-          );
-          const total = Number(sum.total || 0);
-          const mapped = Number(sum.mapped || 0);
-          return {
-            name,
-            total,
-            mapped,
-            area: areaListedCount(total, mapped),
-            counts: sum.counts || [],
-          };
-        }),
-      );
-      rows.push(...part);
+  const promise = (async () => {
+    try {
+      let places = null;
+      if (Array.isArray(state.summary?.places) && coverageFilterKey() === key) {
+        places = state.summary.places;
+      } else {
+        const sum = await api(
+          "summary",
+          filterParams({
+            state: undefined,
+            district: undefined,
+          }),
+        );
+        places = sum.places || [];
+      }
+      if (token !== state.coverageToken) return state.coverageRollup;
+      state.coverageRollup = rollupFromPlaces(places);
+      state.coverageFilterKey = key;
+      return state.coverageRollup;
+    } finally {
+      if (token === state.coverageToken) {
+        state.coverageLoading = false;
+        state.coverageInflight = null;
+      }
+      syncMappedCountLabel();
     }
-    if (token !== state.coverageToken) return null;
-    state.coverageRollup = new Map(
-      rows.map((row) => [stateKey(row.name), row]),
-    );
-    return state.coverageRollup;
-  } finally {
-    if (token === state.coverageToken) state.coverageLoading = false;
-    syncMappedCountLabel();
-  }
+  })();
+  state.coverageInflight = { key, promise };
+  return promise;
 }
 async function ensureDistrictRollup(stateName) {
   const label = String(stateName || "").trim();
@@ -1391,6 +1576,7 @@ async function ensureDistrictRollup(stateName) {
   }
   if (state.districtRollup && state.districtRollupState === label)
     return state.districtRollup;
+  if (!districtShapes.size) return null;
   const items = await fetchRecordPages(
     filterParams({
       state: label,
@@ -1402,7 +1588,9 @@ async function ensureDistrictRollup(stateName) {
   );
   const byDist = new Map();
   for (const row of items) {
-    const name = String(row.district || "").trim() || "Unspecified";
+    const shape = districtShape(label, row.district);
+    const geoName = shape?.feature?.properties?.district;
+    const name = String(geoName || row.district || "").trim() || "Unspecified";
     const key = placeKey(name) || "unspecified";
     if (!byDist.has(key)) {
       byDist.set(key, {
@@ -1448,6 +1636,7 @@ async function fetchRecordPages(params, maxItems = 500) {
     items.push(...batch);
     if (!batch.length || items.length >= Number(page.total || 0)) break;
     offset += batch.length;
+    if (offset > 8000) break;
   }
   return items.slice(0, maxItems);
 }
@@ -1468,13 +1657,21 @@ async function ensureApproxPoints() {
     for (const row of rows) {
       if (recordHasLocation(row)) continue;
       const shape = districtShape(row.state, row.district);
-      const center = districtCentroid(shape);
-      if (!center) continue;
+      let center = districtCentroid(shape);
+      let approxLevel = "district";
+      if (!center) {
+        const stateShape = shapeFor(row.state);
+        const fallback = stateShape?.bounds?.getCenter?.();
+        if (!fallback) continue;
+        center = { lat: fallback.lat, lng: fallback.lng };
+        approxLevel = "state";
+      }
       points.push({
         ...row,
         latitude: center.lat,
         longitude: center.lng,
         approx: true,
+        approxLevel,
       });
     }
   }
@@ -1500,12 +1697,21 @@ function paintApproxPins() {
   }
   approxLayer = L.layerGroup().addTo(map);
   let drawn = 0;
+  const stacks = new Map();
   for (const row of state.approxPoints) {
     if (state.hiddenLayers.has(row.dataset_key)) continue;
     if (filters.state && row.state && stateKey(filters.state) !== stateKey(row.state))
       continue;
+    const stackKey =
+      Number(row.latitude).toFixed(4) + "," + Number(row.longitude).toFixed(4);
+    const stackIndex = stacks.get(stackKey) || 0;
+    stacks.set(stackKey, stackIndex + 1);
+    const angle = stackIndex * 2.4;
+    const spread = stackIndex ? 0.035 * Math.sqrt(stackIndex) : 0;
+    const lat = Number(row.latitude) + Math.sin(angle) * spread;
+    const lng = Number(row.longitude) + Math.cos(angle) * spread;
     const color = pinColor(row.dataset_key);
-    const marker = L.marker([row.latitude, row.longitude], {
+    const marker = L.marker([lat, lng], {
       icon: L.divIcon({
         className: "approx-place-pin",
         html:
@@ -1518,18 +1724,26 @@ function paintApproxPins() {
       zIndexOffset: 200,
       datasetKey: row.dataset_key,
       recordId: row.id,
-      title: (row.name || "Record") + " · approx. district centre",
+      title:
+        (row.name || "Record") +
+        (row.approxLevel === "state"
+          ? " · approx. state centre"
+          : " · approx. district centre"),
     });
     marker.bindPopup(
       pinCard({
         ...row,
-        name: (row.name || "Record") + " (approx. district)",
+        name:
+          (row.name || "Record") +
+          (row.approxLevel === "state"
+            ? " (approx. state)"
+            : " (approx. district)"),
       }),
       pinPopup,
     );
     marker.on("click", () => {
       state.explore.focus = row.id;
-      rememberFitPoint(row.latitude, row.longitude, row.id);
+      rememberFitPoint(lat, lng, row.id);
     });
     marker.addTo(approxLayer);
     drawn += 1;
@@ -1557,15 +1771,15 @@ function drillMapToState(name) {
 }
 function paintCoverageChoropleth(rollup, { districtMode = false } = {}) {
   clearCoverageLayer();
-  if (!rollup?.size) return;
+  const lookup = rollup instanceof Map ? rollup : new Map();
   let maxArea = 0;
   const features = [];
   if (districtMode) {
-    const sk = stateKey(filters.state || state.districtRollupState || "");
+    const sk = districtStateKey(filters.state || state.districtRollupState || "");
     for (const [key, entry] of districtShapes) {
       if (!entry?.feature || (sk && !key.startsWith(sk + "|"))) continue;
       const dk = key.slice(sk.length + 1);
-      const raw = rollup.get(dk) || rollup.get(placeKey(dk));
+      const raw = lookup.get(dk) || lookup.get(placeKey(dk));
       const row = visibleRollupRow(raw);
       maxArea = Math.max(maxArea, row.area || 0);
       features.push({
@@ -1585,7 +1799,7 @@ function paintCoverageChoropleth(rollup, { districtMode = false } = {}) {
     if (!stateShapes.size) return;
     for (const [key, shape] of stateShapes) {
       if (!shape?.feature) continue;
-      const row = visibleRollupRow(rollup.get(key));
+      const row = visibleRollupRow(lookup.get(key));
       maxArea = Math.max(maxArea, row.area || 0);
       features.push({
         type: "Feature",
@@ -1609,12 +1823,16 @@ function paintCoverageChoropleth(rollup, { districtMode = false } = {}) {
       renderer: L.svg({ padding: 0.5 }),
       style(feature) {
         const area = Number(feature.properties?.area || 0);
+        const selected =
+          feature.properties?.level === "district" &&
+          state.coverageDistrict &&
+          placeKey(feature.properties?.name) === placeKey(state.coverageDistrict);
         return {
-          color: "#0e3b38",
-          weight: area ? 1.15 : 0.55,
-          opacity: area ? 0.8 : 0.3,
+          color: selected ? "#9a3412" : "#0e3b38",
+          weight: selected ? 2.6 : area ? 1.15 : 0.55,
+          opacity: selected ? 1 : area ? 0.8 : 0.3,
           fillColor: coverageFillColor(area, maxArea),
-          fillOpacity: area ? 0.72 : 0.1,
+          fillOpacity: selected ? 0.88 : area ? 0.72 : 0.1,
         };
       },
       onEachFeature(feature, layer) {
@@ -1634,11 +1852,22 @@ function paintCoverageChoropleth(rollup, { districtMode = false } = {}) {
         layer.on("click", (event) => {
           L.DomEvent.stop(event);
           if (props.level === "district") {
-            filters.district = props.name;
-            if ($("district")) $("district").value = props.name;
-            state.offset = 0;
-            state.fit = true;
-            load();
+            state.coverageDistrict = props.name;
+            const known = (state.summary?.facets?.districts || []).includes(
+              props.name,
+            );
+            if (known) {
+              filters.district = props.name;
+              if ($("district")) $("district").value = props.name;
+              state.explore.listState = filters.state;
+              state.explore.showAllState = true;
+              state.offset = 0;
+              state.fit = true;
+              load();
+              return;
+            }
+            zoomToDistrict(filters.state, props.name);
+            drawMap();
             return;
           }
           drillMapToState(props.name);
@@ -1654,16 +1883,22 @@ function paintCoverageChoropleth(rollup, { districtMode = false } = {}) {
 }
 async function setMapMode(mode) {
   const next = mode === "coverage" ? "coverage" : "sites";
-  if (state.mapMode === next && (next === "sites" || state.coverageRollup)) {
+  if (
+    state.mapMode === next &&
+    (next === "sites" ||
+      (state.coverageRollup && state.coverageFilterKey === coverageFilterKey()))
+  ) {
     syncMapModeButtons();
     return;
   }
   state.mapMode = next;
   syncMapModeButtons();
   if (next === "coverage") {
-    state.coverageRollup = null;
+    if (state.coverageFilterKey !== coverageFilterKey()) {
+      state.coverageRollup = null;
+      state.coverageToken += 1;
+    }
     state.districtRollup = null;
-    state.coverageToken += 1;
     state.coverageLoading = false;
     await ensureCoverageRollup();
     if (filters.state) await ensureDistrictRollup(filters.state);
@@ -1973,7 +2208,8 @@ function paintFarmLegend() {
     .join("");
   const modeNote =
     state.mapMode === "coverage"
-      ? '<p class="farm-legend-note">Coverage colours places by listed records. Open a state for district fills; mandis and cold-chain without coordinates use district centres (approx).</p>'
+      ? '<p class="farm-legend-note">Coverage colours places by records listed there, including rows without coordinates. Darker means more by-place records. Open a state for district fills. Mandis and cold-chain without coordinates use district centres (approx).</p>' +
+        '<div class="coverage-ramp" aria-label="Coverage colour scale"><span>Fewer</span><i></i><span>More by place</span></div>'
       : '<p class="farm-legend-note">Sites show coordinates. Mandis and cold-chain without pins use district centres (approx).</p>';
   $("map-legend").innerHTML =
     '<div class="farm-legend">' + modeNote + (html || "") + "</div>";
@@ -2106,7 +2342,10 @@ function drawMap() {
     const useDistricts =
       Boolean(filters.state) &&
       state.districtRollup &&
-      state.districtRollupState === filters.state;
+      state.districtRollupState === filters.state &&
+      [...districtShapes.keys()].some((key) =>
+        key.startsWith(districtStateKey(filters.state) + "|"),
+      );
     paintCoverageChoropleth(
       useDistricts ? state.districtRollup : state.coverageRollup,
       { districtMode: useDistricts },
@@ -2611,7 +2850,11 @@ function paintTimeScrubber() {
   const years = (state.summary.facets?.years || [])
     .map((y) => String(y || "").trim())
     .filter(Boolean)
-    .slice(0, 16);
+    .sort((a, b) => {
+      const ay = Number(String(a).slice(0, 4)) || 0;
+      const by = Number(String(b).slice(0, 4)) || 0;
+      return by - ay || String(b).localeCompare(String(a));
+    });
   const seasons = (state.summary.facets?.seasons || [])
     .map((s) => String(s || "").trim())
     .filter(Boolean);
@@ -2663,6 +2906,7 @@ function paintInsights() {
   if (!box || !state.summary) return;
   const gaps = [...(state.summary.gaps || [])];
   for (const count of state.summary.counts || []) {
+    if (state.hiddenLayers.has(count.dataset_key)) continue;
     if (count.records > 0 && !count.mapped) {
       gaps.push(
         count.dataset_key.replace(/-/g, " ") +
@@ -2673,96 +2917,111 @@ function paintInsights() {
     }
   }
   const compareRows = [];
-  if (
-    state.coverageRollup?.size &&
-    !filters.state &&
-    !state.explore.listState
-  ) {
+  const districtCompare =
+    Boolean(filters.state) &&
+    state.districtRollup &&
+    state.districtRollupState === filters.state;
+  if (districtCompare) {
+    for (const row of state.districtRollup.values()) {
+      const vis = visibleRollupRow(row);
+      if (vis.area > 0 || vis.total > 0) compareRows.push(vis);
+    }
+    compareRows.sort((a, b) => b.area - a.area || b.total - a.total);
+  } else if (state.coverageRollup?.size) {
     for (const row of state.coverageRollup.values()) {
       const vis = visibleRollupRow(row);
-      if (vis.total > 0) compareRows.push(vis);
+      if (vis.area > 0 || vis.total > 0) compareRows.push(vis);
     }
-    compareRows.sort((a, b) => b.total - a.total);
+    compareRows.sort((a, b) => b.area - a.area || b.total - a.total);
   }
   const top = compareRows.slice(0, 8);
-  const max = top[0]?.total || 1;
-  if (!gaps.length && !top.length) {
+  const max = top[0]?.area || top[0]?.total || 1;
+  const placeTotal = (state.summary.places || []).reduce(
+    (sum, row) => sum + Number(row.total || 0),
+    0,
+  );
+  const emptyFilter =
+    Number(state.summary.total || 0) > 0 &&
+    (Number(state.summary.mapped || 0) === 0 || placeTotal === 0);
+  if (!gaps.length && !top.length && !emptyFilter) {
     box.hidden = true;
     box.innerHTML = "";
     return;
   }
   box.hidden = false;
   let html = "";
+  if (emptyFilter && state.mapMode === "coverage") {
+    html +=
+      '<p class="small muted">' +
+      (placeTotal
+        ? "This period has no coordinates. Coverage still colours places by records listed there."
+        : "This period is a national estimate, so Coverage has no state or district fills. Clear the year or season to colour places again.") +
+      "</p>";
+  }
   if (top.length) {
     html +=
-      '<p class="inspire-section-label">Compare states<span>Records in the current filters</span></p><div class="compare-bars">';
+      '<p class="inspire-section-label">' +
+      (districtCompare ? "Compare districts" : "Compare states") +
+      "<span>By-place records in the current filters</span></p><div class=\"compare-bars\">";
     for (const row of top) {
-      const pct = Math.max(4, Math.round((row.total / max) * 100));
+      const value = row.area || row.total;
+      const pct = Math.max(4, Math.round((value / max) * 100));
       html +=
-        '<button type="button" class="compare-bar" data-explore="state:' +
-        encodeURIComponent(row.name) +
-        '"><span class="compare-bar-label">' +
+        '<button type="button" class="compare-bar" data-explore="' +
+        (districtCompare
+          ? "district:" + encodeURIComponent(row.name)
+          : "state:" + encodeURIComponent(row.name)) +
+        '"><span class="compare-bar-label" title="' +
+        e(row.name) +
+        '">' +
         e(row.name) +
         '</span><span class="compare-bar-track"><i style="width:' +
         pct +
         '%"></i></span><span class="compare-bar-value">' +
-        row.total.toLocaleString("en-IN") +
+        value.toLocaleString("en-IN") +
         "</span></button>";
     }
     html += "</div>";
+  } else if (state.mapMode === "coverage" && state.coverageLoading) {
+    html += '<p class="small muted">Loading place coverage…</p>';
   }
   if (gaps.length) {
     html +=
       '<details class="gaps-panel"><summary>Coverage gaps</summary><ul>' +
-      gaps
-        .slice(0, 6)
-        .map((g) => "<li>" + e(g) + "</li>")
-        .join("") +
+      gaps.map((g) => "<li>" + e(g) + "</li>").join("") +
       "</ul></details>";
   }
   box.innerHTML = html;
 }
 async function exportCurrentView() {
-  const rows = await fetchRecordPages(filterParams({ limit: undefined }), 2000);
-  if (!rows.length) {
+  const params = filterParams({ limit: undefined });
+  const visible = visibleDatasetKeys();
+  if (visible) params.datasets = [...visible].join(",");
+  const url = new URL("/api/v1/wp1/dashboard/export", location.origin);
+  for (const [key, value] of Object.entries(params))
+    if (value !== "" && value !== undefined && value !== null)
+      url.searchParams.set(key, value);
+  const response = await fetch(url, { cache: "no-store" });
+  if (!response.ok) {
+    let message = "The current view could not be exported.";
+    try {
+      const data = await response.json();
+      message = data.error?.message || message;
+    } catch {
+      /* CSV errors still surface the status text. */
+    }
+    throw new Error(message);
+  }
+  const blob = await response.blob();
+  const text = await blob.text();
+  const rows = Math.max(0, text.trim().split(/\r?\n/).length - 1);
+  if (!rows) {
     showError(new Error("No records in the current view to export."));
     return;
   }
-  const fields = [
-    "id",
-    "dataset_key",
-    "dataset_title",
-    "name",
-    "state",
-    "district",
-    "year",
-    "latitude",
-    "longitude",
-    "unit",
-  ];
-  const csvCell = (v) =>
-    '"' +
-    String(v ?? "")
-      .replace(/^[=+\-@\t\r]/, "'$&")
-      .replace(/"/g, '""') +
-    '"';
-  const csv = [
-    fields.map(csvCell).join(","),
-    ...rows.map((r) =>
-      fields
-        .map((f) =>
-          csvCell(
-            f === "dataset_title"
-              ? r.dataset_title || r.dataset_key
-              : r[f],
-          ),
-        )
-        .join(","),
-    ),
-  ].join("\r\n");
   const a = document.createElement("a");
   a.href = URL.createObjectURL(
-    new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" }),
+    new Blob([text], { type: "text/csv;charset=utf-8" }),
   );
   a.download = "iaalliance-current-view.csv";
   a.click();
@@ -2969,8 +3228,11 @@ function paintSearch(page) {
 }
 /** Drill-down chrome: leave the state list behind; one clear way back. */
 function exploreBackToStates(label = "All states") {
+  const backState = filters.district ? filters.state || "" : "";
   return (
-    '<button type="button" class="inspire-back" data-explore="state:">' +
+    '<button type="button" class="inspire-back" data-explore="state:' +
+    encodeURIComponent(backState) +
+    '">' +
     "<span aria-hidden=\"true\">←</span> " +
     e(label) +
     "</button>"
@@ -3078,8 +3340,22 @@ function paintLayer(key, facet, page) {
     "</div>";
   document.dispatchEvent(new CustomEvent("atlas:list-updated"));
 }
+function ensureReadingHasRecords() {
+  const counts = state.summary?.counts || [];
+  const current = counts.find((row) => row.dataset_key === state.explore.reading);
+  if (current?.records) return;
+  const next =
+    counts.find(
+      (row) => row.records > 0 && !state.hiddenLayers.has(row.dataset_key),
+    ) || counts.find((row) => row.records > 0);
+  if (!next) return;
+  state.explore.reading = next.dataset_key;
+  state.explore.active.add(next.dataset_key);
+  state.hiddenLayers.delete(next.dataset_key);
+}
 async function refreshExplore() {
   if (!$("explore-dynamic") || !state.summary) return;
+  ensureReadingHasRecords();
   paintExploreChrome();
   const generation = ++state.explore.generation;
   const q = state.explore.q.trim();
@@ -3097,7 +3373,7 @@ async function refreshExplore() {
       if (generation !== state.explore.generation) return;
       box.innerHTML =
         '<p class="inspire-empty">' +
-        e(error.message || "The records did not load.") +
+        e(recordsErrorMessage(error)) +
         "</p>";
     }
     return;
@@ -3147,7 +3423,7 @@ async function refreshExplore() {
     if (generation !== state.explore.generation) return;
     box.innerHTML =
       '<p class="inspire-empty">' +
-      e(error.message || "The records did not load.") +
+        e(recordsErrorMessage(error)) +
       "</p>";
   }
 }
@@ -3236,7 +3512,11 @@ function paintAreaResults(last) {
     mapped.toLocaleString("en-IN") +
     " with coordinates · " +
     byPlaceTotal.toLocaleString("en-IN") +
-    ' by place</p><p class="small muted">Pins need coordinates. Other rows still belong to this state — switch to Coverage to see them on the map as regions.</p><div class="inspire-list">' +
+    ' by place</p><p class="small muted">' +
+    (state.mapMode === "coverage"
+      ? "Coverage colours this place by records listed here, including rows without coordinates."
+      : "Pins need coordinates. Other rows still belong to this state — switch to Coverage to see them on the map as regions.") +
+    '</p><div class="inspire-list">' +
     (body || '<p class="inspire-empty">No records for this state.</p>') +
     "</div>";
   document.dispatchEvent(new CustomEvent("atlas:list-updated"));
@@ -3378,11 +3658,13 @@ async function load() {
     /* Keep India coverage cache when only drilling state/district. */
     state.districtRollup = null;
     state.districtRollupState = "";
+    if (!filters.district) state.coverageDistrict = "";
     state.approxReady = false;
     state.approxPoints = [];
-    if (filters.dataset || filters.q || filters.year || filters.season || filters.crop) {
+    if (state.coverageFilterKey !== coverageFilterKey()) {
       state.coverageRollup = null;
       state.coverageToken += 1;
+      state.coverageFilterKey = coverageFilterKey();
     }
     $("context-label").textContent =
       filters.district || filters.state
@@ -3406,6 +3688,7 @@ async function load() {
       await ensureCoverageRollup();
       if (filters.state) await ensureDistrictRollup(filters.state);
     }
+    if (filters.district) state.coverageDistrict = filters.district;
     if (state.mapMode === "sites" || filters.state) await ensureApproxPoints();
     drawMap();
     syncClearSelectionButton();
@@ -3427,15 +3710,21 @@ async function load() {
     const exploreBox = $("explore-dynamic");
     if (exploreBox)
       exploreBox.innerHTML =
-        '<p class="inspire-empty">Source records did not load. Refresh data once the database is connected.</p>';
+        '<p class="inspire-empty">' +
+        e(recordsErrorMessage(error)) +
+        "</p>";
     content.innerHTML =
       heading(
         "WP1",
         "Unable to load records",
-        "The dashboard does not substitute sample values when an API request fails.",
+        /too many requests/i.test(error?.message || "")
+          ? "The atlas paused after too many requests. Wait a minute, then refresh."
+          : "The dashboard does not substitute sample values when an API request fails.",
       ) +
       empty(
-        "Run npm run setup with your database connection, then use Refresh data.",
+        /too many requests/i.test(error?.message || "")
+          ? "Wait a minute, then use Refresh data."
+          : "Run npm run setup with your database connection, then use Refresh data.",
       );
     showError(error);
   }
@@ -4310,13 +4599,18 @@ $("map-legend").onchange = (event) => {
       ? state.hiddenLayers.delete(key)
       : state.hiddenLayers.add(key);
   }
+  drawMap();
+  paintInsights();
+  syncMappedCountLabel();
+  if (state.explore.showAllState || state.explore.last?.mode === "area")
+    refreshExplore();
   state.approxReady = false;
-  ensureApproxPoints().then(() => {
-    drawMap();
-    paintInsights();
-    if (state.explore.showAllState || state.explore.last?.mode === "area")
-      refreshExplore();
-  });
+  ensureApproxPoints()
+    .then(() => {
+      drawMap();
+      paintInsights();
+    })
+    .catch(() => {});
 };
 $("export-view")?.addEventListener("click", () => {
   exportCurrentView().catch(showError);
@@ -4337,7 +4631,9 @@ $("explore-time")?.addEventListener("click", (event) => {
   }
   state.offset = 0;
   state.fit = true;
-  load();
+  paintTimeScrubber();
+  clearTimeout(state.explore.timeTimer);
+  state.explore.timeTimer = setTimeout(() => load(), 180);
 });
 document.addEventListener("change", (event) => {
   const input = event.target;
@@ -4490,6 +4786,23 @@ document.addEventListener("click", async (event) => {
         state.explore.reading = picked;
         state.explore.listState = "";
         state.explore.focus = "";
+      } else if (kind === "district") {
+        if (!picked || !filters.state) return;
+        state.coverageDistrict = picked;
+        const known = (state.summary?.facets?.districts || []).includes(picked);
+        if (known) {
+          filters.district = picked;
+          if ($("district")) $("district").value = picked;
+          state.explore.listState = filters.state;
+          state.explore.showAllState = true;
+          state.offset = 0;
+          state.fit = true;
+          await load();
+          return;
+        }
+        zoomToDistrict(filters.state, picked);
+        drawMap();
+        return;
       } else if (kind === "state") {
         const pick = ++state.explore.areaPick;
         state.explore.focus = "";

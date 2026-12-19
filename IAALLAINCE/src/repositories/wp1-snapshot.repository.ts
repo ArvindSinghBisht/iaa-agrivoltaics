@@ -160,7 +160,7 @@ export async function facets(f: Partial<Filters>) {
     ].sort() as string[],
     years: [
       ...new Set(withDistrict.map((r) => r.year).filter(Boolean)),
-    ].sort() as string[],
+    ].sort((a, b) => String(b).localeCompare(String(a))) as string[],
     crops: [
       ...new Set(
         withDistrict.map((r) => r.raw.crop_name).filter(Boolean) as string[],
@@ -194,6 +194,49 @@ export async function counts(f: Partial<Filters>) {
     by.set(row.dataset_key, cur);
   }
   return [...by.values()];
+}
+
+export async function places(f: Partial<Filters>) {
+  const snap = await load();
+  const rows = snap.records.filter((r) =>
+    match({ ...f, state: undefined, district: undefined }, r),
+  );
+  const by = new Map<
+    string,
+    {
+      name: string;
+      total: number;
+      mapped: number;
+      counts: Map<string, { dataset_key: string; records: number; mapped: number }>;
+    }
+  >();
+  for (const row of rows) {
+    const name = String(row.state || "").trim();
+    if (!name || /^india$/i.test(name)) continue;
+    const cur = by.get(name) ?? {
+      name,
+      total: 0,
+      mapped: 0,
+      counts: new Map(),
+    };
+    cur.total += 1;
+    if (row.latitude != null) cur.mapped += 1;
+    const count = cur.counts.get(row.dataset_key) ?? {
+      dataset_key: row.dataset_key,
+      records: 0,
+      mapped: 0,
+    };
+    count.records += 1;
+    if (row.latitude != null) count.mapped += 1;
+    cur.counts.set(row.dataset_key, count);
+    by.set(name, cur);
+  }
+  return [...by.values()].map((row) => ({
+    name: row.name,
+    total: row.total,
+    mapped: row.mapped,
+    counts: [...row.counts.values()],
+  }));
 }
 
 export async function records(f: Filters) {

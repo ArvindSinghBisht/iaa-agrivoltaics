@@ -90,6 +90,6 @@ export const pageQuery = z.object({
 /** Stricter paging for anonymous / public catalogue surfaces. */
 export const publicPageQuery = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(50),
-  offset: z.coerce.number().int().min(0).max(2000).default(0),
+  offset: z.coerce.number().int().min(0).max(8000).default(0),
   q: z.string().max(150).default(""),
 });

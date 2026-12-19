@@ -48,6 +48,14 @@ test(
             5099,
           );
           assert.ok(s.mapped > 0 && s.mapped < s.total);
+          assert.ok(Array.isArray(s.places) && s.places.length > 10);
+          assert.equal(
+            s.places.reduce(
+              (sum: number, row: { total: number }) => sum + row.total,
+              0,
+            ) <= s.total,
+            true,
+          );
         },
       );
       await t.test(

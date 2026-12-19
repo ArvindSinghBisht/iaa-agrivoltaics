@@ -594,6 +594,24 @@ h3 {
 .explore-insights {
   margin: 0 0 12px;
 }
+.coverage-ramp {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  font-size: 11px;
+  color: #5a6b62;
+}
+.coverage-ramp i {
+  flex: 1;
+  height: 10px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #dce8df, #5fa88a, #0e483e);
+}
+.time-scrub {
+  max-height: 92px;
+  overflow: auto;
+}
 .inspire-export {
   margin: 0 0 10px;
 }
@@ -1284,8 +1302,8 @@ dialog::backdrop {
     right: 0;
     top: 0;
     width: 100%;
-    height: 330px;
-    min-height: 330px;
+    height: min(58vh, 460px);
+    min-height: 360px;
     order: 0;
   }
   #panel {
@@ -1311,11 +1329,15 @@ dialog::backdrop {
     left: auto;
     right: auto;
     min-width: 0;
-    padding: 8px 10px;
-    gap: 8px;
+    padding: 6px 8px;
+    gap: 6px;
+  }
+  #map-toolbar button {
+    font-size: 12px;
+    padding: 5px 8px;
   }
   #map .leaflet-top.leaflet-left {
-    top: 59px;
+    top: 8px;
     left: 2px;
   }
   #map-toolbar .map-coordinates {
@@ -1324,9 +1346,10 @@ dialog::backdrop {
     text-align: left;
   }
   #layer-control {
-    left: 12px;
-    bottom: 25px;
-    max-width: 240px;
+    left: auto;
+    right: 10px;
+    bottom: 12px;
+    max-width: 168px;
   }
   #map-legend {
     font-size: 8px;
