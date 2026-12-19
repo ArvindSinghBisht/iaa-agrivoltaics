@@ -186,7 +186,7 @@ const colours = [
 const indiaBounds = L.latLngBounds([6.5, 67.8], [37.15, 97.5]);
 const indiaReferenceBounds = indiaBounds;
 /** Extra pad so southern/western states (Kerala, Goa) can fit without clipping. */
-const indiaMaxBounds = indiaBounds.pad(0.14);
+let indiaMaxBounds = indiaBounds.pad(0.14);
 const map = L.map("map", {
   zoomControl: false,
   attributionControl: false,
@@ -255,42 +255,108 @@ function paintIndiaOnlyMask(indiaGeo) {
     interactive: false,
   }).addTo(map);
 }
+function mapChromeInsets() {
+  const mapRect = map.getContainer().getBoundingClientRect();
+  const insets = { top: 10, right: 10, bottom: 10, left: 10 };
+  const consider = (el) => {
+    if (!el || !mapRect) return;
+    const box = el.getBoundingClientRect();
+    if (box.width < 4 || box.height < 4) return;
+    const overlaps =
+      box.bottom > mapRect.top + 2 &&
+      box.top < mapRect.bottom - 2 &&
+      box.right > mapRect.left + 2 &&
+      box.left < mapRect.right - 2;
+    if (!overlaps) return;
+    const tall = box.height > mapRect.height * 0.42;
+    const wide = box.width > mapRect.width * 0.42;
+    if (wide && box.top <= mapRect.top + 28) {
+      insets.top = Math.max(insets.top, Math.round(box.bottom - mapRect.top + 8));
+      return;
+    }
+    if (tall && box.left <= mapRect.left + 28) {
+      insets.left = Math.max(insets.left, Math.round(box.right - mapRect.left + 8));
+      return;
+    }
+    if (box.bottom >= mapRect.bottom - 28) {
+      insets.bottom = Math.max(
+        insets.bottom,
+        Math.round(mapRect.bottom - box.top + 8),
+      );
+    }
+    if (!wide && box.right >= mapRect.right - 36) {
+      insets.right = Math.max(
+        insets.right,
+        Math.round(mapRect.right - box.left + 8),
+      );
+    }
+  };
+  consider($("map-toolbar"));
+  consider($("layer-control"));
+  consider(map.getContainer().querySelector(".leaflet-control-zoom"));
+  return insets;
+}
 function fitIndiaReference() {
   const size = map.getSize();
   if (!size || size.y < 80) return;
   const animated = mapMotion();
-  /* Fit India end-to-end in the usable map frame (below the toolbar). */
-  const toolbar = $("map-toolbar");
-  const padTop = Math.max(8, Math.round((toolbar?.offsetHeight || 52) + 10));
-  const padBottom = 10;
+  /* Fit India in the open map frame. Short phones need a zoom below the usual floor. */
+  const insets = mapChromeInsets();
+  const padTop = insets.top;
+  const padBottom = insets.bottom;
+  const padLeft = insets.left;
+  const padRight = insets.right;
+  const availableY = size.y - padTop - padBottom;
+  const availableX = size.x - padLeft - padRight;
+  if (availableY < 40 || availableX < 40) return;
   const north = indiaBounds.getNorth();
   const south = indiaBounds.getSouth();
+  const west = indiaBounds.getWest();
+  const east = indiaBounds.getEast();
   const center = indiaBounds.getCenter();
   const prevZoomAnim = map.options.zoomAnimation;
+  const prevSnap = map.options.zoomSnap;
+  const prevViscosity = map.options.maxBoundsViscosity;
   map.options.zoomAnimation = false;
+  map.options.zoomSnap = 0;
+  map.options.minZoom = 2;
+  map.options.maxBoundsViscosity = 0;
+  map.setMaxBounds(null);
   map.stop();
   map.fitBounds(indiaBounds, {
     padding: [0, 0],
     animate: false,
     maxZoom: 8,
   });
-  const span =
+  const vSpan =
     map.latLngToContainerPoint([south, center.lng]).y -
     map.latLngToContainerPoint([north, center.lng]).y;
-  const available = size.y - padTop - padBottom;
-  if (span > 0 && available > 0) {
-    const snap = map.options.zoomSnap;
-    map.options.zoomSnap = 0;
-    map.setZoom(map.getZoom() + Math.log2(available / span), {
-      animate: false,
-    });
-    map.options.zoomSnap = snap;
+  const hSpan =
+    map.latLngToContainerPoint([center.lat, east]).x -
+    map.latLngToContainerPoint([center.lat, west]).x;
+  let scale = 1;
+  if (vSpan > 0) scale = Math.min(scale, availableY / vSpan);
+  if (hSpan > 0) scale = Math.min(scale, availableX / hSpan);
+  if (scale > 0 && scale !== 1) {
+    map.setZoom(map.getZoom() + Math.log2(scale), { animate: false });
   }
   const northY = map.latLngToContainerPoint([north, center.lng]).y;
   const southY = map.latLngToContainerPoint([south, center.lng]).y;
-  const midY = (northY + southY) / 2;
-  const targetMidY = padTop + available / 2;
-  map.panBy([0, midY - targetMidY], { animate: animated, duration: 0.45 });
+  const westX = map.latLngToContainerPoint([center.lat, west]).x;
+  const eastX = map.latLngToContainerPoint([center.lat, east]).x;
+  map.panBy(
+    [
+      (westX + eastX) / 2 - (padLeft + availableX / 2),
+      (northY + southY) / 2 - (padTop + availableY / 2),
+    ],
+    { animate: animated, duration: 0.45 },
+  );
+  const fitted = map.getZoom();
+  map.options.minZoom = Math.min(4.4, fitted);
+  indiaMaxBounds = indiaBounds.pad(0.8);
+  map.setMaxBounds(indiaMaxBounds);
+  map.options.maxBoundsViscosity = prevViscosity;
+  map.options.zoomSnap = prevSnap;
   map.options.zoomAnimation = prevZoomAnim;
 }
 async function loadPortalBasemap() {

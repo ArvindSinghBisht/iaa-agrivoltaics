@@ -302,15 +302,16 @@ body.wb-floating #explore-dynamic .inspire-stats {
 
   body.wb-view-home:not(.wb-floating) #map-shell {
     order: 0;
-    flex: 0 0 42dvh;
-    height: 42dvh;
-    min-height: 240px;
-    max-height: 48dvh;
+    flex: 0 0 auto;
+    height: min(54dvh, 500px);
+    min-height: 400px;
+    max-height: calc(100% - 240px);
   }
 
   body.wb-view-home:not(.wb-floating) #panel {
     order: 1;
-    flex: 1 1 auto;
+    flex: 1 1 240px;
+    min-height: 240px;
     max-height: none;
     border-top: 1px solid #d6e1ce;
     border-radius: 14px 14px 0 0;

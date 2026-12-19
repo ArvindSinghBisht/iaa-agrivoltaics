@@ -2741,7 +2741,10 @@ a:focus-visible {
   .watermelon-atlas #map-shell #layer-control {
     left: auto !important;
     right: 10px !important;
-    max-width: min(168px, calc(100% - 20px)) !important;
+    max-width: min(280px, calc(100% - 56px)) !important;
+  }
+  .watermelon-atlas #map-shell #layer-control:not([open]) summary {
+    white-space: nowrap;
   }
   .watermelon-atlas #map-toolbar .map-options {
     width: 100%;

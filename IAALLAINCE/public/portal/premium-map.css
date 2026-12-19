@@ -219,11 +219,32 @@
     position: relative !important;
     left: 0 !important;
     width: 100% !important;
-    height: min(42vh, 360px);
-    min-height: 260px;
+    height: auto;
+    min-height: 0;
     border-radius: 0;
     border-left: 0;
     border-right: 0;
+  }
+  /* Docked phone map: keep the toolbar in the page flow so India stays visible. */
+  .watermelon-atlas #workspace:not(.floating) #map-toolbar {
+    position: relative;
+    top: auto;
+    left: auto;
+    right: auto;
+    width: 100%;
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+    box-shadow: none;
+  }
+  .watermelon-atlas #workspace:not(.floating) #map-shell > #map {
+    height: auto;
+    min-height: 0;
+    flex: 1 1 auto;
+  }
+  .watermelon-atlas #workspace:not(.floating) #map .leaflet-top.leaflet-right {
+    top: 10px;
+    right: 8px;
   }
   .watermelon-atlas #panel {
     position: relative !important;
@@ -271,10 +292,15 @@
   .watermelon-atlas #search button {
     flex: none;
   }
-  /* Collapsed legend chip only — open panel covers the short map */
+  /* Collapsed legend chip stays one line and clear of the zoom control. */
   .watermelon-atlas #layer-control {
-    max-width: min(200px, calc(100% - 20px));
+    max-width: min(280px, calc(100% - 56px));
     max-height: none;
+  }
+  .watermelon-atlas #layer-control:not([open]) summary,
+  .watermelon-atlas #layer-control .layer-control-title,
+  .watermelon-atlas #layer-control .layer-control-restore {
+    white-space: nowrap;
   }
   .watermelon-atlas #layer-control[open] {
     max-height: min(34vh, 240px);
