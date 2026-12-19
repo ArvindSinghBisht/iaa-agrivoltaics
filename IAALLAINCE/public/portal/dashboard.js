@@ -1541,6 +1541,18 @@ function syncMapModeButtons() {
 function syncExploreLead() {
   const lead = document.querySelector(".inspire-lead");
   if (!lead || !portalNext()) return;
+  const place = [filters.district, filters.state].filter(Boolean).join(", ");
+  if (place) {
+    lead.textContent =
+      state.mapMode === "sites"
+        ? "Sites shows pins for " + place + " where coordinates were supplied."
+        : "Coverage colours " + place + ". Pick a district, a layer, or a year.";
+    return;
+  }
+  if (filters.q) {
+    lead.textContent = "Showing records that match “" + filters.q + "”.";
+    return;
+  }
   lead.textContent =
     state.mapMode === "sites"
       ? "Sites shows pins where coordinates were supplied. Pick a state, then a layer or a year."
@@ -2707,6 +2719,7 @@ function syncCompareTab() {
   tab.hidden = n < 1 && state.view !== "compare";
   const count = $("compare-count");
   if (count) count.textContent = n || "";
+  if (!tab.hidden && portalNext()) revealTab(tab);
 }
 /** Measure chrome so the floating PiP clears the site header. */
 function syncFocusLayoutMetrics() {
@@ -4054,6 +4067,8 @@ async function load() {
     paintInsights();
     syncMappedCountLabel();
     syncPortalNextUrl();
+    syncExploreLead();
+    if (state.view !== "home") syncWorkbenchChrome();
     if (portalNext() && filters.q && $("panel")) {
       revealPanelBlock($("explore-dynamic"));
     }
@@ -5311,6 +5326,8 @@ document.addEventListener("submit", async (event) => {
       e(result.notice) +
       "</p></article>";
     drawArray(result);
+    if (portalNext())
+      $("shading-result")?.scrollIntoView({ block: "start", behavior: "smooth" });
   } catch (error) {
     showError(error);
   }
