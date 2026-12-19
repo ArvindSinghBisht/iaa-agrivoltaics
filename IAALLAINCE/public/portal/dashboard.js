@@ -2229,21 +2229,40 @@ function pinLabel(key) {
     }[key] || "Mapped record"
   );
 }
-/** Kubai line icon for each mapped dataset. */
+/** Kubai line icon when the repo already has a mark that matches the dataset name. */
 function pinIconName(key) {
   return (
     {
-      agrivoltaics: "sun",
       fpos: "users",
       mandis: "store",
-      "cold-chain": "snowflake",
-      "food-grains": "sprout",
       "egg-production": "egg",
-      "irrigation-typology": "droplet",
+      /* Source label says irrigation; the columns are road lengths. */
+      "irrigation-typology": "road",
     }[key] || "map-pin"
   );
 }
+/** Line marks drawn for datasets Kubai does not name directly. */
+const PIN_MARK_SVG = {
+  agrivoltaics:
+    '<path d="M3 4.6h18l-1.2 5.4H4.2z"/><path d="M8.2 4.6v5.4M12 4.6v5.4M15.8 4.6v5.4"/><path d="M9.2 10v1.5M14.8 10v1.5"/><path d="M12 21v-6.2"/><path d="M12 17.6c-2.8-.1-4.5-1.7-4.7-3.8 2.5.2 4.2 1.7 4.7 3.8z"/><path d="M12 16.6c2.6-.1 4.2-1.6 4.4-3.5-2.3.2-3.9 1.6-4.4 3.5z"/>',
+  "food-grains":
+    '<path d="M12 21V5"/><path d="M12 7.2c-2.8-.3-4.1-2-3.6-4.2 2.3.3 3.8 1.8 3.6 4.2z"/><path d="M12 7.2c2.8-.3 4.1-2 3.6-4.2-2.3.3-3.8 1.8-3.6 4.2z"/><path d="M12 11.4c-2.8-.3-4.1-2-3.6-4.2 2.3.3 3.8 1.8 3.6 4.2z"/><path d="M12 11.4c2.8-.3 4.1-2 3.6-4.2-2.3.3-3.8 1.8-3.6 4.2z"/><path d="M12 15.6c-2.6-.3-3.8-1.8-3.4-3.8 2.1.3 3.5 1.7 3.4 3.8z"/><path d="M12 15.6c2.6-.3 3.8-1.8 3.4-3.8-2.1.3-3.5 1.7-3.4 3.8z"/>',
+  "cold-chain":
+    '<path d="M3.5 12.2 11 6.4 18.5 12.2"/><path d="M5.2 11.8V20h11.6v-8.2"/><path d="M19.2 4.2v5M17.1 5.4l4.2 2.6M17.1 8l4.2-2.6"/>',
+};
 function pinMark(key, size) {
+  const drawing = PIN_MARK_SVG[key];
+  if (drawing) {
+    return (
+      '<svg class="atlas-data-icon" width="' +
+      size +
+      '" height="' +
+      size +
+      '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      drawing +
+      "</svg>"
+    );
+  }
   return kubai(pinIconName(key), size).replace(
     "<kubai-icon ",
     '<kubai-icon class="atlas-data-icon" ',

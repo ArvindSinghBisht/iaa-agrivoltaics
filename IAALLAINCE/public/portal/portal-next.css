@@ -771,6 +771,12 @@ body[data-portal-next="on"].watermelon-atlas .atlas-pin-wrap.is-illustrated .atl
   opacity: 1;
 }
 
+body[data-portal-next="on"] svg.atlas-data-icon {
+  display: block;
+  flex: none;
+  overflow: visible;
+}
+
 body[data-portal-next="on"].watermelon-atlas .atlas-pin-wrap.is-illustrated.is-hot button.atlas-pin,
 body[data-portal-next="on"].watermelon-atlas .atlas-pin-wrap.is-illustrated.is-selected button.atlas-pin {
   transform: scale(1.06);
