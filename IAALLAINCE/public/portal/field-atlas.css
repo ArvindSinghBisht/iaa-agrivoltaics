@@ -2721,10 +2721,10 @@ a:focus-visible {
   border-radius: 10px;
   overflow: hidden;
   border: 1px solid rgba(28, 23, 16, 0.1);
-  background: #d7e6d8;
+  background: #f4f1ea;
 }
 #detail-map.is-ready {
-  background: #d7e6d8;
+  background: #f4f1ea;
 }
 .detail-coords {
   margin: 8px 0 0;

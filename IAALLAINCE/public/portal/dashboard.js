@@ -5018,7 +5018,7 @@ function mountDetailMap(lat, lng, key) {
   node.replaceChildren();
   delete node._leaflet_id;
   node.classList.add("is-ready");
-  node.style.background = "#d7e6d8";
+  node.style.background = "#f4f1ea";
   detailMap = L.map(node, {
     center: [latN, lngN],
     zoom: 11,
