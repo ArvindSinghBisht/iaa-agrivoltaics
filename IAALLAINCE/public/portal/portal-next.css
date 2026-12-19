@@ -29,12 +29,51 @@ body[data-portal-next="on"] #content table {
 }
 
 @media (max-width: 760px) {
-  body[data-portal-next="on"].wb-view-home header.site-header #search {
+  body[data-portal-next="on"] header.site-header {
+    gap: 8px;
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  body[data-portal-next="on"] header.site-header .logo {
+    height: 36px;
+  }
+
+  body[data-portal-next="on"].wb-view-home header.site-header #search,
+  body[data-portal-next="on"] header.site-header #search {
     display: flex !important;
     flex: 1 1 auto;
     min-width: 0;
     width: auto;
     margin: 0;
+  }
+
+  body[data-portal-next="on"] header.site-header #query {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: 100%;
+    font-size: 16px;
+  }
+
+  body[data-portal-next="on"] header.site-header #search button {
+    flex: none;
+    min-width: 44px;
+    padding: 0 10px;
+  }
+
+  body[data-portal-next="on"] #tabs {
+    padding-left: 8px;
+    padding-right: 8px;
+    gap: 4px;
+  }
+
+  body[data-portal-next="on"] #tabs button {
+    padding: 8px 8px;
+    font-size: 12px;
+  }
+
+  body[data-portal-next="on"] #tabs kubai-icon {
+    display: none;
   }
 
   body[data-portal-next="on"] header.site-header #help-toggle {
@@ -43,9 +82,10 @@ body[data-portal-next="on"] #content table {
   }
 
   body[data-portal-next="on"] #map-toolbar .map-options {
-    flex-wrap: nowrap;
-    overflow-x: auto;
+    flex-wrap: wrap;
+    overflow: visible;
     width: 100%;
+    gap: 6px;
   }
 
   body[data-portal-next="on"] #map-toolbar button {
@@ -85,13 +125,169 @@ body[data-portal-next="on"] #content table {
     overflow: auto;
   }
 
+  body[data-portal-next="on"] #layer-control {
+    left: 10px;
+    right: auto;
+    bottom: 10px;
+    max-width: min(240px, calc(100% - 64px));
+  }
+
   body[data-portal-next="on"] #layer-control[open] {
-    max-height: min(28vh, 180px);
+    position: fixed;
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    max-width: none;
+    max-height: min(58vh, 420px);
     overflow: auto;
+    z-index: 900;
   }
 
   body[data-portal-next="on"] .compare-bars button,
   body[data-portal-next="on"] .inspire-row {
     min-height: 44px;
+  }
+
+  body[data-portal-next="on"] #content label:has(input[data-compare]) {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    min-width: 88px;
+    padding: 0 8px;
+  }
+
+  body[data-portal-next="on"] #content input[data-compare] {
+    width: 22px;
+    height: 22px;
+  }
+
+  body[data-portal-next="on"] .planner label {
+    font-size: 14px;
+  }
+
+  body[data-portal-next="on"] .planner input {
+    font-size: 16px;
+    min-height: 44px;
+  }
+
+  body[data-portal-next="on"].wb-view-shading:not(.wb-floating) #map-shell,
+  body[data-portal-next="on"].wb-view-knowledge:not(.wb-floating) #map-shell,
+  body[data-portal-next="on"].wb-view-compare:not(.wb-floating) #map-shell {
+    display: flex;
+    flex-direction: column;
+    height: min(32dvh, 240px) !important;
+    min-height: 200px !important;
+  }
+
+  body[data-portal-next="on"].wb-view-shading:not(.wb-floating) #map,
+  body[data-portal-next="on"].wb-view-knowledge:not(.wb-floating) #map,
+  body[data-portal-next="on"].wb-view-compare:not(.wb-floating) #map {
+    flex: 1 1 auto;
+    min-height: 220px !important;
+    height: auto !important;
+  }
+}
+
+@media (max-width: 760px) {
+  body[data-portal-next="on"] header.site-header {
+    flex-wrap: wrap !important;
+    align-items: center;
+    height: auto !important;
+    overflow: visible !important;
+    row-gap: 8px;
+  }
+
+  body[data-portal-next="on"] header.site-header .brand {
+    order: 1;
+  }
+
+  body[data-portal-next="on"] header.site-header .header-cta {
+    display: contents;
+  }
+
+  body[data-portal-next="on"] header.site-header #help-toggle {
+    order: 2;
+    margin-left: auto;
+  }
+
+  body[data-portal-next="on"] header.site-header #search,
+  body[data-portal-next="on"].wb-view-home header.site-header #search {
+    order: 3;
+    flex: 1 1 100%;
+    width: 100% !important;
+    max-width: none !important;
+  }
+
+  body[data-portal-next="on"] #tabs button,
+  body[data-portal-next="on"] .inspire-row,
+  body[data-portal-next="on"] .time-chip,
+  body[data-portal-next="on"] #filter-drawer select,
+  body[data-portal-next="on"] #filter-drawer button {
+    min-height: 44px;
+  }
+
+  body[data-portal-next="on"] .year-slide input[type="range"] {
+    height: 44px;
+  }
+}
+
+@media (max-width: 700px) {
+  body[data-portal-next="on"] #map-shell #layer-control {
+    left: 10px !important;
+    right: auto !important;
+    bottom: 10px;
+    max-width: min(250px, calc(100% - 72px)) !important;
+  }
+
+  body[data-portal-next="on"] #map-shell #layer-control[open] {
+    position: fixed;
+    left: 10px !important;
+    right: 10px !important;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    max-width: none !important;
+    max-height: min(52vh, 420px);
+    overflow: auto;
+    z-index: 1200;
+  }
+
+  body[data-portal-next="on"].wb-view-shading:not(.wb-floating) #map-shell,
+  body[data-portal-next="on"].wb-view-knowledge:not(.wb-floating) #map-shell,
+  body[data-portal-next="on"].wb-view-compare:not(.wb-floating) #map-shell {
+    height: min(52dvh, 420px) !important;
+    min-height: 320px !important;
+  }
+
+  body[data-portal-next="on"].wb-floating #workspace.floating #map-toolbar {
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+    right: auto !important;
+    flex-wrap: wrap !important;
+    overflow: visible !important;
+    width: 100% !important;
+  }
+
+  body[data-portal-next="on"].wb-floating #workspace.floating #map-shell .map-focus-pip-resize {
+    display: none !important;
+  }
+
+  body[data-portal-next="on"].wb-floating #workspace.floating #layer-control {
+    max-width: min(210px, calc(100% - 72px)) !important;
+  }
+
+  body[data-portal-next="on"].wb-floating #workspace.floating #map-toolbar .map-options {
+    flex-wrap: wrap !important;
+    overflow: visible !important;
+    width: 100%;
+  }
+
+  body[data-portal-next="on"].wb-floating #workspace.floating #map-shell {
+    height: min(360px, 48dvh) !important;
+    min-height: 300px !important;
+  }
+
+  body[data-portal-next="on"] .leaflet-control-scale {
+    margin-bottom: 56px !important;
   }
 }

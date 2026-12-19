@@ -1268,7 +1268,7 @@ function ensureZoomToState(name, attempts = 10) {
 function zoomToDistrict(stateName, districtName) {
   const shape = districtShape(stateName, districtName);
   if (!shape) return false;
-  holdArea(shape);
+  showArea(shape, 9);
   return true;
 }
 const colour = (key) =>
@@ -1536,6 +1536,30 @@ function syncMapModeButtons() {
       "aria-pressed",
       state.mapMode === "coverage" ? "true" : "false",
     );
+  syncExploreLead();
+}
+function syncExploreLead() {
+  const lead = document.querySelector(".inspire-lead");
+  if (!lead || !portalNext()) return;
+  lead.textContent =
+    state.mapMode === "sites"
+      ? "Sites shows pins where coordinates were supplied. Pick a state, then a layer or a year."
+      : "Coverage colours each place. Pick a state, then a layer or a year.";
+}
+function clearPlaceForSearch() {
+  if (!portalNext()) return;
+  filters.state = "";
+  filters.district = "";
+  state.explore.listState = "";
+  state.explore.showAllState = false;
+  if ($("state")) $("state").value = "";
+  if ($("district")) $("district").value = "";
+}
+function revealPanelBlock(node) {
+  const panel = $("panel");
+  if (!panel || !node) return;
+  const top = node.getBoundingClientRect().top - panel.getBoundingClientRect().top + panel.scrollTop;
+  panel.scrollTop = Math.max(0, top - 8);
 }
 function clearCoverageLayer() {
   if (coverageLayer) {
@@ -1958,7 +1982,7 @@ function drillMapToState(name) {
   load().then(() => {
     map.invalidateSize({ pan: false });
     ensureZoomToState(label);
-    if (portalNext() && $("panel")) $("panel").scrollTop = 0;
+    if (portalNext()) revealPanelBlock($("explore-dynamic"));
   });
 }
 function paintCoverageChoropleth(rollup, { districtMode = false } = {}) {
@@ -2359,9 +2383,23 @@ function paintFarmLegend() {
       if (!items.length) return "";
       const body = items
         .map((d) => {
-          const count = counts[d.key] || exploreCount(d.key);
-          const mapped = Number(count.mapped || d.mapped_records || 0);
-          const records = Number(count.records || d.record_count || 0);
+          const count = counts[d.key];
+          const narrowed = !!(
+            filters.state ||
+            filters.district ||
+            filters.q ||
+            filters.year ||
+            filters.crop ||
+            (filters.crops && filters.crops.length) ||
+            filters.season ||
+            filters.dataset
+          );
+          const mapped = Number(
+            (count ? count.mapped : narrowed ? 0 : d.mapped_records) || 0,
+          );
+          const records = Number(
+            (count ? count.records : narrowed ? 0 : d.record_count) || 0,
+          );
           const byPlace = areaListedCount(records, mapped);
           const mark = farmMarkFor(d.key);
           const markClass =
@@ -2790,7 +2828,19 @@ function setFloatingMap(on) {
     placeDefaultFloatPip(shell);
   }
   const layers = $("layer-control");
-  if (layers) layers.open = !state.floating;
+  if (layers) {
+    const narrow =
+      typeof matchMedia === "function" && matchMedia("(max-width: 700px)").matches;
+    layers.open = !state.floating && !(portalNext() && narrow);
+  }
+  const hint = document.querySelector(".map-focus-hint");
+  if (hint && portalNext()) {
+    const narrow =
+      typeof matchMedia === "function" && matchMedia("(max-width: 700px)").matches;
+    hint.textContent = narrow
+      ? "Map is floating. Use Dock map to return."
+      : "Map is floating — this list has the full width for states and analysis. Drag or resize the map, or press Esc / Dock map to return.";
+  }
   requestAnimationFrame(() => {
     map.invalidateSize({ pan: false });
     const focus = activeFitState();
@@ -3791,7 +3841,8 @@ function paintAreaResults(last) {
     body += listSection(
       "By place",
       areaCount
-        ? areaCount.toLocaleString("en-IN") + " listed for this state"
+        ? areaCount.toLocaleString("en-IN") +
+          (filters.district ? " listed for this place" : " listed for this state")
         : "",
       byPlace.slice(0, 6),
       null,
@@ -3995,7 +4046,7 @@ async function load() {
     document.body.classList.add("is-ready");
     setTimeout(() => {
       map.invalidateSize();
-      if (!filters.state && !filters.district && !filters.q && !state.pin)
+      if (!filters.state && !filters.district && !state.pin && (!filters.q || portalNext()))
         fitIndiaReference();
     }, 0);
     await refreshExplore();
@@ -4003,6 +4054,9 @@ async function load() {
     paintInsights();
     syncMappedCountLabel();
     syncPortalNextUrl();
+    if (portalNext() && filters.q && $("panel")) {
+      revealPanelBlock($("explore-dynamic"));
+    }
     await render(generation);
   } catch (error) {
     if (generation !== state.request) return;
@@ -4671,6 +4725,7 @@ $("search").onsubmit = (event) => {
   filters.q = q;
   state.explore.listState = "";
   state.explore.focus = "";
+  if (q.length >= 2) clearPlaceForSearch();
   state.offset = 0;
   state.fit = true;
   const box = $("explore-q");
@@ -4683,6 +4738,7 @@ $("explore-q").addEventListener("input", () => {
   $("query").value = state.explore.q;
   filters.q = state.explore.q.trim();
   state.explore.listState = "";
+  if (filters.q.length >= 2) clearPlaceForSearch();
   clearTimeout(state.explore.timer);
   state.explore.timer = setTimeout(() => {
     state.offset = 0;
@@ -5098,6 +5154,16 @@ document.addEventListener("click", async (event) => {
           state.offset = 0;
           state.fit = true;
           await load();
+          if (portalNext()) {
+            map.invalidateSize({ pan: false });
+            if (!zoomToDistrict(filters.state, picked)) {
+              setTimeout(() => {
+                map.invalidateSize({ pan: false });
+                zoomToDistrict(filters.state, picked);
+              }, 280);
+            }
+            revealPanelBlock($("explore-dynamic"));
+          }
           return;
         }
         zoomToDistrict(filters.state, picked);
@@ -5127,6 +5193,13 @@ document.addEventListener("click", async (event) => {
         if (picked) {
           map.invalidateSize({ pan: false });
           requestAnimationFrame(() => ensureZoomToState(picked));
+          if (portalNext()) {
+            setTimeout(() => {
+              map.invalidateSize({ pan: false });
+              ensureZoomToState(picked);
+            }, 280);
+            revealPanelBlock($("explore-dynamic"));
+          }
         } else {
           clearStateHighlight();
           fitIndiaReference();
