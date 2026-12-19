@@ -594,6 +594,10 @@ h3 {
 .explore-insights {
   margin: 0 0 12px;
 }
+#map path.leaflet-interactive:focus,
+#map path.leaflet-interactive:focus-visible {
+  outline: none;
+}
 .coverage-ramp {
   display: flex;
   align-items: center;

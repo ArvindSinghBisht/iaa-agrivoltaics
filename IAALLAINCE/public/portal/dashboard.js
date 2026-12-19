@@ -1922,6 +1922,20 @@ function paintCoverageChoropleth(rollup, { districtMode = false } = {}) {
           opacity: 0.95,
           className: "coverage-tip",
         });
+        const restyle = () => coverageLayer?.resetStyle(layer);
+        const emphasize = () => {
+          layer.setStyle({
+            color: "#0e3b38",
+            weight: 2.8,
+            opacity: 1,
+            fillOpacity: Math.min(0.94, (layer.options.fillOpacity || 0.72) + 0.12),
+          });
+          layer.bringToFront();
+        };
+        layer.on("mouseover", emphasize);
+        layer.on("mouseout", restyle);
+        layer.on("focus", emphasize);
+        layer.on("blur", restyle);
         layer.on("click", (event) => {
           L.DomEvent.stop(event);
           if (props.level === "district") {
