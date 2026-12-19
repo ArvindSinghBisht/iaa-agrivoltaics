@@ -1,6 +1,6 @@
 # Portal review pack
 
-The layout and map fixes from the site review live behind `data-portal-next="on"` on the portal body and `public/portal/portal-next.css`. Set the attribute to `off` and remove that stylesheet to restore the previous chrome. A filtered Explore view can be linked with `state`, `year`, `crop`, `q`, and `mode=sites`.
+The layout and map fixes from the site review live behind `data-portal-next="on"` on the portal body and `public/portal/portal-next.css`. Set the attribute to `off` and remove that stylesheet to restore the previous chrome. A filtered Explore view can be linked with `state`, `district`, `year`, `crop`, `q`, and `mode=sites`.
 
 # Farm map typology
 

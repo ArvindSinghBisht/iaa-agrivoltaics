@@ -1546,7 +1546,9 @@ function syncExploreLead() {
     lead.textContent =
       state.mapMode === "sites"
         ? "Sites shows pins for " + place + " where coordinates were supplied."
-        : "Coverage colours " + place + ". Pick a district, a layer, or a year.";
+        : filters.district
+          ? "Coverage colours " + place + ". Pick a layer or a year."
+          : "Coverage colours " + place + ". Pick a district, a layer, or a year.";
     return;
   }
   if (filters.q) {
@@ -2960,11 +2962,18 @@ function applyPortalNextUrl() {
   if (!portalNext()) return;
   const params = new URLSearchParams(location.search);
   const stateName = (params.get("state") || "").trim();
+  const districtName = (params.get("district") || "").trim();
   const year = (params.get("year") || "").trim();
   const q = (params.get("q") || "").trim();
   const crop = (params.get("crop") || "").trim();
   const mode = params.get("mode");
   if (stateName) filters.state = stateName;
+  if (stateName && districtName) {
+    filters.district = districtName;
+    state.coverageDistrict = districtName;
+    state.explore.listState = stateName;
+    state.explore.showAllState = true;
+  }
   if (year) filters.year = year;
   if (q) {
     filters.q = q;
@@ -2983,6 +2992,7 @@ function syncPortalNextUrl() {
   if (!portalNext()) return;
   const params = new URLSearchParams();
   if (filters.state) params.set("state", filters.state);
+  if (filters.district) params.set("district", filters.district);
   if (filters.year) params.set("year", filters.year);
   if (filters.q) params.set("q", filters.q);
   if (filters.crops?.length === 1) params.set("crop", filters.crops[0]);
@@ -4736,6 +4746,7 @@ $("tabs").onclick = (event) => {
 $("search").onsubmit = (event) => {
   event.preventDefault();
   const q = $("query").value.trim();
+  $("query").blur();
   state.explore.q = q;
   filters.q = q;
   state.explore.listState = "";
