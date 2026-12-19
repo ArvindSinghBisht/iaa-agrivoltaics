@@ -4752,18 +4752,19 @@ async function render(generation = state.request) {
       heading(
         "Plan layout",
         "Panel spacing and shade",
-        "Enter the array and the sun elevation. The result is the shadow geometry.",
+        "Move a value and the shadow updates.",
       ) +
+      '<div id="shading-result" class="planner-result" aria-live="polite"><h2>Shade result</h2><div id="array-illustration"></div><div class="planner-live"><dl><div><dt>Shadow length</dt><dd id="shade-length">—</dd></div><div><dt>Shadow share</dt><dd id="shade-share">—</dd></div></dl><div class="bar"><span id="shade-bar"></span></div></div><p class="muted" id="shade-notice">Calculating the default layout…</p></div>' +
       '<form id="shading-form" class="planner">' +
       '<fieldset class="planner-group"><legend>Array</legend>' +
       [
-        ["height", "Lower edge height", "m", "0.1", "100"],
-        ["width", "Panel width", "m", "0.1", "100"],
-        ["pitch", "Row spacing", "m", "0.1", "1000"],
-        ["tilt", "Panel tilt", "°", "0", "90"],
+        ["height", "Lower edge height", "m", "0.1", "100", "0.1", "8", "0.1", "2"],
+        ["width", "Panel width", "m", "0.1", "100", "0.1", "6", "0.1", "1"],
+        ["pitch", "Row spacing", "m", "0.1", "1000", "0.1", "16", "0.1", "6"],
+        ["tilt", "Panel tilt", "°", "0", "90", "0", "90", "1", "25"],
       ]
         .map(
-          ([key, name, unit, min, max]) =>
+          ([key, name, unit, min, max, slideMin, slideMax, step, value]) =>
             '<label><span class="planner-label">' +
             e(name) +
             '</span><span class="planner-field"><input required type="number" step="any" min="' +
@@ -4773,15 +4774,29 @@ async function render(generation = state.request) {
             '" name="' +
             key +
             '" value="' +
-            { height: "2", width: "1", pitch: "6", tilt: "25" }[key] +
+            value +
             '"><span class="planner-unit">' +
             e(unit) +
-            "</span></span></label>",
+            '</span></span><input class="planner-range" type="range" min="' +
+            slideMin +
+            '" max="' +
+            slideMax +
+            '" step="' +
+            step +
+            '" value="' +
+            value +
+            '" data-for="' +
+            key +
+            '" aria-label="' +
+            e(name) +
+            '"></label>',
         )
         .join("") +
       '</fieldset><fieldset class="planner-group"><legend>Sun</legend>' +
-      '<label><span class="planner-label">Sun elevation</span><span class="planner-field"><input required type="number" step="any" min="0" max="90" name="sunElevation" value="50"><span class="planner-unit">°</span></span></label>' +
-      '</fieldset><button type="submit">Calculate shade</button></form><div id="shading-result"></div><p class="planner-note">Uses the sun elevation you enter. Weather and soil temperature are not part of this calculation.</p>';
+      '<label><span class="planner-label">Sun elevation</span><span class="planner-field"><input required type="number" step="any" min="0" max="90" name="sunElevation" value="50"><span class="planner-unit">°</span></span><input class="planner-range" type="range" min="1" max="90" step="1" value="50" data-for="sunElevation" aria-label="Sun elevation"></label>' +
+      '</fieldset></form><p class="planner-note">Uses the sun elevation you enter. Weather and soil temperature are not part of this calculation.</p>';
+    void updateShading();
+    syncShadeDock();
   }
 }
 async function selectView(view) {
@@ -5708,47 +5723,10 @@ document.addEventListener("click", async (event) => {
     showError(error);
   }
 });
-document.addEventListener("submit", async (event) => {
+document.addEventListener("submit", (event) => {
   if (event.target.id !== "shading-form") return;
   event.preventDefault();
-  try {
-    const data = Object.fromEntries(
-      [...new FormData(event.target)].map(([k, v]) => [k, Number(v)]),
-    );
-    const result = await api(
-      "shading",
-      {},
-      { method: "POST", body: JSON.stringify(data) },
-    );
-    $("shading-result").innerHTML =
-      '<article class="planner-result"><h2>Shade result</h2><div id="array-illustration"></div><dl><dt>Shadow length</dt><dd>' +
-      e(
-        result.shadowLength === null
-          ? "Unavailable"
-          : result.shadowLength.toFixed(2) + " m",
-      ) +
-      "</dd><dt>Shadow share</dt><dd>" +
-      e(
-        result.coverage === null
-          ? "Unavailable"
-          : (result.coverage * 100).toFixed(1) + "%",
-      ) +
-      "</dd></dl>" +
-      (result.coverage !== null
-        ? '<div class="bar"><span style="width:' +
-          result.coverage * 100 +
-          '%"></span></div>'
-        : "") +
-      '<p class="muted">' +
-      e(result.notice) +
-      "</p></article>";
-    drawArray(result);
-    if (portalNext())
-      $("shading-result")?.scrollIntoView({ block: "start", behavior: "smooth" });
-  } catch (error) {
-    showError(error);
-    notice.scrollIntoView({ block: "center", behavior: "smooth" });
-  }
+  void updateShading();
 });
 const initial = location.hash.slice(1);
 if (
@@ -5865,18 +5843,97 @@ function drawArray(result) {
 }
 
 let layoutRefresh;
+let shadeQueuedAt = 0;
+let shadeSeq = 0;
+function syncPlannerControl(source) {
+  const form = $("shading-form");
+  if (!form || !source) return;
+  if (source.classList?.contains("planner-range")) {
+    const field = form.elements[source.dataset.for];
+    if (field) field.value = source.value;
+    return;
+  }
+  const range = form.querySelector('.planner-range[data-for="' + source.name + '"]');
+  if (!range || source.value === "") return;
+  const next = Math.min(
+    Number(range.max),
+    Math.max(Number(range.min), Number(source.value)),
+  );
+  if (Number.isFinite(next)) range.value = String(next);
+}
+function paintShading(result) {
+  const length = $("shade-length");
+  const share = $("shade-share");
+  const bar = $("shade-bar");
+  const note = $("shade-notice");
+  if (!length || !share || !bar || !note) return;
+  length.textContent =
+    result.shadowLength === null
+      ? "Unavailable"
+      : result.shadowLength.toFixed(2) + " m";
+  share.textContent =
+    result.coverage === null
+      ? "Unavailable"
+      : (result.coverage * 100).toFixed(1) + "%";
+  bar.style.width =
+    result.coverage === null ? "0%" : result.coverage * 100 + "%";
+  note.textContent = result.notice || "";
+  drawArray(result);
+}
+async function updateShading() {
+  const form = $("shading-form");
+  if (!form) return;
+  if (!form.checkValidity()) {
+    const note = $("shade-notice");
+    if (note) note.textContent = "Enter a value inside each field’s range.";
+    return;
+  }
+  const seq = ++shadeSeq;
+  $("shading-result")?.setAttribute("aria-busy", "true");
+  try {
+    const data = Object.fromEntries(
+      [...new FormData(form)].map(([k, v]) => [k, Number(v)]),
+    );
+    const result = await api(
+      "shading",
+      {},
+      { method: "POST", body: JSON.stringify(data) },
+    );
+    if (seq !== shadeSeq) return;
+    paintShading(result);
+  } catch (error) {
+    if (seq !== shadeSeq) return;
+    const note = $("shade-notice");
+    if (note)
+      note.textContent =
+        error?.message || "The shade result could not be updated.";
+  } finally {
+    if (seq === shadeSeq) $("shading-result")?.removeAttribute("aria-busy");
+  }
+}
+function syncShadeDock() {
+  const live = document.querySelector(".planner-live");
+  const form = $("shading-form");
+  if (!live || !form) return;
+  if (!matchMedia("(max-width: 700px)").matches) {
+    live.classList.remove("is-away");
+    return;
+  }
+  const rect = form.getBoundingClientRect();
+  live.classList.toggle("is-away", rect.bottom < 140);
+}
+addEventListener("scroll", syncShadeDock, { passive: true, capture: true });
+addEventListener("resize", syncShadeDock);
 document.addEventListener("input", (event) => {
   if (!event.target.closest("#shading-form")) return;
-  const form = $("shading-form");
+  syncPlannerControl(event.target);
+  const now = Date.now();
+  const wait = Math.max(0, 90 - (now - shadeQueuedAt));
   clearTimeout(layoutRefresh);
-  if (!$("shading-result")?.textContent || !form.checkValidity()) return;
-  layoutRefresh = setTimeout(
-    () =>
-      form.dispatchEvent(
-        new Event("submit", { bubbles: true, cancelable: true }),
-      ),
-    450,
-  );
+  layoutRefresh = setTimeout(() => {
+    shadeQueuedAt = Date.now();
+    void updateShading();
+  }, wait);
 });
 
 const navToggle = $("navToggle");

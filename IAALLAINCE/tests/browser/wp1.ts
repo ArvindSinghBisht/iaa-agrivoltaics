@@ -154,9 +154,8 @@ try {
     sunElevation: "45",
   }))
     await page.locator('[name="' + name + '"]').fill(value);
-  await page.getByRole("button", { name: "Calculate shade", exact: true }).click();
   await page.getByText("4.00 m", { exact: true }).waitFor();
-  checks.push("Shading submits inputs to backend and renders calculation");
+  checks.push("Shading updates from the inputs and renders the backend calculation");
   await page.route("**/api/v1/wp1/dashboard/summary*", (route) =>
     route.fulfill({
       status: 503,

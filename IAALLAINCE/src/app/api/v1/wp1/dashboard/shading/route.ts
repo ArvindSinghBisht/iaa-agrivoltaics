@@ -4,6 +4,6 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const OPTIONS = options;
 export const POST = route(
-  { access: "public", body: "json", computeLimit: true },
+  { access: "public", body: "json", shadingLimit: true },
   controller.shading,
 );

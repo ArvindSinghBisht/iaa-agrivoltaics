@@ -176,6 +176,32 @@ export async function publicComputeLimit(req: Request) {
   );
 }
 
+/**
+ * The layout planner recalculates while a value is dragged, so it uses its own
+ * ceiling. The arithmetic is small; the tighter compute bucket stays on the
+ * heavier public calculations.
+ */
+export async function publicShadingLimit(req: Request) {
+  if (req.method !== "POST") return;
+  const identity = clientIdentity(req);
+  const perClient = Number(
+    process.env.PUBLIC_SHADING_REQUESTS_PER_MINUTE || 180,
+  );
+  const globalCap = Number(
+    process.env.PUBLIC_SHADING_GLOBAL_PER_MINUTE || 600,
+  );
+  await enforceLimit(
+    rateBucket("shading", identity),
+    perClient,
+    "Too many shade updates; retry in one minute",
+  );
+  await enforceLimit(
+    rateBucket("shading-global", "all"),
+    globalCap,
+    "Shade updates are busy; retry in one minute",
+  );
+}
+
 /** Throttle public account login attempts. */
 export async function publicAuthLoginLimit(req: Request) {
   if (req.method !== "POST") return;

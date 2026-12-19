@@ -3,6 +3,7 @@ import { ApiError, body, handle, response, uuid } from "@/lib/http";
 import {
   publicAuthLoginLimit,
   publicComputeLimit,
+  publicShadingLimit,
   publicHeavyReadLimit,
   publicPlanningLimit,
   publicReadLimit,
@@ -22,6 +23,7 @@ export type RouteOptions = {
   status?: number;
   planningLimit?: boolean;
   computeLimit?: boolean;
+  shadingLimit?: boolean;
   loginLimit?: boolean;
   heavyReadLimit?: boolean;
 };
@@ -142,6 +144,7 @@ export function route(options: RouteOptions, action: Action) {
       if (options.access === "planning" || options.planningLimit)
         await publicPlanningLimit(request);
       if (options.computeLimit) await publicComputeLimit(request);
+      if (options.shadingLimit) await publicShadingLimit(request);
       if (options.loginLimit) await publicAuthLoginLimit(request);
       if (options.heavyReadLimit) await publicHeavyReadLimit(request);
       let input: unknown;
