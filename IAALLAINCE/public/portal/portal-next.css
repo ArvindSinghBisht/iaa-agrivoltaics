@@ -366,10 +366,26 @@ body[data-portal-next="on"].wb-view-compare #content td {
   body[data-portal-next="on"] header.site-header #help-toggle {
     order: 2;
     margin-left: auto;
+    margin-right: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 12px;
+    border: 1px solid rgba(31, 30, 27, 0.08);
+    border-radius: 8px;
+    background: #fafaf8;
+    color: #3f4a43;
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
   }
 
   body[data-portal-next="on"] header.site-header .admin-link {
     order: 2;
+    margin-left: 0;
     min-height: 44px;
     padding: 0 10px;
     white-space: nowrap;
