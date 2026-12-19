@@ -1393,8 +1393,8 @@ body[data-portal-next="on"] .record-card .actions label {
 body[data-portal-next="on"] .planner {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  margin-top: 16px;
+  gap: 10px;
+  margin-top: 12px;
   padding: 0;
   border: 0;
   background: transparent;
@@ -1403,8 +1403,8 @@ body[data-portal-next="on"] .planner {
 
 body[data-portal-next="on"] .planner-group {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  grid-template-columns: 1fr;
+  gap: 10px;
   margin: 0;
   padding: 0;
   border: 0;
@@ -1424,13 +1424,18 @@ body[data-portal-next="on"] .planner-group legend {
 }
 
 body[data-portal-next="on"] .planner label {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+  display: grid;
+  grid-template-columns: 1fr 92px;
+  align-items: center;
+  gap: 4px 8px;
   color: #1f1e1b;
   font-size: 13px;
   font-weight: 500;
   line-height: 1.3;
+}
+
+body[data-portal-next="on"] .planner-range {
+  grid-column: 1 / -1;
 }
 
 body[data-portal-next="on"] .planner-field {
@@ -1481,13 +1486,10 @@ body[data-portal-next="on"] .planner-note {
 }
 
 body[data-portal-next="on"] .planner-result {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  margin: 12px 0 16px;
-  padding: 8px 0 10px;
-  border-bottom: 1px solid rgba(31, 30, 27, 0.1);
-  background: var(--paper, #f7faf6);
+  margin: 14px 0 8px;
+  padding: 10px 0 0;
+  border-top: 1px solid rgba(31, 30, 27, 0.1);
+  background: transparent;
 }
 
 body[data-portal-next="on"] #panel .planner-result h2 {
@@ -1546,56 +1548,32 @@ body[data-portal-next="on"] .planner-result[aria-busy="true"] dd {
 
 @media (max-width: 700px) {
   body[data-portal-next="on"] #array-illustration svg {
-    max-height: 156px;
+    max-height: 132px;
   }
 
   body[data-portal-next="on"].wb-view-shading .planner-result {
-    margin-top: 8px;
-    margin-bottom: 8px;
-    padding-bottom: 6px;
+    margin-top: 12px;
   }
 
   body[data-portal-next="on"].wb-view-shading #shade-notice {
-    display: none;
+    font-size: 12px;
   }
 
-  body.watermelon-atlas[data-portal-next="on"].is-ready.wb-view-shading #panel {
-    transform: none !important;
-    animation: none;
-    max-height: calc(100dvh - 182px - var(--phone-nav, 68px));
-    overflow: auto;
-  }
-
-  body[data-portal-next="on"].wb-view-shading .planner-live {
-    position: fixed;
-    left: 16px;
-    right: 16px;
-    bottom: calc(var(--phone-nav, 68px) + 6px);
-    z-index: 6;
-    padding: 8px 0 6px;
-    background: var(--paper, #fafaf8);
-    border-top: 1px solid rgba(31, 30, 27, 0.1);
-  }
-
-  body[data-portal-next="on"].wb-view-shading #content {
-    padding-bottom: 120px;
-  }
-
-  body[data-portal-next="on"] .planner-live.is-away {
-    visibility: hidden;
-    pointer-events: none;
-  }
-
-  body[data-portal-next="on"] .planner-live dl {
-    margin: 0 0 6px;
-  }
-
-  body[data-portal-next="on"] .planner-live dd {
-    font-size: 15px;
+  body[data-portal-next="on"] .planner label {
+    grid-template-columns: 1fr 108px;
   }
 
   body[data-portal-next="on"] .planner-range {
-    height: 36px;
+    height: 28px;
+  }
+
+  body[data-portal-next="on"].wb-view-shading .planner {
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  body[data-portal-next="on"].wb-view-shading .planner-group {
+    gap: 6px;
   }
 }
 

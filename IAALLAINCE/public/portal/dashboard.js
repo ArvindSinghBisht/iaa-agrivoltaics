@@ -4752,9 +4752,8 @@ async function render(generation = state.request) {
       heading(
         "Plan layout",
         "Panel spacing and shade",
-        "Move a value and the panel and field shadow update.",
+        "Enter a value. The panel and shadow update.",
       ) +
-      '<div id="shading-result" class="planner-result" aria-live="polite"><h2>Shade result</h2><div id="array-illustration"></div><div class="planner-live"><dl><div><dt>Shadow length</dt><dd id="shade-length">—</dd></div><div><dt>Shadow share</dt><dd id="shade-share">—</dd></div></dl><div class="bar"><span id="shade-bar"></span></div></div><p class="muted" id="shade-notice">Calculating the default layout…</p></div>' +
       '<form id="shading-form" class="planner">' +
       '<fieldset class="planner-group"><legend>Array</legend>' +
       [
@@ -4794,7 +4793,9 @@ async function render(generation = state.request) {
         .join("") +
       '</fieldset><fieldset class="planner-group"><legend>Sun</legend>' +
       '<label><span class="planner-label">Sun elevation</span><span class="planner-field"><input required type="number" step="any" min="0" max="90" name="sunElevation" value="50"><span class="planner-unit">°</span></span><input class="planner-range" type="range" min="1" max="90" step="1" value="50" data-for="sunElevation" aria-label="Sun elevation"></label>' +
-      '</fieldset></form><p class="planner-note">Uses the sun elevation you enter. Weather and soil temperature are not part of this calculation.</p>';
+      '</fieldset></form>' +
+      '<div id="shading-result" class="planner-result" aria-live="polite"><div class="planner-live"><dl><div><dt>Shadow length</dt><dd id="shade-length">—</dd></div><div><dt>Shadow share</dt><dd id="shade-share">—</dd></div></dl><div class="bar"><span id="shade-bar"></span></div></div><div id="array-illustration"></div><p class="muted" id="shade-notice">Calculating the default layout…</p></div>' +
+      '<p class="planner-note">Uses the sun elevation you enter. Weather and soil temperature are not part of this calculation.</p>';
     void updateShading();
     syncShadeDock();
   }
@@ -6063,15 +6064,7 @@ async function updateShading() {
   }
 }
 function syncShadeDock() {
-  const live = document.querySelector(".planner-live");
-  const form = $("shading-form");
-  if (!live || !form) return;
-  if (!matchMedia("(max-width: 700px)").matches) {
-    live.classList.remove("is-away");
-    return;
-  }
-  const rect = form.getBoundingClientRect();
-  live.classList.toggle("is-away", rect.bottom < 140);
+  document.querySelector(".planner-live")?.classList.remove("is-away");
 }
 addEventListener("scroll", syncShadeDock, { passive: true, capture: true });
 addEventListener("resize", syncShadeDock);
