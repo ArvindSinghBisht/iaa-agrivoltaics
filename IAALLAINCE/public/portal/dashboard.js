@@ -1618,12 +1618,25 @@ function paintSitesHover() {
         layer.on("blur", restyle);
         layer.on("click", (event) => {
           L.DomEvent.stop(event);
-          map.fire("click", {
-            latlng: event.latlng,
-            layerPoint: event.layerPoint,
-            containerPoint: event.containerPoint,
-            originalEvent: event.originalEvent,
-          });
+          if (feature.properties?.level === "district") {
+            if (!filters.state) return;
+            state.coverageDistrict = name;
+            const known = (state.summary?.facets?.districts || []).includes(name);
+            if (known) {
+              filters.district = name;
+              if ($("district")) $("district").value = name;
+              state.explore.listState = filters.state;
+              state.explore.showAllState = true;
+              state.offset = 0;
+              state.fit = true;
+              load();
+              return;
+            }
+            zoomToDistrict(filters.state, name);
+            drawMap();
+            return;
+          }
+          drillMapToState(name);
         });
       },
     },
