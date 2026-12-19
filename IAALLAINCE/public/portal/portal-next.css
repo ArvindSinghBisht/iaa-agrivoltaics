@@ -3,8 +3,11 @@
  * Revert: set data-portal-next="off" on <body> and remove this stylesheet.
  */
 
-body[data-portal-next="on"] .admin-link {
-  display: none !important;
+body[data-portal-next="on"] .admin-link,
+body[data-portal-next="on"] .header-cta .admin-link {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
 }
 
 body[data-portal-next="on"] #tabs {
@@ -232,6 +235,13 @@ body[data-portal-next="on"] #content table {
     margin-left: auto;
   }
 
+  body[data-portal-next="on"] header.site-header .admin-link {
+    order: 2;
+    min-height: 44px;
+    padding: 0 10px;
+    white-space: nowrap;
+  }
+
   body[data-portal-next="on"] header.site-header #search,
   body[data-portal-next="on"].wb-view-home header.site-header #search {
     order: 3;
@@ -337,6 +347,13 @@ body[data-portal-next="on"] #content table {
     min-height: 44px;
     min-width: 44px;
     padding: 0 12px;
+    font-size: 14px;
+  }
+
+  body[data-portal-next="on"] header.site-header .admin-link {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 10px;
     font-size: 14px;
   }
 
