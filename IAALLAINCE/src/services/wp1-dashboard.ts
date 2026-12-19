@@ -202,7 +202,7 @@ export async function detail(id: string) {
 
 export async function unlocated(query: Record<string, string>) {
   return withData(async (source) => {
-    const items = await source.unlocated(parseFilters(query));
+    const items = redactPublicRecords(await source.unlocated(parseFilters(query)));
     return { items, total: items.length };
   });
 }

@@ -7,6 +7,25 @@ import {
   publicExportColumns,
 } from "../src/lib/public-redaction";
 
+test("Unlocated public rows drop fields outside the record allowlist", () => {
+  const out = redactPublicRecord({
+    id: "u1",
+    dataset_key: "mandis",
+    name: "Market call 9876543210",
+    state: "Delhi",
+    district: "Delhi",
+    email: "hide@example.com",
+    contact_person: "Hidden",
+    search_text: "secret",
+  });
+  assert.equal(out.id, "u1");
+  assert.equal(out.state, "Delhi");
+  assert.ok(!String(out.name).includes("9876543210"));
+  assert.equal((out as { email?: string }).email, undefined);
+  assert.equal((out as { contact_person?: string }).contact_person, undefined);
+  assert.equal((out as { search_text?: string }).search_text, undefined);
+});
+
 test("Public records keep allowlisted fields and scrub contact patterns", () => {
   const out = redactPublicRecord({
     id: "a",
