@@ -1206,6 +1206,85 @@ body[data-portal-next="on"] #map-toolbar .map-coordinates {
   color: #5f5c54;
 }
 
+body[data-portal-next="on"] #wb-job-context {
+  display: none !important;
+}
+
+body[data-portal-next="on"] .registry-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 16px 0 12px;
+  padding: 8px 0;
+  border-top: 1px solid rgba(31, 30, 27, 0.08);
+  border-bottom: 1px solid rgba(31, 30, 27, 0.08);
+}
+
+body[data-portal-next="on"] .registry-count {
+  color: #5f5c54;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 12px;
+}
+
+body[data-portal-next="on"] .registry-actions {
+  display: inline-flex;
+  gap: 4px;
+}
+
+body[data-portal-next="on"] .registry-actions button {
+  min-height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #1f1e1b;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: none;
+}
+
+body[data-portal-next="on"] .registry-actions button:hover {
+  background: #eceae4;
+}
+
+body[data-portal-next="on"] .record-card .badge {
+  display: inline;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #5f5c54;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+body[data-portal-next="on"] .record-card .metric-grid {
+  gap: 12px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(31, 30, 27, 0.08);
+}
+
+body[data-portal-next="on"] .record-card .metric-grid div {
+  min-height: 0;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  font-weight: 500;
+}
+
+@media (max-width: 700px) {
+  body[data-portal-next="on"] .registry-bar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  body[data-portal-next="on"] .registry-actions button {
+    min-height: 48px;
+    font-size: 15px;
+  }
+}
+
 @media (max-width: 700px) {
   body[data-portal-next="on"] #map-toolbar .basemap-switch button,
   body[data-portal-next="on"] #map-toolbar .map-mode-switch button,

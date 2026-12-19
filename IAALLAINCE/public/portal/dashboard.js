@@ -4348,6 +4348,17 @@ async function load() {
     ]);
     if (generation !== state.request) return;
     state.summary = summary;
+    /* A #projects link should open the agrivoltaic list, the same as the tab. */
+    if (state.view === "projects" && !filters.dataset) {
+      const projectKey =
+        summary.datasets?.find((d) => d.theme === "Projects")?.key || "";
+      if (projectKey) {
+        filters.dataset = projectKey;
+        filters.crop = "";
+        filters.crops = [];
+        return load();
+      }
+    }
     /* Keep India coverage cache when only drilling state/district. */
     state.districtRollup = null;
     state.districtRollupState = "";
@@ -4582,13 +4593,13 @@ async function render(generation = state.request) {
   if (["explore", "projects"].includes(state.view)) {
     content.innerHTML =
       heading(
-        state.view === "projects" ? "Project registry" : "All records",
+        state.view === "projects" ? "Projects" : "Records",
         title(),
-        "Filter by source geography and period. Every displayed value comes from the backend.",
+        "Filter by place and period.",
       ) +
-      '<div class="row"><span class="muted">' +
-      p.total.toLocaleString() +
-      ' matching records</span><button class="quiet" data-action="choose">Filter results</button><button id="download-page" class="quiet">Download current page CSV</button></div>' +
+      '<div class="registry-bar"><span class="registry-count">' +
+      p.total.toLocaleString("en-IN") +
+      ' matching records</span><div class="registry-actions"><button class="quiet" data-action="choose">Filter</button><button id="download-page" class="quiet">Download page</button></div></div>' +
       (filters.dataset === "irrigation-typology"
         ? '<p class="warning">' +
           e(s.datasets.find((d) => d.key === filters.dataset).note) +
@@ -4815,7 +4826,7 @@ async function selectView(view) {
     else if (view === "projects")
       content.innerHTML = heading(
         "Projects",
-        "Project registry",
+        "Agrivoltaic sites",
         "Loading agrivoltaic sites…",
       );
     else if (view === "compare")
