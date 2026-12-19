@@ -300,9 +300,13 @@ function mapChromeInsets() {
   consider(map.getContainer().querySelector(".leaflet-control-zoom"));
   return insets;
 }
-function fitIndiaReference() {
+function fitIndiaReference(attempt = 0) {
   const size = map.getSize();
-  if (!size || size.y < 80) return;
+  if (!size || size.y < 80 || size.x < 80) {
+    if (attempt < 8)
+      setTimeout(() => fitIndiaReference(attempt + 1), 140);
+    return;
+  }
   const animated = mapMotion();
   /* Fit India in the open map frame. Short phones need a zoom below the usual floor. */
   const insets = mapChromeInsets();
@@ -423,8 +427,9 @@ async function loadPortalBasemap() {
         })
         .catch(() => {});
     }
-    if (filters.district) zoomToDistrict(filters.state, filters.district);
-    else if (filters.state) zoomToState(filters.state);
+    /* A located site keeps the camera; a late boundary load must not refit the state. */
+    if (!state.pin && filters.district) zoomToDistrict(filters.state, filters.district);
+    else if (!state.pin && filters.state) zoomToState(filters.state);
     else if (state.fit && !filters.q) fitIndiaReference();
   } catch {
     /* The India outline stays absent if the boundary files do not load. */
@@ -943,13 +948,28 @@ function paintHighlight(shape) {
     }),
   );
 }
+function farmControlOverlapsMap() {
+  const farm = $("layer-control");
+  const mapEl = map?.getContainer();
+  if (!farm || farm.hidden || !farm.offsetParent || !mapEl) return false;
+  const box = farm.getBoundingClientRect();
+  const mapRect = mapEl.getBoundingClientRect();
+  return (
+    box.width > 4 &&
+    box.height > 4 &&
+    box.bottom > mapRect.top + 2 &&
+    box.top < mapRect.bottom - 2 &&
+    box.right > mapRect.left + 2 &&
+    box.left < mapRect.right - 2
+  );
+}
 function areaFitPadding() {
   const size = map.getSize();
   const toolbar = $("map-toolbar");
   const farm = $("layer-control");
   let padTop = Math.max(84, Math.round((toolbar?.offsetHeight || 52) + 32));
   const farmH =
-    farm && farm.offsetParent && !farm.hidden
+    farmControlOverlapsMap()
       ? Math.min(170, Math.round(farm.getBoundingClientRect().height + 20))
       : 0;
   let padBottom = Math.max(56, farmH || 56);
@@ -1021,13 +1041,21 @@ function shapeInsidePaddedView(bounds, pad) {
   );
 }
 /** Fit a state/district outline inside the visible map frame (below toolbar). */
-function fitShapeBounds(bounds, { maxZoom = 8 } = {}) {
+function fitShapeBounds(bounds, { maxZoom = 8, attempt = 0 } = {}) {
   if (!bounds) return;
   /* Kill any in-flight India pan/zoom so a stale transition cannot undo this fit. */
   const prevZoomAnim = map.options.zoomAnimation;
   map.options.zoomAnimation = false;
   map.stop();
   map.invalidateSize({ pan: false });
+  const ready = map.getSize();
+  if ((!ready || ready.x < 80 || ready.y < 80) && attempt < 8) {
+    setTimeout(
+      () => fitShapeBounds(bounds, { maxZoom, attempt: attempt + 1 }),
+      140,
+    );
+    return;
+  }
   const pad = areaFitPadding();
   const tall = shapeTallRatio(bounds);
   let zoomCap = Number(maxZoom) || 8;
@@ -1044,6 +1072,18 @@ function fitShapeBounds(bounds, { maxZoom = 8 } = {}) {
       maxZoom: zoomCap,
       animate: false,
     });
+    /* A second fit during the same search can be ignored by the map. Force the frame. */
+    if (!shapeInsidePaddedView(bounds, pad)) {
+      const zoom = Math.min(
+        map.getBoundsZoom(bounds, false, [
+          pad.paddingTopLeft[0] + pad.paddingBottomRight[0],
+          pad.paddingTopLeft[1] + pad.paddingBottomRight[1],
+        ]),
+        zoomCap,
+      );
+      if (Number.isFinite(zoom))
+        map.setView(bounds.getCenter(), zoom, { animate: false });
+    }
     /* Small PiP: heavy chrome padding can leave the camera at country scale. */
     if (map.getZoom() <= zoom0 + 0.2) {
       map.fitBounds(bounds.pad(0.06), {
@@ -1081,6 +1121,8 @@ function fitShapeBounds(bounds, { maxZoom = 8 } = {}) {
   const token = ++fitShapeBounds._lock;
   const relock = () => {
     if (token !== fitShapeBounds._lock) return;
+    /* A pin chosen after the state fit owns the camera. */
+    if (state.pin) return;
     if (Math.abs(map.getZoom() - lockedZoom) <= 0.2) return;
     map.options.zoomAnimation = false;
     map.stop();
@@ -1141,6 +1183,7 @@ function propsForFocusPoint(point) {
 /** Place the free selection pin (outside clusters) and optionally open its card. */
 function placeSelectionPin(props, lat, lng, { openPopup = true, autoPan = true } = {}) {
   if (!props || lat == null || lng == null) return null;
+  fitShapeBounds._lock += 1;
   if (selectionMarker) {
     map.removeLayer(selectionMarker);
     selectionMarker = null;
@@ -1245,7 +1288,7 @@ function zoomToState(name) {
 /** Retry until state polygons are ready — first click can race the basemap load. */
 function ensureZoomToState(name, attempts = 10) {
   const label = String(name || "").trim();
-  if (!label) return;
+  if (!label || state.pin) return;
   map.invalidateSize({ pan: false });
   const zoomBefore = map.getZoom();
   if (zoomToState(label)) {
@@ -1254,6 +1297,7 @@ function ensureZoomToState(name, attempts = 10) {
     /* PiP may still be settling — one more fit if the camera barely moved. */
     if (map.getZoom() <= zoomBefore + 0.25 && attempts > 0) {
       setTimeout(() => {
+        if (state.pin) return;
         map.invalidateSize({ pan: false });
         zoomToState(label);
         state.fitCycle = "at-state";
@@ -1290,8 +1334,11 @@ const heading = (k, h, p) =>
   "</p>";
 function showError(error) {
   notice.hidden = false;
-  notice.textContent = error.message || String(error);
-  $("status").textContent = "Backend unavailable — retry Refresh data";
+  const message = error?.message || String(error);
+  notice.textContent = message;
+  if (/too many requests|backend request failed|failed to fetch|network/i.test(message))
+    $("status").textContent = "Backend unavailable — retry Refresh data";
+  else $("status").textContent = message;
 }
 function options(id, items, first, selected) {
   $(id).innerHTML =
@@ -2788,6 +2835,47 @@ function frameFilters() {
   if (filters.district && zoomToDistrict(filters.state, filters.district)) return;
   if (filters.state && zoomToState(filters.state)) return;
   if (!filters.state && !filters.district) clearStateHighlight();
+  if (filters.q) fitMappedSearch();
+}
+function fitMappedSearch() {
+  const q = String(filters.q || "").trim();
+  if (!q || !map) return;
+  clearFocusOverlay();
+  state.pin = null;
+  state.focusPoint = null;
+  if (shapeFor(q) && zoomToState(q)) {
+    state.fitCycle = "at-state";
+    syncFitButton();
+    return;
+  }
+  const points = visiblePointFeatures();
+  if (!points.length) return;
+  if (points.length === 1) {
+    const point = points[0];
+    const show = () => {
+      if (String(filters.q || "").trim() !== q) return;
+      revealPoint(point.lat, point.lng, 12);
+      placeSelectionPin(point.props, point.lat, point.lng, {
+        openPopup: true,
+        autoPan: false,
+      });
+    };
+    /* Coverage fill can hide the basemap at site zoom. Sites shows the pin. */
+    if (state.mapMode !== "sites") {
+      void setMapMode("sites").then(show);
+      return;
+    }
+    show();
+    return;
+  }
+  const bounds = L.latLngBounds(points.map((point) => [point.lat, point.lng]));
+  if (!bounds.isValid()) return;
+  map.invalidateSize({ pan: false });
+  map.fitBounds(bounds.pad(0.18), {
+    maxZoom: 11,
+    padding: [36, 36],
+    animate: mapMotion(),
+  });
 }
 function activeFitState() {
   return (filters.state || state.explore.listState || "").trim();
@@ -2973,10 +3061,12 @@ function setFloatingMap(on) {
     map.invalidateSize({ pan: false });
     const focus = activeFitState();
     if (focus) ensureZoomToState(focus, 4);
+    else if (filters.q && !state.pin) fitMappedSearch();
     else if (!filters.q && !state.pin) fitIndiaReference();
-    setTimeout(() => {
+      setTimeout(() => {
       map.invalidateSize({ pan: false });
-      if (focus) zoomToState(focus);
+      if (focus && !state.pin) zoomToState(focus);
+      else if (filters.q && !state.pin) fitMappedSearch();
     }, 160);
   });
 }
@@ -4183,8 +4273,12 @@ async function load() {
     document.body.classList.add("is-ready");
     setTimeout(() => {
       map.invalidateSize();
-      if (!filters.state && !filters.district && !state.pin && (!filters.q || portalNext()))
+      if (!filters.state && !filters.district && !state.pin && !filters.q)
         fitIndiaReference();
+      else if (filters.q && !filters.state && !filters.district && !state.pin)
+        fitMappedSearch();
+      else if (filters.state && !filters.district && !state.pin)
+        ensureZoomToState(filters.state, 3);
     }, 0);
     await refreshExplore();
     paintTimeScrubber();
@@ -4197,6 +4291,13 @@ async function load() {
       revealPanelBlock($("explore-dynamic"));
     }
     await render(generation);
+    if (filters.q && !filters.state && !filters.district && !state.pin) {
+      fitMappedSearch();
+      setTimeout(() => {
+        if (filters.q && !filters.state && !filters.district && !state.pin)
+          fitMappedSearch();
+      }, 360);
+    }
   } catch (error) {
     if (generation !== state.request) return;
     markers.clearLayers();
@@ -4475,33 +4576,31 @@ async function render(generation = state.request) {
     content.innerHTML +=
       '<p class="warning">' +
       e(result.notice) +
-      '</p><button id="clear-compare" class="quiet">Clear comparison</button><div class="table-wrap"><table><thead><tr><th>Source field</th>' +
+      '</p><button id="clear-compare" class="quiet">Clear comparison</button><div class="compare-stack">' +
       result.items
         .map(
           (r) =>
-            "<th>" +
+            '<article class="compare-card"><h2>' +
             e(r.name) +
-            "<p>" +
+            '</h2><p class="sub">' +
             e(r.dataset_title) +
             '</p><button class="quiet" data-open="' +
             e(r.id) +
-            '">Details</button></th>',
-        )
-        .join("") +
-      "</tr></thead><tbody>" +
-      fields
-        .map(
-          (k) =>
-            "<tr><th>" +
-            e(label(k)) +
-            "</th>" +
-            result.items
-              .map((r) => "<td>" + e(value(r.raw[k])) + "</td>")
+            '">Details</button><dl>' +
+            fields
+              .map(
+                (k) =>
+                  "<div><dt>" +
+                  e(label(k)) +
+                  "</dt><dd>" +
+                  e(value(r.raw[k])) +
+                  "</dd></div>",
+              )
               .join("") +
-            "</tr>",
+            "</dl></article>",
         )
         .join("") +
-      "</tbody></table></div>";
+      "</div>";
   }
   if (state.view === "knowledge") {
     content.innerHTML =
@@ -4594,6 +4693,24 @@ async function selectView(view) {
   $("filter-drawer").hidden = true;
   if ($("explore-shell")) $("explore-shell").hidden = view !== "home";
   if (content) content.hidden = view === "home";
+  /* Paint the chosen panel before the record reload, so the tab and the page match. */
+  if (content && view !== "home" && state.summary) {
+    if (view === "shading" || view === "knowledge") void render();
+    else if (view === "projects")
+      content.innerHTML = heading(
+        "Projects",
+        "Project registry",
+        "Loading agrivoltaic sites…",
+      );
+    else if (view === "compare")
+      content.innerHTML = heading(
+        "Compare",
+        "Source-by-source comparison",
+        state.selected.size >= 2
+          ? "Loading the selected records…"
+          : "Select two to four records in Projects or on the Map.",
+      );
+  }
   syncWorkbenchChrome();
   document.dispatchEvent(
     new CustomEvent("atlas:view-changed", {
@@ -4888,6 +5005,9 @@ $("search").onsubmit = (event) => {
   filters.q = q;
   state.explore.listState = "";
   state.explore.focus = "";
+  clearFocusOverlay();
+  state.pin = null;
+  state.focusPoint = null;
   if (q.length >= 2) clearPlaceForSearch();
   state.offset = 0;
   state.fit = true;
@@ -5018,10 +5138,18 @@ new ResizeObserver(() => {
     typeof matchMedia === "function" && matchMedia("(max-width: 700px)").matches;
   if (!narrow) return;
   const size = map.getSize();
+  if (size.y < 80 || size.x < 80) {
+    phoneMapBox = "";
+    return;
+  }
   const key = size.x + "x" + size.y;
-  if (key === phoneMapBox || size.y < 80) return;
+  if (key === phoneMapBox) return;
   phoneMapBox = key;
-  if (filters.state || filters.district || filters.q || state.pin) return;
+  if (filters.district || filters.q || state.pin) return;
+  if (filters.state && !state.pin) {
+    ensureZoomToState(filters.state, 3);
+    return;
+  }
   if (state.fitCycle === "at-state" || state.fitCycle === "at-point") return;
   fitIndiaReference();
 }).observe($("map-shell"));
@@ -5231,7 +5359,25 @@ document.addEventListener("click", async (event) => {
       const r = await api("records/" + encodeURIComponent(b.dataset.locate));
       if (r.latitude !== null) {
         if (state.view !== "home") await selectView("home");
-        if ($("map-shell").offsetParent) revealPoint(r.latitude, r.longitude);
+        if (state.mapMode !== "sites") await setMapMode("sites");
+        state.fit = false;
+        /* Locate should reach the site even if a state fit just locked the camera. */
+        fitPointLock = false;
+        fitPointCooldownUntil = 0;
+        /* Claim the camera before later state-fit timers can zoom back out. */
+        state.pin = { lat: Number(r.latitude), lng: Number(r.longitude) };
+        state.focusPoint = {
+          lat: Number(r.latitude),
+          lng: Number(r.longitude),
+          id: r.id == null ? null : String(r.id),
+        };
+        if ($("map-shell").offsetParent) {
+          revealPoint(r.latitude, r.longitude, 12);
+          placeSelectionPin(r, r.latitude, r.longitude, {
+            openPopup: true,
+            autoPan: true,
+          });
+        }
         const host = $("explore-dynamic") || content;
         let box = $("location-nearby");
         if (!box) {
@@ -5492,6 +5638,7 @@ document.addEventListener("submit", async (event) => {
       $("shading-result")?.scrollIntoView({ block: "start", behavior: "smooth" });
   } catch (error) {
     showError(error);
+    notice.scrollIntoView({ block: "center", behavior: "smooth" });
   }
 });
 const initial = location.hash.slice(1);

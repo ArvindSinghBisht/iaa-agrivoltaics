@@ -86,6 +86,10 @@ function originHeaders(req: Request): Record<string, string> {
     .map((s) => s.trim())
     .filter(Boolean);
   if (!origin || sameSiteOrigin(req, origin)) return {};
+  /* Published hosting rewrites Host to an internal address, so the browser
+   * Origin will not match the request URL. Sec-Fetch-Site is set by the
+   * browser and a foreign page cannot mark its request as same-origin. */
+  if (req.headers.get("sec-fetch-site") === "same-origin") return {};
   if (!allowed.includes(origin))
     throw new ApiError(
       403,

@@ -99,6 +99,77 @@ body[data-portal-next="on"] #content table {
   overflow-x: auto;
 }
 
+body[data-portal-next="on"] .compare-stack {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+body[data-portal-next="on"] .compare-card {
+  border: 1px solid #d5ddd6;
+  border-radius: 12px;
+  background: #fff;
+  padding: 14px 14px 8px;
+}
+
+body[data-portal-next="on"] .compare-card h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
+  line-height: 1.3;
+  color: #14241c;
+}
+
+body[data-portal-next="on"] .compare-card dl {
+  display: block;
+  grid-template-columns: none;
+  margin: 10px 0 0;
+}
+
+body[data-portal-next="on"] .compare-card dl div {
+  display: block;
+  padding: 8px 0;
+  border-top: 1px solid #e6ebe7;
+}
+
+body[data-portal-next="on"] .compare-card dt {
+  display: block;
+  color: #3d4c44;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+body[data-portal-next="on"] .compare-card dd {
+  display: block;
+  margin: 2px 0 0;
+  color: #14241c;
+  font-size: 14px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+body[data-portal-next="on"].wb-view-compare #content table {
+  font-size: 13px;
+}
+
+body[data-portal-next="on"].wb-view-compare #content th,
+body[data-portal-next="on"].wb-view-compare #content td {
+  min-width: 8.5rem;
+  max-width: 14rem;
+  white-space: normal;
+  font-size: 13px;
+  line-height: 1.35;
+  color: #14241c;
+  vertical-align: top;
+}
+
+@media (min-width: 901px) {
+  body[data-portal-next="on"].wb-view-compare:not(.wb-floating) #panel {
+    flex: 1 1 46%;
+    max-width: 640px;
+  }
+}
+
 @media (max-width: 760px) {
   body[data-portal-next="on"] header.site-header {
     gap: 8px;
@@ -355,8 +426,8 @@ body[data-portal-next="on"] #content table {
   body[data-portal-next="on"].wb-view-shading:not(.wb-floating) #map-shell,
   body[data-portal-next="on"].wb-view-knowledge:not(.wb-floating) #map-shell,
   body[data-portal-next="on"].wb-view-compare:not(.wb-floating) #map-shell {
-    height: min(52dvh, 420px) !important;
-    min-height: 320px !important;
+    height: min(28dvh, 220px) !important;
+    min-height: 168px !important;
   }
 
   body[data-portal-next="on"].wb-floating #workspace.floating #map-toolbar {
@@ -779,32 +850,37 @@ body[data-portal-next="on"] #content table {
   }
 
   body[data-portal-next="on"].wb-view-home:not(.wb-floating) #map-shell {
-    height: min(46dvh, 390px);
-    min-height: 240px;
+    height: min(58dvh, 480px);
+    min-height: 320px;
     max-height: none;
   }
 
   body[data-portal-next="on"].wb-view-projects:not(.wb-floating) #map-shell {
-    height: min(40dvh, 320px) !important;
-    min-height: 300px !important;
+    height: min(42dvh, 340px) !important;
+    min-height: 260px !important;
   }
 
   body[data-portal-next="on"].wb-view-projects:not(.wb-floating) #map {
-    min-height: 230px !important;
+    min-height: 210px !important;
+    height: auto !important;
+  }
+
+  body[data-portal-next="on"].wb-view-projects:not(.wb-floating) #panel {
+    padding-bottom: calc(var(--phone-nav) + 24px) !important;
   }
 
   body[data-portal-next="on"].wb-view-shading:not(.wb-floating) #map-shell,
   body[data-portal-next="on"].wb-view-knowledge:not(.wb-floating) #map-shell,
   body[data-portal-next="on"].wb-view-compare:not(.wb-floating) #map-shell {
-    height: min(40dvh, 320px) !important;
-    min-height: 300px !important;
+    height: min(28dvh, 220px) !important;
+    min-height: 168px !important;
   }
 
   body[data-portal-next="on"].wb-view-shading:not(.wb-floating) #map,
   body[data-portal-next="on"].wb-view-knowledge:not(.wb-floating) #map,
   body[data-portal-next="on"].wb-view-compare:not(.wb-floating) #map {
-    min-height: 230px !important;
-    height: 230px !important;
+    min-height: 140px !important;
+    height: auto !important;
   }
 
   body[data-portal-next="on"] .leaflet-control-zoom a {
@@ -820,6 +896,46 @@ body[data-portal-next="on"] #content table {
 
   body[data-portal-next="on"] #shading-result {
     scroll-margin-bottom: calc(var(--phone-nav) + 12px);
+  }
+
+  /* Keep the closed layer chip off the map so a fitted state stays visible. */
+  body[data-portal-next="on"]:not(.wb-floating) #map-shell #layer-control:not([open]) {
+    position: relative !important;
+    left: auto !important;
+    right: auto !important;
+    top: auto !important;
+    bottom: auto !important;
+    width: auto !important;
+    max-width: none !important;
+    margin: 8px 10px 8px;
+    align-self: flex-start;
+  }
+
+  /* Plan layout and Guide lead with the form or questions; the map stays as context below. */
+  body[data-portal-next="on"].wb-view-shading:not(.wb-floating) #workspace,
+  body[data-portal-next="on"].wb-view-knowledge:not(.wb-floating) #workspace,
+  body[data-portal-next="on"].wb-view-compare:not(.wb-floating) #workspace {
+    display: flex;
+    flex-direction: column;
+  }
+
+  body[data-portal-next="on"].wb-view-shading:not(.wb-floating) #panel,
+  body[data-portal-next="on"].wb-view-knowledge:not(.wb-floating) #panel,
+  body[data-portal-next="on"].wb-view-compare:not(.wb-floating) #panel {
+    order: 0;
+    position: relative;
+  }
+
+  body[data-portal-next="on"].wb-view-shading:not(.wb-floating) #map-shell,
+  body[data-portal-next="on"].wb-view-knowledge:not(.wb-floating) #map-shell,
+  body[data-portal-next="on"].wb-view-compare:not(.wb-floating) #map-shell {
+    order: 1;
+  }
+
+  body[data-portal-next="on"].wb-view-shading:not(.wb-floating) #workspace,
+  body[data-portal-next="on"].wb-view-knowledge:not(.wb-floating) #workspace,
+  body[data-portal-next="on"].wb-view-compare:not(.wb-floating) #workspace {
+    padding-bottom: calc(var(--phone-nav) + 16px);
   }
 }
 
