@@ -1517,10 +1517,14 @@ body[data-portal-next="on"] .planner-result dd {
   font-variant-numeric: tabular-nums;
 }
 
-body[data-portal-next="on"] .planner-result svg {
+body[data-portal-next="on"] .planner-result svg,
+body[data-portal-next="on"] #array-illustration svg {
   display: block;
   width: 100%;
   height: auto;
+  max-height: none;
+  background: transparent;
+  border-radius: 8px;
 }
 
 body[data-portal-next="on"] .planner-result .bar span,
@@ -1542,7 +1546,7 @@ body[data-portal-next="on"] .planner-result[aria-busy="true"] dd {
 
 @media (max-width: 700px) {
   body[data-portal-next="on"] #array-illustration svg {
-    max-height: 84px;
+    max-height: 156px;
   }
 
   body[data-portal-next="on"].wb-view-shading .planner-result {
@@ -1558,6 +1562,8 @@ body[data-portal-next="on"] .planner-result[aria-busy="true"] dd {
   body.watermelon-atlas[data-portal-next="on"].is-ready.wb-view-shading #panel {
     transform: none !important;
     animation: none;
+    max-height: calc(100dvh - 182px - var(--phone-nav, 68px));
+    overflow: auto;
   }
 
   body[data-portal-next="on"].wb-view-shading .planner-live {

@@ -4752,7 +4752,7 @@ async function render(generation = state.request) {
       heading(
         "Plan layout",
         "Panel spacing and shade",
-        "Move a value and the shadow updates.",
+        "Move a value and the panel and field shadow update.",
       ) +
       '<div id="shading-result" class="planner-result" aria-live="polite"><h2>Shade result</h2><div id="array-illustration"></div><div class="planner-live"><dl><div><dt>Shadow length</dt><dd id="shade-length">—</dd></div><div><dt>Shadow share</dt><dd id="shade-share">—</dd></div></dl><div class="bar"><span id="shade-bar"></span></div></div><p class="muted" id="shade-notice">Calculating the default layout…</p></div>' +
       '<form id="shading-form" class="planner">' +
@@ -5811,35 +5811,186 @@ $("close-help").onclick = () => $("help-dialog").close();
 function drawArray(result) {
   const node = $("array-illustration");
   if (!node) return;
-  const p = result.inputs,
-    rad = Math.PI / 180,
-    scale = 220 / Math.max(p.pitch, p.width, 1),
-    h = Math.min(95, p.height * scale),
-    w = p.width * scale,
-    x = 40,
-    y = 140 - h,
-    dx = w * Math.cos(p.tilt * rad),
-    dy = w * Math.sin(p.tilt * rad),
-    shadow =
-      result.shadowLength === null
-        ? 0
-        : Math.min(270, result.shadowLength * scale);
+  const p = result.inputs;
+  const rad = Math.PI / 180;
+  const tilt = p.tilt * rad;
+  const elev = Math.max(0, p.sunElevation) * rad;
+  const footprint = p.width * Math.cos(tilt);
+  const top = p.height + p.width * Math.sin(tilt);
+  const shadow = result.shadowLength;
+  const span = Math.max(
+    p.pitch + footprint + 1.4,
+    (shadow || footprint) + 1.1,
+    top + 1.6,
+    5,
+  );
+  const ground = 172;
+  const left = 18;
+  const right = 342;
+  const scale = (right - left) / span;
+  const X = (m) => left + m * scale;
+  const Y = (m) => ground - m * scale;
+  const panel = (origin, shaded) => {
+    const a = { x: X(origin), y: Y(p.height) };
+    const b = { x: X(origin + footprint), y: Y(top) };
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const len = Math.hypot(dx, dy) || 1;
+    let nx = -dy / len;
+    let ny = dx / len;
+    if (ny > 0) {
+      nx = -nx;
+      ny = -ny;
+    }
+    const t = 9;
+    const face = shaded ? "#3d5270" : "#1c446c";
+    const edge = shaded ? "#6d7f96" : "#8eafd0";
+    const cells = [0.2, 0.4, 0.6, 0.8]
+      .map((part) => {
+        const x = a.x + dx * part;
+        const y = a.y + dy * part;
+        return (
+          '<path d="M' +
+          x.toFixed(1) +
+          " " +
+          y.toFixed(1) +
+          "L" +
+          (x + nx * t).toFixed(1) +
+          " " +
+          (y + ny * t).toFixed(1) +
+          '" stroke="' +
+          edge +
+          '" stroke-width="0.8"/>'
+        );
+      })
+      .join("");
+    return (
+      '<path d="M' +
+      a.x.toFixed(1) +
+      " " +
+      ground +
+      "V" +
+      a.y.toFixed(1) +
+      "M" +
+      b.x.toFixed(1) +
+      " " +
+      ground +
+      "V" +
+      b.y.toFixed(1) +
+      '" stroke="#6d7568" stroke-width="2"/>' +
+      '<polygon points="' +
+      a.x.toFixed(1) +
+      "," +
+      a.y.toFixed(1) +
+      " " +
+      b.x.toFixed(1) +
+      "," +
+      b.y.toFixed(1) +
+      " " +
+      (b.x + nx * t).toFixed(1) +
+      "," +
+      (b.y + ny * t).toFixed(1) +
+      " " +
+      (a.x + nx * t).toFixed(1) +
+      "," +
+      (a.y + ny * t).toFixed(1) +
+      '" fill="' +
+      face +
+      '" stroke="#16324c" stroke-width="1"/>' +
+      cells
+    );
+  };
+  const crops = [];
+  const gapStart = footprint + 0.25;
+  const gapEnd = p.pitch - 0.2;
+  if (gapEnd > gapStart) {
+    const step = Math.max(0.35, (gapEnd - gapStart) / 7);
+    for (let x = gapStart; x <= gapEnd; x += step) {
+      const shaded = shadow !== null && x <= shadow;
+      crops.push(
+        '<path d="M' +
+          X(x).toFixed(1) +
+          " " +
+          ground +
+          "v-11m-4 5 4-5 4 5" +
+          '" stroke="' +
+          (shaded ? "#5c684c" : "#2f6d38") +
+          '" stroke-width="1.5" fill="none"/>',
+      );
+    }
+  }
+  let sun = "";
+  if (p.sunElevation > 0) {
+    const hx = X(footprint);
+    const hy = Y(top);
+    let dist = 42;
+    let sx = hx - Math.cos(elev) * dist;
+    let sy = hy - Math.sin(elev) * dist;
+    if (sx < 16 || sy < 16) {
+      dist = Math.min(
+        dist,
+        (hx - 16) / Math.max(Math.cos(elev), 0.15),
+        (hy - 16) / Math.max(Math.sin(elev), 0.15),
+      );
+      sx = hx - Math.cos(elev) * dist;
+      sy = hy - Math.sin(elev) * dist;
+    }
+    const shadeX = shadow === null ? hx : X(Math.min(shadow, span));
+    sun =
+      '<circle cx="' +
+      sx.toFixed(1) +
+      '" cy="' +
+      sy.toFixed(1) +
+      '" r="7" fill="#d7a24a"/>' +
+      '<path d="M' +
+      sx.toFixed(1) +
+      " " +
+      sy.toFixed(1) +
+      "L" +
+      hx.toFixed(1) +
+      " " +
+      hy.toFixed(1) +
+      (shadow === null
+        ? ""
+        : "M" + hx.toFixed(1) + " " + hy.toFixed(1) + "L" + shadeX.toFixed(1) + " " + ground) +
+      '" stroke="#c4a15a" stroke-width="1.2" stroke-dasharray="3 3" fill="none"/>';
+  }
+  const shadeBand =
+    shadow === null
+      ? ""
+      : '<rect x="' +
+        X(0).toFixed(1) +
+        '" y="' +
+        (ground - 5) +
+        '" width="' +
+        Math.max(0, X(Math.min(shadow, span)) - X(0)).toFixed(1) +
+        '" height="16" fill="#243028" opacity="0.34"/>';
+  const nextShaded = shadow !== null && shadow >= p.pitch;
   node.innerHTML =
-    '<svg role="img" aria-label="Cross-section of your panel height, tilt and ground shadow" viewBox="0 0 360 185"><path d="M15 142H345" stroke="#b6c8b9" stroke-width="3"/><path d="M40 140H' +
-    (40 + shadow) +
-    '" stroke="#bfca9c" stroke-width="9"/><path d="M' +
-    x +
-    " 140V" +
-    y +
-    '" stroke="#82998c" stroke-width="4"/><path d="M' +
-    x +
+    '<svg role="img" aria-label="Solar panels on a field. Lower edge ' +
+    p.height +
+    " m, tilt " +
+    p.tilt +
+    " degrees, row spacing " +
+    p.pitch +
+    " m, sun " +
+    p.sunElevation +
+    ' degrees." viewBox="0 0 360 216"><rect width="360" height="216" fill="#f4f7f2"/><rect y="' +
+    ground +
+    '" width="360" height="26" fill="#d9c7a2"/>' +
+    shadeBand +
+    crops.join("") +
+    sun +
+    panel(p.pitch, nextShaded) +
+    panel(0, false) +
+    '<path d="M' +
+    left +
     " " +
-    y +
-    "L" +
-    (x + dx) +
-    " " +
-    (y - dy) +
-    '" stroke="#17764f" stroke-width="9"/><text x="20" y="174" fill="#667970" font-size="11">Side view · supplied design inputs · ground shadow in pale green</text></svg>';
+    ground +
+    "H" +
+    right +
+    '" stroke="#b7a57d" stroke-width="1.4"/>' +
+    '<text x="18" y="208" fill="#5f5c54" font-size="11" font-family="IBM Plex Sans, sans-serif">Solar panels on the field · darker ground is in shade</text></svg>';
 }
 
 let layoutRefresh;
