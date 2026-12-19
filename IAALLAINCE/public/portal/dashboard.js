@@ -4262,7 +4262,17 @@ function card(row) {
       .map(
         ([k, v]) =>
           "<div><small>" +
-          e(label(k)) +
+          e(
+            {
+              status: "Status",
+              capacity_mw: "Capacity",
+              year: "Year",
+              agricultural_year: "Year",
+              crop_name: "Crop",
+              total_production_lakh: "Production",
+              location_accuracy: "Location",
+            }[k] || label(k),
+          ) +
           "</small>" +
           e(v) +
           (k === "capacity_mw" ? " MW" : "") +
