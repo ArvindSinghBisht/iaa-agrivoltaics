@@ -1025,24 +1025,8 @@ body[data-portal-next="on"] .pin-card-chip .atlas-data-icon {
 }
 
 body[data-portal-next="on"] .pin-card-chip {
-  align-items: flex-start;
+  align-items: center;
   max-width: 100%;
-}
-
-body[data-portal-next="on"] .pin-card-kind {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 3px;
-  min-width: 0;
-}
-
-body[data-portal-next="on"] .pin-card-kind > span:first-child {
-  line-height: 1.25;
-}
-
-body[data-portal-next="on"] .pin-card-chip .farm-type-tag {
-  margin-left: 0;
 }
 
 body[data-portal-next="on"].watermelon-atlas #layer-control,
@@ -1978,5 +1962,99 @@ body[data-portal-next="on"] #record-dialog .warning.detail-note {
 
   body[data-portal-next="on"] .detail-compare {
     min-height: 44px;
+  }
+}
+
+/* Map popup: photo, place, one action. */
+body[data-portal-next="on"] .atlas-popup .leaflet-popup-content-wrapper {
+  border: 1px solid #e4e0d6;
+  border-radius: 16px;
+  background: #fbfaf7;
+  box-shadow: 0 12px 32px rgba(28, 23, 16, 0.16);
+}
+
+body[data-portal-next="on"] .atlas-popup .leaflet-popup-content {
+  width: 300px !important;
+}
+
+body[data-portal-next="on"] .atlas-popup .leaflet-popup-close-button {
+  top: 8px;
+  right: 8px;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  color: #5f5c54;
+  font: 500 20px/28px var(--sans);
+}
+
+body[data-portal-next="on"] .atlas-popup .pin-card {
+  align-items: stretch;
+  gap: 12px;
+  padding: 12px 32px 12px 12px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+body[data-portal-next="on"] .atlas-popup .pin-card-photo {
+  width: 84px;
+  height: 84px;
+  align-self: center;
+  border-radius: 12px;
+}
+
+body[data-portal-next="on"] .atlas-popup .pin-card-chip {
+  margin: 0 0 6px;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #3d6b4f;
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+body[data-portal-next="on"] .atlas-popup .pin-card-kind {
+  display: block;
+  min-width: 0;
+}
+
+body[data-portal-next="on"] .atlas-popup .pin-card-copy strong {
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+body[data-portal-next="on"] .atlas-popup .pin-card-copy p {
+  margin: 3px 0 0;
+  color: #5f5c54;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+body[data-portal-next="on"] .atlas-popup .pin-card-approx {
+  color: #6b675e;
+}
+
+body[data-portal-next="on"] .atlas-popup .pin-card-action {
+  display: inline-block;
+  margin-top: 8px;
+  color: #0c5c45;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+@media (max-width: 560px) {
+  body[data-portal-next="on"] .atlas-popup .leaflet-popup-content {
+    width: min(300px, calc(100vw - 56px)) !important;
+  }
+
+  body[data-portal-next="on"] .atlas-popup .pin-card-photo {
+    width: 72px;
+    height: 72px;
   }
 }

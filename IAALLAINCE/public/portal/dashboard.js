@@ -2126,17 +2126,7 @@ function paintApproxPins() {
           ? " · approx. state centre"
           : " · approx. district centre"),
     });
-    marker.bindPopup(
-      pinCard({
-        ...row,
-        name:
-          (row.name || "Record") +
-          (row.approxLevel === "state"
-            ? " (approx. state)"
-            : " (approx. district)"),
-      }),
-      pinPopupOptions(),
-    );
+    marker.bindPopup(pinCard(row), pinPopupOptions());
     marker.on("click", () => {
       state.explore.focus = row.id;
       rememberFitPoint(lat, lng, row.id);
@@ -2505,10 +2495,23 @@ function pinPhoto(props) {
   return list[index];
 }
 function pinCard(props) {
-  const dataset = state.summary?.datasets.find((item) => item.key === props.dataset_key);
-  const group = farmGroupFor(props.dataset_key);
-  const place =
-    [props.district, props.state].filter(Boolean).join(", ") || "Location supplied";
+  const count = Number(props.count) || 0;
+  const grouped = count > 1;
+  const placeName = props.district || props.state || "";
+  const title = grouped
+    ? placeName || props.name || "Record"
+    : props.name || "Record";
+  const region = [props.district, props.state].filter(Boolean).join(", ");
+  const meta = grouped
+    ? count.toLocaleString("en-IN") +
+      " records" +
+      (props.state ? " · " + props.state : "")
+    : region || "Location supplied";
+  const approxNote = props.approx
+    ? props.approxLevel === "state"
+      ? "Approximate state centre"
+      : "Approximate district centre"
+    : "";
   const alt = props.dataset_key === "agrivoltaics" ? "Agrivoltaic field" : "Agricultural place";
   return (
     '<article class="pin-card" data-open="' +
@@ -2521,25 +2524,15 @@ function pinCard(props) {
     pinColor(props.dataset_key) +
     '">' +
     pinGlyph(props.dataset_key) +
-    (portalNext()
-      ? '<span class="pin-card-kind"><span>' +
-        e(pinLabel(props.dataset_key)) +
-        "</span>" +
-        (group
-          ? '<span class="farm-type-tag">' + e(group.label) + "</span>"
-          : "") +
-        "</span>"
-      : e(pinLabel(props.dataset_key)) +
-        (group
-          ? '<span class="farm-type-tag">' + e(group.label) + "</span>"
-          : "")) +
-    "</span><strong>" +
-    e(props.name) +
+    '<span class="pin-card-kind"><span>' +
+    e(pinLabel(props.dataset_key)) +
+    "</span></span></span><strong>" +
+    e(title) +
     "</strong><p>" +
-    e(place) +
-    "</p><b>" +
-    e(dataset?.title || "Source record") +
-    "</b></div></article>"
+    e(meta) +
+    "</p>" +
+    (approxNote ? '<p class="pin-card-approx">' + e(approxNote) + "</p>" : "") +
+    '<span class="pin-card-action">Open record</span></div></article>'
   );
 }
 const pinPopup = {
@@ -2586,6 +2579,17 @@ function keepOpenPopupBelowToolbar() {
     /* The layer chip sits above the map, so a short dock can cover the pin card. */
     const layer = $("layer-control");
     const scale = document.querySelector("#map .leaflet-control-scale");
+    const zoom = document.querySelector("#map .leaflet-control-zoom");
+    if (zoom) {
+      const card = popup.getBoundingClientRect();
+      const block = zoom.getBoundingClientRect();
+      const hits =
+        card.bottom > block.top + 2 &&
+        card.top < block.bottom - 2 &&
+        card.right > block.left + 2 &&
+        card.left < block.right - 2;
+      if (hits) map.panBy([card.right - block.left + 12, 0], { animate: false });
+    }
     for (const blocker of [layer, scale]) {
       if (!blocker) continue;
       const card = popup.getBoundingClientRect();

@@ -365,11 +365,3 @@
   font-weight: 600;
   color: var(--ink, #1f1e1b);
 }
-.watermelon-atlas .pin-card-copy::after {
-  content: "Open record";
-  display: inline-block;
-  margin-top: 6px;
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--accent-ink, #0f4a2e);
-}
