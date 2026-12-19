@@ -1657,13 +1657,25 @@ function syncMappedCountLabel() {
     }
   }
   if (status && state.summary) {
-    status.textContent =
-      totals.total.toLocaleString("en-IN") +
-      " matching records · " +
+    const phrases = [
+      totals.total.toLocaleString("en-IN") + " matching records",
       (filtered ? visible : totals.mapped).toLocaleString("en-IN") +
-      " with coordinates · " +
-      totals.byPlace.toLocaleString("en-IN") +
-      " by place";
+        " with coordinates",
+      totals.byPlace.toLocaleString("en-IN") + " by place",
+    ];
+    status.replaceChildren();
+    phrases.forEach((phrase, index) => {
+      if (index) {
+        const sep = document.createElement("span");
+        sep.className = "status-sep";
+        sep.textContent = " · ";
+        status.append(sep);
+      }
+      const part = document.createElement("span");
+      part.className = "status-phrase";
+      part.textContent = phrase;
+      status.append(part);
+    });
   }
   syncMapModeButtons();
 }
@@ -4936,6 +4948,19 @@ async function selectView(view) {
   ) {
     map.invalidateSize({ pan: false });
     fitIndiaReference();
+    /* The phone map changes height with the view. Refit once that size has settled. */
+    requestAnimationFrame(() => {
+      map.invalidateSize({ pan: false });
+      if (
+        !filters.state &&
+        !filters.district &&
+        !filters.q &&
+        !state.pin &&
+        state.fitCycle !== "at-state" &&
+        state.fitCycle !== "at-point"
+      )
+        fitIndiaReference();
+    });
   }
 }
 let detailMap = null;
@@ -5436,8 +5461,12 @@ new ResizeObserver(() => {
   if (state.fitCycle === "at-state" || state.fitCycle === "at-point") return;
   fitIndiaReference();
 }).observe($("map-shell"));
+syncFocusLayoutMetrics();
 window.addEventListener("resize", () => {
-  if (state.floating) syncFocusLayoutMetrics();
+  syncFocusLayoutMetrics();
+});
+window.addEventListener("load", () => {
+  syncFocusLayoutMetrics();
 });
 /* Drag the floating map toolbar, then snap to a corner. */
 $("map-toolbar").onpointerdown = (event) => {

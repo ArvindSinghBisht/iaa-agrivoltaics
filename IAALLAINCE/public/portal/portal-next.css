@@ -996,7 +996,7 @@ body[data-portal-next="on"].wb-view-compare #content td {
 
 @media (max-width: 360px) {
   body[data-portal-next="on"] #location-context {
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
   }
 
   body[data-portal-next="on"] #tabs button {
@@ -2177,19 +2177,19 @@ body[data-portal-next="on"] .atlas-popup .leaflet-popup-content {
 }
 
 body[data-portal-next="on"] .atlas-popup .leaflet-popup-close-button {
-  top: 8px;
-  right: 8px;
-  width: 28px;
-  height: 28px;
+  top: 4px;
+  right: 4px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   color: #5f5c54;
-  font: 500 20px/28px var(--sans);
+  font: 500 22px/44px var(--sans);
 }
 
 body[data-portal-next="on"] .atlas-popup .pin-card {
   align-items: stretch;
   gap: 12px;
-  padding: 12px 32px 12px 12px;
+  padding: 12px 52px 12px 12px;
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -2219,6 +2219,10 @@ body[data-portal-next="on"] .atlas-popup .pin-card-chip {
 body[data-portal-next="on"] .atlas-popup .pin-card-kind {
   display: block;
   min-width: 0;
+}
+
+body[data-portal-next="on"] .atlas-popup .pin-card-copy {
+  padding-right: 4px;
 }
 
 body[data-portal-next="on"] .atlas-popup .pin-card-copy strong {
@@ -2255,5 +2259,345 @@ body[data-portal-next="on"] .atlas-popup .pin-card-action {
   body[data-portal-next="on"] .atlas-popup .pin-card-photo {
     width: 72px;
     height: 72px;
+  }
+}
+
+/* Phone: keep the register, place sheet, layers, and filters clear of the map and tabs. */
+@media (max-width: 700px) {
+  body[data-portal-next="on"] #tabs {
+    z-index: 920;
+  }
+
+  body[data-portal-next="on"] header.site-header,
+  body[data-portal-next="on"] #location-context {
+    flex: 0 0 auto !important;
+    flex-shrink: 0 !important;
+  }
+
+  body[data-portal-next="on"] header.site-header {
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  /* The rise animation leaves a transform, which traps fixed panels inside the map. */
+  body[data-portal-next="on"] #map-shell,
+  body[data-portal-next="on"] #panel,
+  body[data-portal-next="on"] #location-context {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  body[data-portal-next="on"] #location-context {
+    flex-wrap: nowrap;
+    min-height: 48px;
+    padding: 2px 12px;
+  }
+
+  body[data-portal-next="on"] #location-context:has(#clear-location:not([hidden])) {
+    flex-wrap: wrap;
+    row-gap: 2px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+
+  body[data-portal-next="on"] #location-context:has(#clear-location:not([hidden])) #context-label {
+    flex: 1 1 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  body[data-portal-next="on"] #location-context:has(#clear-location:not([hidden])) #change-location,
+  body[data-portal-next="on"] #location-context:has(#clear-location:not([hidden])) #clear-location:not([hidden]) {
+    flex: 0 0 auto;
+    width: auto;
+    white-space: nowrap;
+  }
+
+  body[data-portal-next="on"] #map-toolbar {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+
+  body[data-portal-next="on"] #map-toolbar .map-options {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "basemap actions"
+      "modes modes";
+    align-items: center;
+    width: 100%;
+    gap: 8px;
+  }
+
+  body[data-portal-next="on"] #map-toolbar .basemap-switch {
+    grid-area: basemap;
+    justify-self: start;
+  }
+
+  body[data-portal-next="on"] #map-toolbar .map-mode-switch {
+    grid-area: modes;
+    justify-self: start;
+  }
+
+  body[data-portal-next="on"] #map-toolbar .map-actions {
+    display: contents;
+  }
+
+  body[data-portal-next="on"] #map-toolbar #map-fit {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+  }
+
+  body[data-portal-next="on"] #map-toolbar #map-clear-selection:not([hidden]) {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: end;
+  }
+
+  body[data-portal-next="on"] #map-toolbar #map-fit,
+  body[data-portal-next="on"] #map-toolbar #map-clear-selection {
+    min-height: 48px;
+    height: 48px;
+  }
+
+  body[data-portal-next="on"].wb-view-home:not(.wb-floating),
+  body[data-portal-next="on"].wb-view-projects:not(.wb-floating) {
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden;
+  }
+
+  body[data-portal-next="on"].wb-view-home:not(.wb-floating) #workspace,
+  body[data-portal-next="on"].wb-view-projects:not(.wb-floating) #workspace {
+    flex: 1 1 auto;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  body[data-portal-next="on"].wb-view-home:not(.wb-floating) #map-shell {
+    flex: 1 1 auto;
+    height: auto !important;
+    min-height: 200px !important;
+    max-height: none !important;
+  }
+
+  body[data-portal-next="on"].wb-view-home:not(.wb-floating) #map {
+    flex: 1 1 auto;
+    min-height: 160px !important;
+    height: auto !important;
+  }
+
+  body[data-portal-next="on"].wb-view-home:not(.wb-floating) #panel {
+    flex: 0 0 auto;
+    min-height: 124px;
+    max-height: 168px;
+    overflow: auto;
+    padding-bottom: 12px !important;
+  }
+
+  body[data-portal-next="on"] .registry-bar {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  body[data-portal-next="on"].wb-view-projects:not(.wb-floating) #map-shell {
+    flex: 0 0 auto;
+    height: auto !important;
+    min-height: 0 !important;
+  }
+
+  body[data-portal-next="on"].wb-view-projects:not(.wb-floating) #map {
+    flex: none;
+    height: 136px !important;
+    min-height: 136px !important;
+  }
+
+  body[data-portal-next="on"].wb-view-projects:not(.wb-floating) #panel {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    padding-top: 6px !important;
+    padding-bottom: 12px !important;
+  }
+
+  body[data-portal-next="on"].wb-view-projects:not(.wb-floating) #panel h1 {
+    margin-top: 2px;
+    margin-bottom: 4px;
+  }
+
+  body[data-portal-next="on"].wb-view-projects:not(.wb-floating) #panel .sub {
+    margin-bottom: 4px;
+  }
+
+  body[data-portal-next="on"].wb-view-shading:not(.wb-floating) #map-shell,
+  body[data-portal-next="on"].wb-view-knowledge:not(.wb-floating) #map-shell,
+  body[data-portal-next="on"].wb-view-compare:not(.wb-floating) #map-shell {
+    height: auto !important;
+    min-height: 0 !important;
+  }
+
+  body[data-portal-next="on"].wb-view-shading:not(.wb-floating) #map,
+  body[data-portal-next="on"].wb-view-knowledge:not(.wb-floating) #map,
+  body[data-portal-next="on"].wb-view-compare:not(.wb-floating) #map {
+    flex: none;
+    height: 248px !important;
+    min-height: 248px !important;
+  }
+
+  body[data-portal-next="on"].wb-view-shading:not(.wb-floating) #workspace,
+  body[data-portal-next="on"].wb-view-knowledge:not(.wb-floating) #workspace,
+  body[data-portal-next="on"].wb-view-compare:not(.wb-floating) #workspace {
+    padding-bottom: 16px;
+  }
+
+  body[data-portal-next="on"]:not(.wb-floating) #map-shell #layer-control:not([open]) {
+    position: absolute !important;
+    left: 10px !important;
+    right: auto !important;
+    top: auto !important;
+    bottom: 10px !important;
+    width: auto !important;
+    margin: 0 !important;
+    z-index: 560;
+  }
+
+  body[data-portal-next="on"] #map-shell #layer-control[open] {
+    position: fixed !important;
+    left: 8px !important;
+    right: 8px !important;
+    top: calc(var(--header-offset, 148px) + 8px) !important;
+    bottom: calc(var(--phone-nav) + 8px) !important;
+    width: auto !important;
+    max-width: none !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: auto;
+    z-index: 910 !important;
+  }
+
+  body[data-portal-next="on"] #filter-drawer {
+    position: fixed !important;
+    left: 8px !important;
+    right: 8px !important;
+    top: calc(var(--header-offset, 160px) + 168px) !important;
+    bottom: calc(var(--phone-nav) + 8px) !important;
+    width: auto !important;
+    max-width: none !important;
+    max-height: none;
+    overflow: auto;
+    z-index: 910 !important;
+    border-radius: 16px;
+    padding-bottom: 12px;
+  }
+
+  body[data-portal-next="on"] #status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 0;
+    margin: 4px 0 0;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  body[data-portal-next="on"] #status .status-phrase {
+    white-space: nowrap;
+  }
+
+  body[data-portal-next="on"] #filter-drawer .filters {
+    gap: 8px;
+    padding: 10px 12px 12px;
+  }
+
+  body[data-portal-next="on"] #filter-drawer select,
+  body[data-portal-next="on"] #filter-drawer .filters button {
+    min-height: 44px;
+  }
+
+  /* A short map cannot hold the pin card and the place sheet together. */
+  body[data-portal-next="on"].wb-view-home:has(.leaflet-popup) #panel {
+    max-height: 72px;
+  }
+
+  body[data-portal-next="on"]:has(.leaflet-popup) #layer-control:not([open]) {
+    display: none !important;
+  }
+}
+
+@media (max-width: 700px) {
+  body[data-portal-next="on"] .atlas-popup .leaflet-popup-content {
+    width: min(260px, calc(100vw - 96px)) !important;
+  }
+}
+
+@media (max-width: 360px) {
+  body[data-portal-next="on"] #location-context {
+    padding-left: 8px;
+    padding-right: 8px;
+    gap: 6px;
+  }
+
+  body[data-portal-next="on"] #location-context #change-location,
+  body[data-portal-next="on"] #location-context #clear-location:not([hidden]) {
+    padding: 0 6px;
+    font-size: 12px;
+    gap: 4px;
+  }
+
+  body[data-portal-next="on"] #map-toolbar #map-clear-selection:not([hidden]) {
+    width: 48px;
+    min-width: 48px;
+    padding: 0;
+    font-size: 0;
+    gap: 0;
+  }
+
+  body[data-portal-next="on"] #map-toolbar #map-clear-selection:not([hidden]) kubai-icon {
+    font-size: 16px;
+  }
+
+  body[data-portal-next="on"].wb-view-projects:not(.wb-floating) #map {
+    height: 120px !important;
+    min-height: 120px !important;
+  }
+
+  body[data-portal-next="on"].wb-view-projects:not(.wb-floating) #panel .sub {
+    display: none;
+  }
+
+  body[data-portal-next="on"].wb-view-home:not(.wb-floating) #panel {
+    max-height: 128px;
+  }
+
+  body[data-portal-next="on"].wb-view-projects:not(.wb-floating) #panel {
+    padding-top: 4px !important;
+  }
+
+  body[data-portal-next="on"].wb-view-projects:not(.wb-floating) #panel h1 {
+    font-size: 22px;
+    margin-bottom: 4px;
+  }
+
+  body[data-portal-next="on"].wb-view-projects:not(.wb-floating) .registry-bar {
+    margin: 6px 0;
+    padding: 4px 0;
+  }
+
+  body[data-portal-next="on"] #filter-drawer {
+    top: calc(var(--header-offset, 160px) + 168px) !important;
+  }
+
+  body[data-portal-next="on"].wb-view-home:not(.wb-floating):has(.leaflet-popup) #panel {
+    max-height: 0 !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    overflow: hidden;
+    border: 0;
   }
 }
