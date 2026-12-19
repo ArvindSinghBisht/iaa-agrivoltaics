@@ -1,7 +1,7 @@
 import {spawn} from 'node:child_process';
 import assert from 'node:assert/strict';
 const port=process.env.SMOKE_PORT||'4319',base=`http://127.0.0.1:${port}`;
-const child=spawn(process.execPath,['--import','./scripts/runtime-environment.mjs','.next/standalone/server.js'],{cwd:process.cwd(),env:{...process.env,PORT:port,HOSTNAME:'127.0.0.1',DATABASE_URL:'',MIGRATION_DATABASE_URL:'',OIDC_JWKS_URL:'',OIDC_ISSUER:'',OIDC_AUDIENCE:'',AUTH_MODE:'local',CORS_ALLOWED_ORIGINS:''},stdio:['ignore','pipe','pipe']});
+const child=spawn(process.execPath,['--import','./scripts/runtime-environment.mjs','.next/standalone/server.js'],{cwd:process.cwd(),env:{...process.env,PORT:port,HOSTNAME:'127.0.0.1',DATABASE_URL:'',MIGRATION_DATABASE_URL:'',OIDC_JWKS_URL:'',OIDC_ISSUER:'',OIDC_AUDIENCE:'',AUTH_MODE:'local',ALLOW_PRODUCTION_LOCAL_AUTH:'true',CORS_ALLOWED_ORIGINS:''},stdio:['ignore','pipe','pipe']});
 let output='';child.stdout.on('data',b=>{output+=b.toString();});child.stderr.on('data',b=>{output+=b.toString();});
 try{
  let ready=false;for(let i=0;i<60;i++){if(child.exitCode!==null)throw new Error('Standalone server exited before listening');try{const r=await fetch(base+'/api/v1/health');if(r.status===200){ready=true;break;}}catch{}await new Promise(resolve=>setTimeout(resolve,100));}assert.ok(ready,'Standalone server did not become ready');

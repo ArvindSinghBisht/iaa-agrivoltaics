@@ -95,8 +95,8 @@ export async function login(input: unknown) {
   const p = loginInput.parse(input);
   const emailBucket = "login-email:" + digest(p.email);
   if (
-    (await repository.throttle("login-global", 60)).rows[0].requests > 300 ||
-    (await repository.throttle(emailBucket, 900)).rows[0].requests > 20
+    (await repository.throttle("login-global", 60)).rows[0].requests > 40 ||
+    (await repository.throttle(emailBucket, 900)).rows[0].requests > 8
   )
     throw new ApiError(
       429,

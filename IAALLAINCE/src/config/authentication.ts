@@ -18,15 +18,21 @@ export function authenticationMode() {
   // Hosted Cursor/Vercel production never uses local password auth.
   // ALLOW_HOSTED_LOCAL_AUTH is ignored so a single env flag cannot reopen it.
   const hosted = hostedProduction();
+  const production = process.env.NODE_ENV === "production";
+  // Production password login stays off unless a private install opts in.
+  // Hosted Cursor/Vercel production ignores that opt-in.
+  const localAllowed =
+    !production ||
+    (!hosted && process.env.ALLOW_PRODUCTION_LOCAL_AUTH === "true");
   let mode =
     configured ||
-    (external ? "oidc" : hosted ? "oidc" : "local");
+    (external || production ? "oidc" : "local");
   if (mode !== "local" && mode !== "oidc")
     throw new InfrastructureError(
       "AUTH_CONFIGURATION",
       "AUTH_MODE must be local or oidc",
     );
-  if (hosted && mode === "local") mode = "oidc";
+  if (mode === "local" && !localAllowed) mode = "oidc";
   return mode;
 }
 export function sessionHours() {
