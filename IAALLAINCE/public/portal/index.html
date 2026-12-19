@@ -30,7 +30,7 @@
     <link rel="stylesheet" href="/portal/premium-map.css?v=cover8" />
     <link rel="stylesheet" href="/portal/farm-map-typology.css?v=layers2" />
     <link rel="stylesheet" href="/portal/dock-workbench.css?v=cover7" />
-    <link rel="stylesheet" href="/portal/portal-next.css?v=next82" />
+    <link rel="stylesheet" href="/portal/portal-next.css?v=next85" />
     <script type="module" src="/portal/vendor/kubai/element.js"></script>
   </head>
   <body class="field-workbench watermelon-atlas" data-portal-next="on">
@@ -291,7 +291,7 @@
         <div id="map-toolbar">
           <div class="map-options" role="group" aria-label="Map options">
             <div class="basemap-switch" role="group" aria-label="Basemap">
-              <button type="button" id="map-streets" class="with-kubai" aria-pressed="true">
+              <button type="button" id="map-streets" class="with-kubai" aria-pressed="true" aria-label="Map">
                 <kubai-icon
                   name="map"
                   icon-style="line"
@@ -301,7 +301,7 @@
                 ></kubai-icon>
                 Map
               </button>
-              <button type="button" id="map-basemap" class="with-kubai" aria-pressed="false">
+              <button type="button" id="map-basemap" class="with-kubai" aria-pressed="false" aria-label="Satellite">
                 <kubai-icon
                   name="satellite"
                   icon-style="line"
@@ -317,6 +317,7 @@
                 type="button"
                 id="map-mode-coverage"
                 class="with-kubai"
+                aria-label="Coverage"
                 aria-pressed="true"
                 title="Colour states by records listed for that place, even without coordinates"
               >
@@ -333,6 +334,7 @@
                 type="button"
                 id="map-mode-sites"
                 class="with-kubai"
+                aria-label="Sites"
                 aria-pressed="false"
                 title="Show records that have coordinates as map pins"
               >
@@ -351,6 +353,7 @@
               type="button"
               id="map-fit"
               class="with-kubai"
+              aria-label="Fit India"
               aria-pressed="false"
               title="Zoom to the selected state"
             >
@@ -367,6 +370,7 @@
               type="button"
               id="map-clear-selection"
               class="with-kubai"
+              aria-label="Clear selection"
               title="Clear the selected map point"
               hidden
             >
@@ -383,6 +387,7 @@
               type="button"
               id="map-toggle"
               class="with-kubai"
+              aria-label="Float map"
               title="Float the map so the list has full width for states and analysis"
             >
               <kubai-icon
@@ -579,6 +584,6 @@
     <script src="/portal/vendor/leaflet.markercluster.js"></script>
     <script src="/portal/vendor/anime.js"></script>
     <script type="module" src="/portal/motion-kit.js?v=data2"></script>
-    <script type="module" src="/portal/dashboard.js?v=next81"></script>
+    <script type="module" src="/portal/dashboard.js?v=next85"></script>
   </body>
 </html>

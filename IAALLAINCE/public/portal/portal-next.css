@@ -1180,8 +1180,13 @@ body[data-portal-next="on"] #map-toolbar .map-coordinates {
   color: #5f5c54;
 }
 
-/* Keep the coordinates on the control row. A wrapped second line left an empty band under the buttons. */
+/* Keep the docked toolbar on one row. Wrapped actions stretched the bar under the switches. */
 @media (min-width: 701px) {
+  body[data-portal-next="on"] #map-shell {
+    container-type: inline-size;
+    container-name: atlas-map;
+  }
+
   body[data-portal-next="on"].watermelon-atlas #workspace:not(.floating) #map-toolbar {
     flex-wrap: nowrap;
     align-items: center;
@@ -1189,20 +1194,32 @@ body[data-portal-next="on"] #map-toolbar .map-coordinates {
   }
 
   body[data-portal-next="on"] #workspace:not(.floating) #map-toolbar .map-options {
-    flex: 1 1 auto;
-    min-width: 0;
-    flex-wrap: wrap;
+    flex: 0 0 auto;
+    width: auto;
+    min-width: min-content;
+    flex-wrap: nowrap;
     gap: 6px;
   }
 
-  body[data-portal-next="on"] #workspace:not(.floating) #map-toolbar .map-coordinates {
+  body[data-portal-next="on"] #workspace:not(.floating) #map-toolbar .basemap-switch,
+  body[data-portal-next="on"] #workspace:not(.floating) #map-toolbar .map-mode-switch,
+  body[data-portal-next="on"] #workspace:not(.floating) #map-toolbar .map-actions {
     flex: none;
+    flex-wrap: nowrap;
+  }
+
+  body[data-portal-next="on"] #workspace:not(.floating) #map-toolbar .map-coordinates {
+    flex: 1 1 auto;
+    min-width: 0;
     margin-left: auto;
+    overflow: hidden;
+    text-align: right;
+    text-overflow: ellipsis;
     white-space: nowrap;
   }
 }
 
-/* Narrow desktop maps: tighten the controls so the selected row still fits. */
+/* Laptop maps: keep the labels, with less side padding, so Clear selection still fits. */
 @media (min-width: 701px) and (max-width: 1279px) {
   body[data-portal-next="on"] #workspace:not(.floating) #map-toolbar .basemap-switch button,
   body[data-portal-next="on"] #workspace:not(.floating) #map-toolbar .map-mode-switch button,
@@ -1210,7 +1227,20 @@ body[data-portal-next="on"] #map-toolbar .map-coordinates {
   body[data-portal-next="on"] #workspace:not(.floating) #map-toolbar #map-toggle,
   body[data-portal-next="on"] #workspace:not(.floating) #map-toolbar #map-clear-selection {
     gap: 0.3rem;
-    padding: 0 7px;
+    padding: 0 6px;
+  }
+}
+
+/* Narrow maps cannot hold every label and the coordinates. Keep one row of icons. */
+@container atlas-map (max-width: 760px) {
+  body[data-portal-next="on"] #workspace:not(.floating) #map-toolbar .map-options button {
+    gap: 0;
+    padding: 0 9px;
+    font-size: 0;
+  }
+
+  body[data-portal-next="on"] #workspace:not(.floating) #map-toolbar .map-options kubai-icon {
+    font-size: 14px;
   }
 }
 

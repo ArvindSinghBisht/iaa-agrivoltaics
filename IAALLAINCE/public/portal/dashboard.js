@@ -1631,6 +1631,12 @@ function coverageFilterKey() {
     coverageDataset: coveragePeriodDataset(),
   });
 }
+function setMapCoordinates(text) {
+  const coords = $("map-coordinates");
+  if (!coords) return;
+  coords.textContent = text;
+  coords.title = text;
+}
 function syncMappedCountLabel() {
   const coords = $("map-coordinates");
   const status = $("status");
@@ -1640,13 +1646,14 @@ function syncMappedCountLabel() {
   const mode = state.mapMode === "coverage" ? "coverage" : "sites";
   if (coords && !state.pin) {
     if (mode === "coverage" && state.coverageLoading) {
-      coords.textContent = "Loading place coverage…";
+      setMapCoordinates("Loading place coverage…");
     } else {
-      coords.textContent =
+      setMapCoordinates(
         (filtered ? visible : totals.mapped).toLocaleString("en-IN") +
-        " with coordinates · " +
-        totals.byPlace.toLocaleString("en-IN") +
-        " by place";
+          " with coordinates · " +
+          totals.byPlace.toLocaleString("en-IN") +
+          " by place",
+      );
     }
   }
   if (status && state.summary) {
@@ -3192,6 +3199,7 @@ function setFloatingMap(on) {
     btn.title = state.floating
       ? "Dock the map beside the list again"
       : "Float the map so the list has full width for states and analysis";
+    btn.setAttribute("aria-label", state.floating ? "Dock map" : "Float map");
   }
   const shell = $("map-shell");
   clearMapShellInlineBox(shell);
@@ -3308,8 +3316,7 @@ function exploreIndiaAgain({ reload = true } = {}) {
   syncClearSelectionButton();
   if ($("context-label")) $("context-label").textContent = "All of India";
   syncMappedCountLabel();
-  if (!$("map-coordinates")?.textContent)
-    $("map-coordinates").textContent = "Map ready";
+  if (!$("map-coordinates")?.textContent) setMapCoordinates("Map ready");
   syncWorkbenchChrome();
   state.offset = 0;
   state.fit = true;
@@ -4318,22 +4325,22 @@ function focusExploreRecord(row) {
         openCard();
       }
     }, 700);
-    if ($("map-coordinates"))
-      $("map-coordinates").textContent =
-        Number(row.latitude).toFixed(4) +
+    setMapCoordinates(
+      Number(row.latitude).toFixed(4) +
         "°, " +
         Number(row.longitude).toFixed(4) +
-        "°";
+        "°",
+    );
     syncClearSelectionButton();
     return;
   }
   state.focusPoint = null;
   state.pin = null;
   syncClearSelectionButton();
-  if ($("map-coordinates"))
-    $("map-coordinates").textContent =
-      "No coordinates — showing the state" +
-      (row.state ? " (" + row.state + ")" : "");
+  setMapCoordinates(
+    "No coordinates — showing the state" +
+      (row.state ? " (" + row.state + ")" : ""),
+  );
   if (row.state) {
     paintHighlight(shapeFor(row.state));
     if (state.mapMode !== "coverage") ensureZoomToState(row.state, 4);
@@ -4433,9 +4440,10 @@ async function load() {
             : "All of India";
     state.points = features.features;
     state.page = page;
-    if (state.pin && $("map-coordinates"))
-      $("map-coordinates").textContent =
-        state.pin.lat.toFixed(4) + "°, " + state.pin.lng.toFixed(4) + "°";
+    if (state.pin)
+      setMapCoordinates(
+        state.pin.lat.toFixed(4) + "°, " + state.pin.lng.toFixed(4) + "°",
+      );
     syncFacets();
     if (state.mapMode === "coverage") {
       await ensureCoverageRollup();
@@ -5233,8 +5241,7 @@ map.on("click", async (event) => {
     const { lat, lng } = event.latlng.wrap();
     state.pin = { lat, lng };
     syncClearSelectionButton();
-    $("map-coordinates").textContent =
-      lat.toFixed(4) + "°, " + lng.toFixed(4) + "°";
+    setMapCoordinates(lat.toFixed(4) + "°, " + lng.toFixed(4) + "°");
     if (selectionMarker) map.removeLayer(selectionMarker);
     selectionMarker = L.circleMarker([lat, lng], {
       radius: 9,
