@@ -4934,18 +4934,47 @@ function clearDetailMap() {
   }
   detailMap = null;
 }
+const DETAIL_LABELS = {
+  "dist code": "District code",
+  "district code": "District code",
+  "state code": "State code",
+  "is demo": "Demo",
+  year: "Year",
+  code: "Code",
+  status: "Status",
+};
+/** Readable sentence-case label for a source field on the record card. */
+function detailFactLabel(key) {
+  let text = String(key).replace(/_/g, " ").replace(/\s+/g, " ").trim().toLowerCase();
+  if (DETAIL_LABELS[text]) return DETAIL_LABELS[text];
+  if (/\blakh$/.test(text)) text = text.replace(/\s*lakh$/, " (lakh)");
+  if (/\bmw$/.test(text)) text = text.replace(/\s*mw$/, " (MW)");
+  text = text.replace(/\bmw\b/g, "MW");
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+/** Yes/No for source booleans; otherwise the usual display value. */
+function detailFactValue(item) {
+  if (item === true || item === false) return item ? "Yes" : "No";
+  const raw = String(item ?? "").trim();
+  if (/^(true|false)$/i.test(raw)) return /^true$/i.test(raw) ? "Yes" : "No";
+  return value(item);
+}
 function detailRows(entries) {
-  return entries
-    .filter(([, v]) => v !== "" && v !== null && v !== undefined)
-    .map(
-      ([key, item]) =>
-        '<div class="detail-row"><span>' +
-        e(label(key)) +
-        "</span><strong>" +
-        e(value(item)) +
-        "</strong></div>",
-    )
-    .join("");
+  return (
+    '<dl class="detail-rows">' +
+    entries
+      .filter(([, v]) => v !== "" && v !== null && v !== undefined)
+      .map(
+        ([key, item]) =>
+          '<div class="detail-row"><dt>' +
+          e(detailFactLabel(key)) +
+          "</dt><dd>" +
+          e(detailFactValue(item)) +
+          "</dd></div>",
+      )
+      .join("") +
+    "</dl>"
+  );
 }
 function refreshDetailMapSize() {
   if (!detailMap) return;
@@ -5034,17 +5063,18 @@ async function openRecord(id) {
       /* Shown via quality_notes banner instead of a raw row. */
       "location_accuracy",
     ]);
+    const status =
+      raw.status || raw.Status || raw.STATUS || raw.general_condition || "";
     const facts = Object.entries(raw).filter(([key, item]) => {
       if (skipKeys.has(key)) return false;
       if (item === "" || item === null || item === undefined) return false;
       if (String(item).trim().toLowerCase() === String(row.name || "").trim().toLowerCase())
         return false;
+      if (status && /^(status|general_condition)$/i.test(key)) return false;
       return true;
     });
     const place = [row.district, row.state].filter(Boolean).join(", ");
     const photoAlt = row.dataset_key === "agrivoltaics" ? "Agrivoltaic field" : "Agricultural place";
-    const status =
-      raw.status || raw.Status || raw.STATUS || raw.general_condition || "";
     const coords =
       row.latitude != null && row.longitude != null
         ? Number(row.latitude).toFixed(4) +
@@ -5072,9 +5102,9 @@ async function openRecord(id) {
       (state.selected.has(row.id) ? "checked" : "") +
       "> Compare</label></div></div>" +
       (facts.length
-        ? '<section class="detail-section"><div class="detail-rows">' +
+        ? '<section class="detail-section">' +
           detailRows(facts.slice(0, 8)) +
-          "</div></section>"
+          "</section>"
         : "") +
       (row.quality_notes || [])
         .slice(0, 2)
@@ -5086,7 +5116,11 @@ async function openRecord(id) {
             ? '<p class="detail-coords">' + e(coords) + "</p>"
             : "") +
           '<div id="nearby-content"></div></div>'
-        : '<p class="detail-note">Map location not supplied.</p>');
+        : (row.quality_notes || []).some((note) =>
+              /coordinate|location|map/i.test(String(note)),
+            )
+          ? ""
+          : '<p class="detail-note">Map location not supplied.</p>');
     if (!$("record-dialog").open) $("record-dialog").showModal();
     document.dispatchEvent(
       new CustomEvent("atlas:dialog-open", {

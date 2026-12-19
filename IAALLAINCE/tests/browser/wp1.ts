@@ -71,7 +71,7 @@ try {
   await page.locator("#record-dialog[open]").waitFor();
   assert.match(
     await page.locator("#record-content").innerText(),
-    /capacity mw/i,
+    /capacity \(mw\)/i,
   );
   await page.locator("#close-dialog").click();
   checks.push("Project source detail loads all original fields");
