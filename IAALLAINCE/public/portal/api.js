@@ -6,26 +6,66 @@ export const escape = (value) =>
         c
       ],
   );
+const readCache = new Map();
+const inflight = new Map();
+const READ_CACHE_MS = 30000;
+
+export function clearApiCache() {
+  readCache.clear();
+}
+
+function wait(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 export async function api(path, params = {}, options = {}) {
   const url = new URL("/api/v1/wp1/dashboard/" + path, location.origin);
   for (const [k, v] of Object.entries(params))
     if (v !== "" && v !== undefined && v !== null) url.searchParams.set(k, v);
-  const response = await fetch(url, {
-    cache: "no-store",
-    ...options,
-    headers: {
-      Accept: "application/json",
-      ...(options.body ? { "Content-Type": "application/json" } : {}),
-      ...options.headers,
-    },
-  });
-  const data = await response.json();
-  if (!response.ok)
-    throw new Error(
-      data.error?.message ||
-        "Backend request failed (" + response.status + ").",
-    );
-  return data;
+  const method = String(options.method || "GET").toUpperCase();
+  const key = method + " " + url.pathname + url.search;
+  const cacheable = method === "GET" && !options.body;
+  if (cacheable) {
+    const hit = readCache.get(key);
+    if (hit && Date.now() - hit.at < READ_CACHE_MS) return hit.data;
+    if (inflight.has(key)) return inflight.get(key);
+  }
+  const run = (async () => {
+    let lastError = null;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const response = await fetch(url, {
+        cache: "no-store",
+        ...options,
+        headers: {
+          Accept: "application/json",
+          ...(options.body ? { "Content-Type": "application/json" } : {}),
+          ...options.headers,
+        },
+      });
+      const data = await response.json();
+      if (response.ok) {
+        if (cacheable) readCache.set(key, { at: Date.now(), data });
+        return data;
+      }
+      lastError = new Error(
+        data.error?.message ||
+          "Backend request failed (" + response.status + ").",
+      );
+      if (response.status !== 429 || attempt === 2) throw lastError;
+      const retryAfter = Number(response.headers.get("Retry-After"));
+      const pause = Number.isFinite(retryAfter)
+        ? Math.min(Math.max(retryAfter, 1), 8) * 1000
+        : 1500 * (attempt + 1);
+      await wait(pause);
+    }
+    throw lastError;
+  })();
+  if (cacheable) inflight.set(key, run);
+  try {
+    return await run;
+  } finally {
+    if (cacheable) inflight.delete(key);
+  }
 }
 export const label = (k) =>
   String(k)

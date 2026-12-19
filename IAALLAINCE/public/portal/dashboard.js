@@ -1,4 +1,4 @@
-import { api, escape as e, label, value } from "./api.js?v=data2";
+import { api, clearApiCache, escape as e, label, value } from "./api.js?v=data3";
 const $ = (id) => document.getElementById(id);
 /** Review layout pack. Set data-portal-next="off" on the body to restore the previous behaviour. */
 function portalNext() {
@@ -212,6 +212,9 @@ map.getPane("iaaBase").style.pointerEvents = "none";
 map.createPane("iaaMask");
 map.getPane("iaaMask").style.zIndex = "340";
 map.getPane("iaaMask").style.pointerEvents = "none";
+map.createPane("iaaVeil");
+map.getPane("iaaVeil").style.zIndex = "450";
+map.getPane("iaaVeil").style.pointerEvents = "none";
 /* List/Fit selection pin sits above clustered markers (markerPane = 600). */
 map.createPane("iaaSelection");
 map.getPane("iaaSelection").style.zIndex = "650";
@@ -582,10 +585,33 @@ const satelliteTiles = L.tileLayer(
     attribution: ESRI_ATTR,
   },
 );
+const streetTiles = L.tileLayer(
+  "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+  {
+    maxZoom: 19,
+    attribution: ESRI_ATTR,
+  },
+);
+const SITE_STREET_ZOOM = 11;
+function siteStreetsOn() {
+  return basemapMode === "map" && map.getZoom() >= SITE_STREET_ZOOM;
+}
+function syncStreetBasemap() {
+  const streets = siteStreetsOn();
+  if (streets) {
+    if (!map.hasLayer(streetTiles)) streetTiles.addTo(map);
+    streetTiles.bringToBack();
+  } else if (map.hasLayer(streetTiles)) {
+    map.removeLayer(streetTiles);
+  }
+  applyBasemapLandStyle();
+  const credit = $("map-street-credit");
+  if (credit) credit.hidden = !streets && basemapMode !== "satellite";
+}
 function applyBasemapLandStyle() {
   if (!landFill) return;
-  if (basemapMode === "satellite") {
-    landFill.setStyle({ fillOpacity: 0 });
+  if (basemapMode === "satellite" || siteStreetsOn()) {
+    landFill.setStyle({ fillOpacity: 0, opacity: siteStreetsOn() ? 0.35 : 0 });
     return;
   }
   landFill.setStyle({
@@ -609,7 +635,7 @@ function setBasemapMode(mode) {
   } else if (map.hasLayer(satelliteTiles)) {
     map.removeLayer(satelliteTiles);
   }
-  applyBasemapLandStyle();
+  syncStreetBasemap();
   const pressed = {
     "map-streets": mode === "map",
     "map-basemap": mode === "satellite",
@@ -626,13 +652,23 @@ function setSatellite(on) {
 }
 let selectionMarker = null;
 let stateHighlight = null;
+/** Fades neighbouring states while one state is framed. */
+let stateVeil = null;
 /** Coverage choropleth layer (GeoJSON fills by state/district). */
 let coverageLayer = null;
 /** Sites-mode hover targets so a state or district can highlight along its border. */
 let sitesHoverLayer = null;
 /** Approximate place pins (district centroids). */
 let approxLayer = null;
-const APPROX_DATASETS = new Set(["mandis", "cold-chain"]);
+const APPROX_DATASETS = new Set([
+  "mandis",
+  "cold-chain",
+  "egg-production",
+  "food-grains",
+  "fpos",
+  "irrigation-typology",
+  "agrivoltaics",
+]);
 const THEME_ORDER = [
   "Projects",
   "Markets",
@@ -694,6 +730,10 @@ function clearStateHighlight() {
   if (stateHighlight) {
     map.removeLayer(stateHighlight);
     stateHighlight = null;
+  }
+  if (stateVeil) {
+    map.removeLayer(stateVeil);
+    stateVeil = null;
   }
 }
 function placeKey(name) {
@@ -902,9 +942,44 @@ function districtShape(stateName, districtName) {
   }
   return null;
 }
+function paintStateVeil(shape) {
+  if (stateVeil) {
+    map.removeLayer(stateVeil);
+    stateVeil = null;
+  }
+  const geometry = shape?.feature?.geometry;
+  if (!geometry) return;
+  const polys =
+    geometry.type === "Polygon"
+      ? [geometry.coordinates]
+      : geometry.type === "MultiPolygon"
+        ? geometry.coordinates
+        : [];
+  const holes = [];
+  for (const poly of polys) {
+    const outer = poly?.[0];
+    if (!outer || outer.length < 3) continue;
+    holes.push(outer.map(([lng, lat]) => [lat, lng]));
+  }
+  if (!holes.length) return;
+  const world = [
+    [-85, -180],
+    [-85, 180],
+    [85, 180],
+    [85, -180],
+  ];
+  stateVeil = L.polygon([world, ...holes], {
+    pane: "iaaVeil",
+    stroke: false,
+    fillColor: "#e7efe9",
+    fillOpacity: 0.78,
+    interactive: false,
+  }).addTo(map);
+}
 function paintHighlight(shape) {
   clearStateHighlight();
   if (!shape) return;
+  paintStateVeil(shape);
   const animated = mapMotion();
   stateHighlight = L.geoJSON(shape.feature, {
     pane: "iaaBase",
@@ -973,8 +1048,10 @@ function areaFitPadding() {
       ? Math.min(170, Math.round(farm.getBoundingClientRect().height + 20))
       : 0;
   let padBottom = Math.max(56, farmH || 56);
-  let padLeft = 56;
-  let padRight = 64;
+  const phone =
+    typeof matchMedia === "function" && matchMedia("(max-width: 700px)").matches;
+  let padLeft = phone ? 18 : 56;
+  let padRight = phone ? 18 : 64;
   /* Float PiP / short map: keep a real content box so state fit still zooms in. */
   if (size && size.x > 80 && size.y > 80) {
     const maxX = Math.max(16, Math.floor(size.x * 0.16));
@@ -1604,7 +1681,7 @@ function syncExploreLead() {
   }
   lead.textContent =
     state.mapMode === "sites"
-      ? "Sites shows pins where coordinates were supplied. Pick a state to see mandis and cold-chain at district centres."
+      ? "Sites shows pins where coordinates were supplied. Pick a state to see records without coordinates at the district or state centre."
       : "Coverage colours each place. Pick a state, then a layer or a year.";
 }
 function clearPlaceForSearch() {
@@ -1845,6 +1922,12 @@ async function ensureDistrictRollup(stateName) {
     state.districtRollupState = "";
     return null;
   }
+  const cacheKey = label + "|" + coverageFilterKey();
+  if (state.districtRollupCache?.has(cacheKey)) {
+    state.districtRollup = state.districtRollupCache.get(cacheKey);
+    state.districtRollupState = label;
+    return state.districtRollup;
+  }
   if (state.districtRollup && state.districtRollupState === label)
     return state.districtRollup;
   if (!districtShapes.size) return null;
@@ -1887,6 +1970,8 @@ async function ensureDistrictRollup(stateName) {
   }
   state.districtRollup = byDist;
   state.districtRollupState = label;
+  if (!state.districtRollupCache) state.districtRollupCache = new Map();
+  state.districtRollupCache.set(cacheKey, byDist);
   return state.districtRollup;
 }
 function districtCentroid(entry) {
@@ -1915,37 +2000,59 @@ async function ensureApproxPoints() {
   if (state.approxReady) return state.approxPoints;
   /* District index comes from the basemap — wait until it is ready. */
   if (!districtShapes.size) return state.approxPoints;
-  const points = [];
-  for (const dataset of APPROX_DATASETS) {
-    if (state.hiddenLayers.has(dataset)) continue;
-    const rows = await fetchRecordPages(
-      filterParams({
-        dataset,
-        q: undefined,
-      }),
-      dataset === "cold-chain" ? 400 : 120,
-    );
-    for (const row of rows) {
-      if (recordHasLocation(row)) continue;
-      const shape = districtShape(row.state, row.district);
-      let center = districtCentroid(shape);
-      let approxLevel = "district";
-      if (!center) {
-        const stateShape = shapeFor(row.state);
-        const fallback = stateShape?.bounds?.getCenter?.();
-        if (!fallback) continue;
-        center = { lat: fallback.lat, lng: fallback.lng };
-        approxLevel = "state";
-      }
-      points.push({
-        ...row,
-        latitude: center.lat,
-        longitude: center.lng,
-        approx: true,
-        approxLevel,
-      });
-    }
+  if (!state.unlocatedRows) {
+    const payload = await api("unlocated", {});
+    state.unlocatedRows = payload.items || [];
   }
+  const groups = new Map();
+  for (const row of state.unlocatedRows) {
+    if (!APPROX_DATASETS.has(row.dataset_key)) continue;
+    const stateName = String(row.state || "").trim();
+    if (!stateName || /^india$/i.test(stateName)) continue;
+    const districtName = String(row.district || "").trim();
+    const shape = districtName ? districtShape(stateName, districtName) : null;
+    let center = districtCentroid(shape);
+    let approxLevel = "district";
+    if (!center) {
+      const stateShape = shapeFor(stateName);
+      const fallback = stateShape?.bounds?.getCenter?.();
+      if (!fallback) continue;
+      center = { lat: fallback.lat, lng: fallback.lng };
+      approxLevel = "state";
+    }
+    const groupKey =
+      row.dataset_key +
+      "|" +
+      stateKey(stateName) +
+      "|" +
+      (districtName ? placeKey(districtName) : "") +
+      "|" +
+      approxLevel;
+    const group = groups.get(groupKey);
+    if (group) {
+      group.count += 1;
+      continue;
+    }
+    groups.set(groupKey, {
+      ...row,
+      latitude: center.lat,
+      longitude: center.lng,
+      approx: true,
+      approxLevel,
+      count: 1,
+    });
+  }
+  const points = [...groups.values()].map((row) => {
+    if (row.count < 2) return row;
+    const place = row.district || row.state || "this place";
+    return {
+      ...row,
+      name:
+        row.count.toLocaleString("en-IN") +
+        " records · " +
+        place,
+    };
+  });
   state.approxPoints = points;
   state.approxReady = true;
   const host = $("map");
@@ -1957,11 +2064,12 @@ function paintApproxPins() {
   /* Sites always; Coverage when drilled to a state or past country zoom.
      Do not gate only on zoom — state fit can finish after drawMap, and
      zoomend may keep mapDrawMode so approx never repaints. */
-  /* Approximate district centres stay off the national Sites map.
-     They appear after a state or district is selected. */
+  /* Records without coordinates sit on a district or state centre.
+     National food-grain totals stay listed and are not pinned. */
   const placeSelected = Boolean(filters.state || filters.district);
   const show =
-    (state.mapMode === "sites" && placeSelected) ||
+    (state.mapMode === "sites" &&
+      (placeSelected || !mapShouldShowStates())) ||
     (state.mapMode === "coverage" &&
       (placeSelected || !mapShouldShowStates()));
   const host = $("map");
@@ -2617,12 +2725,12 @@ function paintFarmLegend() {
     .join("");
   const modeNote =
     state.mapMode === "coverage"
-      ? '<p class="farm-legend-note">Coverage colours places by records listed there, including rows without coordinates. Darker means more by-place records. Open a state for district fills. Mandis and cold-chain without coordinates use district centres (approx).</p>' +
+      ? '<p class="farm-legend-note">Coverage colours places by records listed there, including rows without coordinates. Darker means more by-place records. Open a state for district fills. Rows without coordinates use the district or state centre.</p>' +
         '<div class="coverage-ramp" aria-label="Coverage colour scale"><span>Fewer</span><i></i><span>More by place</span></div>'
       : '<p class="farm-legend-note">' +
         (filters.state || filters.district
-          ? "Sites show coordinates. Mandis and cold-chain without pins use district centres (approx)."
-          : "Sites show coordinates. Choose a state to see mandis and cold-chain at district centres.") +
+          ? "Sites show coordinates. Other rows use the district or state centre and are marked approximate."
+          : "Sites show coordinates. Choose a state to see records without coordinates at the district or state centre.") +
         "</p>";
   $("map-legend").innerHTML =
     '<div class="farm-legend">' + modeNote + (html || "") + "</div>";
@@ -2797,6 +2905,7 @@ map.on("popupopen", () => {
   keepOpenPopupBelowToolbar();
 });
 map.on("zoomend", () => {
+  syncStreetBasemap();
   if (!state.points?.length) return;
   const next = mapPointMode();
   if (next !== mapDrawMode) drawMap();
@@ -3527,7 +3636,9 @@ function paintInsights() {
         count.dataset_key.replace(/-/g, " ") +
           ": " +
           Number(count.records).toLocaleString("en-IN") +
-          " records listed by place, none with coordinates yet.",
+          (count.dataset_key === "food-grains"
+            ? " records are national totals and stay listed without a map pin."
+            : " records have no supplied coordinates and are placed at the district or state centre."),
       );
     }
   }
@@ -4067,7 +4178,7 @@ function paintAreaResults(last) {
       onMap.slice(0, 6),
       row.mapped
         ? null
-        : "No coordinates in this collection — listed by place below.",
+        : "No coordinates in this collection. Rows with a district or state are pinned at that centre.",
     );
     body += listSection(
       "By place",
@@ -4097,7 +4208,7 @@ function paintAreaResults(last) {
     ' by place</p><p class="small muted">' +
     (state.mapMode === "coverage"
       ? "Coverage colours this place by records listed here, including rows without coordinates."
-      : "Pins need coordinates. Other rows still belong to this state — switch to Coverage to see them on the map as regions.") +
+      : "Rows without coordinates are pinned at the district or state centre and marked approximate.") +
     '</p><div class="inspire-list">' +
     (body || '<p class="inspire-empty">No records for this state.</p>') +
     "</div>";
@@ -4241,8 +4352,9 @@ async function load() {
     state.districtRollup = null;
     state.districtRollupState = "";
     if (!filters.district) state.coverageDistrict = "";
-    state.approxReady = false;
-    state.approxPoints = [];
+    if (state.coverageFilterKey !== coverageFilterKey()) {
+      state.districtRollupCache = new Map();
+    }
     if (state.coverageFilterKey !== coverageFilterKey()) {
       state.coverageRollup = null;
       state.coverageToken += 1;
@@ -5106,7 +5218,13 @@ $("reset").onclick = () => {
   state.explore.task = "";
   clearMapSelection({ reload: true });
 };
-$("refresh").onclick = () => load();
+$("refresh").onclick = () => {
+  clearApiCache();
+  state.unlocatedRows = null;
+  state.approxReady = false;
+  state.districtRollupCache = new Map();
+  load();
+};
 $("more-filters").onclick = () => {
   $("extra-filters").hidden = !$("extra-filters").hidden;
   setTimeout(() => map.invalidateSize(), 0);
@@ -5890,6 +6008,7 @@ syncMapModeButtons();
 setBasemapMode("map");
 loadPortalBasemap();
 map.on("zoomend", () => {
+  syncStreetBasemap();
   if (!state.points?.length && state.mapMode !== "coverage") return;
   if (mapPointMode() !== mapDrawMode) drawMap();
 });

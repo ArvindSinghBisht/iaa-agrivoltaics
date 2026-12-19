@@ -200,6 +200,13 @@ export async function detail(id: string) {
   });
 }
 
+export async function unlocated(query: Record<string, string>) {
+  return withData(async (source) => {
+    const items = await source.unlocated(parseFilters(query));
+    return { items, total: items.length };
+  });
+}
+
 export async function features(query: Record<string, string>) {
   return withData(async (source) => {
     const rows = await source.points(parseFilters(query));

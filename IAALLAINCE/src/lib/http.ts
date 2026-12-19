@@ -76,6 +76,7 @@ export async function handle(fn: () => Promise<Response>) {
         "API failure",
       );
     const out = response({ error: { code, message, requestId } }, status);
+    if (status === 429) out.headers.set("Retry-After", "60");
     out.headers.set("X-Request-Id", requestId);
     return out;
   }

@@ -3381,6 +3381,16 @@
   },
   {
     "method": "GET",
+    "path": "wp1/dashboard/unlocated",
+    "domain": "wp1-dashboard",
+    "name": "unlocated",
+    "access": "public",
+    "body": false,
+    "status": 200,
+    "limit": false
+  },
+  {
+    "method": "GET",
     "path": "wp1/dashboard/nearby",
     "domain": "wp1-dashboard",
     "name": "nearby",

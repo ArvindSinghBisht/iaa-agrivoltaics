@@ -67,6 +67,15 @@ export function clientIdentity(req: Request) {
     if (ip) return `${ip}|${fp}`;
   }
 
+  /* Hosted app proxies write the visitor address. Without it, one shared
+     browser fingerprint can put every visitor in the same read bucket. */
+  if (process.env.CURSOR_APP_ID) {
+    const forwarded =
+      req.headers.get("x-real-ip") || req.headers.get("x-forwarded-for") || "";
+    const ip = parseTrustedClientIp(forwarded);
+    if (ip) return `${ip}|${fp}`;
+  }
+
   return "fp:" + fp;
 }
 
@@ -208,7 +217,7 @@ export async function publicReadLimit(req: Request) {
   const identity = clientIdentity(req);
   await enforceLimit(
     rateBucket("public-read", identity),
-    Number(process.env.PUBLIC_READ_REQUESTS_PER_MINUTE || 120),
+    Number(process.env.PUBLIC_READ_REQUESTS_PER_MINUTE || 360),
     "Too many requests; retry in one minute",
   );
 }

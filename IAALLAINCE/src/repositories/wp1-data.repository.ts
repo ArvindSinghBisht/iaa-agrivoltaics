@@ -165,6 +165,16 @@ export function publicMapFeatureCap() {
   return Math.min(5000, Math.max(100, Number.isFinite(n) ? n : 2500));
 }
 
+/** Records with no coordinates, compact enough to place on a district or state centre. */
+export async function unlocated(f: Partial<Filters>) {
+  const w = where(f);
+  return (
+    await execute(
+      `SELECT r.id,r.dataset_key,r.name,r.state,r.district FROM wp1.records r${w.sql}${w.sql ? " AND " : " WHERE "}r.latitude IS NULL ORDER BY r.dataset_key,r.id LIMIT 8000`,
+      w.values,
+    )
+  ).rows;
+}
 export async function points(f: Partial<Filters>) {
   const w = where(f);
   const cap = publicMapFeatureCap();

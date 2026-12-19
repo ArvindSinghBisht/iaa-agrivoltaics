@@ -276,6 +276,20 @@ export async function record(id: string) {
   };
 }
 
+export async function unlocated(f: Partial<Filters>) {
+  const snap = await load();
+  return snap.records
+    .filter((r) => match(f, r) && (r.latitude == null || r.longitude == null))
+    .slice(0, 8000)
+    .map((r) => ({
+      id: r.id,
+      dataset_key: r.dataset_key,
+      name: r.name,
+      state: r.state,
+      district: r.district,
+    }));
+}
+
 export async function points(f: Partial<Filters>) {
   const snap = await load();
   const cap = Math.min(

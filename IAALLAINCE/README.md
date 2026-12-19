@@ -4,7 +4,7 @@ The layout and map fixes from the site review live behind `data-portal-next="on"
 
 # Farm map typology
 
-Map layers are grouped like a farm map: **Areas** (production), **Water** (irrigation), **Infrastructure** (solar, markets, cold chain), and **Buildings & orgs** (FPOs). Area/water records show soft zone rings; the rest stay as landmarks. Read-only — no paddock drawing. The India basemap matches agrivoltaics-atlas.vercel.app: **Map** is the filled India landmass (not street tiles); **Satellite** is Esri imagery. Surrounding atlas features stay the same.
+Map layers are grouped like a farm map: **Areas** (production), **Water** (irrigation), **Infrastructure** (solar, markets, cold chain), and **Buildings & orgs** (FPOs). Area/water records show soft zone rings; the rest stay as landmarks. Read-only — no paddock drawing. The India basemap matches agrivoltaics-atlas.vercel.app: **Map** is the filled India landmass at country and state zoom; at a site zoom of about 3 km it switches to Esri street tiles. **Satellite** is Esri imagery. Surrounding atlas features stay the same.
 
 # WP1 field-atlas layout
 
@@ -51,7 +51,7 @@ See [START_HERE.md](START_HERE.md) for Windows setup, [docs/WP1_FULLSTACK.md](do
 | Mandis | 85 |
 | **Total** | **7,052** |
 
-Counts in the dashboard are calculated by the backend; this table documents the uploaded release. All original nonempty records and source columns are retained. Coordinates, historical geography names, units and quality notes remain visible. Missing coordinates are not geocoded or fabricated. No feeder/substation/weather/policy sources were supplied.
+Counts in the dashboard are calculated by the backend; this table documents the uploaded release. All original nonempty records and source columns are retained. Coordinates, historical geography names, units and quality notes remain visible. Missing coordinates are not geocoded. Records with a district or state are drawn at that district or state centre and marked approximate. National food-grain totals stay listed and are not pinned. Public reads allow a short burst of browsing, and a repeated request is reused for 30 seconds. No feeder/substation/weather/policy sources were supplied.
 
 ## Data changes
 
