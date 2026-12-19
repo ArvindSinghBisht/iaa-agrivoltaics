@@ -1935,15 +1935,22 @@ function paintApproxPins() {
     const lat = Number(row.latitude) + Math.sin(angle) * spread;
     const lng = Number(row.longitude) + Math.cos(angle) * spread;
     const color = pinColor(row.dataset_key);
+    const illustrated = portalNext();
+    const approxSize = illustrated ? 26 : 16;
     const marker = L.marker([lat, lng], {
       icon: L.divIcon({
         className: "approx-place-pin",
-        html:
-          '<span class="approx-dot" style="--pin:' +
-          color +
-          '" title="Approximate district centre"></span>',
-        iconSize: [16, 16],
-        iconAnchor: [8, 8],
+        html: illustrated
+          ? '<span class="approx-dot is-illustrated" style="--pin:' +
+            color +
+            '" title="Approximate district centre">' +
+            pinMark(row.dataset_key, 13) +
+            "</span>"
+          : '<span class="approx-dot" style="--pin:' +
+            color +
+            '" title="Approximate district centre"></span>',
+        iconSize: [approxSize, approxSize],
+        iconAnchor: [approxSize / 2, approxSize / 2],
       }),
       zIndexOffset: 200,
       datasetKey: row.dataset_key,
@@ -2222,12 +2229,33 @@ function pinLabel(key) {
     }[key] || "Mapped record"
   );
 }
+/** Kubai line icon for each mapped dataset. */
+function pinIconName(key) {
+  return (
+    {
+      agrivoltaics: "sun",
+      fpos: "users",
+      mandis: "store",
+      "cold-chain": "snowflake",
+      "food-grains": "sprout",
+      "egg-production": "egg",
+      "irrigation-typology": "droplet",
+    }[key] || "map-pin"
+  );
+}
+function pinMark(key, size) {
+  return kubai(pinIconName(key), size).replace(
+    "<kubai-icon ",
+    '<kubai-icon class="atlas-data-icon" ',
+  );
+}
 function pinImage(key, size) {
   const safe = encodeURIComponent(String(key || "agrivoltaics"));
   // Original InSPIRE circular PNGs.
   return "/portal/icons/" + safe + (size === 48 ? "-48.png" : "-32.png");
 }
 function pinGlyph(key) {
+  if (portalNext()) return pinMark(key, 14);
   return (
     '<img class="pin-glyph-img" src="' +
     pinImage(key, 48) +
@@ -2235,14 +2263,24 @@ function pinGlyph(key) {
   );
 }
 function pinIcon(key, selected) {
-  const size = selected ? 34 : 22;
+  const illustrated = portalNext();
+  const size = illustrated ? (selected ? 36 : 30) : selected ? 34 : 22;
   const group = farmGroupFor(key);
   const kind = group ? " landmark-" + group.id : "";
+  const glyph = illustrated
+    ? pinMark(key, selected ? 18 : 16)
+    : '<img class="atlas-pin-glyph" src="' +
+      pinImage(key, 32) +
+      '?v=cluster1" alt="" width="22" height="22" />';
+  const core = illustrated
+    ? ""
+    : '<span class="atlas-pin-core" aria-hidden="true"></span>';
   return L.divIcon({
     className:
       "atlas-pin-wrap kind-" +
       String(key || "record").replace(/[^a-z0-9-]/gi, "") +
       kind +
+      (illustrated ? " is-illustrated" : "") +
       (selected ? " is-selected" : ""),
     html:
       '<button type="button" class="atlas-pin" style="--pin:' +
@@ -2251,9 +2289,10 @@ function pinIcon(key, selected) {
       e(pinLabel(key)) +
       '" aria-label="' +
       e(pinLabel(key)) +
-      '"><span class="atlas-pin-core" aria-hidden="true"></span><img class="atlas-pin-glyph" src="' +
-      pinImage(key, 32) +
-      '?v=cluster1" alt="" width="22" height="22" /><span class="atlas-pin-pulse" aria-hidden="true"></span></button>',
+      '">' +
+      core +
+      glyph +
+      '<span class="atlas-pin-pulse" aria-hidden="true"></span></button>',
     iconSize: [size, size],
     iconAnchor: [size / 2, size / 2],
     popupAnchor: [0, -(size / 2) - 2],
@@ -2436,9 +2475,12 @@ function paintFarmLegend() {
             (!state.hiddenLayers.has(d.key) ? "checked" : "") +
             '><span class="farm-legend-mark ' +
             markClass +
+            (portalNext() ? " is-illustrated" : "") +
             '" style="--pin:' +
             pinColor(d.key) +
-            '"></span><span class="farm-legend-copy"><strong>' +
+            '">' +
+            (portalNext() ? pinMark(d.key, 12) : "") +
+            '</span><span class="farm-legend-copy"><strong>' +
             e(d.title) +
             "</strong><em>" +
             e(hint) +

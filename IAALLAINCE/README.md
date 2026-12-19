@@ -1,6 +1,6 @@
 # Portal review pack
 
-The layout and map fixes from the site review live behind `data-portal-next="on"` on the portal body and `public/portal/portal-next.css`. Set the attribute to `off` and remove that stylesheet to restore the previous chrome. On phones the same pack uses a bottom tab bar, one search, 48px controls, and record cards that lead with the place name. A filtered Explore view can be linked with `state`, `district`, `year`, `crop`, `q`, and `mode=sites`.
+The layout and map fixes from the site review live behind `data-portal-next="on"` on the portal body and `public/portal/portal-next.css`. Set the attribute to `off` and remove that stylesheet to restore the previous chrome. With the pack on, each mapped dataset uses a Kubai line icon on the pin, the approximate marker, the layer legend, and the pin card: sun for agrivoltaics, users for FPOs, store for mandis, snowflake for cold chain, sprout for food grains, egg for egg production, and droplet for irrigation. On phones the same pack uses a bottom tab bar, one search, 48px controls, and record cards that lead with the place name. A filtered Explore view can be linked with `state`, `district`, `year`, `crop`, `q`, and `mode=sites`.
 
 # Farm map typology
 

@@ -752,3 +752,74 @@ body[data-portal-next="on"] #content table {
     margin: 0;
   }
 }
+
+/* Dataset pins: a coloured badge and the Kubai mark for that kind of record. */
+body[data-portal-next="on"].watermelon-atlas .atlas-pin-wrap.is-illustrated button.atlas-pin,
+body[data-portal-next="on"].watermelon-atlas .atlas-pin-wrap.is-illustrated button.atlas-pin:hover {
+  border-radius: 999px;
+  background: var(--pin, #1f5a3d) !important;
+  border: 2px solid #fff !important;
+  color: #fff !important;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--pin, #1f5a3d) 28%, transparent),
+    0 2px 8px rgba(18, 36, 48, 0.28) !important;
+  filter: none;
+}
+
+body[data-portal-next="on"].watermelon-atlas .atlas-pin-wrap.is-illustrated .atlas-data-icon {
+  color: #fff;
+  opacity: 1;
+}
+
+body[data-portal-next="on"].watermelon-atlas .atlas-pin-wrap.is-illustrated.is-hot button.atlas-pin,
+body[data-portal-next="on"].watermelon-atlas .atlas-pin-wrap.is-illustrated.is-selected button.atlas-pin {
+  transform: scale(1.06);
+  filter: none;
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--pin, #1f5a3d) 34%, transparent),
+    0 6px 14px rgba(18, 36, 48, 0.28) !important;
+}
+
+body[data-portal-next="on"] .approx-dot.is-illustrated {
+  width: 24px;
+  height: 24px;
+  margin: 1px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  border: 2px dashed #fff;
+  background: color-mix(in srgb, var(--pin, #a8651e) 88%, #16324f);
+  box-shadow: 0 1px 4px rgba(20, 40, 30, 0.35);
+  opacity: 1;
+}
+
+body[data-portal-next="on"] .approx-dot.is-illustrated .atlas-data-icon {
+  color: #fff;
+}
+
+body[data-portal-next="on"] #layer-control .farm-legend-mark.is-illustrated {
+  width: 20px;
+  height: 20px;
+  display: inline-grid;
+  place-items: center;
+  color: #fff;
+  border-radius: 999px;
+}
+
+body[data-portal-next="on"] #layer-control .farm-legend-mark.is-illustrated.is-zone {
+  border-radius: 6px;
+}
+
+body[data-portal-next="on"] #layer-control .farm-legend-mark.is-illustrated .atlas-data-icon {
+  color: #fff;
+}
+
+body[data-portal-next="on"] .pin-card-chip .atlas-data-icon {
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--pin, #2f6b4f);
+  color: #fff;
+}
