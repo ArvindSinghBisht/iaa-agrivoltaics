@@ -1133,3 +1133,85 @@ body[data-portal-next="on"] .journey,
 body[data-portal-next="on"] .learning-list p {
   font-size: 13px;
 }
+
+/* Map toolbar: two segmented choices, then quiet actions. */
+body[data-portal-next="on"].watermelon-atlas #map-toolbar {
+  gap: 12px;
+  padding: 8px;
+  border-radius: 12px;
+  border: 1px solid rgba(31, 30, 27, 0.08);
+  background: #fafaf8;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+body[data-portal-next="on"] #map-toolbar .map-options {
+  gap: 8px;
+  align-items: center;
+}
+
+body[data-portal-next="on"] #map-toolbar .basemap-switch,
+body[data-portal-next="on"] #map-toolbar .map-mode-switch {
+  display: inline-flex;
+  gap: 0;
+  padding: 2px;
+  border-radius: 10px;
+  border: 1px solid rgba(31, 30, 27, 0.08);
+  background: #eceae4;
+}
+
+body[data-portal-next="on"] #map-toolbar .basemap-switch button,
+body[data-portal-next="on"] #map-toolbar .map-mode-switch button,
+body[data-portal-next="on"] #map-toolbar #map-fit,
+body[data-portal-next="on"] #map-toolbar #map-toggle,
+body[data-portal-next="on"] #map-toolbar #map-clear-selection {
+  min-height: 36px;
+  border: 0 !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  color: #5c5a52 !important;
+  font-size: 13px;
+  font-weight: 400;
+  box-shadow: none !important;
+  padding: 0 12px;
+}
+
+body[data-portal-next="on"] #map-toolbar .basemap-switch button[aria-pressed="true"],
+body[data-portal-next="on"] #map-toolbar .map-mode-switch button[aria-pressed="true"] {
+  background: #fafaf8 !important;
+  color: #0f4a2e !important;
+  font-weight: 500;
+  box-shadow: 0 0 0 1px rgba(31, 30, 27, 0.08) !important;
+}
+
+body[data-portal-next="on"] #map-toolbar #map-fit,
+body[data-portal-next="on"] #map-toolbar #map-toggle,
+body[data-portal-next="on"] #map-toolbar #map-clear-selection {
+  color: #1f1e1b !important;
+}
+
+body[data-portal-next="on"] #map-toolbar #map-fit:hover,
+body[data-portal-next="on"] #map-toolbar #map-toggle:hover,
+body[data-portal-next="on"] #map-toolbar #map-clear-selection:hover {
+  background: #eceae4 !important;
+}
+
+body[data-portal-next="on"] #map-toolbar .map-coordinates {
+  margin-left: auto;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: #5f5c54;
+}
+
+@media (max-width: 700px) {
+  body[data-portal-next="on"] #map-toolbar .basemap-switch button,
+  body[data-portal-next="on"] #map-toolbar .map-mode-switch button,
+  body[data-portal-next="on"] #map-toolbar #map-fit,
+  body[data-portal-next="on"] #map-toolbar #map-clear-selection {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
