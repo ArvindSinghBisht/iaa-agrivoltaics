@@ -22,6 +22,12 @@ const config: NextConfig = {
       {
         key: "Content-Security-Policy",
         value: [
+          "default-src 'self'",
+          "script-src 'self' https://cdn.jsdelivr.net",
+          "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+          "font-src 'self' https://fonts.gstatic.com",
+          "img-src 'self' data: blob: https://server.arcgisonline.com https://*.arcgisonline.com",
+          "connect-src 'self' https://cdn.jsdelivr.net",
           "frame-ancestors 'self'",
           "base-uri 'self'",
           "object-src 'none'",

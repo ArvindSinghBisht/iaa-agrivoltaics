@@ -1,8 +1,10 @@
 import * as repository from "@/repositories/gis.repository";
 import { z } from "zod";
 
+import { InfrastructureError } from "@/lib/errors";
 import { isMissingGisRelation, withGisSchema } from "@/lib/gis-schema";
 import { ApiError, pageQuery, uuid } from "@/lib/http";
+import { overview } from "@/services/wp1-dashboard";
 import {
   pickAllowed,
   publicExportColumns,
@@ -337,17 +339,49 @@ export async function publicProfile(id: string) {
   });
 }
 export async function home() {
-  return withGisSchema(async () => {
-    const coverage = (await repository.selectSession3([], undefined)).rows;
-    const updates = (
-      await repository.selectDataDatasets([], undefined, [publicVersion])
-    ).rows;
+  try {
+    return await withGisSchema(async () => {
+      const coverage = (await repository.selectSession3([], undefined)).rows;
+      const updates = (
+        await repository.selectDataDatasets([], undefined, [publicVersion])
+      ).rows;
+      return {
+        data: { coverage, updates },
+        meta: {
+          coverage:
+            "Counts describe published records only, not total national infrastructure. Livestock facilities require actual source records with that facility type.",
+        },
+      };
+    });
+  } catch (error) {
+    const unavailable =
+      error instanceof InfrastructureError &&
+      (error.code === "FEATURE_UNAVAILABLE" ||
+        error.code === "DATABASE_NOT_CONFIGURED" ||
+        error.code === "DATABASE_UNAVAILABLE");
+    if (!unavailable && !isMissingGisRelation(error)) throw error;
+    const summary = await overview({});
     return {
-      data: { coverage, updates },
+      data: {
+        coverage: summary.counts.map(
+          (row: { dataset_key: string; records: number; mapped: number }) => ({
+            kind: row.dataset_key,
+            records: row.records,
+            mapped: row.mapped,
+          }),
+        ),
+        updates: summary.datasets.map(
+          (row: { key: string; title: string }) => ({
+            code: row.key,
+            title: row.title,
+          }),
+        ),
+      },
       meta: {
         coverage:
           "Counts describe published records only, not total national infrastructure. Livestock facilities require actual source records with that facility type.",
+        dataMode: summary.dataMode,
       },
     };
-  });
+  }
 }

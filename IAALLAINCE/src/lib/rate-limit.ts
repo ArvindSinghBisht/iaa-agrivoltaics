@@ -67,13 +67,15 @@ export function clientIdentity(req: Request) {
     if (ip) return `${ip}|${fp}`;
   }
 
-  /* Hosted app proxies write the visitor address. Without it, one shared
-     browser fingerprint can put every visitor in the same read bucket. */
+  /* Hosted proxies overwrite a single visitor address. A forwarded chain is
+     ignored here because a visitor can set it when the proxy does not. */
   if (process.env.CURSOR_APP_ID) {
-    const forwarded =
-      req.headers.get("x-real-ip") || req.headers.get("x-forwarded-for") || "";
-    const ip = parseTrustedClientIp(forwarded);
-    if (ip) return `${ip}|${fp}`;
+    for (const name of ["x-real-ip", "cf-connecting-ip", "true-client-ip"]) {
+      const raw = (req.headers.get(name) || "").trim();
+      if (!raw || raw.includes(",")) continue;
+      const ip = parseTrustedClientIp(raw);
+      if (ip) return `${ip}|${fp}`;
+    }
   }
 
   return "fp:" + fp;

@@ -25,7 +25,7 @@ try {
   });
   async function filtersOpen() {
     if (!(await page.locator("#filter-drawer").isVisible()))
-      await page.locator("#choose-location").click();
+      await page.locator("#change-location").click();
   }
   /** Field Atlas keeps #content hidden on Map (home); sheet links still exist in the DOM. */
   async function gotoSheet(sel: string) {
@@ -191,9 +191,13 @@ try {
       2,
     ),
   );
+} catch (error) {
+  console.error(error);
+  process.exitCode = 1;
 } finally {
   await browser?.close();
   await new Promise<void>((resolve) => server.close(() => resolve()));
   await app.close();
   await fixture.close();
 }
+if (process.exitCode) process.exit(process.exitCode);

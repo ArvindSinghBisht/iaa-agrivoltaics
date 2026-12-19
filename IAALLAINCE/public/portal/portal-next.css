@@ -1685,6 +1685,41 @@ body[data-portal-next="on"].wb-floating #workspace.floating #layer-control .laye
   white-space: nowrap;
 }
 
+@media (max-width: 700px) {
+  body[data-portal-next="on"] #filter-drawer .filters {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  body[data-portal-next="on"] #filter-drawer .filters label,
+  body[data-portal-next="on"] #filter-drawer .filters select {
+    width: 100%;
+    max-width: none;
+  }
+
+  body[data-portal-next="on"].wb-view-projects:not(.wb-floating) #map-shell {
+    height: 292px !important;
+    min-height: 292px !important;
+  }
+
+  body[data-portal-next="on"].wb-view-projects:not(.wb-floating) #map {
+    min-height: 196px !important;
+  }
+
+  body[data-portal-next="on"].wb-view-shading #panel,
+  body[data-portal-next="on"].wb-view-knowledge #panel {
+    padding-bottom: calc(var(--phone-nav) + 28px);
+  }
+
+  body[data-portal-next="on"].wb-view-shading #array-illustration svg {
+    max-height: 168px;
+  }
+}
+
+body[data-portal-next="on"].wb-floating #workspace.floating .leaflet-popup.atlas-popup {
+  margin-bottom: 28px;
+}
+
 body[data-portal-next="on"] .skip-link {
   position: absolute;
   left: 12px;

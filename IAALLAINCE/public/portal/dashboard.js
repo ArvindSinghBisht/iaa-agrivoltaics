@@ -622,6 +622,13 @@ function applyBasemapLandStyle() {
     color: "#8aa394",
   });
 }
+function coverageFillOpacity(area, selected) {
+  if (basemapMode === "satellite") {
+    if (selected) return 0.42;
+    return area ? 0.34 : 0.08;
+  }
+  return selected ? 0.88 : area ? 0.72 : 0.1;
+}
 function setBasemapMode(mode) {
   if (mode !== "map" && mode !== "satellite") return;
   basemapMode = mode;
@@ -636,6 +643,7 @@ function setBasemapMode(mode) {
     map.removeLayer(satelliteTiles);
   }
   syncStreetBasemap();
+  coverageLayer?.eachLayer((layer) => coverageLayer.resetStyle(layer));
   const pressed = {
     "map-streets": mode === "map",
     "map-basemap": mode === "satellite",
@@ -1198,8 +1206,8 @@ function fitShapeBounds(bounds, { maxZoom = 8, attempt = 0 } = {}) {
   const token = ++fitShapeBounds._lock;
   const relock = () => {
     if (token !== fitShapeBounds._lock) return;
-    /* A pin chosen after the state fit owns the camera. */
-    if (state.pin) return;
+    /* A pin or open card chosen after the state fit owns the camera. */
+    if (state.pin || document.querySelector("#map .leaflet-popup")) return;
     if (Math.abs(map.getZoom() - lockedZoom) <= 0.2) return;
     map.options.zoomAnimation = false;
     map.stop();
@@ -1622,14 +1630,13 @@ function coverageFilterKey() {
   });
 }
 function syncMappedCountLabel() {
-  if (state.pin) return;
   const coords = $("map-coordinates");
   const status = $("status");
   const totals = visibleSummaryTotals();
   const visible = visiblePointFeatures().length;
   const filtered = state.view !== "projects" && state.hiddenLayers.size > 0;
   const mode = state.mapMode === "coverage" ? "coverage" : "sites";
-  if (coords) {
+  if (coords && !state.pin) {
     if (mode === "coverage" && state.coverageLoading) {
       coords.textContent = "Loading place coverage…";
     } else {
@@ -2227,7 +2234,7 @@ function paintCoverageChoropleth(rollup, { districtMode = false } = {}) {
           weight: selected ? 2.6 : area ? 1.15 : 0.55,
           opacity: selected ? 1 : area ? 0.8 : 0.3,
           fillColor: coverageFillColor(area, maxArea),
-          fillOpacity: selected ? 0.88 : area ? 0.72 : 0.1,
+          fillOpacity: coverageFillOpacity(area, selected),
         };
       },
       onEachFeature(feature, layer) {
@@ -2250,7 +2257,10 @@ function paintCoverageChoropleth(rollup, { districtMode = false } = {}) {
             color: "#0e3b38",
             weight: 2.8,
             opacity: 1,
-            fillOpacity: Math.min(0.94, (layer.options.fillOpacity || 0.72) + 0.12),
+            fillOpacity: Math.min(
+              basemapMode === "satellite" ? 0.5 : 0.94,
+              (layer.options.fillOpacity || coverageFillOpacity(area, false)) + 0.12,
+            ),
           });
           layer.bringToFront();
         };
@@ -2552,21 +2562,52 @@ function pinPopupOptions(extra = {}) {
       ? Math.max(28, Math.ceil(bar.bottom - mapBox.top + 12))
       : 88;
   options.autoPanPaddingTopLeft = [28, top];
-  options.autoPanPaddingBottomRight = [28, 36];
+  const floating = $("workspace")?.classList.contains("floating");
+  options.autoPanPaddingBottomRight = [28, floating ? 78 : 48];
   return options;
 }
 function keepOpenPopupBelowToolbar() {
   if (!portalNext() || !map) return;
-  requestAnimationFrame(() => {
+  const place = () => {
     const popup = document.querySelector(".leaflet-popup.atlas-popup");
     const toolbar = $("map-toolbar");
     if (!popup || !toolbar) return;
+    map.stop();
     const overlap =
       toolbar.getBoundingClientRect().bottom +
       8 -
       popup.getBoundingClientRect().top;
     if (overlap > 0) map.panBy([0, -overlap], { animate: false });
-  });
+    const mapBox = map.getContainer()?.getBoundingClientRect?.();
+    const popupBox = popup.getBoundingClientRect();
+    if (mapBox && popupBox.bottom > mapBox.bottom - 44) {
+      map.panBy([0, popupBox.bottom - (mapBox.bottom - 44)], { animate: false });
+    }
+    /* The layer chip sits above the map, so a short dock can cover the pin card. */
+    const layer = $("layer-control");
+    const scale = document.querySelector("#map .leaflet-control-scale");
+    for (const blocker of [layer, scale]) {
+      if (!blocker) continue;
+      const card = popup.getBoundingClientRect();
+      const block = blocker.getBoundingClientRect();
+      const hits =
+        card.bottom > block.top + 2 &&
+        card.top < block.bottom - 2 &&
+        card.right > block.left + 2 &&
+        card.left < block.right - 2;
+      if (hits) map.panBy([0, card.bottom - block.top + 14], { animate: false });
+    }
+    const lifted =
+      toolbar.getBoundingClientRect().bottom +
+      8 -
+      popup.getBoundingClientRect().top;
+    if (lifted > 0) map.panBy([0, -lifted], { animate: false });
+  };
+  requestAnimationFrame(place);
+  for (const timer of keepOpenPopupBelowToolbar._later || []) clearTimeout(timer);
+  keepOpenPopupBelowToolbar._later = [80, 200, 420, 700].map((ms) =>
+    setTimeout(place, ms),
+  );
 }
 let areaZones = null;
 function clearAreaZones() {
@@ -2842,6 +2883,7 @@ function drawDetailClusters(points) {
       el?.classList.add("is-selected");
       if (el) el.style.zIndex = "700";
       rememberFitPoint(lat, lng, props.id);
+      state.pin = { lat, lng };
       syncClearSelectionButton();
       keepOpenPopupBelowToolbar();
     });
@@ -4568,6 +4610,8 @@ function table(items) {
 }
 async function render(generation = state.request) {
   if (!state.summary) return;
+  /* A later record reload must not rebuild the planner and wipe typed values. */
+  if (state.view === "shading" && $("shading-form")) return;
   const s = state.summary,
     p = state.page;
   if (state.view === "home") {
@@ -4807,6 +4851,7 @@ async function selectView(view) {
   /* Returning to the map drops a dataset lock, and keeps the chosen period. */
   if (["home", "district"].includes(view)) {
     filters.dataset = "";
+    if (previous !== view) clearPinSelection();
   }
   state.view = view;
   state.offset = 0;
@@ -4836,6 +4881,8 @@ async function selectView(view) {
       : "#" + view,
   );
   $("filter-drawer").hidden = true;
+  if ($("panel")) $("panel").scrollTop = 0;
+  if (content) content.scrollTop = 0;
   if ($("explore-shell")) $("explore-shell").hidden = view !== "home";
   if (content) content.hidden = view === "home";
   /* Paint the chosen panel before the record reload, so the tab and the page match. */
