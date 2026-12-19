@@ -4457,10 +4457,6 @@ function sourceLine(row) {
   return (
     '<p class="muted source-line"><span class="source-place">' +
     e(place) +
-    '</span><span class="source-file">' +
-    e(row.filename) +
-    " · CSV row " +
-    e(row.source_row) +
     "</span></p>"
   );
 }
@@ -4601,7 +4597,7 @@ async function render(generation = state.request) {
       ) +
       '<div class="registry-bar"><span class="registry-count">' +
       p.total.toLocaleString("en-IN") +
-      ' matching records</span><div class="registry-actions"><button class="quiet" data-action="choose">Filter</button><button id="download-page" class="quiet">Download page</button></div></div>' +
+      ' matching records</span><div class="registry-actions"><button class="quiet" data-action="choose">Filter</button></div></div>' +
       (filters.dataset === "irrigation-typology"
         ? '<p class="warning">' +
           e(s.datasets.find((d) => d.key === filters.dataset).note) +
@@ -5705,27 +5701,6 @@ document.addEventListener("click", async (event) => {
       state.selected.clear();
       syncCompareTab();
       render();
-    }
-    if (b.id === "download-page") {
-      const rows = state.page.items,
-        fields = [...new Set(rows.flatMap((r) => Object.keys(r.raw)))];
-      const csvCell = (v) =>
-        '"' +
-        String(v ?? "")
-          .replace(/^[=+\-@\t\r]/, "'$&")
-          .replace(/"/g, '""') +
-        '"';
-      const csv = [
-        fields.map(csvCell).join(","),
-        ...rows.map((r) => fields.map((f) => csvCell(r.raw[f])).join(",")),
-      ].join("\r\n");
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(
-        new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" }),
-      );
-      a.download = "wp1-current-page.csv";
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     }
   } catch (error) {
     showError(error);
