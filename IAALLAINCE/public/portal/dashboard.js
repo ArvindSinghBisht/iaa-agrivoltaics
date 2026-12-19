@@ -124,7 +124,7 @@ const FARM_MAP_GROUPS = [
   {
     id: "water",
     label: "Water",
-    hint: "Irrigation features",
+    hint: "Road length",
     icon: "globe",
     color: "#3A6A8C",
     mark: "zone",
@@ -1329,7 +1329,7 @@ function syncFacets() {
           '<option value="' +
           e(d.key) +
           '">' +
-          e(d.title) +
+          e(displayTitle(d.key, d.title)) +
           " (" +
           d.records +
           ")</option>",
@@ -1557,7 +1557,7 @@ function syncExploreLead() {
   }
   lead.textContent =
     state.mapMode === "sites"
-      ? "Sites shows pins where coordinates were supplied. Pick a state, then a layer or a year."
+      ? "Sites shows pins where coordinates were supplied. Pick a state to see mandis and cold-chain at district centres."
       : "Coverage colours each place. Pick a state, then a layer or a year.";
 }
 function clearPlaceForSearch() {
@@ -1910,10 +1910,13 @@ function paintApproxPins() {
   /* Sites always; Coverage when drilled to a state or past country zoom.
      Do not gate only on zoom — state fit can finish after drawMap, and
      zoomend may keep mapDrawMode so approx never repaints. */
+  /* Approximate district centres stay off the national Sites map.
+     They appear after a state or district is selected. */
+  const placeSelected = Boolean(filters.state || filters.district);
   const show =
-    state.mapMode === "sites" ||
+    (state.mapMode === "sites" && placeSelected) ||
     (state.mapMode === "coverage" &&
-      (Boolean(filters.state) || !mapShouldShowStates()));
+      (placeSelected || !mapShouldShowStates()));
   const host = $("map");
   if (!show || !state.approxPoints?.length) {
     if (host) host.dataset.approxDrawn = "0";
@@ -2216,6 +2219,11 @@ function pinColor(key) {
     }[key] || colour(key)
   );
 }
+/** Visible layer name. The catalogue keeps the uploaded source title. */
+function displayTitle(key, sourceTitle) {
+  if (key === "irrigation-typology") return "Road length";
+  return sourceTitle || pinLabel(key);
+}
 function pinLabel(key) {
   return (
     {
@@ -2225,7 +2233,7 @@ function pinLabel(key) {
       "cold-chain": "Cold store",
       "food-grains": "Food grains",
       "egg-production": "Egg production",
-      "irrigation-typology": "Irrigation / roads",
+      "irrigation-typology": "Road length",
     }[key] || "Mapped record"
   );
 }
@@ -2536,7 +2544,7 @@ function paintFarmLegend() {
             '">' +
             (portalNext() ? pinMark(d.key, 12) : "") +
             '</span><span class="farm-legend-copy"><strong>' +
-            e(d.title) +
+            e(displayTitle(d.key, d.title)) +
             "</strong><em>" +
             e(hint) +
             "</em></span></label>"
@@ -2565,7 +2573,11 @@ function paintFarmLegend() {
     state.mapMode === "coverage"
       ? '<p class="farm-legend-note">Coverage colours places by records listed there, including rows without coordinates. Darker means more by-place records. Open a state for district fills. Mandis and cold-chain without coordinates use district centres (approx).</p>' +
         '<div class="coverage-ramp" aria-label="Coverage colour scale"><span>Fewer</span><i></i><span>More by place</span></div>'
-      : '<p class="farm-legend-note">Sites show coordinates. Mandis and cold-chain without pins use district centres (approx).</p>';
+      : '<p class="farm-legend-note">' +
+        (filters.state || filters.district
+          ? "Sites show coordinates. Mandis and cold-chain without pins use district centres (approx)."
+          : "Sites show coordinates. Choose a state to see mandis and cold-chain at district centres.") +
+        "</p>";
   $("map-legend").innerHTML =
     '<div class="farm-legend">' + modeNote + (html || "") + "</div>";
 }
@@ -3541,7 +3553,7 @@ function paintExploreChrome() {
         '" aria-pressed="' +
         (on ? "true" : "false") +
         '"><span class="box" aria-hidden="true"></span><span>' +
-        e(d.title) +
+        e(displayTitle(d.key, d.title)) +
         "</span>" +
         (em ? "<em>" + e(em) + "</em>" : "") +
         "</button>"
@@ -3564,7 +3576,7 @@ function paintExploreChrome() {
           '" data-explore="read:' +
           e(key) +
           '">' +
-          e(d ? d.title : key) +
+          e(d ? displayTitle(d.key, d.title) : key) +
           "</button>"
         );
       })
@@ -4494,7 +4506,7 @@ async function render(generation = state.request) {
         .map(
           (d) =>
             "<p><strong>" +
-            e(d.title) +
+            e(displayTitle(d.key, d.title)) +
             '</strong><br><span class="sub">' +
             e(d.note) +
             "</span></p>",
@@ -5654,7 +5666,7 @@ function locationSections(counts, datasets) {
                 .map(
                   ({ d, c }) =>
                     '<div class="source-row"><div><strong>' +
-                    e(d.title) +
+                    e(displayTitle(d.key, d.title)) +
                     "</strong><span>" +
                     c.records.toLocaleString() +
                     " source records · " +
@@ -5662,7 +5674,7 @@ function locationSections(counts, datasets) {
                     ' mapped</span></div><button data-dataset="' +
                     e(d.key) +
                     '" aria-label="View ' +
-                    e(d.title) +
+                    e(displayTitle(d.key, d.title)) +
                     '">View</button></div>',
                 )
                 .join("")
