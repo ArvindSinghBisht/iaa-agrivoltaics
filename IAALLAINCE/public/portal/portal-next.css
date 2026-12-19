@@ -2601,3 +2601,104 @@ body[data-portal-next="on"] .atlas-popup .pin-card-action {
     border: 0;
   }
 }
+
+/* Phone map bar: same single row as the desktop strip, with icons so every control stays on screen. */
+@media (max-width: 700px) {
+  body[data-portal-next="on"] #workspace #map-toolbar,
+  body[data-portal-next="on"].wb-floating #workspace.floating #map-toolbar {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 8px !important;
+    overflow: hidden !important;
+    overflow-x: hidden !important;
+    width: 100% !important;
+  }
+
+  body[data-portal-next="on"] #workspace #map-toolbar .map-options,
+  body[data-portal-next="on"].wb-floating #workspace.floating #map-toolbar .map-options {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    flex-wrap: nowrap !important;
+    align-items: center;
+    min-width: 0;
+    width: auto !important;
+    gap: 6px !important;
+    overflow: visible !important;
+  }
+
+  body[data-portal-next="on"] #workspace #map-toolbar .basemap-switch,
+  body[data-portal-next="on"] #workspace #map-toolbar .map-mode-switch,
+  body[data-portal-next="on"] #workspace #map-toolbar .map-actions,
+  body[data-portal-next="on"].wb-floating #workspace.floating #map-toolbar .basemap-switch,
+  body[data-portal-next="on"].wb-floating #workspace.floating #map-toolbar .map-mode-switch,
+  body[data-portal-next="on"].wb-floating #workspace.floating #map-toolbar .map-actions {
+    display: inline-flex !important;
+    flex: none !important;
+    flex-wrap: nowrap !important;
+    grid-area: auto;
+  }
+
+  body[data-portal-next="on"] #workspace #map-toolbar .map-options button,
+  body[data-portal-next="on"].wb-floating #workspace.floating #map-toolbar .map-options button {
+    grid-column: auto;
+    grid-row: auto;
+    gap: 0;
+    width: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    height: 44px;
+    padding: 0;
+    font-size: 0;
+  }
+
+  body[data-portal-next="on"] #workspace #map-toolbar .map-options kubai-icon,
+  body[data-portal-next="on"].wb-floating #workspace.floating #map-toolbar .map-options kubai-icon {
+    font-size: 16px;
+  }
+
+  body[data-portal-next="on"] #workspace #map-toggle,
+  body[data-portal-next="on"].wb-floating #workspace.floating #map-toggle {
+    display: inline-flex !important;
+  }
+
+  body[data-portal-next="on"] #workspace #map-toolbar .map-coordinates,
+  body[data-portal-next="on"].wb-floating #workspace.floating #map-toolbar .map-coordinates {
+    display: none !important;
+  }
+
+  body[data-portal-next="on"].wb-floating #workspace.floating #map-shell {
+    left: 2px !important;
+    right: 2px !important;
+    width: auto !important;
+    max-width: none !important;
+  }
+}
+
+/* 320px phones cannot hold seven 44px controls. Keep the same row, slightly tighter. */
+@media (max-width: 360px) {
+  body[data-portal-next="on"] #workspace #map-toolbar,
+  body[data-portal-next="on"].wb-floating #workspace.floating #map-toolbar {
+    gap: 4px !important;
+    padding: 4px !important;
+  }
+
+  body[data-portal-next="on"] #workspace #map-toolbar .map-options,
+  body[data-portal-next="on"].wb-floating #workspace.floating #map-toolbar .map-options {
+    gap: 2px !important;
+  }
+
+  body[data-portal-next="on"] #workspace #map-toolbar .basemap-switch,
+  body[data-portal-next="on"] #workspace #map-toolbar .map-mode-switch,
+  body[data-portal-next="on"].wb-floating #workspace.floating #map-toolbar .basemap-switch,
+  body[data-portal-next="on"].wb-floating #workspace.floating #map-toolbar .map-mode-switch {
+    padding: 1px;
+  }
+
+  body[data-portal-next="on"] #workspace #map-toolbar .map-options button,
+  body[data-portal-next="on"].wb-floating #workspace.floating #map-toolbar .map-options button {
+    width: 40px;
+    min-width: 40px;
+  }
+}
