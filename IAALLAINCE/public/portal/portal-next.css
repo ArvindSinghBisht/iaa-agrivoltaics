@@ -1631,6 +1631,60 @@ body[data-portal-next="on"] .planner-result[aria-busy="true"] dd {
   }
 }
 
+/* Floating dock: wrap the map controls. A sideways scrollbar hides Dock map. */
+body[data-portal-next="on"].wb-floating #workspace.floating #map-toolbar {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center;
+  gap: 6px !important;
+  overflow: visible !important;
+  overflow-x: visible !important;
+  scrollbar-width: none;
+}
+
+body[data-portal-next="on"].wb-floating #workspace.floating #map-toolbar::-webkit-scrollbar {
+  display: none;
+}
+
+body[data-portal-next="on"].wb-floating #workspace.floating #map-toolbar .map-options {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap !important;
+  align-items: center;
+  gap: 6px !important;
+  width: 100%;
+  overflow: visible !important;
+}
+
+body[data-portal-next="on"].wb-floating #workspace.floating #map-toolbar .basemap-switch,
+body[data-portal-next="on"].wb-floating #workspace.floating #map-toolbar .map-mode-switch {
+  flex: none;
+  flex-wrap: nowrap !important;
+}
+
+body[data-portal-next="on"].wb-floating #workspace.floating #map-toolbar .map-coordinates {
+  display: none !important;
+}
+
+body[data-portal-next="on"] #map-toolbar .map-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+body[data-portal-next="on"].wb-floating #workspace.floating #map-toolbar .map-actions {
+  flex: 1 1 100%;
+}
+
+body[data-portal-next="on"].wb-floating #workspace.floating #layer-control:not([open]) {
+  width: max-content;
+  max-width: calc(100% - 72px) !important;
+}
+
+body[data-portal-next="on"].wb-floating #workspace.floating #layer-control .layer-control-title {
+  white-space: nowrap;
+}
+
 body[data-portal-next="on"] .skip-link {
   position: absolute;
   left: 12px;
