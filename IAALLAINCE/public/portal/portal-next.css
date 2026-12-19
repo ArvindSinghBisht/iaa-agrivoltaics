@@ -1180,6 +1180,40 @@ body[data-portal-next="on"] #map-toolbar .map-coordinates {
   color: #5f5c54;
 }
 
+/* Keep the coordinates on the control row. A wrapped second line left an empty band under the buttons. */
+@media (min-width: 701px) {
+  body[data-portal-next="on"].watermelon-atlas #workspace:not(.floating) #map-toolbar {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  body[data-portal-next="on"] #workspace:not(.floating) #map-toolbar .map-options {
+    flex: 1 1 auto;
+    min-width: 0;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  body[data-portal-next="on"] #workspace:not(.floating) #map-toolbar .map-coordinates {
+    flex: none;
+    margin-left: auto;
+    white-space: nowrap;
+  }
+}
+
+/* Narrow desktop maps: tighten the controls so the selected row still fits. */
+@media (min-width: 701px) and (max-width: 1279px) {
+  body[data-portal-next="on"] #workspace:not(.floating) #map-toolbar .basemap-switch button,
+  body[data-portal-next="on"] #workspace:not(.floating) #map-toolbar .map-mode-switch button,
+  body[data-portal-next="on"] #workspace:not(.floating) #map-toolbar #map-fit,
+  body[data-portal-next="on"] #workspace:not(.floating) #map-toolbar #map-toggle,
+  body[data-portal-next="on"] #workspace:not(.floating) #map-toolbar #map-clear-selection {
+    gap: 0.3rem;
+    padding: 0 7px;
+  }
+}
+
 body[data-portal-next="on"] #wb-job-context {
   display: none !important;
 }
