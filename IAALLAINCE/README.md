@@ -1,3 +1,7 @@
+# Portal review pack
+
+The layout and map fixes from the site review live behind `data-portal-next="on"` on the portal body and `public/portal/portal-next.css`. Set the attribute to `off` and remove that stylesheet to restore the previous chrome. A filtered Explore view can be linked with `state`, `year`, `crop`, `q`, and `mode=sites`.
+
 # Farm map typology
 
 Map layers are grouped like a farm map: **Areas** (production), **Water** (irrigation), **Infrastructure** (solar, markets, cold chain), and **Buildings & orgs** (FPOs). Area/water records show soft zone rings; the rest stay as landmarks. Read-only — no paddock drawing. The India basemap matches agrivoltaics-atlas.vercel.app: **Map** is the filled India landmass (not street tiles); **Satellite** is Esri imagery. Surrounding atlas features stay the same.

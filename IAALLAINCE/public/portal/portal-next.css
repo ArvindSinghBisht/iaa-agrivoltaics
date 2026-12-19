@@ -1,0 +1,97 @@
+/*
+ * portal-next.css — layout pack for the review fixes.
+ * Revert: set data-portal-next="off" on <body> and remove this stylesheet.
+ */
+
+body[data-portal-next="on"] .admin-link {
+  display: none !important;
+}
+
+body[data-portal-next="on"] #tabs {
+  flex-wrap: nowrap !important;
+  overflow-x: auto;
+  height: auto;
+  min-height: 48px;
+}
+
+body[data-portal-next="on"] #tabs button,
+body[data-portal-next="on"] #help-toggle,
+body[data-portal-next="on"] #map-toolbar button,
+body[data-portal-next="on"] #change-location,
+body[data-portal-next="on"] #clear-location {
+  min-height: 44px;
+}
+
+body[data-portal-next="on"] #content table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+@media (max-width: 760px) {
+  body[data-portal-next="on"].wb-view-home header.site-header #search {
+    display: flex !important;
+    flex: 1 1 auto;
+    min-width: 0;
+    width: auto;
+    margin: 0;
+  }
+
+  body[data-portal-next="on"] header.site-header #help-toggle {
+    font-size: 13px;
+    padding: 8px 10px;
+  }
+
+  body[data-portal-next="on"] #map-toolbar .map-options {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    width: 100%;
+  }
+
+  body[data-portal-next="on"] #map-toolbar button {
+    min-height: 44px;
+    font-size: 13px;
+    flex: none;
+  }
+}
+
+@media (max-width: 700px) {
+  body[data-portal-next="on"].wb-view-projects:not(.wb-floating) #workspace {
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - 168px);
+    min-height: 520px;
+  }
+
+  body[data-portal-next="on"].wb-view-projects:not(.wb-floating) #map-shell {
+    order: 0;
+    display: flex;
+    flex-direction: column;
+    height: min(42dvh, 340px) !important;
+    min-height: 260px !important;
+    max-height: none;
+  }
+
+  body[data-portal-next="on"].wb-view-projects:not(.wb-floating) #map {
+    flex: 1 1 auto;
+    min-height: 180px !important;
+    height: auto !important;
+  }
+
+  body[data-portal-next="on"].wb-view-projects:not(.wb-floating) #panel {
+    order: 1;
+    flex: 1 1 auto;
+    min-height: 220px;
+    overflow: auto;
+  }
+
+  body[data-portal-next="on"] #layer-control[open] {
+    max-height: min(28vh, 180px);
+    overflow: auto;
+  }
+
+  body[data-portal-next="on"] .compare-bars button,
+  body[data-portal-next="on"] .inspire-row {
+    min-height: 44px;
+  }
+}

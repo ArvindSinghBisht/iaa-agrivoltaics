@@ -1,5 +1,9 @@
 import { api, escape as e, label, value } from "./api.js?v=data2";
 const $ = (id) => document.getElementById(id);
+/** Review layout pack. Set data-portal-next="off" on the body to restore the previous behaviour. */
+function portalNext() {
+  return document.body?.dataset?.portalNext === "on";
+}
 /** Interactive Kubai line icon markup for dynamic chrome. */
 function kubai(name, size = 16) {
   return (
@@ -1946,9 +1950,15 @@ function drillMapToState(name) {
   resetFitCycle();
   state.offset = 0;
   state.fit = true;
+  if (portalNext()) {
+    map.invalidateSize({ pan: false });
+    ensureZoomToState(label);
+    if ($("panel")) $("panel").scrollTop = 0;
+  }
   load().then(() => {
     map.invalidateSize({ pan: false });
     ensureZoomToState(label);
+    if (portalNext() && $("panel")) $("panel").scrollTop = 0;
   });
 }
 function paintCoverageChoropleth(rollup, { districtMode = false } = {}) {
@@ -2883,6 +2893,42 @@ function exploreIndiaAgain({ reload = true } = {}) {
 function clearMapSelection({ reload = true } = {}) {
   exploreIndiaAgain({ reload });
 }
+function applyPortalNextUrl() {
+  if (!portalNext()) return;
+  const params = new URLSearchParams(location.search);
+  const stateName = (params.get("state") || "").trim();
+  const year = (params.get("year") || "").trim();
+  const q = (params.get("q") || "").trim();
+  const crop = (params.get("crop") || "").trim();
+  const mode = params.get("mode");
+  if (stateName) filters.state = stateName;
+  if (year) filters.year = year;
+  if (q) {
+    filters.q = q;
+    state.explore.q = q;
+    if ($("query")) $("query").value = q;
+    if ($("explore-q")) $("explore-q").value = q;
+  }
+  if (crop) {
+    filters.crops = [crop];
+    filters.dataset = "food-grains";
+    state.explore.task = "crops";
+  }
+  if (mode === "sites" || mode === "coverage") state.mapMode = mode;
+}
+function syncPortalNextUrl() {
+  if (!portalNext()) return;
+  const params = new URLSearchParams();
+  if (filters.state) params.set("state", filters.state);
+  if (filters.year) params.set("year", filters.year);
+  if (filters.q) params.set("q", filters.q);
+  if (filters.crops?.length === 1) params.set("crop", filters.crops[0]);
+  if (state.mapMode === "sites") params.set("mode", "sites");
+  const query = params.toString();
+  const next = location.pathname + (query ? "?" + query : "") + location.hash;
+  if (next !== location.pathname + location.search + location.hash)
+    history.replaceState(null, "", next);
+}
 function syncFitButton() {
   const btn = $("map-fit");
   if (!btn) return;
@@ -2891,7 +2937,10 @@ function syncFitButton() {
   let label = "Fit state";
   let title = "Zoom to the selected state";
   let pressed = false;
-  if (cycle === "at-state") {
+  if (portalNext() && !activeFitState() && cycle !== "at-state") {
+    label = "Fit India";
+    title = "Fit the full India map";
+  } else if (cycle === "at-state") {
     label = "Fit India";
     title = "Zoom out to the full India map";
     pressed = true;
@@ -3240,7 +3289,9 @@ function paintInsights() {
       '<p class="small muted">' +
       (placeTotal
         ? "This period has no coordinates. Coverage still colours places by records listed there."
-        : "This period is a national estimate, so Coverage has no state or district fills. Clear the year or season to colour places again.") +
+        : portalNext()
+          ? "These figures are national, so Coverage has no state or district fills. Clear the crop, year, or season to colour places again."
+          : "This period is a national estimate, so Coverage has no state or district fills. Clear the year or season to colour places again.") +
       "</p>";
   }
   if (top.length) {
@@ -3951,6 +4002,7 @@ async function load() {
     paintTimeScrubber();
     paintInsights();
     syncMappedCountLabel();
+    syncPortalNextUrl();
     await render(generation);
   } catch (error) {
     if (generation !== state.request) return;
@@ -4252,9 +4304,9 @@ async function render(generation = state.request) {
       heading(
         "Learn",
         "Solar and farming, explained simply",
-        "Open a question to understand the basics, then search a place on the Map.",
+        "Open a question to understand the basics, then search a place on the map.",
       ) +
-      '<div class="learning-list"><details open><summary>What is agrivoltaics?</summary><p>It means using the same land for agriculture and solar electricity. The design needs to leave enough room and suitable light for the intended farming activity.</p></details><details><summary>What does the map show?</summary><p>Points represent source records with supplied coordinates. Select a point to see its original information. A missing point does not mean a facility does not exist; its coordinates may not have been supplied.</p></details><details><summary>What do panel height and spacing change?</summary><p>They affect the space below and between panels, and how shadows fall. Use “Try a solar layout” to explore the geometry using your own inputs.</p></details><details><summary>Does more shade mean better crops?</summary><p>Not automatically. Crop response depends on the crop, local weather, water and the design. This portal does not invent crop-yield predictions from a shading diagram.</p></details><details><summary>Where does the information come from?</summary>' +
+      '<div class="learning-list"><details open><summary>What is agrivoltaics?</summary><p>It means using the same land for agriculture and solar electricity. The design needs to leave enough room and suitable light for the intended farming activity.</p></details><details><summary>What does the map show?</summary><p>Coverage colours a place by records listed there, including rows without coordinates. Sites shows pins only where coordinates were supplied. A missing pin does not mean a facility does not exist.</p></details><details><summary>What do panel height and spacing change?</summary><p>They affect the space below and between panels, and how shadows fall. Use “Try a solar layout” to explore the geometry using your own inputs.</p></details><details><summary>Does more shade mean better crops?</summary><p>Not automatically. Crop response depends on the crop, local weather, water and the design. This portal does not invent crop-yield predictions from a shading diagram.</p></details><details><summary>Where does the information come from?</summary>' +
       s.datasets
         .map(
           (d) =>
@@ -4328,7 +4380,13 @@ async function selectView(view) {
     /* Projects auto-scopes the map to agrivoltaics — drop that lock when leaving. */
     filters.dataset = "";
   }
-  history.replaceState(null, "", "#" + view);
+  history.replaceState(
+    null,
+    "",
+    portalNext()
+      ? location.pathname + location.search + "#" + view
+      : "#" + view,
+  );
   $("filter-drawer").hidden = true;
   if ($("explore-shell")) $("explore-shell").hidden = view !== "home";
   if (content) content.hidden = view === "home";
@@ -5243,6 +5301,7 @@ if (typeof matchMedia === "function") {
 }
 syncLayerControlForViewport();
 syncFitButton();
+applyPortalNextUrl();
 load();
 
 function toggleFilters(open) {

@@ -26,9 +26,10 @@
     <link rel="stylesheet" href="/portal/premium-map.css?v=cover7" />
     <link rel="stylesheet" href="/portal/farm-map-typology.css?v=layers2" />
     <link rel="stylesheet" href="/portal/dock-workbench.css?v=cover7" />
+    <link rel="stylesheet" href="/portal/portal-next.css?v=next1" />
     <script type="module" src="/portal/vendor/kubai/element.js"></script>
   </head>
-  <body class="field-workbench watermelon-atlas">
+  <body class="field-workbench watermelon-atlas" data-portal-next="on">
     <header class="site-header" id="siteHeader">
       <a class="brand" href="/portal/index.html"
         ><img
@@ -439,7 +440,7 @@
           <div class="inspire">
             <h2>Find a place</h2>
             <p class="inspire-lead">
-              Pick a layer, then a state — Float map when you need more list space
+              Coverage colours each place. Pick a state, then a layer or a year.
             </p>
             <label class="inspire-search with-kubai"
               ><kubai-icon
@@ -524,17 +525,16 @@
       <h1>Use the map in three steps</h1>
       <ol>
         <li>
-          On Explore, search or open a layer, then pick a state. Rows with a
-          map location are marked.
+          Explore opens on Coverage. Search a place, pick a state, or choose a
+          year. Darker fills mean more records listed for that place.
         </li>
         <li>
-          Use Float map when you need more room to browse states and analyse
-          records — the map stays as a movable window. Esc or Dock map returns
-          to the side-by-side layout.
+          Switch to Sites when you want pins for records that have coordinates.
+          Rows without coordinates still belong to the place.
         </li>
         <li>
-          Switch to Projects or Plan layout for those jobs — the map docks
-          again as context. Select records to Compare when you need it.
+          Projects lists the site register. Plan layout checks panel spacing.
+          Tick records on Projects when you want to Compare them.
         </li>
       </ol>
       <p>
@@ -559,6 +559,6 @@
     <script src="/portal/vendor/leaflet.markercluster.js"></script>
     <script src="/portal/vendor/anime.js"></script>
     <script type="module" src="/portal/motion-kit.js?v=data2"></script>
-    <script type="module" src="/portal/dashboard.js?v=cover1"></script>
+    <script type="module" src="/portal/dashboard.js?v=next1"></script>
   </body>
 </html>
