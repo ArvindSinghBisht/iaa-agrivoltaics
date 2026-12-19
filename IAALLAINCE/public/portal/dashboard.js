@@ -124,7 +124,7 @@ const FARM_MAP_GROUPS = [
   {
     id: "water",
     label: "Water",
-    hint: "Road length",
+    hint: "Irrigation typology",
     icon: "globe",
     color: "#3A6A8C",
     mark: "zone",
@@ -2221,7 +2221,7 @@ function pinColor(key) {
 }
 /** Visible layer name. The catalogue keeps the uploaded source title. */
 function displayTitle(key, sourceTitle) {
-  if (key === "irrigation-typology") return "Road length";
+  if (key === "irrigation-typology") return "Irrigation typology";
   return sourceTitle || pinLabel(key);
 }
 function pinLabel(key) {
@@ -2233,7 +2233,7 @@ function pinLabel(key) {
       "cold-chain": "Cold store",
       "food-grains": "Food grains",
       "egg-production": "Egg production",
-      "irrigation-typology": "Road length",
+      "irrigation-typology": "Irrigation typology",
     }[key] || "Mapped record"
   );
 }
@@ -2244,8 +2244,7 @@ function pinIconName(key) {
       fpos: "users",
       mandis: "store",
       "egg-production": "egg",
-      /* Source label says irrigation; the columns are road lengths. */
-      "irrigation-typology": "road",
+      "irrigation-typology": "droplet",
     }[key] || "map-pin"
   );
 }
