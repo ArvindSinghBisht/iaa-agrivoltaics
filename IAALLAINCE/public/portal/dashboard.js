@@ -404,6 +404,8 @@ async function loadPortalBasemap() {
     indexDistricts(indiaDistricts);
     if (state.mapMode === "coverage" && state.coverageRollup) {
       paintCoverageChoropleth(state.coverageRollup);
+    } else if (state.mapMode === "sites") {
+      paintSitesHover();
     }
     if (state.mapMode === "coverage" && filters.state) {
       ensureDistrictRollup(filters.state)
@@ -617,6 +619,8 @@ let selectionMarker = null;
 let stateHighlight = null;
 /** Coverage choropleth layer (GeoJSON fills by state/district). */
 let coverageLayer = null;
+/** Sites-mode hover targets so a state or district can highlight along its border. */
+let sitesHoverLayer = null;
 /** Approximate place pins (district centroids). */
 let approxLayer = null;
 const APPROX_DATASETS = new Set(["mandis", "cold-chain"]);
@@ -1534,6 +1538,97 @@ function clearCoverageLayer() {
     coverageLayer = null;
   }
 }
+function clearSitesHover() {
+  if (sitesHoverLayer) {
+    if (map.hasLayer(sitesHoverLayer)) map.removeLayer(sitesHoverLayer);
+    sitesHoverLayer = null;
+  }
+}
+function sitesPlaceName(name) {
+  const key = stateKey(name);
+  const known = (state.summary?.facets?.states || []).find(
+    (label) => stateKey(label) === key || stateKey(STATE_ALIAS[stateKey(label)] || "") === key,
+  );
+  return known || String(name || "");
+}
+function paintSitesHover() {
+  clearSitesHover();
+  if (state.mapMode !== "sites") return;
+  const features = [];
+  if (filters.state) {
+    const sk = districtStateKey(filters.state);
+    for (const [key, entry] of districtShapes) {
+      if (!entry?.feature || (sk && !key.startsWith(sk + "|"))) continue;
+      features.push({
+        type: "Feature",
+        properties: {
+          name: entry.feature.properties?.district || key.slice(sk.length + 1),
+          level: "district",
+        },
+        geometry: entry.feature.geometry,
+      });
+    }
+  }
+  if (!features.length) {
+    for (const [key, shape] of stateShapes) {
+      if (!shape?.feature) continue;
+      features.push({
+        type: "Feature",
+        properties: {
+          name: sitesPlaceName(shape.feature.properties?.name || key),
+          level: "state",
+        },
+        geometry: shape.feature.geometry,
+      });
+    }
+  }
+  if (!features.length) return;
+  sitesHoverLayer = L.geoJSON(
+    { type: "FeatureCollection", features },
+    {
+      renderer: L.svg({ padding: 0.5 }),
+      style: {
+        color: "#0e3b38",
+        weight: 1,
+        opacity: 0,
+        fill: true,
+        fillColor: "#0e3b38",
+        fillOpacity: 0,
+      },
+      onEachFeature(feature, layer) {
+        const name = feature.properties?.name || "Place";
+        layer.bindTooltip(String(name), {
+          sticky: true,
+          opacity: 0.95,
+          className: "coverage-tip",
+        });
+        const restyle = () => sitesHoverLayer?.resetStyle(layer);
+        const emphasize = () => {
+          layer.setStyle({
+            color: "#0e3b38",
+            weight: 2.8,
+            opacity: 1,
+            fillOpacity: 0.12,
+          });
+          layer.bringToFront();
+        };
+        layer.on("mouseover", emphasize);
+        layer.on("mouseout", restyle);
+        layer.on("focus", emphasize);
+        layer.on("blur", restyle);
+        layer.on("click", (event) => {
+          L.DomEvent.stop(event);
+          map.fire("click", {
+            latlng: event.latlng,
+            layerPoint: event.layerPoint,
+            containerPoint: event.containerPoint,
+            originalEvent: event.originalEvent,
+          });
+        });
+      },
+    },
+  ).addTo(map);
+}
 function clearApproxLayer() {
   if (approxLayer) {
     if (map.hasLayer(approxLayer)) map.removeLayer(approxLayer);
@@ -2433,6 +2528,7 @@ function drawMap() {
       [...districtShapes.keys()].some((key) =>
         key.startsWith(districtStateKey(filters.state) + "|"),
       );
+    clearSitesHover();
     paintCoverageChoropleth(
       useDistricts ? state.districtRollup : state.coverageRollup,
       { districtMode: useDistricts },
@@ -2451,6 +2547,7 @@ function drawMap() {
     if (mapShouldShowStates()) drawStateOverview(points);
     else drawDetailClusters(points);
     paintApproxPins();
+    paintSitesHover();
   }
 
   paintFarmLegend();
