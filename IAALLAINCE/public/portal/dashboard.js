@@ -3047,7 +3047,11 @@ function setFloatingMap(on) {
   if (layers) {
     const narrow =
       typeof matchMedia === "function" && matchMedia("(max-width: 700px)").matches;
-    layers.open = !state.floating && !(portalNext() && narrow);
+    if (portalNext()) {
+      if (!layers.dataset.userToggled) layers.open = false;
+    } else {
+      layers.open = !state.floating && !narrow;
+    }
   }
   const hint = document.querySelector(".map-focus-hint");
   if (hint && portalNext()) {
@@ -4457,7 +4461,7 @@ async function render(generation = state.request) {
         [filters.district, filters.state].filter(Boolean).join(", ") ||
           "Choose a location",
       ) +
-      '</strong><b aria-hidden="true">⌄</b></button><div class="sheet-section-title">INFORMATION AT THIS LOCATION</div>' +
+      '</strong><b aria-hidden="true">⌄</b></button><div class="sheet-section-title">Information at this location</div>' +
       locationSections(s.counts, s.datasets) +
       '<div class="sheet-note">' +
       e(s.reviewStatus) +
@@ -5677,7 +5681,11 @@ function syncLayerControlForViewport() {
   if (!layers) return;
   const narrow =
     typeof matchMedia === "function" && matchMedia("(max-width: 700px)").matches;
-  /* Keep the short mobile map clear; desktop can show the legend open. */
+  /* The map is the moment. Layers stay closed until someone opens them. */
+  if (portalNext()) {
+    if (!layers.dataset.userToggled) layers.open = false;
+    return;
+  }
   if (narrow || state.floating) layers.open = false;
   else if (!layers.dataset.userToggled) layers.open = true;
 }

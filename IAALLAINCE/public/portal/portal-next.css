@@ -856,12 +856,12 @@ body[data-portal-next="on"].wb-view-compare #content td {
   }
 
   body[data-portal-next="on"].wb-view-projects:not(.wb-floating) #map-shell {
-    height: min(42dvh, 340px) !important;
-    min-height: 260px !important;
+    height: min(44dvh, 360px) !important;
+    min-height: 300px !important;
   }
 
   body[data-portal-next="on"].wb-view-projects:not(.wb-floating) #map {
-    min-height: 210px !important;
+    min-height: 220px !important;
     height: auto !important;
   }
 
@@ -1065,4 +1065,53 @@ body[data-portal-next="on"] #layer-control .farm-legend-group {
 
 body[data-portal-next="on"] #layer-control .farm-legend-head {
   background: #eef4f0;
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 500;
+  font-size: 13px;
+}
+
+/* Unslop polish: later stylesheets had put the tracked uppercase labels back. */
+body[data-portal-next="on"] .inspire-section-label,
+body[data-portal-next="on"] .eyebrow,
+body[data-portal-next="on"] .sheet-section-title,
+body[data-portal-next="on"] #filter-drawer label,
+body[data-portal-next="on"] .filters label {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 500;
+}
+
+body[data-portal-next="on"] .inspire-section-label {
+  font-size: 13px;
+  color: #3d4c44;
+}
+
+body[data-portal-next="on"] .planner {
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+body[data-portal-next="on"] .planner label {
+  font-size: 14px;
+  line-height: 1.35;
+  color: #24352c;
+}
+
+body[data-portal-next="on"] .planner input {
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+body[data-portal-next="on"] .planner button {
+  min-height: 44px;
+  font-size: 15px;
+  border-radius: 8px;
+}
+
+body[data-portal-next="on"] .journey,
+body[data-portal-next="on"] .learning-list p {
+  font-size: 13px;
 }
