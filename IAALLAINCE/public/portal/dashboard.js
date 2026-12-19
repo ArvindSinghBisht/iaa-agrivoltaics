@@ -5023,14 +5023,15 @@ function mountDetailMap(lat, lng, key) {
     center: [latN, lngN],
     zoom: 11,
     minZoom: 11,
-    maxZoom: 11,
+    /* India street tiles stop at 17. Zoom 18 returns “Map data not yet available”. */
+    maxZoom: 17,
     zoomControl: false,
     scrollWheelZoom: false,
-    doubleClickZoom: false,
-    touchZoom: false,
+    doubleClickZoom: true,
+    touchZoom: true,
     boxZoom: false,
     attributionControl: false,
-    dragging: false,
+    dragging: true,
     keyboard: false,
   });
   L.tileLayer(
