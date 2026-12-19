@@ -458,6 +458,52 @@ body[data-portal-next="on"].wb-view-compare #content td {
   }
 }
 
+/* Tablet widths were left with a full-width panel over the map. Stack them so the map stays visible. */
+@media (min-width: 701px) and (max-width: 900px) {
+  body[data-portal-next="on"]:not(.wb-floating) #workspace {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 0;
+  }
+
+  body[data-portal-next="on"]:not(.wb-floating) #map-shell {
+    position: relative;
+    left: 0;
+    right: 0;
+    top: 0;
+    order: 0;
+    width: 100%;
+    height: min(56dvh, 520px);
+    min-height: 360px;
+  }
+
+  body[data-portal-next="on"]:not(.wb-floating) #map {
+    flex: 1 1 auto;
+    min-height: 280px;
+    height: auto;
+  }
+
+  body[data-portal-next="on"]:not(.wb-floating) #panel {
+    position: relative;
+    left: 0;
+    top: 0;
+    right: auto;
+    bottom: auto;
+    order: 1;
+    width: 100%;
+    max-width: none;
+    max-height: none;
+  }
+
+  body[data-portal-next="on"].wb-view-shading:not(.wb-floating) #map-shell,
+  body[data-portal-next="on"].wb-view-knowledge:not(.wb-floating) #map-shell,
+  body[data-portal-next="on"].wb-view-compare:not(.wb-floating) #map-shell {
+    height: min(32dvh, 280px);
+    min-height: 220px;
+  }
+}
+
 /* Phone layout: one search, thumb-reach tabs, 48px controls, readable cards. */
 @media (max-width: 700px) {
   body[data-portal-next="on"] {
