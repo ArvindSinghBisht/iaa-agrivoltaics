@@ -5,8 +5,10 @@ export const dynamic = "force-dynamic";
 
 function assertSameSiteMutation(request) {
   const site = request.headers.get("sec-fetch-site");
-  if (!site || site === "same-origin" || site === "none") return true;
-  return false;
+  if (site === "same-origin" || site === "none") return true;
+  if (site) return false;
+  const origin = request.headers.get("origin");
+  return Boolean(origin && origin !== "null");
 }
 
 export async function POST(request) {

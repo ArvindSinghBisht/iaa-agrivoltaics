@@ -195,6 +195,13 @@ export function scrubPublicValue(value: unknown): unknown {
   return value;
 }
 
+function redactPublicTree(value: unknown): unknown {
+  if (typeof value === "string") return scrubPublicText(value);
+  if (Array.isArray(value)) return value.map(redactPublicTree);
+  if (value && typeof value === "object") return redactAttributes(value);
+  return value;
+}
+
 export function pickAllowed(
   source: Record<string, unknown>,
   allow: Set<string>,
@@ -209,8 +216,18 @@ export function pickAllowed(
 }
 
 export function redactAttributes(value: unknown): Record<string, unknown> {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
-  return pickAllowed(value as Record<string, unknown>, PUBLIC_FIELD_ALLOW);
+  let source = value;
+  if (typeof source === "string") {
+    try {
+      source = JSON.parse(source);
+    } catch {
+      return {};
+    }
+  }
+  if (!source || typeof source !== "object" || Array.isArray(source)) return {};
+  const copy = pickAllowed(source as Record<string, unknown>, PUBLIC_FIELD_ALLOW);
+  for (const key of Object.keys(copy)) copy[key] = redactPublicTree(copy[key]);
+  return copy;
 }
 
 /** Keep only allowlisted public fields; omit contact/address and scrub residual PII. */
@@ -218,15 +235,13 @@ export function redactPublicRecord<T>(row: T): T {
   if (!row || typeof row !== "object") return row;
   const source = row as Record<string, unknown>;
   const copy = pickAllowed(source, PUBLIC_RECORD_KEYS);
-  if (copy.raw && typeof copy.raw === "object" && !Array.isArray(copy.raw)) {
-    copy.raw = redactAttributes(copy.raw);
-  }
+  if ("raw" in source) copy.raw = redactAttributes(source.raw);
   /* Never echo the import search blob publicly. */
   delete copy.search_text;
   if (Array.isArray(copy.quality_notes)) {
-    copy.quality_notes = copy.quality_notes.map((note) =>
-      typeof note === "string" ? scrubPublicText(note) : note,
-    );
+    copy.quality_notes = copy.quality_notes
+      .filter((note) => typeof note === "string")
+      .map((note) => scrubPublicText(note as string));
   }
   return copy as T;
 }

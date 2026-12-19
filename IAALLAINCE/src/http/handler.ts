@@ -109,7 +109,8 @@ function originHeaders(req: Request): Record<string, string> {
   }
   return headers;
 }
-/** Block cross-site state-changing requests when browsers send Sec-Fetch-Site. */
+/** Block cross-site state-changing requests. A missing Sec-Fetch-Site is
+ * accepted only when the request still carries an Origin. */
 function assertSameSiteMutation(req: Request) {
   if (
     req.method === "GET" ||
@@ -118,12 +119,22 @@ function assertSameSiteMutation(req: Request) {
   )
     return;
   const site = req.headers.get("sec-fetch-site");
-  if (!site || site === "same-origin" || site === "none") return;
-  throw new ApiError(
-    403,
-    "CROSS_SITE",
-    "Cross-site writes are not allowed",
-  );
+  if (site === "same-origin" || site === "none") return;
+  if (site) {
+    throw new ApiError(
+      403,
+      "CROSS_SITE",
+      "Cross-site writes are not allowed",
+    );
+  }
+  const origin = req.headers.get("origin");
+  if (!origin || origin === "null") {
+    throw new ApiError(
+      403,
+      "CROSS_SITE",
+      "Cross-site writes are not allowed",
+    );
+  }
 }
 
 export function route(options: RouteOptions, action: Action) {

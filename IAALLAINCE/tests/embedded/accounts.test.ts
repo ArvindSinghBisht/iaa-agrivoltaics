@@ -28,6 +28,9 @@ const req = (path: string, token?: string, body?: unknown, method?: string) =>
     headers: {
       ...(token ? { Authorization: "Bearer " + token } : {}),
       ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+      ...((method ?? (body === undefined ? "GET" : "POST")) === "GET"
+        ? {}
+        : { "Sec-Fetch-Site": "same-origin" }),
     },
     body: body === undefined ? undefined : JSON.stringify(body),
   });

@@ -8,7 +8,7 @@ jobs:
         image: postgis/postgis:16-3.5
         env:
           POSTGRES_USER: iaa_test
-          POSTGRES_PASSWORD: test_only_password
+          POSTGRES_PASSWORD: ci${{ github.run_id }}
           POSTGRES_DB: postgres
         ports: ["5432:5432"]
         options: >-
@@ -24,6 +24,9 @@ jobs:
       - run: npm test
       - run: npm run test:integration
         env:
-          INTEGRATION_ADMIN_URL: postgresql://iaa_test:test_only_password@localhost:5432/postgres
+          INTEGRATION_DB_USER: iaa_test
+          INTEGRATION_DB_PASSWORD: ci${{ github.run_id }}
+          INTEGRATION_DB_HOST: 127.0.0.1
+          INTEGRATION_DB_PORT: "5432"
       - run: npm run build
       - run: npm run test:production

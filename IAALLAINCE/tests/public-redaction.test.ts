@@ -100,6 +100,24 @@ test("Map features only expose public keys and allowlisted attributes", () => {
   });
 });
 
+test("Raw objects drop unknown and nested private fields", () => {
+  const out = redactPublicRecord({
+    id: "raw-1",
+    raw: JSON.stringify({
+      crop_name: "wheat",
+      description: "Call 9876543210",
+      nested_private: { crop_name: "rice", phone: "9876543210" },
+      crops: { crop_name: "millet", contact_person: "Hidden" },
+    }),
+    quality_notes: ["Call 9876543210", { phone: "9876543210" }],
+  });
+  assert.deepEqual(out.raw, {
+    crop_name: "wheat",
+    crops: { crop_name: "millet" },
+  });
+  assert.deepEqual(out.quality_notes, ["Call"]);
+});
+
 test("Public export columns drop contact-like names", () => {
   assert.deepEqual(
     publicExportColumns([

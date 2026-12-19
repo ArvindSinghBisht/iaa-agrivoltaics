@@ -192,7 +192,10 @@ test(
           const response = await shadingRoute(
             new Request("http://localhost/api/v1/wp1/dashboard/shading", {
               method: "POST",
-              headers: { "Content-Type": "application/json" },
+              headers: {
+                "Content-Type": "application/json",
+                "Sec-Fetch-Site": "same-origin",
+              },
               body: JSON.stringify({
                 height: 2,
                 width: 2,

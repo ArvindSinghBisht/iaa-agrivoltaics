@@ -20,7 +20,10 @@ test("Energy endpoint validates input and calculates units", async () => {
   const r = await energy(
     new Request("http://localhost/api/v1/wp2/estimate-energy", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "Sec-Fetch-Site": "same-origin",
+      },
       body: JSON.stringify({
         capacityDcMwp: 2,
         specificYieldKwhPerKwpYear: 1500,
@@ -33,7 +36,10 @@ test("Energy endpoint validates input and calculates units", async () => {
   const bad = await energy(
     new Request("http://localhost", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "Sec-Fetch-Site": "same-origin",
+      },
       body: '{"capacityDcMwp":-1}',
     }),
     context(),
@@ -75,7 +81,10 @@ test("JSON media type and untrusted origins are rejected", async () => {
       await energy(
         new Request("http://localhost/api/v1/wp2/estimate-energy", {
           method: "POST",
-          headers: { "Content-Type": "text/plain" },
+          headers: {
+            "Content-Type": "text/plain",
+            "Sec-Fetch-Site": "same-origin",
+          },
           body: "{}",
         }),
         context(),
@@ -142,6 +151,36 @@ test("Loopback Origin aliases are treated as same-site", async () => {
     ).status,
     200,
   );
+});
+test("Writes without Sec-Fetch-Site or Origin are rejected", async () => {
+  const missing = await energy(
+    new Request("http://localhost/api/v1/wp2/estimate-energy", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        capacityDcMwp: 2,
+        specificYieldKwhPerKwpYear: 1500,
+      }),
+    }),
+    context(),
+  );
+  assert.equal(missing.status, 403);
+  const cross = await energy(
+    new Request("http://localhost/api/v1/wp2/estimate-energy", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Sec-Fetch-Site": "cross-site",
+        Origin: "https://untrusted.example",
+      },
+      body: JSON.stringify({
+        capacityDcMwp: 2,
+        specificYieldKwhPerKwpYear: 1500,
+      }),
+    }),
+    context(),
+  );
+  assert.equal(cross.status, 403);
 });
 test("Static production handlers do not require Next dynamic route params", async () => {
   const r = await health(new Request("http://localhost/api/v1/health"));

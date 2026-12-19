@@ -15,7 +15,7 @@ try{
  const console=new VirtualConsole();console.on('jsdomError',error=>errors.push(error.message));
  dom=new JSDOM(await readFile('public/portal/index.html','utf8'),{url:'http://127.0.0.1:4322/portal/index.html',runScripts:'outside-only',pretendToBeVisual:true,virtualConsole:console});
  const {window:w}=dom,doc=w.document;
- w.fetch=(url,options)=>fetch(String(url),options);w.ResizeObserver=class{observe(){}disconnect(){}};
+ w.fetch=(url,options={})=>{const headers=new Headers(options.headers||{});if(!headers.has('Sec-Fetch-Site'))headers.set('Sec-Fetch-Site','same-origin');return fetch(String(url),{...options,headers});};w.ResizeObserver=class{observe(){}disconnect(){}};
  w.SVGSVGElement.prototype.createSVGRect=()=>({});
  w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};w.HTMLDialogElement.prototype.close=function(){this.open=false;};
  w.eval(await readFile('public/portal/vendor/leaflet.js','utf8'));const wrapped=w.L.latLng(40.89376983155764,-279.1599403002295).wrap();assert.ok(wrapped.lng>=-180&&wrapped.lng<=180);assert.ok(Math.abs(wrapped.lng-80.8400596997705)<0.00001);checks.push('Wrapped map longitude resolves to a valid geographic coordinate');

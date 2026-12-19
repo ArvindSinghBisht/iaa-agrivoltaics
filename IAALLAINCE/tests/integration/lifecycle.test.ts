@@ -24,7 +24,16 @@ import {
 } from "../../src/services/planning";
 import { pool } from "../../src/lib/db";
 import type { Actor } from "../../src/lib/auth";
-const url = process.env.INTEGRATION_ADMIN_URL;
+function integrationAdminUrl() {
+  if (process.env.INTEGRATION_ADMIN_URL) return process.env.INTEGRATION_ADMIN_URL;
+  const user = process.env.INTEGRATION_DB_USER;
+  const password = process.env.INTEGRATION_DB_PASSWORD;
+  const host = process.env.INTEGRATION_DB_HOST;
+  if (!user || !password || !host) return undefined;
+  const port = process.env.INTEGRATION_DB_PORT || "5432";
+  return `postgresql://${encodeURIComponent(user)}:${encodeURIComponent(password)}@${host}:${port}/postgres`;
+}
+const url = integrationAdminUrl();
 test(
   "PostGIS end-to-end lifecycle in a freshly created disposable database",
   { skip: !url, timeout: 120000 },
