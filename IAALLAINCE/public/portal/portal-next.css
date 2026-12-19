@@ -856,8 +856,8 @@ body[data-portal-next="on"].wb-view-compare #content td {
   }
 
   body[data-portal-next="on"].wb-view-projects:not(.wb-floating) #map-shell {
-    height: min(44dvh, 360px) !important;
-    min-height: 300px !important;
+    height: auto !important;
+    min-height: 360px !important;
   }
 
   body[data-portal-next="on"].wb-view-projects:not(.wb-floating) #map {
@@ -909,6 +909,9 @@ body[data-portal-next="on"].wb-view-compare #content td {
     max-width: none !important;
     margin: 8px 10px 8px;
     align-self: flex-start;
+    flex: 0 0 44px !important;
+    min-height: 44px !important;
+    height: 44px !important;
   }
 
   /* Plan layout and Guide lead with the form or questions; the map stays as context below. */
