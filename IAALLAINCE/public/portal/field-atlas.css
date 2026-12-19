@@ -661,9 +661,6 @@ h3 {
 .year-slide input[type="range"].is-all {
   opacity: 0.55;
 }
-.inspire-export {
-  margin: 0 0 10px;
-}
 .time-scrub {
   display: flex;
   flex-wrap: wrap;

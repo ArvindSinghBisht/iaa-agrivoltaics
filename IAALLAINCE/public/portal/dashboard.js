@@ -1460,8 +1460,9 @@ function areaListedCount(total, mapped) {
 }
 /** Keep chrome counts aligned with what the map actually draws. */
 function visibleSummaryTotals() {
+  const ignoreHidden = state.view === "projects";
   const counts = (state.summary?.counts || []).filter(
-    (row) => !state.hiddenLayers.has(row.dataset_key),
+    (row) => ignoreHidden || !state.hiddenLayers.has(row.dataset_key),
   );
   if (!counts.length && !state.hiddenLayers.size) {
     const total = Number(state.summary?.total || 0);
@@ -1498,7 +1499,7 @@ function syncMappedCountLabel() {
   const status = $("status");
   const totals = visibleSummaryTotals();
   const visible = visiblePointFeatures().length;
-  const filtered = state.hiddenLayers.size > 0;
+  const filtered = state.view !== "projects" && state.hiddenLayers.size > 0;
   const mode = state.mapMode === "coverage" ? "coverage" : "sites";
   if (coords) {
     if (mode === "coverage" && state.coverageLoading) {
@@ -3277,40 +3278,6 @@ function paintInsights() {
   }
   box.innerHTML = html;
 }
-async function exportCurrentView() {
-  const params = filterParams({ limit: undefined });
-  const visible = visibleDatasetKeys();
-  if (visible) params.datasets = [...visible].join(",");
-  const url = new URL("/api/v1/wp1/dashboard/export", location.origin);
-  for (const [key, value] of Object.entries(params))
-    if (value !== "" && value !== undefined && value !== null)
-      url.searchParams.set(key, value);
-  const response = await fetch(url, { cache: "no-store" });
-  if (!response.ok) {
-    let message = "The current view could not be exported.";
-    try {
-      const data = await response.json();
-      message = data.error?.message || message;
-    } catch {
-      /* CSV errors still surface the status text. */
-    }
-    throw new Error(message);
-  }
-  const blob = await response.blob();
-  const text = await blob.text();
-  const rows = Math.max(0, text.trim().split(/\r?\n/).length - 1);
-  if (!rows) {
-    showError(new Error("No records in the current view to export."));
-    return;
-  }
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(
-    new Blob([text], { type: "text/csv;charset=utf-8" }),
-  );
-  a.download = "iaalliance-current-view.csv";
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-}
 function paintExploreChrome() {
   ensureExplore();
   const datasets = state.summary?.datasets || [];
@@ -3627,15 +3594,13 @@ function paintLayer(key, facet, page) {
 function ensureReadingHasRecords() {
   const counts = state.summary?.counts || [];
   const current = counts.find((row) => row.dataset_key === state.explore.reading);
-  if (current?.records) return;
-  const next =
-    counts.find(
-      (row) => row.records > 0 && !state.hiddenLayers.has(row.dataset_key),
-    ) || counts.find((row) => row.records > 0);
+  if (current?.records && !state.hiddenLayers.has(state.explore.reading)) return;
+  const next = counts.find(
+    (row) => row.records > 0 && !state.hiddenLayers.has(row.dataset_key),
+  );
   if (!next) return;
   state.explore.reading = next.dataset_key;
   state.explore.active.add(next.dataset_key);
-  state.hiddenLayers.delete(next.dataset_key);
 }
 async function refreshExplore() {
   if (!$("explore-dynamic") || !state.summary) return;
@@ -4339,16 +4304,9 @@ async function render(generation = state.request) {
 }
 async function selectView(view) {
   const previous = state.view;
-  /* Clear project/facet locks when returning to the map — keep the active search. */
+  /* Returning to the map drops a dataset lock, and keeps the chosen period. */
   if (["home", "district"].includes(view)) {
     filters.dataset = "";
-    filters.crop = "";
-    filters.crops = [];
-    filters.season = "";
-    filters.unit = "";
-    filters.year = "";
-    filters.yearFrom = "";
-    filters.yearTo = "";
   }
   state.view = view;
   state.offset = 0;
@@ -4886,8 +4844,7 @@ $("map-legend").onchange = (event) => {
   drawMap();
   paintInsights();
   syncMappedCountLabel();
-  if (state.explore.showAllState || state.explore.last?.mode === "area")
-    refreshExplore();
+  refreshExplore();
   state.approxReady = false;
   ensureApproxPoints()
     .then(() => {
@@ -4896,9 +4853,6 @@ $("map-legend").onchange = (event) => {
     })
     .catch(() => {});
 };
-$("export-view")?.addEventListener("click", () => {
-  exportCurrentView().catch(showError);
-});
 $("explore-time")?.addEventListener("click", (event) => {
   const yearBtn = event.target.closest("[data-year]");
   const seasonBtn = event.target.closest("[data-season]");
