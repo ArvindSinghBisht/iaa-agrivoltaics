@@ -4079,7 +4079,7 @@ async function load() {
     syncPortalNextUrl();
     syncExploreLead();
     if (state.view !== "home") syncWorkbenchChrome();
-    if (portalNext() && filters.q && $("panel")) {
+    if (portalNext() && (filters.q || filters.district) && $("panel")) {
       revealPanelBlock($("explore-dynamic"));
     }
     await render(generation);
