@@ -1525,6 +1525,7 @@ body[data-portal-next="on"] #array-illustration svg {
   width: 100%;
   height: auto;
   max-height: none;
+  overflow: hidden;
   background: transparent;
   border-radius: 8px;
 }
@@ -1548,7 +1549,10 @@ body[data-portal-next="on"] .planner-result[aria-busy="true"] dd {
 
 @media (max-width: 700px) {
   body[data-portal-next="on"] #array-illustration svg {
-    max-height: 132px;
+    width: 100%;
+    height: auto;
+    max-height: none;
+    aspect-ratio: 360 / 216;
   }
 
   body[data-portal-next="on"].wb-view-shading .planner-result {

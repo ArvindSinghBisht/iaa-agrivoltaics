@@ -5816,37 +5816,110 @@ function drawArray(result) {
   const rad = Math.PI / 180;
   const tilt = p.tilt * rad;
   const elev = Math.max(0, p.sunElevation) * rad;
-  const footprint = p.width * Math.cos(tilt);
+  const footprint = Math.max(0, p.width * Math.cos(tilt));
   const top = p.height + p.width * Math.sin(tilt);
   const shadow = result.shadowLength;
-  const span = Math.max(
-    p.pitch + footprint + 1.4,
-    (shadow || footprint) + 1.1,
-    top + 1.6,
-    5,
+  const padM = 0.35;
+  const ground = 174;
+  const plotLeft = 22;
+  const plotRight = 338;
+  const plotTop = 28;
+  const plotW = plotRight - plotLeft;
+  const worldH = Math.max(top, 0.35);
+  const layoutW = Math.max(p.pitch, footprint) + footprint + padM * 2;
+  const fitH = (ground - plotTop - 14) / worldH;
+  const fitW = plotW / Math.max(layoutW, 0.8);
+  let scale = Math.min(fitH, fitW);
+  const readable = Math.min(
+    fitH,
+    Math.max(16 / Math.max(p.width, 0.1), 22 / Math.max(p.height, 0.4)),
   );
-  const ground = 172;
-  const left = 18;
-  const right = 342;
-  const scale = (right - left) / span;
-  const X = (m) => left + m * scale;
+  if (scale < readable) {
+    const room = p.pitch > 16 ? fitW * 4.2 : fitW * 1.35;
+    scale = Math.min(readable, Math.max(fitW, room));
+  }
+  const maxPitch = Math.max(
+    footprint + 0.2,
+    plotW / scale - footprint - padM * 2,
+  );
+  let pitchDraw = Math.min(p.pitch, maxPitch);
+  const shown = Math.max(p.width * scale, 18);
+  const minGap = (shown + 26) / scale;
+  if (pitchDraw < minGap && maxPitch >= minGap) {
+    pitchDraw = minGap;
+  } else if (pitchDraw * scale < shown + 18) {
+    pitchDraw = Math.min(maxPitch, Math.max(pitchDraw, minGap));
+  }
+  const shadowDraw =
+    shadow === null
+      ? null
+      : shadow * (pitchDraw / Math.max(p.pitch, 0.01));
+  const drawnW = (pitchDraw + footprint + padM * 2) * scale;
+  const originX = plotLeft + Math.max(0, (plotW - drawnW) / 2);
+  const X = (m) => originX + (m + padM) * scale;
   const Y = (m) => ground - m * scale;
-  const panel = (origin, shaded) => {
+  const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+  const panelEnds = (origin) => {
     const a = { x: X(origin), y: Y(p.height) };
     const b = { x: X(origin + footprint), y: Y(top) };
-    const dx = b.x - a.x;
-    const dy = b.y - a.y;
-    const len = Math.hypot(dx, dy) || 1;
+    let dx = b.x - a.x;
+    let dy = b.y - a.y;
+    let len = Math.hypot(dx, dy);
+    if (len < 16) {
+      const mx = (a.x + b.x) / 2;
+      const my = (a.y + b.y) / 2;
+      let ux = Math.cos(tilt);
+      let uy = -Math.sin(tilt);
+      if (len > 0.4) {
+        ux = dx / len;
+        uy = dy / len;
+      } else if (Math.abs(ux) < 0.08) {
+        ux = 0;
+        uy = -1;
+      }
+      a.x = mx - ux * 8;
+      a.y = my - uy * 8;
+      b.x = mx + ux * 8;
+      b.y = my + uy * 8;
+      dx = b.x - a.x;
+      dy = b.y - a.y;
+      len = Math.hypot(dx, dy) || 1;
+    }
+    const shiftX = clamp(a.x, plotLeft + 2, plotRight - 2) - a.x;
+    const shiftB = clamp(b.x, plotLeft + 2, plotRight - 2) - b.x;
+    const shift = Math.abs(shiftX) > Math.abs(shiftB) ? shiftX : shiftB;
+    a.x += shift;
+    b.x += shift;
+    const lift = Math.min(a.y, b.y) - (plotTop + 10);
+    if (lift < 0) {
+      a.y -= lift;
+      b.y -= lift;
+    }
+    const sink = Math.max(a.y, b.y) - (ground - 2);
+    if (sink > 0) {
+      a.y -= sink;
+      b.y -= sink;
+    }
+    if (ground - Math.max(a.y, b.y) < 14 && Math.min(a.y, b.y) > plotTop + 28) {
+      const raise = 14 - (ground - Math.max(a.y, b.y));
+      a.y -= raise;
+      b.y -= raise;
+    }
+    return { a, b, dx: b.x - a.x, dy: b.y - a.y, len: Math.hypot(b.x - a.x, b.y - a.y) || 1 };
+  };
+  const panel = (origin, shaded) => {
+    const ends = panelEnds(origin);
+    const { a, b, dx, dy, len } = ends;
     let nx = -dy / len;
     let ny = dx / len;
     if (ny > 0) {
       nx = -nx;
       ny = -ny;
     }
-    const t = 9;
+    const t = clamp(len * 0.2, 4, 8);
     const face = shaded ? "#3d5270" : "#1c446c";
     const edge = shaded ? "#6d7f96" : "#8eafd0";
-    const cells = [0.2, 0.4, 0.6, 0.8]
+    const cells = (len < 28 ? [0.5] : [0.25, 0.5, 0.75])
       .map((part) => {
         const x = a.x + dx * part;
         const y = a.y + dy * part;
@@ -5865,20 +5938,30 @@ function drawArray(result) {
         );
       })
       .join("");
+    const posts =
+      Math.abs(a.x - b.x) < 3
+        ? '<path d="M' +
+          ((a.x + b.x) / 2).toFixed(1) +
+          " " +
+          ground +
+          "V" +
+          Math.max(a.y, b.y).toFixed(1) +
+          '" stroke="#6d7568" stroke-width="2"/>'
+        : '<path d="M' +
+          a.x.toFixed(1) +
+          " " +
+          ground +
+          "V" +
+          a.y.toFixed(1) +
+          "M" +
+          b.x.toFixed(1) +
+          " " +
+          ground +
+          "V" +
+          b.y.toFixed(1) +
+          '" stroke="#6d7568" stroke-width="2"/>';
     return (
-      '<path d="M' +
-      a.x.toFixed(1) +
-      " " +
-      ground +
-      "V" +
-      a.y.toFixed(1) +
-      "M" +
-      b.x.toFixed(1) +
-      " " +
-      ground +
-      "V" +
-      b.y.toFixed(1) +
-      '" stroke="#6d7568" stroke-width="2"/>' +
+      posts +
       '<polygon points="' +
       a.x.toFixed(1) +
       "," +
@@ -5902,12 +5985,14 @@ function drawArray(result) {
     );
   };
   const crops = [];
-  const gapStart = footprint + 0.25;
-  const gapEnd = p.pitch - 0.2;
-  if (gapEnd > gapStart) {
-    const step = Math.max(0.35, (gapEnd - gapStart) / 7);
-    for (let x = gapStart; x <= gapEnd; x += step) {
-      const shaded = shadow !== null && x <= shadow;
+  const gapStart = footprint + 0.3;
+  const gapEnd = pitchDraw - 0.25;
+  const gapPx = X(gapEnd) - X(gapStart);
+  if (gapEnd > gapStart && gapPx > 22) {
+    const count = Math.min(8, Math.max(2, Math.floor(gapPx / 18)));
+    for (let i = 0; i < count; i++) {
+      const x = gapStart + ((i + 0.5) * (gapEnd - gapStart)) / count;
+      const shaded = shadowDraw !== null && x <= shadowDraw;
       crops.push(
         '<path d="M' +
           X(x).toFixed(1) +
@@ -5920,52 +6005,63 @@ function drawArray(result) {
       );
     }
   }
+  const first = panelEnds(0);
+  const upper = first.b.y <= first.a.y ? first.b : first.a;
   let sun = "";
   if (p.sunElevation > 0) {
-    const hx = X(footprint);
-    const hy = Y(top);
-    let dist = 42;
-    let sx = hx - Math.cos(elev) * dist;
-    let sy = hy - Math.sin(elev) * dist;
-    if (sx < 16 || sy < 16) {
-      dist = Math.min(
-        dist,
-        (hx - 16) / Math.max(Math.cos(elev), 0.15),
-        (hy - 16) / Math.max(Math.sin(elev), 0.15),
-      );
-      sx = hx - Math.cos(elev) * dist;
-      sy = hy - Math.sin(elev) * dist;
+    const leftEdge = Math.min(first.a.x, first.b.x);
+    let sx = leftEdge - 16 - Math.cos(elev) * 14;
+    let sy = upper.y - 14 - Math.sin(elev) * 16;
+    sx = clamp(sx, plotLeft + 8, plotRight - 8);
+    sy = clamp(sy, 16, ground - 22);
+    if (sx > leftEdge - 14) sx = clamp(leftEdge - 18, plotLeft + 8, plotRight - 8);
+    if (Math.hypot(sx - upper.x, sy - upper.y) < 20) {
+      sy = clamp(upper.y - 22, 16, ground - 22);
     }
-    const shadeX = shadow === null ? hx : X(Math.min(shadow, span));
+    const shadeX =
+      shadowDraw === null
+        ? upper.x
+        : Math.max(upper.x, clamp(X(Math.max(shadowDraw, 0)), plotLeft, plotRight));
+    const shadeY = ground;
     sun =
       '<circle cx="' +
       sx.toFixed(1) +
       '" cy="' +
       sy.toFixed(1) +
-      '" r="7" fill="#d7a24a"/>' +
+      '" r="6.5" fill="#d7a24a"/>' +
       '<path d="M' +
       sx.toFixed(1) +
       " " +
       sy.toFixed(1) +
       "L" +
-      hx.toFixed(1) +
+      upper.x.toFixed(1) +
       " " +
-      hy.toFixed(1) +
+      upper.y.toFixed(1) +
       (shadow === null
         ? ""
-        : "M" + hx.toFixed(1) + " " + hy.toFixed(1) + "L" + shadeX.toFixed(1) + " " + ground) +
+        : "M" +
+          upper.x.toFixed(1) +
+          " " +
+          upper.y.toFixed(1) +
+          "L" +
+          shadeX.toFixed(1) +
+          " " +
+          shadeY.toFixed(1)) +
       '" stroke="#c4a15a" stroke-width="1.2" stroke-dasharray="3 3" fill="none"/>';
   }
   const shadeBand =
-    shadow === null
+    shadowDraw === null
       ? ""
       : '<rect x="' +
-        X(0).toFixed(1) +
+        clamp(X(0), plotLeft, plotRight).toFixed(1) +
         '" y="' +
-        (ground - 5) +
+        (ground - 3) +
         '" width="' +
-        Math.max(0, X(Math.min(shadow, span)) - X(0)).toFixed(1) +
-        '" height="16" fill="#243028" opacity="0.34"/>';
+        Math.max(
+          0,
+          clamp(X(shadowDraw), plotLeft, plotRight) - clamp(X(0), plotLeft, plotRight),
+        ).toFixed(1) +
+        '" height="6" fill="#243028" opacity="0.34"/>';
   const nextShaded = shadow !== null && shadow >= p.pitch;
   node.innerHTML =
     '<svg role="img" aria-label="Solar panels on a field. Lower edge ' +
@@ -5978,18 +6074,18 @@ function drawArray(result) {
     p.sunElevation +
     ' degrees." viewBox="0 0 360 216"><rect width="360" height="216" fill="#f4f7f2"/><rect y="' +
     ground +
-    '" width="360" height="26" fill="#d9c7a2"/>' +
+    '" width="360" height="28" fill="#d9c7a2"/>' +
     shadeBand +
     crops.join("") +
-    sun +
-    panel(p.pitch, nextShaded) +
+    panel(pitchDraw, nextShaded) +
     panel(0, false) +
+    sun +
     '<path d="M' +
-    left +
+    plotLeft +
     " " +
     ground +
     "H" +
-    right +
+    plotRight +
     '" stroke="#b7a57d" stroke-width="1.4"/>' +
     '<text x="18" y="208" fill="#5f5c54" font-size="11" font-family="IBM Plex Sans, sans-serif">Solar panels on the field · darker ground is in shade</text></svg>';
 }
