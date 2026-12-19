@@ -608,9 +608,38 @@ h3 {
   border-radius: 999px;
   background: linear-gradient(90deg, #dce8df, #5fa88a, #0e483e);
 }
-.time-scrub {
-  max-height: 92px;
-  overflow: auto;
+.year-slide {
+  margin: 0 0 10px;
+}
+.year-slide-head,
+.year-slide-ends {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.year-slide-head {
+  margin: 0 0 8px;
+}
+.year-slide-head strong {
+  font-size: 15px;
+  font-weight: 650;
+  color: #1d3b2c;
+}
+.year-slide-ends {
+  margin-top: 2px;
+  font-size: 11px;
+  color: #5d6f66;
+}
+.year-slide input[type="range"] {
+  display: block;
+  width: 100%;
+  margin: 0;
+  accent-color: #286346;
+  cursor: pointer;
+}
+.year-slide input[type="range"].is-all {
+  opacity: 0.55;
 }
 .inspire-export {
   margin: 0 0 10px;

@@ -2910,17 +2910,55 @@ function paintCropPanel() {
     cropYearOptions(filters.yearTo) +
     "</select></label></div>";
 }
+function yearSortValue(year) {
+  return Number(String(year).slice(0, 4)) || 0;
+}
+function periodYears() {
+  const incoming = (state.summary?.facets?.years || [])
+    .map((year) => String(year || "").trim())
+    .filter(Boolean);
+  const known = new Set(state.periodYears || []);
+  for (const year of incoming) known.add(year);
+  if (filters.year) known.add(filters.year);
+  state.periodYears = [...known].sort(
+    (a, b) => yearSortValue(a) - yearSortValue(b) || String(a).localeCompare(String(b)),
+  );
+  return state.periodYears;
+}
+function syncYearSlideLabel() {
+  const label = $("year-slide-value");
+  const slide = $("year-slide");
+  if (label) label.textContent = filters.year || "All years";
+  if (slide) {
+    slide.setAttribute("aria-valuetext", filters.year || "All years");
+    slide.classList.toggle("is-all", !filters.year);
+  }
+  const allYears = $("explore-time")?.querySelector('[data-year=""]');
+  if (allYears) allYears.classList.toggle("on", !filters.year);
+}
+function applyYearSlide(index) {
+  const years = periodYears();
+  const year = years[Number(index)] || "";
+  if (!year || filters.year === year) {
+    syncYearSlideLabel();
+    return;
+  }
+  filters.year = year;
+  filters.yearFrom = "";
+  filters.yearTo = "";
+  if ($("year")) $("year").value = filters.year;
+  state.offset = 0;
+  state.fit = true;
+  syncYearSlideLabel();
+  clearTimeout(state.explore.timeTimer);
+  state.explore.timeTimer = setTimeout(() => load(), 180);
+}
 function paintTimeScrubber() {
   const box = $("explore-time");
   if (!box || !state.summary) return;
-  const years = (state.summary.facets?.years || [])
-    .map((y) => String(y || "").trim())
-    .filter(Boolean)
-    .sort((a, b) => {
-      const ay = Number(String(a).slice(0, 4)) || 0;
-      const by = Number(String(b).slice(0, 4)) || 0;
-      return by - ay || String(b).localeCompare(String(a));
-    });
+  if (box.contains(document.activeElement) && document.activeElement?.id === "year-slide")
+    return;
+  const years = periodYears();
   const seasons = (state.summary.facets?.seasons || [])
     .map((s) => String(s || "").trim())
     .filter(Boolean);
@@ -2930,23 +2968,36 @@ function paintTimeScrubber() {
     return;
   }
   box.hidden = false;
+  const selectedIndex = filters.year
+    ? Math.max(0, years.indexOf(filters.year))
+    : Math.max(0, years.length - 1);
   let html =
-    '<p class="inspire-section-label">Period<span>Filter the catalogue by year or season</span></p><div class="time-scrub">';
-  html +=
-    '<button type="button" class="time-chip' +
-    (!filters.year ? " on" : "") +
-    '" data-year="">All years</button>';
-  for (const year of years) {
+    '<p class="inspire-section-label">Period<span>Year</span></p>';
+  if (years.length) {
     html +=
+      '<div class="year-slide">' +
+      '<div class="year-slide-head">' +
       '<button type="button" class="time-chip' +
-      (filters.year === year ? " on" : "") +
-      '" data-year="' +
-      e(year) +
-      '">' +
-      e(year) +
-      "</button>";
+      (!filters.year ? " on" : "") +
+      '" data-year="">All years</button>' +
+      '<strong id="year-slide-value">' +
+      e(filters.year || "All years") +
+      "</strong></div>" +
+      '<input id="year-slide" type="range" min="0" max="' +
+      Math.max(0, years.length - 1) +
+      '" step="1" value="' +
+      selectedIndex +
+      '" aria-label="Year" aria-valuetext="' +
+      e(filters.year || "All years") +
+      '"' +
+      (!filters.year ? ' class="is-all"' : "") +
+      " />" +
+      '<div class="year-slide-ends"><span>' +
+      e(years[0]) +
+      "</span><span>" +
+      e(years[years.length - 1]) +
+      "</span></div></div>";
   }
-  html += "</div>";
   if (seasons.length) {
     html += '<div class="time-scrub is-season">';
     html +=
@@ -4700,6 +4751,10 @@ $("explore-time")?.addEventListener("click", (event) => {
   paintTimeScrubber();
   clearTimeout(state.explore.timeTimer);
   state.explore.timeTimer = setTimeout(() => load(), 180);
+});
+$("explore-time")?.addEventListener("input", (event) => {
+  if (event.target?.id !== "year-slide") return;
+  applyYearSlide(event.target.value);
 });
 document.addEventListener("change", (event) => {
   const input = event.target;
