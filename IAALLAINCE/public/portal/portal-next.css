@@ -823,3 +823,39 @@ body[data-portal-next="on"] .pin-card-chip .atlas-data-icon {
   background: var(--pin, #2f6b4f);
   color: #fff;
 }
+
+body[data-portal-next="on"] .pin-card-chip {
+  align-items: flex-start;
+  max-width: 100%;
+}
+
+body[data-portal-next="on"] .pin-card-kind {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-width: 0;
+}
+
+body[data-portal-next="on"] .pin-card-kind > span:first-child {
+  line-height: 1.25;
+}
+
+body[data-portal-next="on"] .pin-card-chip .farm-type-tag {
+  margin-left: 0;
+}
+
+body[data-portal-next="on"].watermelon-atlas #layer-control,
+body[data-portal-next="on"].watermelon-atlas #layer-control[open] {
+  background: #f7faf8 !important;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+body[data-portal-next="on"] #layer-control .farm-legend-group {
+  background: #fff;
+}
+
+body[data-portal-next="on"] #layer-control .farm-legend-head {
+  background: #eef4f0;
+}

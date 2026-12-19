@@ -1152,7 +1152,7 @@ function placeSelectionPin(props, lat, lng, { openPopup = true, autoPan = true }
     recordId: props.id,
     interactive: true,
   }).addTo(map);
-  selectionMarker.bindPopup(pinCard(props), { ...pinPopup, autoPan });
+  selectionMarker.bindPopup(pinCard(props), pinPopupOptions({ autoPan }));
   if (openPopup) selectionMarker.openPopup();
   rememberFitPoint(lat, lng, props.id);
   return selectionMarker;
@@ -1970,7 +1970,7 @@ function paintApproxPins() {
             ? " (approx. state)"
             : " (approx. district)"),
       }),
-      pinPopup,
+      pinPopupOptions(),
     );
     marker.on("click", () => {
       state.explore.focus = row.id;
@@ -2330,10 +2330,18 @@ function pinCard(props) {
     pinColor(props.dataset_key) +
     '">' +
     pinGlyph(props.dataset_key) +
-    e(pinLabel(props.dataset_key)) +
-    (group
-      ? '<span class="farm-type-tag">' + e(group.label) + "</span>"
-      : "") +
+    (portalNext()
+      ? '<span class="pin-card-kind"><span>' +
+        e(pinLabel(props.dataset_key)) +
+        "</span>" +
+        (group
+          ? '<span class="farm-type-tag">' + e(group.label) + "</span>"
+          : "") +
+        "</span>"
+      : e(pinLabel(props.dataset_key)) +
+        (group
+          ? '<span class="farm-type-tag">' + e(group.label) + "</span>"
+          : "")) +
     "</span><strong>" +
     e(props.name) +
     "</strong><p>" +
@@ -2351,6 +2359,34 @@ const pinPopup = {
   minWidth: 280,
   maxWidth: 340,
 };
+/** Keep the pin card below the map toolbar, which grows when a pin is selected. */
+function pinPopupOptions(extra = {}) {
+  const options = { ...pinPopup, ...extra };
+  if (!portalNext()) return options;
+  const toolbar = $("map-toolbar");
+  const mapBox = map?.getContainer?.()?.getBoundingClientRect?.();
+  const bar = toolbar?.getBoundingClientRect?.();
+  const top =
+    mapBox && bar
+      ? Math.max(28, Math.ceil(bar.bottom - mapBox.top + 12))
+      : 88;
+  options.autoPanPaddingTopLeft = [28, top];
+  options.autoPanPaddingBottomRight = [28, 36];
+  return options;
+}
+function keepOpenPopupBelowToolbar() {
+  if (!portalNext() || !map) return;
+  requestAnimationFrame(() => {
+    const popup = document.querySelector(".leaflet-popup.atlas-popup");
+    const toolbar = $("map-toolbar");
+    if (!popup || !toolbar) return;
+    const overlap =
+      toolbar.getBoundingClientRect().bottom +
+      8 -
+      popup.getBoundingClientRect().top;
+    if (overlap > 0) map.panBy([0, -overlap], { animate: false });
+  });
+}
 let areaZones = null;
 function clearAreaZones() {
   if (areaZones) {
@@ -2615,13 +2651,14 @@ function drawDetailClusters(points) {
       el?.classList.remove("is-hot");
       if (el && !el.classList.contains("is-selected")) el.style.zIndex = "";
     });
-    marker.bindPopup(pinCard(props), pinPopup);
+    marker.bindPopup(pinCard(props), pinPopupOptions());
     marker.on("popupopen", () => {
       const el = marker.getElement();
       el?.classList.add("is-selected");
       if (el) el.style.zIndex = "700";
       rememberFitPoint(lat, lng, props.id);
       syncClearSelectionButton();
+      keepOpenPopupBelowToolbar();
     });
     marker.on("popupclose", () => {
       const el = marker.getElement();
@@ -2678,6 +2715,10 @@ function drawMap() {
     state.fit = false;
   }
 }
+map.on("popupopen", () => {
+  syncClearSelectionButton();
+  keepOpenPopupBelowToolbar();
+});
 map.on("zoomend", () => {
   if (!state.points?.length) return;
   const next = mapPointMode();
