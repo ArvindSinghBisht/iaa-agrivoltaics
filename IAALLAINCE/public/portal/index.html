@@ -11,6 +11,7 @@
       name="description"
       content="Agrivoltaic sites, markets and farm records across India."
     />
+    <meta name="theme-color" content="#f4f3f0" />
     <link rel="icon" href="/portal/favicon.png" type="image/png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -29,15 +30,18 @@
     <link rel="stylesheet" href="/portal/premium-map.css?v=cover7" />
     <link rel="stylesheet" href="/portal/farm-map-typology.css?v=layers2" />
     <link rel="stylesheet" href="/portal/dock-workbench.css?v=cover7" />
-    <link rel="stylesheet" href="/portal/portal-next.css?v=next66" />
+    <link rel="stylesheet" href="/portal/portal-next.css?v=next67" />
     <script type="module" src="/portal/vendor/kubai/element.js"></script>
   </head>
   <body class="field-workbench watermelon-atlas" data-portal-next="on">
+    <a class="skip-link" href="#workspace">Skip to content</a>
     <header class="site-header" id="siteHeader">
       <a class="brand" href="/portal/index.html"
         ><img
           class="logo"
           src="/portal/iaa-logo.png"
+          width="1655"
+          height="1042"
           alt="India Agrivoltaics Alliance"
       /></a>
       <div class="wm-status" role="status" aria-live="polite" aria-label="Data status">
@@ -47,8 +51,11 @@
         <form id="search">
           <input
             id="query"
+            name="q"
+            type="search"
+            inputmode="search"
             aria-label="Search all source records"
-            placeholder="Search a place, project or crop"
+            placeholder="Search a place, project or crop…"
             maxlength="200"
             autocomplete="off"
           /><button type="submit" class="with-kubai">
@@ -187,11 +194,11 @@
       </div>
       <div class="filters">
         <label
-          >State / area<select id="state">
+          >State / area<select id="state" name="state">
             <option value="">All areas</option>
           </select></label
         ><label
-          >District / city<select id="district">
+          >District / city<select id="district" name="district">
             <option value="">All locations</option>
           </select></label
         ><button id="more-filters" class="quiet with-kubai" type="button">
@@ -227,23 +234,23 @@
       </div>
       <div id="extra-filters" class="filters" hidden>
         <label
-          >Dataset<select id="dataset">
+          >Dataset<select id="dataset" name="dataset">
             <option value="">Loading datasets…</option>
           </select></label
         ><label
-          >Period<select id="year">
+          >Period<select id="year" name="year">
             <option value="">All periods</option>
           </select></label
         ><label
-          >Crop<select id="crop">
+          >Crop<select id="crop" name="crop">
             <option value="">All crops</option>
           </select></label
         ><label
-          >Season<select id="season">
+          >Season<select id="season" name="season">
             <option value="">All seasons</option>
           </select></label
         ><label
-          >Unit<select id="unit">
+          >Unit<select id="unit" name="unit">
             <option value="">All units</option>
           </select></label
         >
@@ -279,7 +286,7 @@
         Explore India
       </button>
     </div>
-    <main id="workspace">
+    <main id="workspace" tabindex="-1">
       <section id="map-shell" aria-label="Interactive location map">
         <div id="map-toolbar">
           <div class="map-options" role="group" aria-label="Map options">
@@ -457,7 +464,10 @@
               ></kubai-icon
               ><input
                 id="explore-q"
-                placeholder="Search a place, project or crop"
+                name="explore-q"
+                type="search"
+                inputmode="search"
+                placeholder="Search a place, project or crop…"
                 aria-label="Search source records"
                 maxlength="200"
                 autocomplete="off"
@@ -511,7 +521,7 @@
           </div>
         </section>
         <div id="notice" role="alert" hidden></div>
-        <div id="content" aria-live="polite">
+        <div id="content">
           <h1>Loading WP1 data</h1>
           <p>The dashboard is requesting records from the backend.</p>
         </div>
@@ -565,6 +575,6 @@
     <script src="/portal/vendor/leaflet.markercluster.js"></script>
     <script src="/portal/vendor/anime.js"></script>
     <script type="module" src="/portal/motion-kit.js?v=data2"></script>
-    <script type="module" src="/portal/dashboard.js?v=next66"></script>
+    <script type="module" src="/portal/dashboard.js?v=next67"></script>
   </body>
 </html>

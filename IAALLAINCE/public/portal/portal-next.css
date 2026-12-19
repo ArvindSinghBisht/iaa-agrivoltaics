@@ -1549,7 +1549,10 @@ body[data-portal-next="on"] #array-illustration svg {
 
 body[data-portal-next="on"] .planner-result .bar span,
 body[data-portal-next="on"] #shade-bar {
-  transition: width 120ms ease;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 120ms ease;
 }
 
 body[data-portal-next="on"] .planner input.planner-range {
@@ -1626,4 +1629,79 @@ body[data-portal-next="on"] .planner-result[aria-busy="true"] dd {
     min-height: 44px;
     min-width: 44px;
   }
+}
+
+body[data-portal-next="on"] .skip-link {
+  position: absolute;
+  left: 12px;
+  top: 8px;
+  z-index: 2000;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #1f1e1b;
+  color: #fafaf8;
+  text-decoration: none;
+  transform: translateY(-160%);
+}
+
+body[data-portal-next="on"] .skip-link:focus,
+body[data-portal-next="on"] .skip-link:focus-visible {
+  transform: none;
+}
+
+body[data-portal-next="on"] {
+  scroll-padding-top: 96px;
+}
+
+body[data-portal-next="on"] #workspace:focus {
+  outline: none;
+}
+
+body[data-portal-next="on"] #workspace,
+body[data-portal-next="on"] #content h1,
+body[data-portal-next="on"] #content h2,
+body[data-portal-next="on"] #explore-shell h2 {
+  scroll-margin-top: 96px;
+}
+
+body[data-portal-next="on"] h1,
+body[data-portal-next="on"] h2 {
+  text-wrap: balance;
+}
+
+body[data-portal-next="on"] button,
+body[data-portal-next="on"] a,
+body[data-portal-next="on"] input,
+body[data-portal-next="on"] select,
+body[data-portal-next="on"] summary {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: rgba(15, 74, 46, 0.16);
+}
+
+body[data-portal-next="on"] select {
+  background-color: #fff;
+  color: #1f1e1b;
+}
+
+body[data-portal-next="on"] dialog {
+  overscroll-behavior: contain;
+}
+
+body[data-portal-next="on"] #map path.leaflet-interactive:focus-visible {
+  outline: 2px solid #0f4a2e;
+  outline-offset: 2px;
+}
+
+body[data-portal-next="on"] .planner-field:focus-within {
+  outline: 2px solid #0f4a2e;
+  outline-offset: 2px;
+}
+
+body[data-portal-next="on"] .planner input[type="number"]:focus-visible {
+  outline: none;
+}
+
+body[data-portal-next="on"] input[type="search"]::-webkit-search-decoration,
+body[data-portal-next="on"] input[type="search"]::-webkit-search-cancel-button {
+  appearance: none;
 }

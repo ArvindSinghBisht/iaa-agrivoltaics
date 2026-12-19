@@ -4766,7 +4766,7 @@ async function render(generation = state.request) {
           ([key, name, unit, min, max, slideMin, slideMax, step, value]) =>
             '<label><span class="planner-label">' +
             e(name) +
-            '</span><span class="planner-field"><input required type="number" step="any" min="' +
+            '</span><span class="planner-field"><input required type="number" inputmode="decimal" autocomplete="off" step="any" min="' +
             min +
             '" max="' +
             max +
@@ -4774,7 +4774,9 @@ async function render(generation = state.request) {
             key +
             '" value="' +
             value +
-            '"><span class="planner-unit">' +
+            '" aria-label="' +
+            e(name) +
+            '"><span class="planner-unit" aria-hidden="true">' +
             e(unit) +
             '</span></span><input class="planner-range" type="range" min="' +
             slideMin +
@@ -4792,7 +4794,7 @@ async function render(generation = state.request) {
         )
         .join("") +
       '</fieldset><fieldset class="planner-group"><legend>Sun</legend>' +
-      '<label><span class="planner-label">Sun elevation</span><span class="planner-field"><input required type="number" step="any" min="0" max="90" name="sunElevation" value="50"><span class="planner-unit">°</span></span><input class="planner-range" type="range" min="1" max="90" step="1" value="50" data-for="sunElevation" aria-label="Sun elevation"></label>' +
+      '<label><span class="planner-label">Sun elevation</span><span class="planner-field"><input required type="number" inputmode="decimal" autocomplete="off" step="any" min="0" max="90" name="sunElevation" value="50" aria-label="Sun elevation"><span class="planner-unit" aria-hidden="true">°</span></span><input class="planner-range" type="range" min="1" max="90" step="1" value="50" data-for="sunElevation" aria-label="Sun elevation"></label>' +
       '</fieldset></form>' +
       '<div id="shading-result" class="planner-result" aria-live="polite"><div class="planner-live"><dl><div><dt>Shadow length</dt><dd id="shade-length">—</dd></div><div><dt>Shadow share</dt><dd id="shade-share">—</dd></div></dl><div class="bar"><span id="shade-bar"></span></div></div><div id="array-illustration"></div><p class="muted" id="shade-notice">Calculating the default layout…</p></div>' +
       '<p class="planner-note">Uses the sun elevation you enter. Weather and soil temperature are not part of this calculation.</p>';
@@ -5727,6 +5729,9 @@ document.addEventListener("click", async (event) => {
 document.addEventListener("submit", (event) => {
   if (event.target.id !== "shading-form") return;
   event.preventDefault();
+  if (!event.target.checkValidity()) {
+    event.target.querySelector(":invalid")?.focus();
+  }
   void updateShading();
 });
 const initial = location.hash.slice(1);
@@ -6123,8 +6128,8 @@ function paintShading(result) {
     result.coverage === null
       ? "Unavailable"
       : (result.coverage * 100).toFixed(1) + "%";
-  bar.style.width =
-    result.coverage === null ? "0%" : result.coverage * 100 + "%";
+  bar.style.transform =
+    "scaleX(" + (result.coverage === null ? 0 : result.coverage) + ")";
   note.textContent = result.notice || "";
   drawArray(result);
 }
