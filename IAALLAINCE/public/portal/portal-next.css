@@ -1920,6 +1920,24 @@ body[data-portal-next="on"] .detail-nearby-label {
   color: #5f5c54;
 }
 
+body[data-portal-next="on"] #record-dialog .detail-map-block {
+  margin-top: 12px;
+}
+
+body[data-portal-next="on"] #record-dialog #detail-map {
+  border-radius: 12px;
+  border-color: #e4e0d6;
+}
+
+body[data-portal-next="on"] #record-dialog .detail-coords {
+  margin-top: 8px;
+  color: #5f5c54;
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
 body[data-portal-next="on"] .detail-note,
 body[data-portal-next="on"] #record-dialog .warning.detail-note {
   margin: 12px 0 0;

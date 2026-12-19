@@ -4963,6 +4963,24 @@ function detailFactValue(item) {
   if (/^(true|false)$/i.test(raw)) return /^true$/i.test(raw) ? "Yes" : "No";
   return value(item);
 }
+/** Turn a stored quality note into a sentence, or drop an internal code. */
+function readableQualityNote(note) {
+  const text = String(note || "").trim();
+  if (!text) return "";
+  if (/^fixed_swapped_state_city$/i.test(text)) return "";
+  if (/^fixed_state_typo:/i.test(text)) return "";
+  if (/^baif_parent_site$/i.test(text)) return "Parent site in the BAIF group.";
+  const linked = text.match(/^baif_sub_site_linked_to_(.+)$/i);
+  if (linked) return "Linked to " + linked[1] + ".";
+  if (/^Coordinate accuracy:\s*unknown$/i.test(text)) return "";
+  if (/^Coordinate accuracy:\s*approximate$/i.test(text))
+    return "Coordinates are approximate.";
+  if (/^[a-z0-9]+(?:_[a-z0-9]+)+$/i.test(text)) return "";
+  return text;
+}
+function readableQualityNotes(notes) {
+  return (notes || []).map(readableQualityNote).filter(Boolean);
+}
 function detailRows(entries) {
   return (
     '<dl class="detail-rows">' +
@@ -5110,7 +5128,7 @@ async function openRecord(id) {
           detailRows(facts.slice(0, 8)) +
           "</section>"
         : "") +
-      (row.quality_notes || [])
+      readableQualityNotes(row.quality_notes)
         .slice(0, 2)
         .map((note) => '<p class="warning detail-note">' + e(note) + "</p>")
         .join("") +
@@ -5120,7 +5138,7 @@ async function openRecord(id) {
             ? '<p class="detail-coords">' + e(coords) + "</p>"
             : "") +
           '<div id="nearby-content"></div></div>'
-        : (row.quality_notes || []).some((note) =>
+        : readableQualityNotes(row.quality_notes).some((note) =>
               /coordinate|location|map/i.test(String(note)),
             )
           ? ""
