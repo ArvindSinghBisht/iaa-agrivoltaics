@@ -589,6 +589,8 @@ const streetTiles = L.tileLayer(
   "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
   {
     maxZoom: 19,
+    /* India street tiles stop at 17. Deeper zooms return “Map data not yet available”. */
+    maxNativeZoom: 17,
     attribution: ESRI_ATTR,
   },
 );
@@ -5020,15 +5022,20 @@ function mountDetailMap(lat, lng, key) {
   detailMap = L.map(node, {
     center: [latN, lngN],
     zoom: 11,
+    minZoom: 11,
+    maxZoom: 11,
     zoomControl: false,
     scrollWheelZoom: false,
+    doubleClickZoom: false,
+    touchZoom: false,
+    boxZoom: false,
     attributionControl: false,
     dragging: false,
     keyboard: false,
   });
   L.tileLayer(
     "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
-    { maxZoom: 19, attribution: ESRI_ATTR },
+    { maxZoom: 17, maxNativeZoom: 17, attribution: ESRI_ATTR },
   ).addTo(detailMap);
   const color = pinColor(key);
   L.circleMarker([latN, lngN], {
@@ -5173,14 +5180,14 @@ async function openRecord(id) {
       /* Fallback if motion kit does not fire settled (reduced motion / no anime). */
       setTimeout(onSettled, 420);
       if ($("map-shell").offsetParent) revealPoint(lat, lng);
-      await nearby(lat, lng, "nearby-content");
+      await nearby(lat, lng, "nearby-content", row.id);
       refreshDetailMapSize();
     } else clearDetailMap();
   } catch (error) {
     showError(error);
   }
 }
-async function nearby(lat, lng, target) {
+async function nearby(lat, lng, target, currentId = "") {
   const result = await api("nearby", { lat, lng, radius: 50 });
   const items = (result.items || []).slice(0, 4);
   const radius = String(result.radiusKm ?? 50);
@@ -5189,16 +5196,26 @@ async function nearby(lat, lng, target) {
       e(radius) +
       " km</p><ul>" +
       items
-        .map(
-          (r) =>
-            '<li><button type="button" class="quiet" data-open="' +
-            e(r.id) +
-            '">' +
-            e(r.name) +
-            "</button><span>" +
-            Number(r.distance_km).toFixed(1) +
-            " km</span></li>",
-        )
+        .map((r) => {
+          const current = Boolean(currentId) && r.id === currentId;
+          return (
+            '<li' +
+            (current ? ' class="is-current"' : "") +
+            ">" +
+            (current
+              ? '<span class="detail-nearby-name">' +
+                e(r.name) +
+                "<small>This record</small></span>"
+              : '<button type="button" class="quiet" data-open="' +
+                e(r.id) +
+                '">' +
+                e(r.name) +
+                "</button>") +
+            "<span>" +
+            (current ? "Here" : Number(r.distance_km).toFixed(1) + " km") +
+            "</span></li>"
+          );
+        })
         .join("") +
       "</ul></div>"
     : '<p class="muted">No other mapped records within ' +
@@ -5642,7 +5659,7 @@ document.addEventListener("click", async (event) => {
         } else {
           box.textContent = "Loading nearby records…";
         }
-        await nearby(r.latitude, r.longitude, "location-nearby");
+        await nearby(r.latitude, r.longitude, "location-nearby", r.id);
       }
       return;
     }
