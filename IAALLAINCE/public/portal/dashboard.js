@@ -6015,29 +6015,54 @@ function drawArray(result) {
   let sun = "";
   if (p.sunElevation > 0) {
     const leftEdge = Math.min(first.a.x, first.b.x);
-    let sx = leftEdge - 16 - Math.cos(elev) * 14;
-    let sy = upper.y - 14 - Math.sin(elev) * 16;
-    sx = clamp(sx, plotLeft + 8, plotRight - 8);
-    sy = clamp(sy, 16, ground - 22);
-    if (sx > leftEdge - 14) sx = clamp(leftEdge - 18, plotLeft + 8, plotRight - 8);
-    if (Math.hypot(sx - upper.x, sy - upper.y) < 20) {
-      sy = clamp(upper.y - 22, 16, ground - 22);
+    const sunReach = 14;
+    let sx = leftEdge - 18 - Math.cos(elev) * 14;
+    let sy = upper.y - 16 - Math.sin(elev) * 16;
+    sx = clamp(sx, plotLeft + sunReach, plotRight - sunReach);
+    sy = clamp(sy, sunReach + 2, ground - sunReach - 8);
+    if (sx > leftEdge - 16) sx = clamp(leftEdge - 20, plotLeft + sunReach, plotRight - sunReach);
+    if (Math.hypot(sx - upper.x, sy - upper.y) < 24) {
+      sy = clamp(upper.y - 26, sunReach + 2, ground - sunReach - 8);
     }
     const shadeX =
       shadowDraw === null
         ? upper.x
         : Math.max(upper.x, clamp(X(Math.max(shadowDraw, 0)), plotLeft, plotRight));
     const shadeY = ground;
+    const aim = Math.atan2(upper.y - sy, upper.x - sx);
+    const rayStartX = sx + Math.cos(aim) * sunReach;
+    const rayStartY = sy + Math.sin(aim) * sunReach;
+    const rays = [];
+    for (let i = 0; i < 8; i++) {
+      const angle = (Math.PI / 4) * i + Math.PI / 8;
+      rays.push(
+        '<path d="M' +
+          (sx + Math.cos(angle) * 8.2).toFixed(1) +
+          " " +
+          (sy + Math.sin(angle) * 8.2).toFixed(1) +
+          "L" +
+          (sx + Math.cos(angle) * 13).toFixed(1) +
+          " " +
+          (sy + Math.sin(angle) * 13).toFixed(1) +
+          '" stroke="#c9842a" stroke-width="1.6" stroke-linecap="round"/>',
+      );
+    }
     sun =
+      rays.join("") +
       '<circle cx="' +
       sx.toFixed(1) +
       '" cy="' +
       sy.toFixed(1) +
-      '" r="6.5" fill="#d7a24a"/>' +
+      '" r="6.2" fill="#e2a233"/>' +
+      '<circle cx="' +
+      (sx - 1.6).toFixed(1) +
+      '" cy="' +
+      (sy - 1.6).toFixed(1) +
+      '" r="2" fill="#f6d27a"/>' +
       '<path d="M' +
-      sx.toFixed(1) +
+      rayStartX.toFixed(1) +
       " " +
-      sy.toFixed(1) +
+      rayStartY.toFixed(1) +
       "L" +
       upper.x.toFixed(1) +
       " " +
