@@ -8,6 +8,8 @@ const config: NextConfig = {
   outputFileTracingIncludes: {
     "/api/v1/wp1/information-layer/**/*": ["./data/*.json"],
     "/api/v1/wp1/information-layer": ["./data/*.json"],
+    "/api/v1/wp1/dashboard/**/*": ["./data/*.json"],
+    "/api/v1/wp1/dashboard": ["./data/*.json"],
     "/api/v1/openapi": ["./docs/openapi.public.json"],
   },
   async headers() {

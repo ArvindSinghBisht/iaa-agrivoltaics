@@ -2,6 +2,7 @@ import * as repository from "@/repositories/rate-limit.repository";
 import { createHash } from "node:crypto";
 
 import { ApiError } from "./http";
+import { InfrastructureError } from "./errors";
 
 /**
  * Soft client identity for rate buckets.
@@ -124,8 +125,13 @@ async function enforceLimit(
     if (r.requests > limit) throw new ApiError(429, "RATE_LIMIT", message);
   } catch (error) {
     if (error instanceof ApiError) throw error;
-    // Hosted production fails closed. Local/unit tests may use process memory.
-    if (hostedRateLimitSurface()) {
+    // When no database is configured, allow process memory so bundled snapshot
+    // routes still serve data on Vercel. If a database IS configured and fails,
+    // hosted production still fails closed.
+    const dbUnconfigured =
+      error instanceof InfrastructureError &&
+      error.code === "DATABASE_NOT_CONFIGURED";
+    if (hostedRateLimitSurface() && !dbUnconfigured) {
       throw new ApiError(
         503,
         "RATE_LIMIT_UNAVAILABLE",
