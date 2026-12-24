@@ -2406,24 +2406,28 @@ body[data-portal-next="on"] .atlas-popup .pin-card-action {
   body[data-portal-next="on"].wb-view-home:not(.wb-floating) #map-shell {
     flex: 1 1 auto;
     height: auto !important;
-    min-height: 200px !important;
+    min-height: 0 !important;
     max-height: none !important;
   }
 
   body[data-portal-next="on"].wb-view-home:not(.wb-floating) #map {
     flex: 1 1 auto;
-    min-height: 160px !important;
+    min-height: 0 !important;
     height: auto !important;
   }
 
   body[data-portal-next="on"].wb-view-home:not(.wb-floating) #panel {
     flex: 0 0 auto;
-    min-height: 200px;
+    min-height: 180px;
     max-height: min(36dvh, 270px);
     overflow: auto;
     margin-bottom: 0 !important;
     padding-bottom: 12px !important;
     border-bottom: 0 !important;
+  }
+
+  body[data-portal-next="on"]:has(#clear-location:not([hidden])).wb-view-home:not(.wb-floating) #panel {
+    max-height: min(29dvh, 224px);
   }
 
   body[data-portal-next="on"] .registry-bar {
@@ -3442,7 +3446,19 @@ body[data-portal-next="on"] #layer-control > summary.layer-control-summary > * {
   }
 
   body[data-portal-next="on"].wb-view-home:not(.wb-floating) #map .leaflet-bottom.leaflet-right {
-    bottom: 16px !important;
+    bottom: 6px !important;
+    right: 6px !important;
+  }
+
+  body[data-portal-next="on"]:has(#clear-location:not([hidden])).wb-view-home:not(.wb-floating) #map .leaflet-control-zoom a {
+    width: 34px !important;
+    height: 34px !important;
+    line-height: 34px !important;
+    font-size: 18px !important;
+  }
+
+  body[data-portal-next="on"]:has(#clear-location:not([hidden])).wb-view-home:not(.wb-floating) #map .leaflet-top.leaflet-right {
+    top: 6px !important;
     right: 6px !important;
   }
 
