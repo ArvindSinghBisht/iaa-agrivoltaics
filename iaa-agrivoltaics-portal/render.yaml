@@ -1,7 +1,0 @@
-services:
-  - type: web
-    name: iaa-agrivoltaics-portal
-    runtime: static
-    buildCommand: ""
-    staticPublishPath: .
-    autoDeploy: true

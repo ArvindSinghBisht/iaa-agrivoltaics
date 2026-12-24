@@ -1,6 +1,0 @@
-/* Theme A — Field Atlas: current forest workbench (baseline via iaa-tabler.css).
-   Kept as an explicit data-theme marker so the switcher can restore it. */
-
-body.field-workbench[data-theme="field"] {
-  /* Inherits iaa-tabler.css defaults */
-}
