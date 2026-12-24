@@ -211,10 +211,10 @@ export async function features(query: Record<string, string>) {
   return withData(async (source) => {
     const rows = await source.points(parseFilters(query));
     const cap = Math.min(
-      5000,
+      10000,
       Math.max(
         100,
-        Number(process.env.WP1_PUBLIC_MAP_FEATURES_MAX || 2500) || 2500,
+        Number(process.env.WP1_PUBLIC_MAP_FEATURES_MAX || 6000) || 6000,
       ),
     );
     return {

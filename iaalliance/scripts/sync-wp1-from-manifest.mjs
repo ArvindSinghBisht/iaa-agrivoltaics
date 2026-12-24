@@ -176,9 +176,11 @@ try {
       const name =
         raw.name ||
         raw.project_name ||
-        [raw.crop_name, raw.season_name, raw.agricultural_year]
-          .filter(Boolean)
-          .join(" · ") ||
+        ((raw.crop_name || raw.season_name)
+          ? [raw.crop_name, raw.season_name, raw.agricultural_year]
+              .filter(Boolean)
+              .join(" · ")
+          : "") ||
         (raw.source_district && raw.agricultural_year
           ? `${raw.source_district} · ${raw.agricultural_year}`
           : "") ||
@@ -244,6 +246,18 @@ try {
       );
     }
     summary.push({ key: d.key, status: "imported", rows: rows.length });
+  }
+
+  const renamed = await client.query(
+    `update wp1.records
+     set name = district || ' · ' || year
+     where dataset_key = 'land-statistics'
+       and district is not null
+       and year is not null
+       and name = year`,
+  );
+  if (renamed.rowCount > 0) {
+    summary.push({ key: "land-statistics", status: "renamed", rows: renamed.rowCount });
   }
 
   await client.query("commit");

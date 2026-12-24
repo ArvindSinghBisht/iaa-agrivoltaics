@@ -99,9 +99,11 @@ export async function importWP1(directory = path.resolve("data/wp1-source")) {
       const name =
         raw.name ||
         raw.project_name ||
-        [raw.crop_name, raw.season_name, raw.agricultural_year]
-          .filter(Boolean)
-          .join(" · ") ||
+        ((raw.crop_name || raw.season_name)
+          ? [raw.crop_name, raw.season_name, raw.agricultural_year]
+              .filter(Boolean)
+              .join(" · ")
+          : "") ||
         (raw.source_district && raw.agricultural_year
           ? raw.source_district + " · " + raw.agricultural_year
           : "") ||

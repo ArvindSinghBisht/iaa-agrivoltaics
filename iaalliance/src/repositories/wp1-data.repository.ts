@@ -161,8 +161,8 @@ export async function record(id: string) {
 }
 /** Public map payload cap (+1 so callers can detect truncation). */
 export function publicMapFeatureCap() {
-  const n = Number(process.env.WP1_PUBLIC_MAP_FEATURES_MAX || 2500);
-  return Math.min(5000, Math.max(100, Number.isFinite(n) ? n : 2500));
+  const n = Number(process.env.WP1_PUBLIC_MAP_FEATURES_MAX || 6000);
+  return Math.min(10000, Math.max(100, Number.isFinite(n) ? n : 6000));
 }
 
 /** Records with no coordinates, compact enough to place on a district or state centre. */

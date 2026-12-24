@@ -285,8 +285,8 @@ export async function unlocated(f: Partial<Filters>) {
 export async function points(f: Partial<Filters>) {
   const snap = await load();
   const cap = Math.min(
-    5000,
-    Math.max(100, Number(process.env.WP1_PUBLIC_MAP_FEATURES_MAX || 2500) || 2500),
+    10000,
+    Math.max(100, Number(process.env.WP1_PUBLIC_MAP_FEATURES_MAX || 6000) || 6000),
   );
   return snap.records
     .filter((r) => match(f, r) && r.latitude != null && r.longitude != null)
