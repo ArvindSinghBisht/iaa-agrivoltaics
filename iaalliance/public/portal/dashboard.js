@@ -2621,7 +2621,7 @@ function paintApproxPins() {
   const placeSelected = Boolean(filters.state || filters.district);
   const show = placeSelected || !mapShouldShowStates();
   const host = $("map");
-  if (!show || !state.approxPoints?.length) {
+  if (!show || state.view === "projects" || !state.approxPoints?.length) {
     if (host) host.dataset.approxDrawn = "0";
     return;
   }
@@ -2630,6 +2630,7 @@ function paintApproxPins() {
   const stacks = new Map();
   for (const row of state.approxPoints) {
     if (state.hiddenLayers.has(row.dataset_key)) continue;
+    if (filters.dataset && row.dataset_key !== filters.dataset) continue;
     if (filters.state && row.state && stateKey(filters.state) !== stateKey(row.state))
       continue;
     const stackKey =
