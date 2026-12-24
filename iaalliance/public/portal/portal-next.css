@@ -593,12 +593,12 @@ body[data-portal-next="on"].wb-view-compare #content td {
     min-height: var(--phone-nav);
     height: auto;
     margin: 0;
-    padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+    padding: 8px 6px calc(8px + env(safe-area-inset-bottom, 0px));
     overflow-x: auto;
     background: #fff;
-    border-top: 1px solid rgba(28, 23, 16, 0.1);
+    border-top: 1px solid rgba(28, 23, 16, 0.09);
     border-bottom: 0;
-    box-shadow: 0 -10px 28px rgba(28, 23, 16, 0.06);
+    box-shadow: 0 -2px 8px rgba(28, 23, 16, 0.04);
   }
 
   body[data-portal-next="on"] #tabs button {
@@ -628,6 +628,7 @@ body[data-portal-next="on"].wb-view-compare #content td {
   body[data-portal-next="on"] #tabs button.active:hover {
     background: #e7f0e4;
     color: #163226;
+    box-shadow: none !important;
   }
 
   body[data-portal-next="on"] #location-context {
@@ -2415,10 +2416,12 @@ body[data-portal-next="on"] .atlas-popup .pin-card-action {
 
   body[data-portal-next="on"].wb-view-home:not(.wb-floating) #panel {
     flex: 0 0 auto;
-    min-height: 124px;
-    max-height: 168px;
+    min-height: 200px;
+    max-height: min(36dvh, 270px);
     overflow: auto;
+    margin-bottom: 0 !important;
     padding-bottom: 12px !important;
+    border-bottom: 0 !important;
   }
 
   body[data-portal-next="on"] .registry-bar {
