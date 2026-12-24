@@ -15,12 +15,12 @@ export function authenticationMode() {
     !process.env.OIDC_JWKS_URL.includes(".example")
   );
   const configured = process.env.AUTH_MODE?.trim();
-  // Hosted Cursor/Vercel production never uses local password auth.
+  // Hosted production never uses local password auth.
   // ALLOW_HOSTED_LOCAL_AUTH is ignored so a single env flag cannot reopen it.
   const hosted = hostedProduction();
   const production = process.env.NODE_ENV === "production";
   // Production password login stays off unless a private install opts in.
-  // Hosted Cursor/Vercel production ignores that opt-in.
+  // Hosted production ignores that opt-in.
   const localAllowed =
     !production ||
     (!hosted && process.env.ALLOW_PRODUCTION_LOCAL_AUTH === "true");

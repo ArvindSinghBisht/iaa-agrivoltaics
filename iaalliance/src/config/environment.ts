@@ -25,7 +25,7 @@ const databaseSchema = z.object({
 
 /**
  * Resolve the runtime Postgres URL.
- * Hosted Grok Build reserves DATABASE_URL for platform DBs, so the same Neon
+ * Some hosted platforms reserve DATABASE_URL for platform DBs, so the same Neon
  * pooled connection used on Vercel can be supplied as IAA_DATABASE_URL.
  */
 export function resolveDatabaseUrl() {

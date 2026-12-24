@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Black-box Grok Build–style security probes against a running app origin.
+ * Black-box security probes against a running app origin.
  * Usage: node scripts/security-probe.mjs [baseUrl]
  */
 import assert from "node:assert/strict";

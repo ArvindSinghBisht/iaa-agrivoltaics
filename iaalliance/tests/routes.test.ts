@@ -110,7 +110,7 @@ test("Same-origin browser requests survive a proxy host mismatch", async () => {
       await health(
         new Request("http://internal.local/api/v1/health", {
           headers: {
-            Origin: "https://iaalliance.apps.grok.bot",
+            Origin: "https://iaa.example.org",
             "Sec-Fetch-Site": "same-origin",
           },
         }),

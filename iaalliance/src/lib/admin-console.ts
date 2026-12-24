@@ -16,14 +16,14 @@ export function hostedSurface() {
   );
 }
 
-/** Cursor/Vercel app hosts — never accept shared ADMIN_USERNAME/PASSWORD login. */
+/** Hosted app platforms — never accept shared ADMIN_USERNAME/PASSWORD login. */
 export function hostedPlatform() {
   return !!(process.env.CURSOR_APP_ID || process.env.VERCEL);
 }
 
 /**
  * Shared-password /backend login is local (or private VPS) only.
- * On Cursor/Vercel it stays closed even when the admin console is enabled.
+ * On hosted platforms it stays closed even when the admin console is enabled.
  */
 export function passwordAdminAuthAllowed() {
   return !hostedPlatform();

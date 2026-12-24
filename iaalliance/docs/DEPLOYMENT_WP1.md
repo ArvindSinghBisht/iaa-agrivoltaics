@@ -7,8 +7,8 @@ On your Windows machine, use your working `.env` and run `npm ci` then `npm run 
 ## Authentication on shared hosts
 
 - **Private single-operator installs** may use `AUTH_MODE=local` with strong administrator credentials.
-- **Shared or public production** (Render, Vercel, Grok Build / Cursor Apps, and similar) should use `AUTH_MODE=oidc` with a real identity provider. Production forces OIDC unless a private install sets `ALLOW_PRODUCTION_LOCAL_AUTH=true`. Cursor/Vercel hosted production ignores that flag and always uses OIDC.
-- Leave the interactive `/backend` console off in production (`ENABLE_ADMIN_CONSOLE` unset or `false`). Enabling it on hosted surfaces requires `ENABLE_ADMIN_CONSOLE=true`, `ALLOW_HOSTED_ADMIN_CONSOLE=true`, and `AUTH_MODE=oidc`. Shared `ADMIN_USERNAME`/`ADMIN_PASSWORD` login remains local-only and is refused on Cursor/Vercel.
+- **Shared or public production** (Render, Vercel, and similar) should use `AUTH_MODE=oidc` with a real identity provider. Production forces OIDC unless a private install sets `ALLOW_PRODUCTION_LOCAL_AUTH=true`. Hosted production ignores that flag and always uses OIDC.
+- Leave the interactive `/backend` console off in production (`ENABLE_ADMIN_CONSOLE` unset or `false`). Enabling it on hosted surfaces requires `ENABLE_ADMIN_CONSOLE=true`, `ALLOW_HOSTED_ADMIN_CONSOLE=true`, and `AUTH_MODE=oidc`. Shared `ADMIN_USERNAME`/`ADMIN_PASSWORD` login remains local-only and is refused on hosted platforms.
 
 ## Render
 
@@ -24,7 +24,7 @@ The runtime database role needs USAGE on wp1 and SELECT on wp1.datasets and wp1.
 ## Vercel
 
 1. Import the same Git repository into Vercel with the extracted application folder as root and Next.js as framework.
-2. Set `DATABASE_URL` (pooled Neon connection) and `NODE_ENV=production` in project environment settings. Prefer `AUTH_MODE=oidc` for shared production; use `AUTH_MODE=local` only for a private install you control (Cursor/Vercel hosted production always forces OIDC).
+2. Set `DATABASE_URL` (pooled Neon connection) and `NODE_ENV=production` in project environment settings. Prefer `AUTH_MODE=oidc` for shared production; use `AUTH_MODE=local` only for a private install you control (hosted production always forces OIDC).
 3. Use the default Next.js build (`npm run build`). Do not configure this as a static HTML upload/export; the API functions need the Next.js runtime.
 4. Deploy, then check `/api/v1/ready` and `/api/v1/wp1/dashboard/summary` before reviewing WP1.
 
