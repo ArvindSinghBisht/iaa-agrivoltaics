@@ -96,7 +96,7 @@ export async function overview(query: Record<string, string>) {
       reviewStatus: meta.reviewStatus,
       dataMode: mode,
       gaps: [
-        "No feeder, substation, weather, soil temperature, crop-yield response or policy/document source was included in this upload.",
+        "No feeder, weather, soil temperature, crop-yield response or policy/document source was included in this upload.",
         "National food-grain estimates are not district statistics.",
         "Nearby results use straight-line distance only where coordinates are supplied.",
         ...(mode === "snapshot"

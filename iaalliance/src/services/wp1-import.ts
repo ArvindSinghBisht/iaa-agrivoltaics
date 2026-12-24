@@ -102,7 +102,11 @@ export async function importWP1(directory = path.resolve("data/wp1-source")) {
         [raw.crop_name, raw.season_name, raw.agricultural_year]
           .filter(Boolean)
           .join(" · ") ||
+        (raw.source_district && raw.agricultural_year
+          ? raw.source_district + " · " + raw.agricultural_year
+          : "") ||
         raw.source_district ||
+        raw.source_state ||
         raw.state_name ||
         d.title;
       rows.push({
@@ -112,7 +116,12 @@ export async function importWP1(directory = path.resolve("data/wp1-source")) {
         name,
         state: optional(raw.state_name || raw.source_state || raw.area_name),
         district: optional(raw.source_district || raw.city_town || raw.city),
-        year: optional(raw.year || raw.agricultural_year),
+        year: optional(
+          raw.year ||
+            raw.agricultural_year ||
+            raw.start_year ||
+            (raw.observed_at ? raw.observed_at.slice(0, 4) : ""),
+        ),
         latitude: lat,
         longitude: lng,
         raw,

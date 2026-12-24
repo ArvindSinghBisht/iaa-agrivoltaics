@@ -119,7 +119,7 @@ const FARM_MAP_GROUPS = [
     icon: "sprout",
     color: "#56742C",
     mark: "zone",
-    keys: ["food-grains", "egg-production"],
+    keys: ["food-grains", "egg-production", "land-statistics"],
   },
   {
     id: "water",
@@ -137,7 +137,7 @@ const FARM_MAP_GROUPS = [
     icon: "sun",
     color: "#1F5A3D",
     mark: "landmark",
-    keys: ["agrivoltaics", "mandis", "cold-chain"],
+    keys: ["agrivoltaics", "utility-solar", "substations", "re-tech-potential", "mandis", "cold-chain"],
   },
   {
     id: "buildings",
@@ -678,9 +678,14 @@ const APPROX_DATASETS = new Set([
   "fpos",
   "irrigation-typology",
   "agrivoltaics",
+  "land-statistics",
+  "re-tech-potential",
+  "substations",
+  "utility-solar",
 ]);
 const THEME_ORDER = [
   "Projects",
+  "Energy",
   "Markets",
   "Livestock",
   "Agriculture",
@@ -2392,6 +2397,10 @@ function pinColor(key) {
       "food-grains": "#56742C",
       "egg-production": "#8A6B28",
       "irrigation-typology": "#3A6A8C",
+      "land-statistics": "#4E6E3A",
+      "re-tech-potential": "#2E7D6F",
+      substations: "#5A5570",
+      "utility-solar": "#C47A16",
     }[key] || colour(key)
   );
 }
@@ -2410,6 +2419,10 @@ function pinLabel(key) {
       "food-grains": "Food grains",
       "egg-production": "Egg production",
       "irrigation-typology": "Irrigation typology",
+      "land-statistics": "Land use statistics",
+      "re-tech-potential": "Renewable energy potential",
+      substations: "Electrical substation",
+      "utility-solar": "Utility-scale solar",
     }[key] || "Mapped record"
   );
 }
@@ -2421,6 +2434,10 @@ function pinIconName(key) {
       mandis: "store",
       "egg-production": "egg",
       "irrigation-typology": "droplet",
+      "land-statistics": "layers",
+      "re-tech-potential": "zap",
+      substations: "zap",
+      "utility-solar": "sun",
     }[key] || "map-pin"
   );
 }

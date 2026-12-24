@@ -54,5 +54,37 @@
     "theme": "Markets",
     "unit": "acres / ha",
     "note": "No coordinates supplied. No approximate location is invented."
+  },
+  {
+    "filename": "land_statistics_lus_1998_2025.csv",
+    "key": "land-statistics",
+    "title": "Land use statistics (1998-2025)",
+    "theme": "Agriculture",
+    "unit": "ha",
+    "note": "District-level land use statistics with state_total rows removed. Table-only records without coordinates; 107 source_district labels containing 'Total' remain as supplied."
+  },
+  {
+    "filename": "state_re_tech_potential.csv",
+    "key": "re-tech-potential",
+    "title": "Renewable energy potential by state",
+    "theme": "Energy",
+    "unit": "MW",
+    "note": "State-wise estimated potential for wind, small hydro, biomass, bagasse cogeneration and waste-to-energy. Table-only records without coordinates."
+  },
+  {
+    "filename": "substations_master.csv",
+    "key": "substations",
+    "title": "Electrical substations",
+    "theme": "Projects",
+    "unit": "kV / MVA",
+    "note": "Substation master register with voltage levels, capacity and DISCOM metadata. No coordinates supplied; searchable by state, district and code."
+  },
+  {
+    "filename": "utility_solar_all_india.csv",
+    "key": "utility-solar",
+    "title": "Utility-scale solar installations",
+    "theme": "Projects",
+    "unit": "MW",
+    "note": "All-India utility-scale solar installations with supplied coordinates. Owner and operator names are excluded from public data."
   }
 ]
