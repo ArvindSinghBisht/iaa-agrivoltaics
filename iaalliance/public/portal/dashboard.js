@@ -1588,7 +1588,7 @@ function visiblePointFeatures() {
   const list = [];
   for (const feature of state.points || []) {
     const props = feature.properties;
-    if (state.hiddenLayers.has(props.dataset_key)) continue;
+    if (state.view !== "projects" && state.hiddenLayers.has(props.dataset_key)) continue;
     const lat = Number(feature.geometry.coordinates[1]);
     const lng = Number(feature.geometry.coordinates[0]);
     if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue;
@@ -2094,7 +2094,18 @@ function computeCropBins(features, cropName) {
     .filter((v) => v > 0)
     .sort((a, b) => a - b);
   if (!vals.length) return [];
-  const count = Math.min(5, Math.max(2, vals.length));
+  if (vals.length === 1) {
+    return [
+      {
+        index: 0,
+        min: vals[0],
+        max: vals[0],
+        count: 1,
+        color: cropColor(cropName),
+      },
+    ];
+  }
+  const count = Math.min(5, vals.length);
   const minVal = vals[0];
   const maxVal = vals[vals.length - 1];
   const edges = [minVal];
@@ -2218,7 +2229,9 @@ function paintCropLegend(features = [], maxProd = 0) {
     state.cropLegendLastBins = bins;
     const statesWithData = sourceFeatures.filter((f) => Number(f.properties?.area || 0) > 0).length;
     const swatches = bins.length
-      ? '<div class="cl-bins" role="group" aria-label="' +
+      ? '<div class="cl-bins" style="grid-template-columns:repeat(' +
+        bins.length +
+        ', minmax(0, 1fr))" role="group" aria-label="' +
         e(crop) +
         ' output tiers in Lakh Tonnes">' +
         bins
@@ -3443,7 +3456,6 @@ function drawStateOverview(points) {
       state.explore.showAllState = true;
       state.explore.focus = "";
       resetFitCycle();
-      state.hiddenLayers.clear();
       state.offset = 0;
       state.fit = true;
       const stateBounds = expandClusterBounds(
@@ -3520,6 +3532,7 @@ function drawMap() {
   if (state.mapMode === "coverage" && state.coverageRollup) {
     const useDistricts =
       Boolean(filters.state) &&
+      !(filters.crops?.length || filters.crop || filters.dataset === "food-grains") &&
       state.districtRollup &&
       state.districtRollupState === filters.state &&
       [...districtShapes.keys()].some((key) =>
@@ -4074,15 +4087,23 @@ function exploreCountLabel(count) {
 }
 function ensureExplore() {
   const keys = (state.summary?.datasets || []).map((d) => d.key);
-  if (!state.explore.ready) {
-    const first = keys.includes("agrivoltaics") ? "agrivoltaics" : keys[0] || "";
+  if (!state.explore.ready && keys.length) {
+    const first = keys.includes("food-grains")
+      ? "food-grains"
+      : keys.includes("agrivoltaics")
+        ? "agrivoltaics"
+        : keys[0] || "";
     state.explore.active = new Set(first ? [first] : []);
     state.explore.reading = first;
-    state.explore.task = keys.includes("food-grains")
-      ? "crops"
-      : first === "agrivoltaics"
-        ? "infra"
-        : "";
+    state.explore.task =
+      first === "food-grains"
+        ? "crops"
+        : first === "agrivoltaics"
+          ? "infra"
+          : "";
+    if (first === "food-grains") {
+      state.hiddenLayers = new Set(keys.filter((key) => key !== "food-grains"));
+    }
     state.explore.ready = true;
   }
   for (const key of [...state.explore.active])
@@ -5069,6 +5090,7 @@ async function load() {
     ]);
     if (generation !== state.request) return;
     state.summary = summary;
+    ensureExplore();
     /* A #projects link should open the agrivoltaic list, the same as the tab. */
     if (state.view === "projects" && !filters.dataset) {
       const projectKey =
@@ -6052,7 +6074,6 @@ for (const key of [
       state.explore.showAllState = Boolean($(key).value);
       state.explore.focus = "";
       resetFitCycle();
-      if ($(key).value) state.hiddenLayers.clear();
       document.body.classList.add("atlas-area-switching");
       document.dispatchEvent(
         new CustomEvent("atlas:state-switching", {
@@ -6065,7 +6086,6 @@ for (const key of [
       state.explore.listState = filters.state;
       state.explore.showAllState = Boolean($(key).value || filters.state);
       state.explore.focus = "";
-      if ($(key).value) state.hiddenLayers.clear();
     }
     state.offset = 0;
     state.fit = true;
@@ -6088,12 +6108,20 @@ $("reset").onclick = () => {
   if ($("explore-q")) $("explore-q").value = "";
   state.offset = 0;
   state.fit = true;
-  state.hiddenLayers.clear();
+  const keys = (state.summary?.datasets || []).map((d) => d.key);
+  if (keys.includes("food-grains")) {
+    state.hiddenLayers = new Set(keys.filter((k) => k !== "food-grains"));
+    state.explore.active = new Set(["food-grains"]);
+    state.explore.reading = "food-grains";
+    state.explore.task = "crops";
+  } else {
+    state.hiddenLayers.clear();
+    state.explore.task = "";
+  }
   state.explore.q = "";
   state.explore.listState = "";
   state.explore.showAllState = false;
   state.explore.focus = "";
-  state.explore.task = "";
   clearMapSelection({ reload: true });
 };
 $("refresh").onclick = () => {
