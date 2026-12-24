@@ -5,7 +5,7 @@ The code is configured for the supplied Neon project. The private connection set
 The remote connection was attempted on 2 November 2026 but the execution environment could not resolve the hostname (EAI_AGAIN). No schema inspection, migrations, tables, grants or data imports were executed against Neon. DNS failure is not evidence of an incorrect password or a database outage.
 
 ## On your Windows machine
-1. Extract the package and open IAA-NextJS-Backend.
+1. Extract the package and open iaalliance.
 2. Run npm ci.
 3. Run Copy-Item .env.example .env .
 4. Open .env in your editor. Replace REPLACE_WITH_YOUR_PASSWORD in both URLs with your Neon password (URL-encode reserved characters if any). Confirm the direct URL in Neon Connect with pooling disabled. This template derives that hostname by removing the documented -pooler suffix; it was not independently connected here.
