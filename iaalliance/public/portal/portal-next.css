@@ -2639,14 +2639,22 @@ body[data-portal-next="on"] .atlas-popup .pin-card-action {
 
   body[data-portal-next="on"] #workspace #map-toolbar .basemap-switch,
   body[data-portal-next="on"] #workspace #map-toolbar .map-mode-switch,
-  body[data-portal-next="on"] #workspace #map-toolbar .map-actions,
   body[data-portal-next="on"].wb-floating #workspace.floating #map-toolbar .basemap-switch,
-  body[data-portal-next="on"].wb-floating #workspace.floating #map-toolbar .map-mode-switch,
-  body[data-portal-next="on"].wb-floating #workspace.floating #map-toolbar .map-actions {
+  body[data-portal-next="on"].wb-floating #workspace.floating #map-toolbar .map-mode-switch {
     display: inline-flex !important;
     flex: 0 0 auto !important;
     flex-wrap: nowrap !important;
     align-items: center;
+    grid-area: auto;
+  }
+
+  body[data-portal-next="on"] #workspace #map-toolbar .map-actions,
+  body[data-portal-next="on"].wb-floating #workspace.floating #map-toolbar .map-actions {
+    display: inline-flex !important;
+    flex: 0 0 auto !important;
+    flex-wrap: wrap !important;
+    align-items: center;
+    gap: 6px !important;
     grid-area: auto;
   }
 
@@ -2671,22 +2679,27 @@ body[data-portal-next="on"] .atlas-popup .pin-card-action {
   }
 
   body[data-portal-next="on"] #workspace #map-toolbar #map-fit,
+  body[data-portal-next="on"] #workspace #map-toolbar #map-toggle,
   body[data-portal-next="on"] #workspace #map-toolbar #map-clear-selection:not([hidden]),
   body[data-portal-next="on"].wb-floating #workspace.floating #map-toolbar #map-fit,
+  body[data-portal-next="on"].wb-floating #workspace.floating #map-toolbar #map-toggle,
   body[data-portal-next="on"].wb-floating #workspace.floating #map-toolbar #map-clear-selection:not([hidden]) {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-    gap: 0 !important;
-    width: 36px !important;
-    min-width: 36px !important;
+    gap: 5px !important;
+    width: auto !important;
+    min-width: 0 !important;
     min-height: 36px !important;
     height: 36px !important;
-    padding: 0 !important;
-    font-size: 0 !important;
+    padding: 0 10px !important;
+    font-size: 12px !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
     border-radius: 9px !important;
     border: 1px solid rgba(31, 30, 27, 0.12) !important;
     background: #f6f5f2 !important;
+    color: #1f1e1b !important;
   }
 
   body[data-portal-next="on"] #workspace #map-toolbar .map-options kubai-icon,
@@ -2694,16 +2707,11 @@ body[data-portal-next="on"] .atlas-popup .pin-card-action {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-    width: 15px;
-    height: 15px;
+    width: 14px;
+    height: 14px;
     flex: none;
-    font-size: 15px !important;
+    font-size: 14px !important;
     line-height: 1 !important;
-  }
-
-  body[data-portal-next="on"] #workspace #map-toggle,
-  body[data-portal-next="on"].wb-floating #workspace.floating #map-toggle {
-    display: none !important;
   }
 
   body[data-portal-next="on"] #workspace #map-toolbar .map-coordinates,
