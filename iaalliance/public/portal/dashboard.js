@@ -4039,12 +4039,11 @@ function ensureExplore() {
     const first = keys.includes("agrivoltaics") ? "agrivoltaics" : keys[0] || "";
     state.explore.active = new Set(first ? [first] : []);
     state.explore.reading = first;
-    state.explore.task =
-      first === "agrivoltaics"
+    state.explore.task = keys.includes("food-grains")
+      ? "crops"
+      : first === "agrivoltaics"
         ? "infra"
-        : first === "food-grains"
-          ? "crops"
-          : "";
+        : "";
     state.explore.ready = true;
   }
   for (const key of [...state.explore.active])
