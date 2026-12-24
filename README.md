@@ -1,54 +1,55 @@
 # IAA Agrivoltaics
 
-Two apps live in this workspace:
+This repository contains the **India Agrivoltaics Alliance (IAA)** WP1 full-stack portal along with earlier standalone/backend editions and generated theme previews.
 
-- `IAA-NextJS-Backend` — Next.js API for WP1, WP2, WP3, and administration, plus the integrated portal
-- `iaa-agrivoltaics-portal` — standalone portal for the information explorer, farm planning, and local monitoring drafts
+## Primary app (production)
 
-The integrated portal is served by the backend at `/`. It loads the Information Layer through `/api/v1/wp1/information-layer`. The standalone portal reads `data/information-layer.json` from its own folder.
+- **`IAALLAINCE/`** — **WP1 full-stack 0.5** (Next.js 16). This is the active portal served at `/portal/index.html` (and redirected from `/`). It exposes the WP1 explorer, Projects register, Plan layout calculator, Guide, `/backend/` admin console, and `/api/v1/wp1/dashboard/*` APIs backed by PostgreSQL (with bundled `data/wp1-dashboard-snapshot.json` fallback when `DATABASE_URL` is unset).
 
-## Requirements
+```bash
+cd IAALLAINCE
+npm ci
+npm run setup
+npm run dev
+```
 
-- Node.js 22 or newer
-- PostgreSQL 16 with PostGIS for database-backed API routes
+Open http://localhost:3000/portal/index.html (or http://localhost:3000/).
 
-## Backend
+### Vercel deployment
+
+Set the Vercel project **Root Directory** to `IAALLAINCE` (framework: **Next.js**, default `npm run build`). Do **not** point Vercel at `iaa-agrivoltaics-portal/` — that is the older standalone explorer.
+
+For database-backed routes and shared rate limiting on Vercel, configure `DATABASE_URL` (pooled PostgreSQL/Neon connection) and `NODE_ENV=production`. See `IAALLAINCE/docs/DEPLOYMENT_WP1.md` and `IAALLAINCE/START_HERE.md` for full deployment and environment details.
+
+## Other directories in this repository
+
+- `theme-apps/` — generated theme preview copies of `IAALLAINCE/` (`iaa-field-atlas`, `iaa-cartograph`, `iaa-solar-ledger`, `iaa-daylight-lab`)
+- `IAA-NextJS-Backend/` — earlier backend v0.3.0 with an older embedded portal
+- `iaa-agrivoltaics-portal/` — earlier standalone explorer (Next.js 15, static `data/information-layer.json`, `#plan` 5-step wizard)
+- `tools/chrome-devtools-mcp/` — MCP helper manifest (run `npm ci` inside that folder if needed; `node_modules/` is ignored)
+
+## Legacy apps (reference only)
+
+### `IAA-NextJS-Backend`
 
 ```bash
 cd IAA-NextJS-Backend
 npm ci
 cp .env.example .env
-```
-
-Set `DATABASE_URL` and `MIGRATION_DATABASE_URL` in `.env` to a direct PostgreSQL connection. `MIGRATION_DATABASE_URL` must not be a pooled Neon host. Then:
-
-```bash
 npm run db:check
 npm run db:migrate
 ALLOW_DEMO_SEED=true npm run db:seed:dev
 npm run dev -- -H 0.0.0.0 -p 38471
 ```
 
-`db:seed:dev` inserts an illustrative draft project (`WP1-DEMO-001`). It is not a public release. Protected monitoring and admin routes still need a real OIDC provider (`OIDC_ISSUER`, `OIDC_AUDIENCE`, `OIDC_JWKS_URL`) and a provisioned user.
-
-Open:
-
-- http://127.0.0.1:38471/ — integrated portal
-- http://127.0.0.1:38471/api/v1/health — process health
-- http://127.0.0.1:38471/api/v1/ready — database readiness
-- http://127.0.0.1:38471/?debug=1 — portal with the Live backend panel on localhost
-
-## Frontend
+### `iaa-agrivoltaics-portal`
 
 ```bash
 cd iaa-agrivoltaics-portal
 npm run dev
 ```
 
-Open http://127.0.0.1:43123/. Routes inside the page: the explorer, `#plan` for farm planning, and admin screens behind the gear menu.
-
-Admin activities (Data administration and Monitoring) ask for a username and password. The server checks them and sets an HttpOnly session cookie. Set `ADMIN_PASSWORD` (and optionally `ADMIN_USERNAME`, default `admin`) in the environment before starting. Explore and Plan stay open without signing in.
-
 ## Notes
 
-Do not commit `.env`. Tests in the backend (`npm test`) use an embedded database and do not need this PostgreSQL instance.
+- Requires Node.js 22 or newer (and PostgreSQL 16 with PostGIS for database-backed API routes).
+- Do not commit `.env` or `node_modules/`.
