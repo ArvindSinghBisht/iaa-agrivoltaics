@@ -5,7 +5,6 @@ import { publicPlanningLimit } from "../src/lib/rate-limit";
 
 test("Planning GET and POST share the public planning rate limit", async () => {
   process.env.PUBLIC_PLANNING_REQUESTS_PER_MINUTE = "3";
-  delete process.env.CURSOR_APP_ID;
   delete process.env.VERCEL;
   const headers = {
     "user-agent": "planning-rate-limit-test",
@@ -38,7 +37,6 @@ test("Planning GET and POST share the public planning rate limit", async () => {
 
 test("Planning rate limit ignores OPTIONS and non-assessment paths", async () => {
   process.env.PUBLIC_PLANNING_REQUESTS_PER_MINUTE = "1";
-  delete process.env.CURSOR_APP_ID;
   delete process.env.VERCEL;
   await publicPlanningLimit(
     new Request("http://localhost/api/v1/wp2/assessments/x", {

@@ -16,7 +16,7 @@ function setEnv(key: string, value: string | undefined) {
 test("Hosted production refuses AUTH_MODE=local", () => {
   const prev = {
     NODE_ENV: env.NODE_ENV,
-    CURSOR_APP_ID: env.CURSOR_APP_ID,
+    VERCEL: env.VERCEL,
     AUTH_MODE: env.AUTH_MODE,
     OIDC_JWKS_URL: env.OIDC_JWKS_URL,
     OIDC_ISSUER: env.OIDC_ISSUER,
@@ -24,7 +24,7 @@ test("Hosted production refuses AUTH_MODE=local", () => {
   };
   try {
     setEnv("NODE_ENV", "production");
-    setEnv("CURSOR_APP_ID", "test-app");
+    setEnv("VERCEL", "1");
     setEnv("AUTH_MODE", "local");
     setEnv("OIDC_JWKS_URL", undefined);
     setEnv("OIDC_ISSUER", undefined);
@@ -38,7 +38,6 @@ test("Hosted production refuses AUTH_MODE=local", () => {
 test("Production refuses local password auth unless a private install opts in", () => {
   const prev = {
     NODE_ENV: env.NODE_ENV,
-    CURSOR_APP_ID: env.CURSOR_APP_ID,
     VERCEL: env.VERCEL,
     AUTH_MODE: env.AUTH_MODE,
     ALLOW_PRODUCTION_LOCAL_AUTH: env.ALLOW_PRODUCTION_LOCAL_AUTH,
@@ -48,7 +47,6 @@ test("Production refuses local password auth unless a private install opts in", 
   };
   try {
     setEnv("NODE_ENV", "production");
-    setEnv("CURSOR_APP_ID", undefined);
     setEnv("VERCEL", undefined);
     setEnv("AUTH_MODE", "local");
     setEnv("ALLOW_PRODUCTION_LOCAL_AUTH", undefined);
@@ -66,7 +64,7 @@ test("Production refuses local password auth unless a private install opts in", 
 test("Hosted admin console stays closed for local auth even with both flags", () => {
   const prev = {
     NODE_ENV: env.NODE_ENV,
-    CURSOR_APP_ID: env.CURSOR_APP_ID,
+    VERCEL: env.VERCEL,
     ENABLE_ADMIN_CONSOLE: env.ENABLE_ADMIN_CONSOLE,
     ALLOW_HOSTED_ADMIN_CONSOLE: env.ALLOW_HOSTED_ADMIN_CONSOLE,
     ALLOW_LOCAL_ADMIN_CONSOLE: env.ALLOW_LOCAL_ADMIN_CONSOLE,
@@ -74,7 +72,7 @@ test("Hosted admin console stays closed for local auth even with both flags", ()
   };
   try {
     setEnv("NODE_ENV", "production");
-    setEnv("CURSOR_APP_ID", "test-app");
+    setEnv("VERCEL", "1");
     setEnv("ENABLE_ADMIN_CONSOLE", "true");
     setEnv("ALLOW_HOSTED_ADMIN_CONSOLE", "true");
     setEnv("ALLOW_LOCAL_ADMIN_CONSOLE", "true");

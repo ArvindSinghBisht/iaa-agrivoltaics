@@ -40,7 +40,7 @@ function safeEqualStr(a, b) {
 
 /** Shared password admin auth is refused on hosted platforms. */
 export function passwordAdminAuthAllowed() {
-  return !(process.env.CURSOR_APP_ID || process.env.VERCEL);
+  return !process.env.VERCEL;
 }
 
 export function adminConfigured() {
@@ -102,7 +102,7 @@ export function sessionFromRequest(request) {
 }
 
 export function sessionCookie(token) {
-  const secure = process.env.NODE_ENV === "production" || process.env.VERCEL || process.env.CURSOR_APP_ID;
+  const secure = process.env.NODE_ENV === "production" || process.env.VERCEL;
   const parts = [
     `${COOKIE}=${encodeURIComponent(token)}`,
     "Path=/",
@@ -115,7 +115,7 @@ export function sessionCookie(token) {
 }
 
 export function clearSessionCookie() {
-  const secure = process.env.NODE_ENV === "production" || process.env.VERCEL || process.env.CURSOR_APP_ID;
+  const secure = process.env.NODE_ENV === "production" || process.env.VERCEL;
   const parts = [`${COOKIE}=`, "Path=/", "Max-Age=0", "HttpOnly", "SameSite=Lax"];
   if (secure) parts.push("Secure");
   return parts.join("; ");

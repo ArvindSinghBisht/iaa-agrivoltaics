@@ -54,13 +54,11 @@ test("CORS_ALLOW_CREDENTIALS opts into credentialed cross-origin responses", asy
 
 test("Compute POSTs hit a per-client limit under a low ceiling", async () => {
   const prev = {
-    CURSOR_APP_ID: env.CURSOR_APP_ID,
     VERCEL: env.VERCEL,
     PUBLIC_COMPUTE_REQUESTS_PER_MINUTE: env.PUBLIC_COMPUTE_REQUESTS_PER_MINUTE,
     PUBLIC_COMPUTE_GLOBAL_PER_MINUTE: env.PUBLIC_COMPUTE_GLOBAL_PER_MINUTE,
   };
   try {
-    setEnv("CURSOR_APP_ID", undefined);
     setEnv("VERCEL", undefined);
     setEnv("PUBLIC_COMPUTE_REQUESTS_PER_MINUTE", "3");
     setEnv("PUBLIC_COMPUTE_GLOBAL_PER_MINUTE", "100");

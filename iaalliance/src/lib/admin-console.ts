@@ -10,7 +10,6 @@ function flagFalse(value: string | undefined) {
 
 export function hostedSurface() {
   return !!(
-    process.env.CURSOR_APP_ID ||
     process.env.VERCEL ||
     process.env.NODE_ENV === "production"
   );
@@ -18,7 +17,7 @@ export function hostedSurface() {
 
 /** Hosted app platforms — never accept shared ADMIN_USERNAME/PASSWORD login. */
 export function hostedPlatform() {
-  return !!(process.env.CURSOR_APP_ID || process.env.VERCEL);
+  return !!process.env.VERCEL;
 }
 
 /**

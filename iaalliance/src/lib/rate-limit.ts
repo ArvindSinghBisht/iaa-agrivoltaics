@@ -70,7 +70,7 @@ export function clientIdentity(req: Request) {
 
   /* Hosted proxies overwrite a single visitor address. A forwarded chain is
      ignored here because a visitor can set it when the proxy does not. */
-  if (process.env.CURSOR_APP_ID) {
+  if (process.env.VERCEL) {
     for (const name of ["x-real-ip", "cf-connecting-ip", "true-client-ip"]) {
       const raw = (req.headers.get(name) || "").trim();
       if (!raw || raw.includes(",")) continue;
@@ -111,7 +111,7 @@ function enforceMemoryLimit(bucket: string, limit: number, message: string) {
 function hostedRateLimitSurface() {
   // Hosted app platforms only — bare NODE_ENV=production (local smoke /
   // private VPS) keeps an in-memory fallback so offline checks still work.
-  return !!(process.env.CURSOR_APP_ID || process.env.VERCEL);
+  return !!process.env.VERCEL;
 }
 
 async function enforceLimit(

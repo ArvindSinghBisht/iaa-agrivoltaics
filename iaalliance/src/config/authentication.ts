@@ -3,7 +3,7 @@ import { InfrastructureError } from "@/lib/errors";
 function hostedProduction() {
   return (
     process.env.NODE_ENV === "production" &&
-    !!(process.env.CURSOR_APP_ID || process.env.VERCEL)
+    !!process.env.VERCEL
   );
 }
 
