@@ -2844,6 +2844,161 @@ body[data-portal-next="on"] .atlas-popup .pin-card-action {
   }
 }
 
+/* Interactive crop legend overlay */
+body[data-portal-next="on"] #crop-legend {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 550;
+  max-width: 240px;
+  border: 1px solid rgba(31, 30, 27, 0.12);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 6px 20px rgba(20, 40, 32, 0.12);
+  font-size: 12px;
+  color: #1f1e1b;
+  overflow: hidden;
+}
+
+body[data-portal-next="on"] #crop-legend[hidden] {
+  display: none !important;
+}
+
+body[data-portal-next="on"] #crop-legend > summary.crop-legend-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  cursor: pointer;
+  list-style: none;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+body[data-portal-next="on"] #crop-legend > summary::-webkit-details-marker {
+  display: none;
+}
+
+body[data-portal-next="on"] .crop-legend-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+body[data-portal-next="on"] .crop-legend-dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  display: inline-block;
+}
+
+body[data-portal-next="on"] #crop-legend[open] > summary.crop-legend-summary {
+  width: 100%;
+  border-bottom: 1px solid rgba(31, 30, 27, 0.08);
+  background: #f7faf8;
+}
+
+body[data-portal-next="on"] #crop-legend-body {
+  padding: 8px;
+  max-height: 220px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+body[data-portal-next="on"] .crop-legend-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  color: #5c5a52;
+}
+
+body[data-portal-next="on"] .crop-legend-head button {
+  min-height: 24px;
+  padding: 0 6px;
+  font-size: 11px;
+}
+
+body[data-portal-next="on"] .crop-legend-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+body[data-portal-next="on"] .crop-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 28px;
+  padding: 4px 6px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: #1f1e1b;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+body[data-portal-next="on"] .crop-legend-item:hover {
+  background: #f1f5f2;
+}
+
+body[data-portal-next="on"] .crop-legend-item.on {
+  border-color: rgba(15, 74, 46, 0.25);
+  background: #eef5f0;
+  font-weight: 600;
+}
+
+body[data-portal-next="on"] .crop-legend-swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  flex: none;
+}
+
+body[data-portal-next="on"] .crop-legend-ramp {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-top: 4px;
+  border-top: 1px solid rgba(31, 30, 27, 0.08);
+  font-size: 10px;
+  color: #5c5a52;
+}
+
+body[data-portal-next="on"] .crop-legend-bar {
+  height: 7px;
+  border-radius: 999px;
+  width: 100%;
+}
+
+body[data-portal-next="on"] .crop-legend-scale {
+  display: flex;
+  justify-content: space-between;
+}
+
+@media (max-width: 700px) {
+  body[data-portal-next="on"] #crop-legend {
+    top: 6px;
+    left: 6px;
+    max-width: min(210px, calc(100vw - 72px));
+  }
+
+  body[data-portal-next="on"] #crop-legend > summary.crop-legend-summary {
+    padding: 5px 8px;
+    font-size: 11.5px;
+  }
+
+  body[data-portal-next="on"] #crop-legend-body {
+    max-height: 165px;
+  }
+}
+
 /* Keep map hover/tap tooltips above zoom controls and wrapped cleanly on small screens. */
 body[data-portal-next="on"] #map .leaflet-tooltip-pane {
   z-index: 820;

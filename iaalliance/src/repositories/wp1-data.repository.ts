@@ -246,6 +246,8 @@ export async function places(f: Partial<Filters>) {
       total: number;
       mapped: number;
       production: number;
+      top_crop?: string | null;
+      crop_production?: Record<string, number>;
       counts: {
         dataset_key: string;
         records: number;
@@ -274,6 +276,32 @@ export async function places(f: Partial<Filters>) {
       production: Number(row.production || 0),
     });
     by.set(name, cur);
+  }
+  const activeCrops = parseCropList(f.crops, f.crop);
+  if (activeCrops.length > 0 && by.size > 0) {
+    const cropRows = (
+      await execute(
+        `SELECT r.state,
+                r.raw->>'crop_name' AS crop,
+                coalesce(sum(CASE WHEN r.raw->>'production' ~ '^[0-9]+(\\.[0-9]+)?$' THEN (r.raw->>'production')::double precision ELSE 0 END), 0)::double precision AS production
+         FROM wp1.records r${w.sql}${w.sql ? " AND " : " WHERE "}r.state IS NOT NULL AND r.raw->>'crop_name' IS NOT NULL
+         GROUP BY r.state, r.raw->>'crop_name'`,
+        w.values,
+      )
+    ).rows as { state: string; crop: string; production: number }[];
+    for (const cr of cropRows) {
+      const cur = by.get(String(cr.state || "").trim());
+      if (!cur) continue;
+      cur.crop_production ??= {};
+      const val = Number(cr.production || 0);
+      cur.crop_production[cr.crop] = val;
+      if (
+        !cur.top_crop ||
+        val > (cur.crop_production[cur.top_crop] ?? -1)
+      ) {
+        cur.top_crop = cr.crop;
+      }
+    }
   }
   return [...by.values()];
 }
