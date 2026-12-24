@@ -1059,26 +1059,30 @@ function areaFitPadding() {
   const size = map.getSize();
   const toolbar = $("map-toolbar");
   const farm = $("layer-control");
-  let padTop = Math.max(84, Math.round((toolbar?.offsetHeight || 52) + 32));
-  const farmH =
-    farmControlOverlapsMap()
-      ? Math.min(170, Math.round(farm.getBoundingClientRect().height + 20))
-      : 0;
-  let padBottom = Math.max(56, farmH || 56);
   const phone =
     typeof matchMedia === "function" && matchMedia("(max-width: 700px)").matches;
-  let padLeft = phone ? 18 : 56;
-  let padRight = phone ? 18 : 64;
+  const farmH =
+    !phone && farmControlOverlapsMap()
+      ? Math.min(170, Math.round(farm.getBoundingClientRect().height + 20))
+      : 0;
+  /* On mobile, #map-toolbar sits above #map (not overlaying it), so use snug
+     margins that clear the right-side zoom buttons while letting states fill the frame. */
+  let padTop = phone
+    ? 14
+    : Math.max(84, Math.round((toolbar?.offsetHeight || 52) + 32));
+  let padBottom = phone ? 24 : Math.max(56, farmH || 56);
+  let padLeft = phone ? 14 : 56;
+  let padRight = phone ? 48 : 64;
   /* Float PiP / short map: keep a real content box so state fit still zooms in. */
   if (size && size.x > 80 && size.y > 80) {
-    const maxX = Math.max(16, Math.floor(size.x * 0.16));
-    const maxY = Math.max(20, Math.floor(size.y * 0.2));
+    const maxX = Math.max(16, Math.floor(size.x * (phone ? 0.14 : 0.16)));
+    const maxY = Math.max(14, Math.floor(size.y * (phone ? 0.12 : 0.2)));
     padLeft = Math.min(padLeft, maxX);
     padRight = Math.min(padRight, maxX);
     padTop = Math.min(padTop, maxY);
     padBottom = Math.min(padBottom, maxY);
-    const minW = Math.min(220, Math.floor(size.x * 0.58));
-    const minH = Math.min(160, Math.floor(size.y * 0.55));
+    const minW = Math.min(220, Math.floor(size.x * (phone ? 0.72 : 0.58)));
+    const minH = Math.min(160, Math.floor(size.y * (phone ? 0.76 : 0.55)));
     if (size.x - padLeft - padRight < minW) {
       const spare = Math.max(0, size.x - minW);
       padLeft = Math.floor(spare / 2);
@@ -2183,6 +2187,11 @@ function drillMapToState(name) {
   load().then(() => {
     map.invalidateSize({ pan: false });
     ensureZoomToState(label);
+    setTimeout(() => {
+      if (state.pin || filters.state !== label) return;
+      map.invalidateSize({ pan: false });
+      ensureZoomToState(label, 2);
+    }, 220);
     if (portalNext()) revealPanelBlock($("explore-dynamic"));
   });
 }
