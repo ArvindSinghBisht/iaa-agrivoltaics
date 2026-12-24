@@ -2181,8 +2181,10 @@ function paintCropLegend(features = [], maxProd = 0) {
     allCrops.length > 0;
   el.hidden = !show;
   if (show) {
-    state.cropLegendLastFeatures = features || state.cropLegendLastFeatures || [];
-    state.cropLegendLastMax = maxProd || state.cropLegendLastMax || 0;
+    if (Array.isArray(features) && features.length > 0) {
+      state.cropLegendLastFeatures = features;
+      if (maxProd > 0) state.cropLegendLastMax = maxProd;
+    }
   } else {
     state.cropHighlight = null;
     state.cropHighlightLocked = null;

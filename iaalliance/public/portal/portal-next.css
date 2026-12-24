@@ -2844,6 +2844,27 @@ body[data-portal-next="on"] .atlas-popup .pin-card-action {
   }
 }
 
+@media (min-width: 701px) {
+  body[data-portal-next="on"].watermelon-atlas #workspace:not(.floating) #map-shell:has(#crop-legend:not([hidden])) #map-toolbar {
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+    right: auto !important;
+    width: 100%;
+    border-radius: 0 !important;
+    border-left: 0 !important;
+    border-right: 0 !important;
+    border-top: 0 !important;
+    box-shadow: none !important;
+    flex: 0 0 auto;
+  }
+
+  body[data-portal-next="on"].watermelon-atlas #workspace:not(.floating) #map-shell:has(#crop-legend:not([hidden])) #map .leaflet-top.leaflet-right {
+    top: 10px;
+    right: 10px;
+  }
+}
+
 /* Editorial OWID / Datawrapper docked crop legend bar (never covers the map or Layers pill). */
 body[data-portal-next="on"] #crop-legend {
   position: relative;
@@ -3157,6 +3178,8 @@ body[data-portal-next="on"] .iaa-check.crop-chip {
   font-size: 12px;
   font-weight: 500;
   text-align: left;
+  opacity: 1 !important;
+  transform: none !important;
   transition: border-color 140ms ease, background 140ms ease, box-shadow 140ms ease;
 }
 
