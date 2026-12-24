@@ -316,20 +316,16 @@ function fitIndiaReference(attempt = 0) {
     return;
   }
   const animated = mapMotion();
-  /* Fit India in the open map frame. On mobile, touch the top and bottom edges cleanly. */
+  /* Fit India tightly from top to bottom of the open map frame on both desktop and mobile. */
   const phone =
     typeof matchMedia === "function" && matchMedia("(max-width: 700px)").matches;
   const insets = mapChromeInsets();
-  const padTop = phone ? 2 : insets.top;
-  const padBottom = phone ? 18 : Math.max(insets.bottom, 16);
-  const padLeft = phone ? 4 : insets.left;
-  const padRight = phone ? 4 : insets.right;
-  const availableY = phone
-    ? Math.max(size.y - padTop - padBottom, 80)
-    : Math.max(size.y - padTop - padBottom, Math.round(size.y * 0.62));
-  const availableX = phone
-    ? Math.max(size.x - padLeft - padRight, 80)
-    : Math.max(size.x - padLeft - padRight, Math.round(size.x * 0.62));
+  const padTop = phone ? 2 : insets.top > 12 ? insets.top : 2;
+  const padBottom = phone ? 18 : 2;
+  const padLeft = phone ? 4 : 4;
+  const padRight = phone ? 4 : 4;
+  const availableY = Math.max(size.y - padTop - padBottom, 80);
+  const availableX = Math.max(size.x - padLeft - padRight, 80);
   if (size.y < 80 || size.x < 80) return;
   const north = indiaBounds.getNorth();
   const south = indiaBounds.getSouth();
