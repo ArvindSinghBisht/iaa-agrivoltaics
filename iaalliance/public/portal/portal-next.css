@@ -2847,7 +2847,7 @@ body[data-portal-next="on"] .atlas-popup .pin-card-action {
 /* Interactive crop legend overlay */
 body[data-portal-next="on"] #crop-legend {
   position: absolute;
-  top: 10px;
+  top: 64px;
   left: 10px;
   z-index: 550;
   max-width: 240px;
@@ -2984,7 +2984,7 @@ body[data-portal-next="on"] .crop-legend-scale {
 
 @media (max-width: 700px) {
   body[data-portal-next="on"] #crop-legend {
-    top: 6px;
+    top: 104px;
     left: 6px;
     max-width: min(210px, calc(100vw - 72px));
   }
