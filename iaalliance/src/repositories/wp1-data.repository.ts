@@ -222,7 +222,14 @@ export async function places(f: Partial<Filters>) {
   const w = where({ ...f, state: undefined, district: undefined });
   const rows = (
     await execute(
-      `SELECT r.state,r.dataset_key,count(*)::int AS records,count(r.latitude)::int AS mapped FROM wp1.records r${w.sql}${w.sql ? " AND " : " WHERE "}r.state IS NOT NULL GROUP BY r.state,r.dataset_key ORDER BY r.state,r.dataset_key`,
+      `SELECT r.state,
+              r.dataset_key,
+              count(*)::int AS records,
+              count(r.latitude)::int AS mapped,
+              coalesce(sum(CASE WHEN r.raw->>'production' ~ '^[0-9]+(\\.[0-9]+)?$' THEN (r.raw->>'production')::double precision ELSE 0 END), 0)::double precision AS production
+       FROM wp1.records r${w.sql}${w.sql ? " AND " : " WHERE "}r.state IS NOT NULL
+       GROUP BY r.state,r.dataset_key
+       ORDER BY r.state,r.dataset_key`,
       w.values,
     )
   ).rows as {
@@ -230,6 +237,7 @@ export async function places(f: Partial<Filters>) {
     dataset_key: string;
     records: number;
     mapped: number;
+    production: number;
   }[];
   const by = new Map<
     string,
@@ -237,19 +245,33 @@ export async function places(f: Partial<Filters>) {
       name: string;
       total: number;
       mapped: number;
-      counts: { dataset_key: string; records: number; mapped: number }[];
+      production: number;
+      counts: {
+        dataset_key: string;
+        records: number;
+        mapped: number;
+        production: number;
+      }[];
     }
   >();
   for (const row of rows) {
     const name = String(row.state || "").trim();
     if (!name || /^india$/i.test(name)) continue;
-    const cur = by.get(name) ?? { name, total: 0, mapped: 0, counts: [] };
+    const cur = by.get(name) ?? {
+      name,
+      total: 0,
+      mapped: 0,
+      production: 0,
+      counts: [],
+    };
     cur.total += row.records;
     cur.mapped += row.mapped;
+    cur.production += Number(row.production || 0);
     cur.counts.push({
       dataset_key: row.dataset_key,
       records: row.records,
       mapped: row.mapped,
+      production: Number(row.production || 0),
     });
     by.set(name, cur);
   }

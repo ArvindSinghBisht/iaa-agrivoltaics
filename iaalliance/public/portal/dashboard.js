@@ -1877,11 +1877,17 @@ function visibleRollupRow(row) {
   }
   const total = counts.reduce((sum, c) => sum + Number(c.records || 0), 0);
   const mapped = counts.reduce((sum, c) => sum + Number(c.mapped || 0), 0);
+  const production = counts.reduce(
+    (sum, c) => sum + Number(c.production || 0),
+    0,
+  );
+  const cropFiltered = Boolean(filters.crops?.length || filters.crop);
   return {
     name: row.name,
     total,
     mapped,
-    area: areaListedCount(total, mapped),
+    production,
+    area: cropFiltered && production > 0 ? production : areaListedCount(total, mapped),
     counts,
   };
 }
@@ -1990,8 +1996,8 @@ async function ensureDistrictRollup(stateName) {
   for (const row of items) {
     const shape = districtShape(label, row.district);
     const geoName = shape?.feature?.properties?.district;
-    const name = String(geoName || row.district || "").trim() || "Unspecified";
-    const key = placeKey(name) || "unspecified";
+    const name = String(geoName || row.district || "").trim() || "State-level";
+    const key = placeKey(name) || "state-level";
     if (!byDist.has(key)) {
       byDist.set(key, {
         name,
@@ -2138,6 +2144,16 @@ function paintApproxPins() {
     const color = pinColor(row.dataset_key);
     const illustrated = portalNext();
     const approxSize = illustrated ? 26 : 16;
+    const activeCrops = filters.crops?.length
+      ? filters.crops.join(", ")
+      : filters.crop || "";
+    const pinRow =
+      row.dataset_key === "food-grains" && activeCrops
+        ? {
+            ...row,
+            name: activeCrops + (row.state ? " · " + row.state : ""),
+          }
+        : row;
     const marker = L.marker([lat, lng], {
       icon: L.divIcon({
         className: "approx-place-pin",
@@ -2145,7 +2161,7 @@ function paintApproxPins() {
           ? '<span class="approx-dot is-illustrated" style="--pin:' +
             color +
             '" title="Approximate district centre">' +
-            pinMark(row.dataset_key, 13) +
+            pinMark(pinRow.dataset_key, 13) +
             "</span>"
           : '<span class="approx-dot" style="--pin:' +
             color +
@@ -2154,15 +2170,15 @@ function paintApproxPins() {
         iconAnchor: [approxSize / 2, approxSize / 2],
       }),
       zIndexOffset: 200,
-      datasetKey: row.dataset_key,
-      recordId: row.id,
+      datasetKey: pinRow.dataset_key,
+      recordId: pinRow.id,
       title:
-        (row.name || "Record") +
-        (row.approxLevel === "state"
+        (pinRow.name || "Record") +
+        (pinRow.approxLevel === "state"
           ? " · approx. state centre"
           : " · approx. district centre"),
     });
-    marker.bindPopup(pinCard(row), pinPopupOptions());
+    marker.bindPopup(pinCard(pinRow), pinPopupOptions());
     marker.on("click", () => {
       state.explore.focus = row.id;
       rememberFitPoint(lat, lng, row.id);
@@ -3589,6 +3605,10 @@ function paintCropPanel() {
     "<label>To<select id=\"crop-year-to\">" +
     cropYearOptions(filters.yearTo) +
     "</select></label></div>";
+  const activeChip = panel.querySelector(".iaa-check.on");
+  if (activeChip && typeof activeChip.scrollIntoView === "function") {
+    activeChip.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
 }
 function yearSortValue(year) {
   return Number(String(year).slice(0, 4)) || 0;
@@ -3933,7 +3953,11 @@ function rowButton(row) {
     e(row.name) +
     "</strong><small>" +
     e(meta.bits) +
-    (meta.located ? "" : " · no location") +
+    (meta.located
+      ? ""
+      : row.dataset_key === "food-grains" || row.dataset_key === "re-tech-potential"
+        ? " · State-level"
+        : " · no coordinates") +
     "</small></span></button>" +
     /* Keep detail under the row so All states stays reachable. */
     (on ? detailHtml(row) : "")
