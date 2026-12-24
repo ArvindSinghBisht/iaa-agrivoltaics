@@ -1115,8 +1115,8 @@ body[data-portal-next="on"] #layer-control .farm-legend-group {
 body[data-portal-next="on"] .map-street-credit {
   position: absolute;
   left: auto;
-  right: 10px;
-  bottom: 36px;
+  right: 12px;
+  bottom: 44px;
   z-index: 500;
   margin: 0;
   padding: 2px 6px;
@@ -3308,13 +3308,44 @@ body[data-portal-next="on"].watermelon-atlas .iaa-check.crop-chip.on > span.crop
   }
 }
 
-/* Single-line clean select chevrons on both desktop and mobile in the location/filter drawer. */
+/* Single-line clean select chevrons & non-overlapping grid layout in the location/filter drawer. */
+body[data-portal-next="on"] #filter-drawer {
+  width: min(560px, calc(100vw - 36px));
+}
+
+body[data-portal-next="on"] #filter-drawer .filters {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px 12px !important;
+  align-items: end !important;
+}
+
+body[data-portal-next="on"] #filter-drawer .filters[hidden] {
+  display: none !important;
+}
+
+body[data-portal-next="on"] #filter-drawer .filters > #status {
+  grid-column: 1 / -1;
+}
+
+body[data-portal-next="on"] #filter-drawer .filters > button {
+  width: 100%;
+  min-width: 0;
+  justify-content: center;
+  min-height: 38px;
+}
+
 body[data-portal-next="on"] #filter-drawer .filters label {
   display: flex;
   flex-direction: column;
   align-items: stretch;
   gap: 4px;
   position: relative;
+  min-width: 0;
+  width: 100%;
+  overflow: hidden;
+  font-size: 12px;
+  color: #3f4d46;
 }
 
 body[data-portal-next="on"] #filter-drawer .filters select {
@@ -3322,12 +3353,21 @@ body[data-portal-next="on"] #filter-drawer .filters select {
   -webkit-appearance: none !important;
   -moz-appearance: none !important;
   display: block !important;
-  box-sizing: border-box;
-  min-width: 140px;
-  height: 40px;
-  min-height: 40px;
-  padding: 0 34px 0 12px !important;
-  line-height: 38px;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  margin: 0 !important;
+  padding: 0 32px 0 10px !important;
+  line-height: 38px !important;
+  font-size: 13px !important;
+  color: #1f1e1b !important;
+  background-color: #fbfcf8 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%235c5a52' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
   background-repeat: no-repeat !important;
   background-position: right 10px center !important;
@@ -3336,6 +3376,12 @@ body[data-portal-next="on"] #filter-drawer .filters select {
 
 body[data-portal-next="on"] #filter-drawer .filters select::-ms-expand {
   display: none;
+}
+
+@media (max-width: 700px) {
+  body[data-portal-next="on"] #filter-drawer .filters {
+    grid-template-columns: 1fr !important;
+  }
 }
 
 /* Cleaner label room in Compare states bar chart. */
@@ -3379,8 +3425,8 @@ body[data-portal-next="on"] #layer-control > summary.layer-control-summary > * {
   }
 
   body[data-portal-next="on"].wb-floating #workspace.floating .leaflet-bottom.leaflet-right {
-    bottom: 6px !important;
-    right: 6px !important;
+    bottom: 8px !important;
+    right: 10px !important;
   }
 
   body[data-portal-next="on"].wb-floating #workspace.floating .leaflet-top.leaflet-right {

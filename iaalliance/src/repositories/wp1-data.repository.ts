@@ -22,6 +22,7 @@ const DISTRICT_ALIASES: Record<string, string> = {
 };
 function normalizeDistrictName(raw: unknown): string {
   const cleaned = String(raw || "")
+    .replace(/\(cid:\d+\)/gi, "")
     .replace(/\s+/g, " ")
     .trim();
   if (!cleaned) return "";
@@ -55,7 +56,7 @@ export function where(f: Partial<Filters>, alias = "r") {
     );
     values.push(variants);
     parts.push(
-      `LOWER(regexp_replace(trim(${alias}.district), '\\s+', ' ', 'g'))=ANY($${values.length}::text[])`,
+      `LOWER(regexp_replace(trim(regexp_replace(${alias}.district, '\\(cid:[0-9]+\\)', '', 'gi')), '\\s+', ' ', 'g'))=ANY($${values.length}::text[])`,
     );
   }
   if (f.year) {

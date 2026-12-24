@@ -2469,10 +2469,16 @@ async function ensureDistrictRollup(stateName) {
     2000,
   );
   const byDist = new Map();
+  const distAliases = { ahemdabad: "Ahmedabad", ahmadabad: "Ahmedabad" };
   for (const row of items) {
-    const shape = districtShape(label, row.district);
+    const rawDist = String(row.district || "")
+      .replace(/\(cid:\d+\)/gi, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    const cleanedDist = distAliases[rawDist.toLowerCase()] || rawDist;
+    const shape = districtShape(label, cleanedDist);
     const geoName = shape?.feature?.properties?.district;
-    const name = String(geoName || row.district || "").trim() || "State-level";
+    const name = String(geoName || cleanedDist || "").trim() || "State-level";
     const key = placeKey(name) || "state-level";
     if (!byDist.has(key)) {
       byDist.set(key, {
@@ -4167,8 +4173,10 @@ function paintCropPanel() {
     cropYearOptions(filters.yearTo) +
     "</select></label></div>";
   const activeChip = panel.querySelector(".iaa-check.on");
-  if (activeChip && typeof activeChip.scrollIntoView === "function") {
-    activeChip.scrollIntoView({ block: "nearest", inline: "nearest" });
+  const groupsWrap = panel.querySelector(".explore-crop-groups");
+  if (activeChip && groupsWrap) {
+    const top = activeChip.offsetTop - groupsWrap.offsetTop - 8;
+    if (top > 0) groupsWrap.scrollTop = top;
   }
   paintCropLegend();
 }
@@ -5630,6 +5638,8 @@ const DETAIL_LABELS = {
   "district code": "District code",
   "state code": "State code",
   "is demo": "Demo",
+  "city town": "City / town",
+  "state name": "State",
   year: "Year",
   code: "Code",
   status: "Status",
@@ -5985,7 +5995,11 @@ $("search").onsubmit = (event) => {
   if ($("panel")) $("panel").scrollTop = 0;
   syncClearSelectionButton();
   if (state.view !== "home") selectView("home");
-  else load();
+  else {
+    load().then(() => {
+      if ($("panel")) $("panel").scrollTop = 0;
+    });
+  }
 };
 $("explore-q").addEventListener("input", () => {
   state.explore.q = $("explore-q").value;
