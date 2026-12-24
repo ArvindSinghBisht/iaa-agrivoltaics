@@ -2611,28 +2611,28 @@ body[data-portal-next="on"] .atlas-popup .pin-card-action {
   }
 }
 
-/* Phone map bar: same single row as the desktop strip, with icons so every control stays on screen. */
+/* Phone map bar: keep readable segmented toggles with centered icons and a compact Fit action. */
 @media (max-width: 700px) {
   body[data-portal-next="on"] #workspace #map-toolbar,
   body[data-portal-next="on"].wb-floating #workspace.floating #map-toolbar {
     display: flex !important;
-    flex-wrap: nowrap !important;
+    flex-wrap: wrap !important;
     align-items: center;
     gap: 6px;
     padding: 6px 8px !important;
-    overflow: hidden !important;
-    overflow-x: hidden !important;
+    overflow: visible !important;
     width: 100% !important;
   }
 
   body[data-portal-next="on"] #workspace #map-toolbar .map-options,
   body[data-portal-next="on"].wb-floating #workspace.floating #map-toolbar .map-options {
     display: flex !important;
-    flex: 1 1 auto !important;
-    flex-wrap: nowrap !important;
+    flex: 1 1 100% !important;
+    flex-wrap: wrap !important;
     align-items: center;
+    justify-content: space-between;
     min-width: 0;
-    width: auto !important;
+    width: 100% !important;
     gap: 6px !important;
     overflow: visible !important;
   }
@@ -2644,32 +2644,66 @@ body[data-portal-next="on"] .atlas-popup .pin-card-action {
   body[data-portal-next="on"].wb-floating #workspace.floating #map-toolbar .map-mode-switch,
   body[data-portal-next="on"].wb-floating #workspace.floating #map-toolbar .map-actions {
     display: inline-flex !important;
-    flex: none !important;
+    flex: 0 0 auto !important;
     flex-wrap: nowrap !important;
+    align-items: center;
     grid-area: auto;
   }
 
-  body[data-portal-next="on"] #workspace #map-toolbar .map-options button,
-  body[data-portal-next="on"].wb-floating #workspace.floating #map-toolbar .map-options button {
+  body[data-portal-next="on"] #workspace #map-toolbar .basemap-switch button,
+  body[data-portal-next="on"] #workspace #map-toolbar .map-mode-switch button,
+  body[data-portal-next="on"].wb-floating #workspace.floating #map-toolbar .basemap-switch button,
+  body[data-portal-next="on"].wb-floating #workspace.floating #map-toolbar .map-mode-switch button {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
     grid-column: auto;
     grid-row: auto;
-    gap: 0;
-    width: 44px;
-    min-width: 44px;
-    min-height: 44px;
-    height: 44px;
-    padding: 0;
-    font-size: 0;
+    gap: 5px !important;
+    width: auto !important;
+    min-width: 0 !important;
+    min-height: 36px !important;
+    height: 36px !important;
+    padding: 0 10px !important;
+    font-size: 12px !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+  }
+
+  body[data-portal-next="on"] #workspace #map-toolbar #map-fit,
+  body[data-portal-next="on"] #workspace #map-toolbar #map-clear-selection:not([hidden]),
+  body[data-portal-next="on"].wb-floating #workspace.floating #map-toolbar #map-fit,
+  body[data-portal-next="on"].wb-floating #workspace.floating #map-toolbar #map-clear-selection:not([hidden]) {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0 !important;
+    width: 36px !important;
+    min-width: 36px !important;
+    min-height: 36px !important;
+    height: 36px !important;
+    padding: 0 !important;
+    font-size: 0 !important;
+    border-radius: 9px !important;
+    border: 1px solid rgba(31, 30, 27, 0.12) !important;
+    background: #f6f5f2 !important;
   }
 
   body[data-portal-next="on"] #workspace #map-toolbar .map-options kubai-icon,
   body[data-portal-next="on"].wb-floating #workspace.floating #map-toolbar .map-options kubai-icon {
-    font-size: 16px;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 15px;
+    height: 15px;
+    flex: none;
+    font-size: 15px !important;
+    line-height: 1 !important;
   }
 
   body[data-portal-next="on"] #workspace #map-toggle,
   body[data-portal-next="on"].wb-floating #workspace.floating #map-toggle {
-    display: inline-flex !important;
+    display: none !important;
   }
 
   body[data-portal-next="on"] #workspace #map-toolbar .map-coordinates,
@@ -2685,29 +2719,19 @@ body[data-portal-next="on"] .atlas-popup .pin-card-action {
   }
 }
 
-/* 320px phones cannot hold seven 44px controls. Keep the same row, slightly tighter. */
-@media (max-width: 360px) {
-  body[data-portal-next="on"] #workspace #map-toolbar,
-  body[data-portal-next="on"].wb-floating #workspace.floating #map-toolbar {
-    gap: 4px !important;
-    padding: 4px !important;
-  }
-
+/* Very narrow phones (<375px): keep icons centered and snug so both switches stay on one line. */
+@media (max-width: 374px) {
   body[data-portal-next="on"] #workspace #map-toolbar .map-options,
   body[data-portal-next="on"].wb-floating #workspace.floating #map-toolbar .map-options {
-    gap: 2px !important;
+    gap: 4px !important;
   }
 
-  body[data-portal-next="on"] #workspace #map-toolbar .basemap-switch,
-  body[data-portal-next="on"] #workspace #map-toolbar .map-mode-switch,
-  body[data-portal-next="on"].wb-floating #workspace.floating #map-toolbar .basemap-switch,
-  body[data-portal-next="on"].wb-floating #workspace.floating #map-toolbar .map-mode-switch {
-    padding: 1px;
-  }
-
-  body[data-portal-next="on"] #workspace #map-toolbar .map-options button,
-  body[data-portal-next="on"].wb-floating #workspace.floating #map-toolbar .map-options button {
-    width: 40px;
-    min-width: 40px;
+  body[data-portal-next="on"] #workspace #map-toolbar .basemap-switch button,
+  body[data-portal-next="on"] #workspace #map-toolbar .map-mode-switch button,
+  body[data-portal-next="on"].wb-floating #workspace.floating #map-toolbar .basemap-switch button,
+  body[data-portal-next="on"].wb-floating #workspace.floating #map-toolbar .map-mode-switch button {
+    padding: 0 7px !important;
+    gap: 3px !important;
+    font-size: 11px !important;
   }
 }
