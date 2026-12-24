@@ -16,12 +16,12 @@
     "note": "No coordinates supplied; searchable by source state and district."
   },
   {
-    "filename": "Estimate of Production of Food Grains.csv",
+    "filename": "food_grains_state_dummy.csv",
     "key": "food-grains",
-    "title": "Food-grain production",
+    "title": "Food-grain production (Dummy state-level)",
     "theme": "Agriculture",
     "unit": "Lakh Tonnes",
-    "note": "National production by crop, season and agricultural year. Not district-level data."
+    "note": "DUMMY DATA (state-level preview): Estimated breakdown derived from national food-grain figures (2015-16 to 2025-26) for filter testing. Marked with is_dummy='true' and data_tag='DUMMY_STATE_SPLIT' for easy removal."
   },
   {
     "filename": "fpo_hubs_schema_ready (2).csv",

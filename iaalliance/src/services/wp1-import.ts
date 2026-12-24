@@ -68,6 +68,10 @@ export async function importWP1(directory = path.resolve("data/wp1-source")) {
       if (raw.data_quality_notes) notes.push(raw.data_quality_notes);
       if (raw.is_demo === "true")
         notes.push("Source identifies this as a demo site.");
+      if (raw.is_dummy === "true")
+        notes.push(
+          "DUMMY DATA: State-level estimate derived from national figures for filter testing. Safe to remove later.",
+        );
       if (d.key === "irrigation-typology") notes.push(d.note);
       if (d.key === "egg-production") {
         const a = number(raw.deshi_production_lakh),

@@ -32,6 +32,8 @@ export const PUBLIC_FIELD_ALLOW = new Set([
   "name",
   "status",
   "is_demo",
+  "is_dummy",
+  "data_tag",
   "facility_type",
   "established_year",
   "latitude",

@@ -96,7 +96,7 @@ try {
   }
 
   const existingRows = (
-    await client.query("select key, sha256, row_count from wp1.datasets")
+    await client.query("select key, filename, sha256, row_count from wp1.datasets")
   ).rows;
   const existingMap = new Map(existingRows.map((r) => [r.key, r]));
 
@@ -111,7 +111,8 @@ try {
       throw new Error(`Invalid source filename: ${d.filename}`);
     }
     const existing = existingMap.get(d.key);
-    if (existing && !force) {
+    const filenameChanged = existing && existing.filename !== d.filename;
+    if (existing && !force && !filenameChanged) {
       summary.push({ key: d.key, status: "skipped", rows: existing.row_count });
       continue;
     }
@@ -170,6 +171,11 @@ try {
       }
       if (raw.is_demo === "true") {
         notes.push("Source identifies this as a demo site.");
+      }
+      if (raw.is_dummy === "true") {
+        notes.push(
+          "DUMMY DATA: State-level estimate derived from national figures for filter testing. Safe to remove later.",
+        );
       }
 
       const sourceRow = i + 1;
