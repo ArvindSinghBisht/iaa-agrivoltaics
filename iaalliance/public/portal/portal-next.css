@@ -2502,6 +2502,23 @@ body[data-portal-next="on"] .atlas-popup .pin-card-action {
     text-align: left !important;
   }
 
+  body[data-portal-next="on"]:not(.wb-floating) #map-shell #layer-control:not([open]) .layer-control-title {
+    white-space: normal !important;
+    font-size: 0 !important;
+    gap: 5px !important;
+  }
+
+  body[data-portal-next="on"]:not(.wb-floating) #map-shell #layer-control:not([open]) .layer-control-title kubai-icon {
+    font-size: 14px !important;
+  }
+
+  body[data-portal-next="on"]:not(.wb-floating) #map-shell #layer-control:not([open]) .layer-control-title::after {
+    content: "Layers";
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+  }
+
   body[data-portal-next="on"] #map-shell #layer-control[open] {
     position: fixed !important;
     left: 8px !important;
