@@ -89,6 +89,11 @@ const state = {
   districtRollupState: "",
   /** Geo district highlighted after a Coverage district click. */
   coverageDistrict: "",
+  /** Active legend cross-highlight: { kind: "crop" | "bin", value } | null. */
+  cropHighlight: null,
+  cropHighlightLocked: null,
+  cropLegendLastFeatures: [],
+  cropLegendLastBins: [],
   /** Mandis / cold-chain placed on district centroids (approx). */
   approxPoints: [],
   approxReady: false,
@@ -1893,125 +1898,458 @@ function visibleRollupRow(row) {
   };
 }
 const CROP_COLORS = {
-  Wheat: "#C98212",
-  Rice: "#1D7A56",
-  Maize: "#B89B14",
-  Barley: "#8F6B32",
-  Jowar: "#8C583A",
-  Bajra: "#6D8232",
-  Ragi: "#7E4B6A",
-  "Small Millets": "#6B7C59",
-  Tur: "#B85C2A",
-  Gram: "#A34864",
-  Urad: "#4C5C68",
-  Moong: "#4C8C5A",
-  Lentil: "#9B4D36",
-  "Other Pulses": "#7F6A7E",
-  Groundnut: "#C26A33",
-  Castorseed: "#6A5A8C",
-  Sesamum: "#9E7B47",
-  Nigerseed: "#556B4E",
-  Soybean: "#9C4F28",
-  Sunflower: "#D19A0A",
-  "Rapeseed & Mustard": "#B8860B",
-  Linseed: "#4A6E82",
-  Safflower: "#C0584B",
-  Sugarcane: "#6A4C93",
-  Cotton: "#3B6EA5",
-  Jute: "#2B7A78",
-  Mesta: "#4F818C",
+  Wheat: "#C97A0A",
+  Rice: "#0E7C6B",
+  Maize: "#CA9A04",
+  Barley: "#7B5C3E",
+  Jowar: "#8C4632",
+  Bajra: "#3F6F4A",
+  Ragi: "#7A2E4D",
+  "Small Millets": "#567568",
+  Tur: "#D4601E",
+  Gram: "#B43463",
+  Urad: "#3B4C5A",
+  Moong: "#1F9D55",
+  Lentil: "#C44536",
+  "Other Pulses": "#7E5C82",
+  Groundnut: "#B84A27",
+  Castorseed: "#524491",
+  Sesamum: "#9C6D3B",
+  Nigerseed: "#7A8B1E",
+  Soybean: "#4D7C0F",
+  Sunflower: "#D98A00",
+  "Rapeseed & Mustard": "#9B7E00",
+  Linseed: "#3B7A9E",
+  Safflower: "#C43E3E",
+  Sugarcane: "#6D4596",
+  Cotton: "#2563A8",
+  Jute: "#1E6F78",
+  Mesta: "#5C6BC0",
+};
+const CROP_GROUPS = [
+  {
+    id: "cereals",
+    label: "Cereals & Millets",
+    crops: ["Rice", "Wheat", "Maize", "Barley", "Jowar", "Bajra", "Ragi", "Small Millets"],
+  },
+  {
+    id: "pulses",
+    label: "Pulses",
+    crops: ["Tur", "Gram", "Urad", "Moong", "Lentil", "Other Pulses"],
+  },
+  {
+    id: "oilseeds",
+    label: "Oilseeds",
+    crops: [
+      "Groundnut",
+      "Soybean",
+      "Rapeseed & Mustard",
+      "Sunflower",
+      "Sesamum",
+      "Castorseed",
+      "Linseed",
+      "Safflower",
+      "Nigerseed",
+    ],
+  },
+  {
+    id: "fibre",
+    label: "Commercial & Fibre",
+    crops: ["Sugarcane", "Cotton", "Jute", "Mesta"],
+  },
+];
+const CROP_QUICK_PICKS = ["Wheat", "Rice", "Cotton", "Sugarcane", "Soybean", "Groundnut"];
+/**
+ * 24×24 monoline + soft-tint botanical crop icons matching the Kubai line-icon style (e.g. egg.js).
+ * Visual forms researched from openfarmcc/open-crop-icons, Tabler/Lucide wheat/bean motifs,
+ * and botanical inflorescence/pod morphology for Indian field crops.
+ */
+const CROP_ICON_SVG = {
+  Rice:
+    '<path d="M5.5 21C6.5 13 10.5 6.8 15.8 5.4c1.6-.4 2.9 0 3.7.8"/><path d="M12.6 8.3c-.6 1.5-.3 3 .5 3.6s2-.4 2.5-1.8c.5-1.3.2-2.7-.6-3.1-.7-.4-1.9.1-2.4 1.3z" fill="currentColor" fill-opacity="0.18"/><path d="M16.2 10.4c-.6 1.5-.3 3 .5 3.5s2-.3 2.5-1.7c.5-1.3.2-2.6-.6-3.1-.7-.3-1.8.1-2.4 1.3z" fill="currentColor" fill-opacity="0.18"/><path d="M12.2 14.5c-.4 1.3-.1 2.6.6 3s1.7-.3 2.1-1.5c.4-1.1.1-2.3-.6-2.7-.6-.3-1.7.1-2.1 1.2z" fill="currentColor" fill-opacity="0.18"/><path d="M6.8 16.2c3.2-.6 5.6.4 7.2 2.4"/>',
+  Wheat:
+    '<path d="M12 21.2V4"/><path d="M12 3.2v1.6M9.6 4.4 12 6.8l2.4-2.4"/><path d="M12 9.4c-2.6-.3-4.1-1.8-3.8-4.1 2.4.2 3.9 1.7 3.8 4.1z" fill="currentColor" fill-opacity="0.18"/><path d="M12 9.4c2.6-.3 4.1-1.8 3.8-4.1-2.4.2-3.9 1.7-3.8 4.1z" fill="currentColor" fill-opacity="0.18"/><path d="M12 13.6c-2.8-.3-4.3-1.9-3.9-4.3 2.5.3 4 1.8 3.9 4.3z" fill="currentColor" fill-opacity="0.18"/><path d="M12 13.6c2.8-.3 4.3-1.9 3.9-4.3-2.5.3-4 1.8-3.9 4.3z" fill="currentColor" fill-opacity="0.18"/><path d="M12 17.8c-2.6-.3-4-1.8-3.7-4 2.3.2 3.8 1.6 3.7 4z" fill="currentColor" fill-opacity="0.18"/><path d="M12 17.8c2.6-.3 4-1.8 3.7-4-2.3.2-3.8 1.6-3.7 4z" fill="currentColor" fill-opacity="0.18"/>',
+  Maize:
+    '<path d="M8.6 12.6C8.6 7.4 10.2 4 12 4s3.4 3.4 3.4 8.6c0 3.1-1.2 5.2-3.4 5.2s-3.4-2.1-3.4-5.2z" fill="currentColor" fill-opacity="0.18"/><path d="M12 5.4v11.8M9.3 9.4h5.4M9 12.8h6"/><path d="M12 20.6c-3.8-1-6.2-4.1-6.5-8.4 2.7.9 4.8 3.1 6.5 6.4 1.7-3.3 3.8-5.5 6.5-6.4-.3 4.3-2.7 7.4-6.5 8.4z" fill="currentColor" fill-opacity="0.12"/>',
+  Barley:
+    '<path d="M6.5 21 15 10.2"/><path d="M15 10.2 19.6 2.8M13.2 11.4 17 3.1M11.3 13.4 14.3 4.1M15.4 12.2 21 5.6"/><path d="M10.4 16.4c-1.8-1.4-2.1-3.2-.8-4.5 1.8.8 2.3 2.7.8 4.5z" fill="currentColor" fill-opacity="0.18"/><path d="M12.6 13.8c-1.8-1.4-2.1-3.2-.8-4.5 1.8.8 2.3 2.7.8 4.5z" fill="currentColor" fill-opacity="0.18"/><path d="M11.2 17.2c1.6 1.2 3.3 1.2 4.3-.3-1.1-1.5-2.9-1.6-4.3.3z" fill="currentColor" fill-opacity="0.18"/><path d="M13.3 14.7c1.6 1.2 3.3 1.2 4.3-.3-1.1-1.5-2.9-1.6-4.3.3z" fill="currentColor" fill-opacity="0.18"/>',
+  Jowar:
+    '<path d="M12 21.2v-7.5M12 18.8c-3.4-.2-5.4-1.6-6.2-3.8"/><path d="M12 3.6c2.8 0 4.8 2.6 4.8 5.6 0 2.7-1.9 4.9-4.8 4.9s-4.8-2.2-4.8-4.9c0-3 2-5.6 4.8-5.6z" fill="currentColor" fill-opacity="0.18"/><circle cx="12" cy="7.2" r=".9" fill="currentColor"/><circle cx="9.8" cy="9.6" r=".9" fill="currentColor"/><circle cx="14.2" cy="9.6" r=".9" fill="currentColor"/><circle cx="12" cy="11.2" r=".9" fill="currentColor"/><circle cx="10.4" cy="6.8" r=".7" fill="currentColor"/><circle cx="13.6" cy="6.8" r=".7" fill="currentColor"/>',
+  Bajra:
+    '<path d="M12 21.5v-5.3M12 19.6c3.2-.2 5-1.4 5.8-3.4"/><rect x="9.3" y="3.2" width="5.4" height="13" rx="2.7" fill="currentColor" fill-opacity="0.18"/><path d="M9.6 6.8h4.8M9.5 10h5M9.6 13.2h4.8M7.6 6.2l1.2.4M15.2 6.6l1.2-.4M7.5 10h1.2M15.3 10h1.2M7.7 13.6l1.2-.4M15.1 13.2l1.2.4"/>',
+  Ragi:
+    '<path d="M12 21.2v-7.4"/><path d="M12 14.2c-4.2-.8-6.8-3.3-6.6-6.6 0-1.2.8-1.9 1.7-1.6" stroke-width="2.2"/><path d="M12 13.8c-2.6-1.4-3.7-4.3-3-7.6" stroke-width="2.2"/><path d="M12 13.6V4.4" stroke-width="2.2"/><path d="M12 13.8c2.6-1.4 3.7-4.3 3-7.6" stroke-width="2.2"/><path d="M12 14.2c4.2-.8 6.8-3.3 6.6-6.6 0-1.2-.8-1.9-1.7-1.6" stroke-width="2.2"/><circle cx="12" cy="14" r="2.2" fill="currentColor" fill-opacity="0.22"/>',
+  "Small Millets":
+    '<path d="M12 21c-.2-4.8-2-9.6-5.2-13.2M12 21c.2-4.2 1.8-8.3 4.8-11.4"/><path d="M6.8 7.8c-1.8-1.4-2.1-3.3-.6-4.2 1.7.4 2.5 2.2 1.8 4.1-.4.4-.8.4-1.2.1z" fill="currentColor" fill-opacity="0.18"/><path d="M16.8 9.6c1.8-1.2 2.2-3.1.8-4.1-1.7.3-2.6 2-2 3.9.4.5.8.5 1.2.2z" fill="currentColor" fill-opacity="0.18"/><circle cx="5.2" cy="10.4" r=".7" fill="currentColor"/><circle cx="18.6" cy="12" r=".7" fill="currentColor"/><circle cx="9.2" cy="11.2" r=".7" fill="currentColor"/>',
+  Tur:
+    '<path d="M5 5.2c2.2 0 4.2 1.1 5.2 2.8M6.6 5.8c-.4 2 .7 3.6 2.6 3.8"/><path d="M10.2 8c2.2.2 3 2.1 2.9 3.4 1.6.5 2.6 1.8 2.6 3.2 1.6.4 2.7 1.8 2.7 3.3 0 1.3-1 2.2-2.4 2.1-1.8-.1-3-1.4-3-3.1-1.6-.4-2.7-1.7-2.7-3.2-1.7-.4-2.7-1.8-2.6-3.3.1-1.4 1.1-2.5 2.5-2.4z" fill="currentColor" fill-opacity="0.18"/><circle cx="10.3" cy="10.7" r=".95" fill="currentColor"/><circle cx="13.1" cy="13.8" r=".95" fill="currentColor"/><circle cx="15.8" cy="17" r=".95" fill="currentColor"/>',
+  Gram:
+    '<path d="M5.5 6.5c2 0 3.6 1 4.4 2.7"/><path d="M9.8 9.2c3.5-1.2 7.2.4 7.7 3.8.5 3.1-2 5.9-5.5 6-3.1.1-5.4-2.1-5.3-5.1.1-2.1 1.3-4.1 3.1-4.7z" fill="currentColor" fill-opacity="0.18"/><path d="M15.4 11.4c1.3.4 2.2 1.3 3.2 1.1-.6 1.4-1.8 2.2-3.1 2.4"/><path d="M10.2 13.8c.5 1.8 2.2 2.8 4 2.3"/>',
+  Urad:
+    '<path d="M12 4.2v3.6M8.2 5.4c1.2-.2 2.6.6 3.8 2.2 1.2-1.6 2.6-2.4 3.8-2.2"/><path d="M11.6 8.2 6.8 17.6c-.8 1.5.2 3.1 1.9 3.1 1.1 0 2-.7 2.4-1.8l2.2-6.2" fill="currentColor" fill-opacity="0.18"/><path d="M12.4 8.2l4.8 9.4c.8 1.5-.2 3.1-1.9 3.1-1.1 0-2-.7-2.4-1.8l-1.5-4.3" fill="currentColor" fill-opacity="0.18"/><circle cx="10.2" cy="14" r=".95" fill="currentColor"/><circle cx="8.9" cy="17.5" r=".95" fill="currentColor"/><circle cx="14.2" cy="14" r=".95" fill="currentColor"/><circle cx="15.4" cy="17.5" r=".95" fill="currentColor"/>',
+  Moong:
+    '<path d="M9.6 4.4 12 6.2l2.4-1.8M12 3.2v2.4"/><rect x="9.6" y="6.2" width="4.8" height="14.6" rx="2.4" fill="currentColor" fill-opacity="0.18"/><circle cx="12" cy="9.4" r=".9" fill="currentColor"/><circle cx="12" cy="12.4" r=".9" fill="currentColor"/><circle cx="12" cy="15.4" r=".9" fill="currentColor"/><circle cx="12" cy="18.2" r=".9" fill="currentColor"/>',
+  Lentil:
+    '<circle cx="9.6" cy="9.8" r="5" fill="currentColor" fill-opacity="0.16"/><path d="M7.2 8.8a3.2 3.2 0 0 1 2.2-2.1"/><circle cx="14.5" cy="14.3" r="5.3" fill="currentColor" fill-opacity="0.22"/><path d="M12 13.3a3.4 3.4 0 0 1 2.4-2.2"/><path d="M14.5 19.6c-2.9 0-5.3-2.4-5.3-5.3"/>',
+  "Other Pulses":
+    '<path d="M4.2 12.2c1.8 5.2 6.2 7.8 11.4 6.5 3.1-.8 5-3.2 5.2-6.8-4.2 1.2-10.2 1.6-16.6.3z" fill="currentColor" fill-opacity="0.18"/><path d="M4.2 12.2 2.8 9.2"/><circle cx="8.6" cy="14" r="1.45" fill="currentColor" fill-opacity="0.28"/><circle cx="12.8" cy="14.3" r="1.45" fill="currentColor" fill-opacity="0.28"/><circle cx="16.9" cy="13.5" r="1.3" fill="currentColor" fill-opacity="0.28"/>',
+  Groundnut:
+    '<path d="M14.6 5.2c2.1-1.6 5-.4 5.2 2.2.2 2.2-1.2 3.9-2.8 4.9-1.2.8-2.1 1.6-2.5 2.7-.8 2.2-2.8 4.4-5.4 4.3-2.8-.1-4.8-2.5-4.3-5.1.4-2 2.1-3.3 3.9-4.1 1.3-.6 2.2-1.2 3-2.2.8-1 1.7-1.9 2.9-2.7z" fill="currentColor" fill-opacity="0.18"/><path d="M8.8 12.8l3.1 2.6M13.5 8.1l2.8 2.4M7.4 15.6l1.8 1.5"/>',
+  Castorseed:
+    '<circle cx="12" cy="12" r="5.6" fill="currentColor" fill-opacity="0.18"/><path d="M12 3.2v3.2M12 17.6v3.2M3.2 12h3.2M17.6 12h3.2M5.8 5.8l2.2 2.2M16 16l2.2 2.2M18.2 5.8 16 8M8 16l-2.2 2.2"/><path d="M12 8.2V12l3.1 1.9M12 12l-3.1 1.9"/>',
+  Sesamum:
+    '<path d="M9.4 4.4c0-.6 1.2-1 2.6-1s2.6.4 2.6 1v6.2c0 1.4-1.1 2.4-2.6 2.4s-2.6-1-2.6-2.4V4.4z" fill="currentColor" fill-opacity="0.18"/><path d="M12 3.6v9.2"/><path d="M8.4 15.4c-1.4 1.6-2 3.1-1.3 4.2.8 1.2 2.5 1 3.1-.3.6-1.3.1-2.9-1.8-3.9z" fill="currentColor" fill-opacity="0.18"/><path d="M15.6 15.4c1.4 1.6 2 3.1 1.3 4.2-.8 1.2-2.5 1-3.1-.3-.6-1.3-.1-2.9 1.8-3.9z" fill="currentColor" fill-opacity="0.18"/>',
+  Nigerseed:
+    '<path d="M12 21.2v-7.4M12 18.6l-3.2-1.8M12 18.6l3.2-1.8"/><circle cx="12" cy="9.4" r="2.3" fill="currentColor" fill-opacity="0.3"/><path d="M12 3.4v3.4M12 12v3.4M6 9.4h3.4M14.6 9.4H18M7.8 5.2l2.3 2.3M13.9 11.3l2.3 2.3M16.2 5.2l-2.3 2.3M10.1 11.3l-2.3 2.3"/>',
+  Soybean:
+    '<path d="M5.6 18.2C6.8 11.2 11.2 6.8 18.2 5.6c.8 4.8-1.5 9.6-5.2 11.8-2.3 1.4-4.9 1.7-7.4.8z" fill="currentColor" fill-opacity="0.18"/><circle cx="10" cy="14.2" r="1.5" fill="currentColor" fill-opacity="0.28"/><circle cx="13.1" cy="11.2" r="1.5" fill="currentColor" fill-opacity="0.28"/><circle cx="15.8" cy="8.5" r="1.2" fill="currentColor" fill-opacity="0.28"/><path d="M5.6 18.2 3.4 20.4M8.8 10.1 7.6 9M12.1 7.1l-.9-1.2"/>',
+  Sunflower:
+    '<path d="M12 3.2c1.1 0 1.8 1.4 1.8 3.1 1.4-1.1 2.9-1.2 3.7-.4.8.8.7 2.3-.4 3.7 1.7 0 3.1.7 3.1 1.8s-1.4 1.8-3.1 1.8c1.1 1.4 1.2 2.9.4 3.7-.8.8-2.3.7-3.7-.4 0 1.7-.7 3.1-1.8 3.1s-1.8-1.4-1.8-3.1c-1.4 1.1-2.9 1.2-3.7.4-.8-.8-.7-2.3.4-3.7-1.7 0-3.1-.7-3.1-1.8s1.4-1.8 3.1-1.8c-1.1-1.4-1.2-2.9-.4-3.7.8-.8 2.3-.7 3.7.4 0-1.7.7-3.1 1.8-3.1z" fill="currentColor" fill-opacity="0.14"/><circle cx="12" cy="11.4" r="3.9" fill="currentColor" fill-opacity="0.26"/><path d="M10.4 10.6h.1M13.6 10.6h.1M12 12.6h.1" stroke-width="2.1"/>',
+  "Rapeseed & Mustard":
+    '<path d="M12 13.6v7.6M12 17.6l3-2"/><circle cx="12" cy="6.2" r="2.2" fill="currentColor" fill-opacity="0.18"/><circle cx="12" cy="12.6" r="2.2" fill="currentColor" fill-opacity="0.18"/><circle cx="8.8" cy="9.4" r="2.2" fill="currentColor" fill-opacity="0.18"/><circle cx="15.2" cy="9.4" r="2.2" fill="currentColor" fill-opacity="0.18"/><circle cx="12" cy="9.4" r="1.2" fill="currentColor"/>',
+  Linseed:
+    '<path d="M12 13.8v7.4M12 17.8l-3.4-1.6M12 19l3.2-1.8"/><path d="M12 4.2c1.6 0 2.6 1.7 1.8 3.5 1.8-.4 3.4.8 3 2.5-.3 1.5-1.9 2.3-3.4 1.6.4 1.6-.5 3.1-1.4 3.1s-1.8-1.5-1.4-3.1c-1.5.7-3.1-.1-3.4-1.6-.4-1.7 1.2-2.9 3-2.5-.8-1.8.2-3.5 1.8-3.5z" fill="currentColor" fill-opacity="0.18"/><circle cx="12" cy="9.2" r="1.3" fill="currentColor"/>',
+  Safflower:
+    '<path d="M12 17.2v4"/><path d="M7.6 11.8c.2 3.2 2.1 5.4 4.4 5.4s4.2-2.2 4.4-5.4H7.6z" fill="currentColor" fill-opacity="0.18"/><path d="M5.6 12.6l2-.2M16.4 12.4l2 .2M8.2 11.6 6.8 6.4M10.4 11.6l-.8-6.4M12 11.6V4M13.6 11.6l.8-6.4M15.8 11.6l1.4-5.2"/>',
+  Sugarcane:
+    '<path d="M8.6 21V5.6M14.8 21V3.8" stroke-width="2.6"/><path d="M6.8 9.2h3.6M6.8 14h3.6M6.8 18.2h3.6M13 7.6h3.6M13 12.2h3.6M13 16.8h3.6"/><path d="M14.8 10.6c2.6-1.8 4.9-2.2 6.8-1.2-1.8 1.9-3.9 3.2-6.8 3.6" fill="currentColor" fill-opacity="0.16"/>',
+  Cotton:
+    '<path d="M12 17.4V21"/><path d="M7.6 14.2c-1.8-.3-3-1.9-2.6-3.7.4-1.8 2.1-2.8 3.8-2.3.5-2.2 2.3-3.5 4.2-3.5s3.7 1.3 4.2 3.5c1.7-.5 3.4.5 3.8 2.3.4 1.8-.8 3.4-2.6 3.7H7.6z" fill="currentColor" fill-opacity="0.18"/><path d="M6.2 13.8 9 17.2l3-2.1 3 2.1 2.8-3.4"/>',
+  Jute:
+    '<path d="M8.4 4.2c1.2 4.6 1.8 10.6 0 16.8M12 3.2v18M15.6 4.2c-1.2 4.6-1.8 10.6 0 16.8"/><path d="M7.6 12.4h8.8M8.4 10.8l7.2 3.2" stroke-width="2"/><path d="M10.2 6.4 12 3.8l1.8 2.6"/>',
+  Mesta:
+    '<path d="M12 6.6a2.6 2.6 0 0 1 2.5 2.1 2.6 2.6 0 0 1 2.6 3.5 2.6 2.6 0 0 1-1.6 3.9 2.6 2.6 0 0 1-3.5 1.8 2.6 2.6 0 0 1-3.5-1.8 2.6 2.6 0 0 1-1.6-3.9 2.6 2.6 0 0 1 2.6-3.5A2.6 2.6 0 0 1 12 6.6z" fill="currentColor" fill-opacity="0.18"/><path d="M12 12.2 17.4 6.8"/><circle cx="17.8" cy="6.2" r="1.1" fill="currentColor"/><circle cx="15.2" cy="5.8" r=".8" fill="currentColor"/><circle cx="18.2" cy="8.8" r=".8" fill="currentColor"/>',
 };
 function cropColor(name) {
   if (CROP_COLORS[name]) return CROP_COLORS[name];
-  const palette = ["#1D7A56", "#C98212", "#3B6EA5", "#6A4C93", "#A34864", "#2B7A78", "#B85C2A"];
+  const palette = ["#0E7C6B", "#C97A0A", "#2563A8", "#6D4596", "#B43463", "#1E6F78", "#B84A27"];
   let h = 0;
   const s = String(name || "");
   for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
   return palette[h % palette.length];
+}
+function cropIconSvg(name, size = 16) {
+  const drawing = CROP_ICON_SVG[name] || CROP_ICON_SVG.Wheat;
+  return (
+    '<svg class="crop-svg" width="' +
+    size +
+    '" height="' +
+    size +
+    '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    drawing +
+    "</svg>"
+  );
+}
+function cropIconBadge(name, size = 14) {
+  return (
+    '<span class="crop-badge" style="--crop:' +
+    cropColor(name) +
+    '" aria-hidden="true">' +
+    cropIconSvg(name, size) +
+    "</span>"
+  );
 }
 function hexToRgb(hex) {
   const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(String(hex || ""));
   if (!m) return [30, 110, 92];
   return [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)];
 }
+function cropRampStepColor(cropName, stepIndex, totalSteps = 5) {
+  const weights = totalSteps === 5 ? [0.18, 0.36, 0.56, 0.78, 1] : [0.22, 0.5, 0.76, 1];
+  const t = weights[Math.min(weights.length - 1, Math.max(0, stepIndex))];
+  const target = hexToRgb(cropColor(cropName));
+  const base = [240, 244, 240];
+  const rgb = base.map((c, i) => Math.round(c + (target[i] - c) * t));
+  return "rgb(" + rgb.join(",") + ")";
+}
 function cropRampColor(cropName, value, max) {
   if (!value || !max) return "#dce8df";
   const t = Math.min(1, Math.max(0.18, Math.sqrt(value / max)));
   const target = hexToRgb(cropColor(cropName));
-  const base = [242, 244, 241];
+  const base = [240, 244, 240];
   const rgb = base.map((c, i) => Math.round(c + (target[i] - c) * t));
   return "rgb(" + rgb.join(",") + ")";
 }
-function paintCropLegend(maxProd = 0) {
+function formatTonnesShort(val) {
+  const n = Number(val || 0);
+  if (!Number.isFinite(n) || n <= 0) return "0";
+  if (n >= 100) return Math.round(n).toLocaleString("en-IN");
+  if (n >= 10) return n.toLocaleString("en-IN", { maximumFractionDigits: 1 });
+  return n.toLocaleString("en-IN", { maximumFractionDigits: 2 });
+}
+function computeCropBins(features, cropName) {
+  const vals = (features || [])
+    .map((f) => Number(f.properties?.area || 0))
+    .filter((v) => v > 0)
+    .sort((a, b) => a - b);
+  if (!vals.length) return [];
+  const count = Math.min(5, Math.max(2, vals.length));
+  const minVal = vals[0];
+  const maxVal = vals[vals.length - 1];
+  const edges = [minVal];
+  for (let i = 1; i < count; i++) {
+    const pos = (i / count) * (vals.length - 1);
+    const lo = Math.floor(pos);
+    const hi = Math.ceil(pos);
+    const raw = vals[lo] + (vals[hi] - vals[lo]) * (pos - lo);
+    edges.push(raw);
+  }
+  edges.push(maxVal);
+  const bins = [];
+  for (let i = 0; i < count; i++) {
+    const lo = edges[i];
+    const hi = edges[i + 1];
+    const n = vals.filter((v) =>
+      i === count - 1 ? v >= lo && v <= hi : v >= lo && v < hi,
+    ).length;
+    bins.push({
+      index: i,
+      min: lo,
+      max: hi,
+      count: n,
+      color: cropRampStepColor(cropName, i, count),
+    });
+  }
+  return bins;
+}
+function cropBinIndex(value, bins) {
+  if (!value || !bins?.length) return -1;
+  for (let i = 0; i < bins.length; i++) {
+    const b = bins[i];
+    if (i === bins.length - 1) return i;
+    if (value < b.max) return i;
+  }
+  return bins.length - 1;
+}
+function restyleCoverageHighlight() {
+  if (!coverageLayer) return;
+  const active = filters.crops?.length
+    ? filters.crops
+    : filters.crop
+      ? [filters.crop]
+      : [];
+  const hl = state.cropHighlight;
+  const bins = state.cropLegendLastBins || [];
+  coverageLayer.eachLayer((layer) => {
+    const props = layer.feature?.properties || {};
+    const area = Number(props.area || 0);
+    if (!hl || !active.length) {
+      coverageLayer.resetStyle(layer);
+      return;
+    }
+    const topCrop = props.top_crop || active[0];
+    let match = false;
+    if (hl.kind === "crop") match = area > 0 && topCrop === hl.value;
+    else if (hl.kind === "bin") match = area > 0 && cropBinIndex(area, bins) === hl.value;
+    if (match) {
+      const binIdx = active.length === 1 ? cropBinIndex(area, bins) : -1;
+      layer.setStyle({
+        color: "#0e3b38",
+        weight: 2.1,
+        opacity: 1,
+        fillColor:
+          binIdx >= 0 && bins[binIdx]
+            ? bins[binIdx].color
+            : coverageFillColor(area, state.cropLegendLastMax || area, topCrop),
+        fillOpacity: basemapMode === "satellite" ? 0.56 : 0.92,
+      });
+      layer.bringToFront();
+    } else {
+      layer.setStyle({
+        color: "#6b7d75",
+        weight: 0.65,
+        opacity: 0.35,
+        fillOpacity: basemapMode === "satellite" ? 0.08 : 0.14,
+      });
+    }
+  });
+}
+function paintCropLegend(features = [], maxProd = 0) {
   const el = $("crop-legend");
-  const body = $("crop-legend-body");
-  if (!el || !body) return;
+  if (!el) return;
+  const wasHidden = el.hidden;
   const active = filters.crops?.length
     ? [...filters.crops]
     : filters.crop
       ? [filters.crop]
       : [];
   const allCrops = state.summary?.facets?.crops || [];
-  const show = (active.length > 0 || state.explore.task === "crops") && allCrops.length > 0;
+  const show =
+    state.mapMode === "coverage" &&
+    !state.floating &&
+    (active.length > 0 || state.explore.task === "crops") &&
+    allCrops.length > 0;
   el.hidden = !show;
-  if (!show) return;
-  const dots = el.querySelector(".crop-legend-dots");
-  if (dots) {
-    const sample = (active.length ? active : ["Wheat", "Rice", "Cotton"]).slice(0, 3);
-    dots.innerHTML = sample
-      .map((name) => '<i style="background:' + cropColor(name) + '"></i>')
+  if (show) {
+    state.cropLegendLastFeatures = features || state.cropLegendLastFeatures || [];
+    state.cropLegendLastMax = maxProd || state.cropLegendLastMax || 0;
+  } else {
+    state.cropHighlight = null;
+    state.cropHighlightLocked = null;
+    if (!wasHidden) {
+      requestAnimationFrame(() => {
+        map.invalidateSize({ pan: false });
+        if (!filters.state && !state.pin && state.mapMode === "coverage") {
+          fitIndiaReference();
+        }
+      });
+    }
+    return;
+  }
+  const sourceFeatures = features.length ? features : state.cropLegendLastFeatures || [];
+  const hl = state.cropHighlightLocked;
+
+  if (active.length === 1) {
+    const crop = active[0];
+    const bins = computeCropBins(sourceFeatures, crop);
+    state.cropLegendLastBins = bins;
+    const statesWithData = sourceFeatures.filter((f) => Number(f.properties?.area || 0) > 0).length;
+    const swatches = bins.length
+      ? '<div class="cl-bins" role="group" aria-label="' +
+        e(crop) +
+        ' output tiers in Lakh Tonnes">' +
+        bins
+          .map((b, idx) => {
+            const on = hl?.kind === "bin" && hl.value === idx;
+            const label =
+              idx === 0
+                ? formatTonnesShort(b.min)
+                : formatTonnesShort(b.max);
+            return (
+              '<button type="button" class="cl-bin' +
+              (on ? " is-active" : "") +
+              '" data-crop-bin="' +
+              idx +
+              '" aria-pressed="' +
+              (on ? "true" : "false") +
+              '" title="' +
+              formatTonnesShort(b.min) +
+              " – " +
+              formatTonnesShort(b.max) +
+              " Lakh Tonnes (" +
+              b.count +
+              (b.count === 1 ? " state" : " states") +
+              ')"><span class="cl-bin-bar" style="background:' +
+              b.color +
+              '"></span><span class="cl-bin-tick">' +
+              label +
+              "</span></button>"
+            );
+          })
+          .join("") +
+        "</div>"
+      : '<span class="cl-empty">No state records match the current filters.</span>';
+    el.dataset.mode = "single";
+    el.innerHTML =
+      '<div class="cl-top">' +
+      '<div class="cl-title">' +
+      cropIconBadge(crop, 14) +
+      "<strong>" +
+      e(crop) +
+      "</strong>" +
+      '<span class="cl-meta">' +
+      statesWithData +
+      (statesWithData === 1 ? " state" : " states") +
+      " · Lakh Tonnes</span></div>" +
+      '<div class="cl-actions">' +
+      '<button type="button" class="cl-btn" data-crop-open="1">+ Crops</button>' +
+      '<button type="button" class="cl-btn is-quiet" data-crop-clear="1">Clear</button>' +
+      "</div></div>" +
+      swatches;
+  } else if (active.length > 1) {
+    state.cropLegendLastBins = [];
+    const leadCounts = new Map(active.map((name) => [name, 0]));
+    for (const f of sourceFeatures) {
+      const area = Number(f.properties?.area || 0);
+      const top = f.properties?.top_crop;
+      if (area > 0 && top && leadCounts.has(top)) {
+        leadCounts.set(top, (leadCounts.get(top) || 0) + 1);
+      }
+    }
+    const sorted = [...active].sort(
+      (a, b) => (leadCounts.get(b) || 0) - (leadCounts.get(a) || 0),
+    );
+    const pills = sorted
+      .map((name) => {
+        const count = leadCounts.get(name) || 0;
+        const on = hl?.kind === "crop" && hl.value === name;
+        return (
+          '<span class="cl-pill' +
+          (on ? " is-active" : "") +
+          (count === 0 ? " is-zero" : "") +
+          '" style="--crop:' +
+          cropColor(name) +
+          '">' +
+          '<button type="button" class="cl-pill-main" data-crop-focus="' +
+          encodeURIComponent(name) +
+          '" aria-pressed="' +
+          (on ? "true" : "false") +
+          '" title="' +
+          (count > 0
+            ? "Leading crop in " + count + (count === 1 ? " state" : " states") + " · tap to isolate"
+            : "Selected crop — outranked by another selected crop in every state") +
+          '">' +
+          cropIconBadge(name, 13) +
+          '<span class="cl-pill-name">' +
+          e(name) +
+          '</span><span class="cl-pill-count">' +
+          count +
+          "</span></button>" +
+          '<button type="button" class="cl-pill-x" data-crop-remove="' +
+          encodeURIComponent(name) +
+          '" aria-label="Remove ' +
+          e(name) +
+          '">×</button></span>'
+        );
+      })
       .join("");
+    el.dataset.mode = "multi";
+    el.innerHTML =
+      '<div class="cl-top">' +
+      '<div class="cl-title"><strong>Leading crop</strong><span class="cl-meta">' +
+      active.length +
+      " selected · tap to isolate</span></div>" +
+      '<div class="cl-actions">' +
+      '<button type="button" class="cl-btn" data-crop-open="1">+ Crops</button>' +
+      '<button type="button" class="cl-btn is-quiet" data-crop-clear="1">Clear</button>' +
+      "</div></div>" +
+      '<div class="cl-pills" role="group" aria-label="Selected crops">' +
+      pills +
+      "</div>";
+  } else {
+    state.cropLegendLastBins = [];
+    const quick = CROP_QUICK_PICKS.filter((name) => allCrops.includes(name));
+    el.dataset.mode = "empty";
+    el.innerHTML =
+      '<div class="cl-top">' +
+      '<div class="cl-title"><strong>Quick pick crop</strong><span class="cl-meta">Colours states by output</span></div>' +
+      "</div>" +
+      '<div class="cl-pills" role="group" aria-label="Popular crops">' +
+      quick
+        .map(
+          (name) =>
+            '<span class="cl-pill" style="--crop:' +
+            cropColor(name) +
+            '"><button type="button" class="cl-pill-main" data-crop-toggle="' +
+            encodeURIComponent(name) +
+            '">' +
+            cropIconBadge(name, 13) +
+            '<span class="cl-pill-name">' +
+            e(name) +
+            "</span></button></span>",
+        )
+        .join("") +
+      "</div>";
   }
-  const labelEl = el.querySelector(".crop-legend-label");
-  if (labelEl) {
-    labelEl.textContent =
-      active.length === 1
-        ? active[0]
-        : active.length > 1
-          ? "Crops (" + active.length + ")"
-          : "Crop legend";
+
+  if (wasHidden) {
+    requestAnimationFrame(() => {
+      map.invalidateSize({ pan: false });
+      if (!filters.state && !state.pin && state.mapMode === "coverage") {
+        fitIndiaReference();
+      }
+    });
   }
-  const listHtml = allCrops
-    .map((name) => {
-      const on = active.includes(name);
-      return (
-        '<button type="button" class="crop-legend-item' +
-        (on ? " on" : "") +
-        '" data-crop-toggle="' +
-        encodeURIComponent(name) +
-        '" aria-pressed="' +
-        (on ? "true" : "false") +
-        '"><span class="crop-legend-swatch" style="background:' +
-        cropColor(name) +
-        '"></span><span>' +
-        e(name) +
-        "</span></button>"
-      );
-    })
-    .join("");
-  const rampHtml =
-    active.length === 1 && maxProd > 0
-      ? '<div class="crop-legend-ramp"><span>' +
-        e(active[0]) +
-        ' output (Lakh Tonnes)</span><div class="crop-legend-bar" style="background:linear-gradient(90deg, #f2f4f1, ' +
-        cropColor(active[0]) +
-        ')"></div><div class="crop-legend-scale"><span>Low</span><span>' +
-        Number(maxProd).toLocaleString("en-IN", { maximumFractionDigits: 1 }) +
-        "</span></div></div>"
-      : active.length > 1
-        ? '<div class="crop-legend-ramp"><span>Each state is coloured by its highest-output selected crop.</span></div>'
-        : "";
-  body.innerHTML =
-    '<div class="crop-legend-head"><span>' +
-    (active.length ? active.length + " selected" : "Tap to filter") +
-    "</span>" +
-    (active.length
-      ? '<button type="button" class="quiet" data-crop-clear="1">Clear</button>'
-      : "") +
-    '</div><div class="crop-legend-list">' +
-    listHtml +
-    "</div>" +
-    rampHtml;
 }
 function coverageFillColor(value, max, cropName = "") {
   if (cropName) return cropRampColor(cropName, value, max);
@@ -2269,14 +2607,22 @@ function paintApproxPins() {
     const color = pinColor(row.dataset_key);
     const illustrated = portalNext();
     const approxSize = illustrated ? 26 : 16;
-    const activeCrops = filters.crops?.length
-      ? filters.crops.join(", ")
-      : filters.crop || "";
+    const activeCropList = filters.crops?.length
+      ? filters.crops
+      : filters.crop
+        ? [filters.crop]
+        : [];
+    const activeCrops = activeCropList.join(", ");
+    const leadCrop =
+      row.dataset_key === "food-grains" && activeCropList.length
+        ? state.coverageRollup?.get(stateKey(row.state || ""))?.top_crop || activeCropList[0]
+        : "";
+    const pinColorFinal = leadCrop ? cropColor(leadCrop) : color;
     const pinRow =
       row.dataset_key === "food-grains" && activeCrops
         ? {
             ...row,
-            name: activeCrops + (row.state ? " · " + row.state : ""),
+            name: (leadCrop || activeCrops) + (row.state ? " · " + row.state : ""),
           }
         : row;
     const marker = L.marker([lat, lng], {
@@ -2284,12 +2630,12 @@ function paintApproxPins() {
         className: "approx-place-pin",
         html: illustrated
           ? '<span class="approx-dot is-illustrated" style="--pin:' +
-            color +
+            pinColorFinal +
             '" title="Approximate district centre">' +
-            pinMark(pinRow.dataset_key, 13) +
+            (leadCrop ? cropIconSvg(leadCrop, 13) : pinMark(pinRow.dataset_key, 13)) +
             "</span>"
           : '<span class="approx-dot" style="--pin:' +
-            color +
+            pinColorFinal +
             '" title="Approximate district centre"></span>',
         iconSize: [approxSize, approxSize],
         iconAnchor: [approxSize / 2, approxSize / 2],
@@ -2399,7 +2745,9 @@ function paintCoverageChoropleth(rollup, { districtMode = false } = {}) {
     : filters.crop
       ? [filters.crop]
       : [];
-  paintCropLegend(activeCropList.length ? maxArea : 0);
+  const legendBins =
+    activeCropList.length === 1 ? computeCropBins(features, activeCropList[0]) : [];
+  paintCropLegend(features, activeCropList.length ? maxArea : 0);
   if (!features.length) return;
   coverageLayer = L.geoJSON(
     { type: "FeatureCollection", features },
@@ -2415,23 +2763,45 @@ function paintCoverageChoropleth(rollup, { districtMode = false } = {}) {
           feature.properties?.level === "district" &&
           state.coverageDistrict &&
           placeKey(feature.properties?.name) === placeKey(state.coverageDistrict);
+        const binIdx =
+          activeCropList.length === 1 && area > 0 && legendBins.length
+            ? cropBinIndex(area, legendBins)
+            : -1;
+        const fillColor =
+          binIdx >= 0 && legendBins[binIdx]
+            ? legendBins[binIdx].color
+            : coverageFillColor(area, maxArea, area && topCrop ? topCrop : "");
         return {
           color: selected ? "#9a3412" : "#0e3b38",
           weight: selected ? 2.6 : area ? 1.15 : 0.55,
           opacity: selected ? 1 : area ? 0.8 : 0.3,
-          fillColor: coverageFillColor(area, maxArea, area && topCrop ? topCrop : ""),
+          fillColor,
           fillOpacity: coverageFillOpacity(area, selected),
         };
       },
       onEachFeature(feature, layer) {
         const props = feature.properties || {};
         const title =
-          String(props.name || "Place") +
-          " · " +
-          Number(props.area || 0).toLocaleString("en-IN") +
-          " by place · " +
-          Number(props.mapped || 0).toLocaleString("en-IN") +
-          " with coordinates";
+          activeCropList.length && Number(props.production || 0) > 0
+            ? activeCropList.length === 1
+              ? String(props.name || "Place") +
+                " · " +
+                formatTonnesShort(props.production) +
+                " Lakh Tonnes (" +
+                activeCropList[0] +
+                ")"
+              : String(props.name || "Place") +
+                " · Leading: " +
+                (props.top_crop || activeCropList[0]) +
+                " · " +
+                formatTonnesShort(props.production) +
+                " Lakh Tonnes"
+            : String(props.name || "Place") +
+              " · " +
+              Number(props.area || 0).toLocaleString("en-IN") +
+              " by place · " +
+              Number(props.mapped || 0).toLocaleString("en-IN") +
+              " with coordinates";
         layer.bindTooltip(title, {
           sticky: true,
           opacity: 0.95,
@@ -3708,41 +4078,66 @@ function paintCropPanel() {
     return;
   }
   const crops = state.summary?.facets?.crops || [];
+  const cropSet = new Set(crops);
   const selected = new Set(filters.crops || []);
-  const cropButtons = crops.length
-    ? crops
-        .map((name) => {
-          const active = selected.has(name);
-          return (
-            '<button type="button" class="iaa-check' +
-            (active ? " on" : "") +
-            '" data-explore="crop:' +
-            encodeURIComponent(name) +
-            '" aria-pressed="' +
-            (active ? "true" : "false") +
-            '"><span class="box" aria-hidden="true" style="background:' +
-            cropColor(name) +
-            ";border-color:" +
-            cropColor(name) +
-            '"></span><span>' +
-            e(name) +
-            "</span></button>"
-          );
-        })
-        .join("")
-    : '<p class="small muted">Crop names load with food-grain records.</p>';
+  const used = new Set();
+  const renderChip = (name) => {
+    const active = selected.has(name);
+    return (
+      '<button type="button" class="iaa-check crop-chip' +
+      (active ? " on" : "") +
+      '" style="--crop:' +
+      cropColor(name) +
+      '" data-explore="crop:' +
+      encodeURIComponent(name) +
+      '" aria-pressed="' +
+      (active ? "true" : "false") +
+      '">' +
+      cropIconBadge(name, 14) +
+      '<span class="crop-chip-label">' +
+      e(name) +
+      "</span></button>"
+    );
+  };
+  let groupsHtml = "";
+  if (crops.length) {
+    for (const group of CROP_GROUPS) {
+      const items = group.crops.filter((name) => cropSet.has(name));
+      if (!items.length) continue;
+      for (const name of items) used.add(name);
+      groupsHtml +=
+        '<div class="crop-group"><h4 class="crop-group-title">' +
+        e(group.label) +
+        '</h4><div class="explore-crop-grid" role="group" aria-label="' +
+        e(group.label) +
+        '">' +
+        items.map(renderChip).join("") +
+        "</div></div>";
+    }
+    const extras = crops.filter((name) => !used.has(name));
+    if (extras.length) {
+      groupsHtml +=
+        '<div class="crop-group"><h4 class="crop-group-title">Other crops</h4><div class="explore-crop-grid" role="group" aria-label="Other crops">' +
+        extras.map(renderChip).join("") +
+        "</div></div>";
+    }
+  } else {
+    groupsHtml = '<p class="small muted">Crop names load with food-grain records.</p>';
+  }
   panel.innerHTML =
-    '<div class="explore-crop-head"><strong>Crops</strong>' +
+    '<div class="explore-crop-head"><strong>Crops' +
+    (selected.size ? " (" + selected.size + ")" : "") +
+    "</strong>" +
     (selected.size
       ? '<button type="button" class="quiet" data-explore="crops-clear">Clear</button>'
-      : '<span class="small muted">Select one or more</span>') +
-    '</div><div class="explore-crop-grid" role="group" aria-label="Crop types">' +
-    cropButtons +
+      : '<span class="small muted">Pick one or more</span>') +
+    '</div><div class="explore-crop-groups">' +
+    groupsHtml +
     '</div><div class="explore-year-range" role="group" aria-label="Year range">' +
-    "<label>From<select id=\"crop-year-from\">" +
+    '<label>From<select id="crop-year-from">' +
     cropYearOptions(filters.yearFrom) +
     "</select></label>" +
-    "<label>To<select id=\"crop-year-to\">" +
+    '<label>To<select id="crop-year-to">' +
     cropYearOptions(filters.yearTo) +
     "</select></label></div>";
   const activeChip = panel.querySelector(".iaa-check.on");
@@ -6182,6 +6577,8 @@ function syncLayerControlForViewport() {
 $("crop-legend")?.addEventListener("click", async (event) => {
   const clearBtn = event.target.closest("[data-crop-clear]");
   if (clearBtn) {
+    state.cropHighlight = null;
+    state.cropHighlightLocked = null;
     filters.crops = [];
     filters.crop = "";
     state.offset = 0;
@@ -6189,18 +6586,97 @@ $("crop-legend")?.addEventListener("click", async (event) => {
     await load();
     return;
   }
-  const btn = event.target.closest("[data-crop-toggle]");
-  if (!btn) return;
-  const picked = decodeURIComponent(btn.dataset.cropToggle || "");
+  const openBtn = event.target.closest("[data-crop-open]");
+  if (openBtn) {
+    state.explore.task = "crops";
+    if (!filters.dataset) filters.dataset = "food-grains";
+    paintCropPanel();
+    const panel = $("explore-crop-panel");
+    if (panel) revealPanelBlock(panel);
+    return;
+  }
+  const removeBtn = event.target.closest("[data-crop-remove]");
+  if (removeBtn) {
+    const picked = decodeURIComponent(removeBtn.dataset.cropRemove || "");
+    if (!picked) return;
+    const next = (filters.crops || (filters.crop ? [filters.crop] : [])).filter(
+      (c) => c !== picked,
+    );
+    if (state.cropHighlightLocked?.value === picked) state.cropHighlightLocked = null;
+    state.cropHighlight = state.cropHighlightLocked;
+    filters.crops = next;
+    filters.crop = "";
+    state.offset = 0;
+    state.fit = true;
+    await load();
+    return;
+  }
+  const binBtn = event.target.closest("[data-crop-bin]");
+  if (binBtn) {
+    const idx = Number(binBtn.dataset.cropBin);
+    if (!Number.isFinite(idx)) return;
+    const same =
+      state.cropHighlightLocked?.kind === "bin" && state.cropHighlightLocked.value === idx;
+    state.cropHighlightLocked = same ? null : { kind: "bin", value: idx };
+    state.cropHighlight = state.cropHighlightLocked;
+    restyleCoverageHighlight();
+    paintCropLegend();
+    return;
+  }
+  const focusBtn = event.target.closest("[data-crop-focus]");
+  if (focusBtn) {
+    const picked = decodeURIComponent(focusBtn.dataset.cropFocus || "");
+    if (!picked) return;
+    const same =
+      state.cropHighlightLocked?.kind === "crop" &&
+      state.cropHighlightLocked.value === picked;
+    state.cropHighlightLocked = same ? null : { kind: "crop", value: picked };
+    state.cropHighlight = state.cropHighlightLocked;
+    restyleCoverageHighlight();
+    paintCropLegend();
+    return;
+  }
+  const toggleBtn = event.target.closest("[data-crop-toggle]");
+  if (!toggleBtn) return;
+  const picked = decodeURIComponent(toggleBtn.dataset.cropToggle || "");
   if (!picked) return;
   const next = new Set(filters.crops || (filters.crop ? [filters.crop] : []));
   if (next.has(picked)) next.delete(picked);
   else next.add(picked);
+  state.cropHighlight = null;
+  state.cropHighlightLocked = null;
   filters.crops = [...next];
   filters.crop = "";
+  filters.dataset = "food-grains";
+  state.explore.task = "crops";
   state.offset = 0;
   state.fit = true;
   await load();
+});
+$("crop-legend")?.addEventListener("pointerover", (event) => {
+  if (event.pointerType === "touch" || state.cropHighlightLocked) return;
+  const binBtn = event.target.closest("[data-crop-bin]");
+  if (binBtn) {
+    const idx = Number(binBtn.dataset.cropBin);
+    if (Number.isFinite(idx)) {
+      state.cropHighlight = { kind: "bin", value: idx };
+      restyleCoverageHighlight();
+    }
+    return;
+  }
+  const focusBtn = event.target.closest("[data-crop-focus]");
+  if (focusBtn) {
+    const picked = decodeURIComponent(focusBtn.dataset.cropFocus || "");
+    if (picked) {
+      state.cropHighlight = { kind: "crop", value: picked };
+      restyleCoverageHighlight();
+    }
+  }
+});
+$("crop-legend")?.addEventListener("pointerleave", (event) => {
+  if (event.pointerType === "touch") return;
+  state.cropHighlight = state.cropHighlightLocked;
+  restyleCoverageHighlight();
 });
 $("layer-control")?.addEventListener("toggle", () => {
   const layers = $("layer-control");
