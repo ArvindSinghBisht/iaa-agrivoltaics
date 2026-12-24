@@ -6457,7 +6457,7 @@ function locationSections(counts, datasets) {
         );
       })
       .join("") +
-    '<details class="coverage-note"><summary>What is missing?</summary><p>Electrical feeders and substations, field-level weather and livestock-feeder locations were not included in the supplied files. Records without coordinates remain available in tables.</p></details></div>'
+    '<details class="coverage-note"><summary>What is missing?</summary><p>Electrical feeders, field-level weather and livestock-feeder locations were not included in the supplied files. Substations and other records without coordinates remain available in tables.</p></details></div>'
   );
 }
 

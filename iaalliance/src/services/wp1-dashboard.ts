@@ -81,7 +81,7 @@ export async function overview(query: Record<string, string>) {
       mode === "snapshot" && "meta" in source
         ? await snapshot.meta()
         : {
-            source: "User-supplied CSV upload",
+            source: "User-supplied CSV / Excel uploads",
             reviewStatus:
               "Imported source records; not an IAA approval or publication decision.",
           };
@@ -248,7 +248,7 @@ export async function nearby(query: Record<string, string>) {
     radiusKm: p.radius,
     method: "Great-circle, straight-line distance; no driving-distance claim.",
     unavailable: [
-      "Electric substations and feeders: no data supplied.",
+      "Electrical feeders: no data supplied; substations have no coordinates supplied.",
       "Livestock feeders: no geocoded data supplied.",
       "Cold-chain and mandi distances: coordinates not supplied.",
     ],
