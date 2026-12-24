@@ -61,7 +61,7 @@
     "title": "Land use statistics (1998-2025)",
     "theme": "Agriculture",
     "unit": "ha",
-    "note": "District-level land use statistics with state_total rows removed. Table-only records without coordinates; 107 source_district labels containing 'Total' remain as supplied."
+    "note": "District-level land use statistics with state_total rows and 54 duplicate district '*Total*' rows removed. Table-only records without coordinates; 53 sole-row state/UT total labels retained."
   },
   {
     "filename": "state_re_tech_potential.csv",

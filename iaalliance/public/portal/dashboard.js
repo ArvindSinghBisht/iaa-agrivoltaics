@@ -2103,11 +2103,7 @@ function paintApproxPins() {
   /* Records without coordinates sit on a district or state centre.
      National food-grain totals stay listed and are not pinned. */
   const placeSelected = Boolean(filters.state || filters.district);
-  const show =
-    (state.mapMode === "sites" &&
-      (placeSelected || !mapShouldShowStates())) ||
-    (state.mapMode === "coverage" &&
-      (placeSelected || !mapShouldShowStates()));
+  const show = placeSelected || !mapShouldShowStates();
   const host = $("map");
   if (!show || !state.approxPoints?.length) {
     if (host) host.dataset.approxDrawn = "0";
@@ -2125,7 +2121,7 @@ function paintApproxPins() {
     const stackIndex = stacks.get(stackKey) || 0;
     stacks.set(stackKey, stackIndex + 1);
     const angle = stackIndex * 2.4;
-    const spread = stackIndex ? 0.035 * Math.sqrt(stackIndex) : 0;
+    const spread = stackIndex ? Math.min(0.12, 0.018 * Math.sqrt(stackIndex)) : 0;
     const lat = Number(row.latitude) + Math.sin(angle) * spread;
     const lng = Number(row.longitude) + Math.cos(angle) * spread;
     const color = pinColor(row.dataset_key);
@@ -2400,7 +2396,7 @@ function pinColor(key) {
       "food-grains": "#56742C",
       "egg-production": "#8A6B28",
       "irrigation-typology": "#3A6A8C",
-      "land-statistics": "#4E6E3A",
+      "land-statistics": "#2F6B60",
       "re-tech-potential": "#2E7D6F",
       substations: "#5A5570",
       "utility-solar": "#C47A16",

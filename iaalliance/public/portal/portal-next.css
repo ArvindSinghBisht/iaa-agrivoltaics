@@ -943,7 +943,8 @@ body[data-portal-next="on"].wb-view-compare #content td {
   }
 
   body[data-portal-next="on"] .leaflet-control-scale {
-    margin-bottom: 52px !important;
+    margin-bottom: 12px !important;
+    margin-right: 60px !important;
   }
 
   body[data-portal-next="on"] #shading-result {
@@ -1293,16 +1294,18 @@ body[data-portal-next="on"] #map-toolbar .map-coordinates {
   }
 }
 
-/* Narrow maps cannot hold every label and the coordinates. Keep one row of icons. */
-@container atlas-map (max-width: 760px) {
-  body[data-portal-next="on"] #workspace:not(.floating) #map-toolbar .map-options button {
-    gap: 0;
-    padding: 0 9px;
-    font-size: 0;
-  }
+/* Narrow desktop maps cannot hold every label and the coordinates. Keep one row of icons. */
+@media (min-width: 701px) {
+  @container atlas-map (max-width: 760px) {
+    body[data-portal-next="on"] #workspace:not(.floating) #map-toolbar .map-options button {
+      gap: 0;
+      padding: 0 9px;
+      font-size: 0;
+    }
 
-  body[data-portal-next="on"] #workspace:not(.floating) #map-toolbar .map-options kubai-icon {
-    font-size: 14px;
+    body[data-portal-next="on"] #workspace:not(.floating) #map-toolbar .map-options kubai-icon {
+      font-size: 14px;
+    }
   }
 }
 

@@ -269,6 +269,34 @@ try {
     summary.push({ key: "land-statistics", status: "normalized-state", rows: normState.rowCount });
   }
 
+  const dedupTotals = await client.query(
+    `delete from wp1.records r
+     where r.dataset_key = 'land-statistics'
+       and r.district ~* 'total'
+       and exists (
+         select 1 from wp1.records o
+         where o.dataset_key = 'land-statistics'
+           and o.state = r.state
+           and o.year = r.year
+           and o.id <> r.id
+           and o.district !~* 'total'
+       )`,
+  );
+  if (dedupTotals.rowCount > 0) {
+    summary.push({ key: "land-statistics", status: "removed-dup-totals", rows: dedupTotals.rowCount });
+  }
+
+  const landEntry = manifest.find((m) => m.key === "land-statistics");
+  if (landEntry) {
+    await client.query(
+      `update wp1.datasets d
+       set note = $1,
+           row_count = (select count(*)::int from wp1.records r where r.dataset_key = d.key)
+       where d.key = 'land-statistics'`,
+      [landEntry.note],
+    );
+  }
+
   await client.query("commit");
   console.log("sync-wp1:", JSON.stringify(summary));
 } catch (error) {
