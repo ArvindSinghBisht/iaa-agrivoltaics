@@ -1669,7 +1669,8 @@ function syncMappedCountLabel() {
   }
   if (status && state.summary) {
     const phrases = [
-      totals.total.toLocaleString("en-IN") + " matching records",
+      totals.total.toLocaleString("en-IN") +
+        (totals.total === 1 ? " matching record" : " matching records"),
       (filtered ? visible : totals.mapped).toLocaleString("en-IN") +
         " with coordinates",
       totals.byPlace.toLocaleString("en-IN") + " by place",
@@ -2561,7 +2562,14 @@ function pinCard(props) {
       ? "Approximate state centre"
       : "Approximate district centre"
     : "";
-  const alt = props.dataset_key === "agrivoltaics" ? "Agrivoltaic field" : "Agricultural place";
+  const alt =
+    props.dataset_key === "agrivoltaics"
+      ? "Agrivoltaic field"
+      : props.dataset_key === "utility-solar"
+        ? "Utility-scale solar installation"
+        : props.dataset_key === "substations"
+          ? "Electrical substation"
+          : "Agricultural place";
   return (
     '<article class="pin-card" data-open="' +
     e(props.id) +
@@ -3736,8 +3744,12 @@ function paintInsights() {
           ": " +
           Number(count.records).toLocaleString("en-IN") +
           (count.dataset_key === "food-grains"
-            ? " records are national totals and stay listed without a map pin."
-            : " records have no supplied coordinates and are placed at the district or state centre."),
+            ? count.records === 1
+              ? " record is a national total and stays listed without a map pin."
+              : " records are national totals and stay listed without a map pin."
+            : count.records === 1
+              ? " record has no supplied coordinates and is placed at the district or state centre."
+              : " records have no supplied coordinates and are placed at the district or state centre."),
       );
     }
   }
@@ -4643,7 +4655,7 @@ function table(items) {
   );
   return (
     '<div class="table-wrap"><table><thead><tr><th>Record</th>' +
-    fields.map((k) => "<th>" + e(label(k)) + "</th>").join("") +
+    fields.map((k) => "<th>" + e(detailFactLabel(k)) + "</th>").join("") +
     "<th>Source row</th></tr></thead><tbody>" +
     items
       .map(
@@ -4709,7 +4721,8 @@ async function render(generation = state.request) {
       ) +
       '<div class="registry-bar"><span class="registry-count">' +
       p.total.toLocaleString("en-IN") +
-      ' matching records</span><div class="registry-actions"><a class="quiet" href="' +
+      (p.total === 1 ? ' matching record</span>' : ' matching records</span>') +
+      '<div class="registry-actions"><a class="quiet" href="' +
       e(exportHref) +
       '" download="iaalliance-current-view.csv">Export CSV</a><button class="quiet" data-action="choose">Filter</button></div></div>' +
       (filters.dataset === "irrigation-typology"
@@ -6027,8 +6040,20 @@ if ($("choose-location"))
 $("change-location").onclick = () => toggleFilters(true);
 $("close-filters").onclick = () => {
   toggleFilters(false);
-  if (filters.state && state.view === "home") selectView("district");
+  if (filters.state) {
+    if (portalNext()) {
+      ensureZoomToState(filters.state);
+      load();
+    } else if (state.view === "home") {
+      selectView("district");
+    }
+  }
 };
+map.on("zoomstart", () => {
+  map.eachLayer((layer) => {
+    if (typeof layer.closeTooltip === "function") layer.closeTooltip();
+  });
+});
 $("help-toggle").onclick = () => $("help-dialog").showModal();
 $("close-help").onclick = () => $("help-dialog").close();
 function drawArray(result) {

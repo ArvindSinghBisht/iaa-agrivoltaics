@@ -111,7 +111,12 @@ export async function facets(f: Partial<Filters>) {
     )
   ).rows
     .map((x) => x.district)
-    .filter((name) => name && !/^\d+$/.test(String(name).trim()));
+    .filter(
+      (name) =>
+        name &&
+        !/^\d+$/.test(String(name).trim()) &&
+        !/^\d+\s*kV\b/i.test(String(name).trim()),
+    );
   const y = where(base);
   const years = (
     await execute(

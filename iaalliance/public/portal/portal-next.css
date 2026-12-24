@@ -465,8 +465,13 @@ body[data-portal-next="on"].wb-view-compare #content td {
   }
 
   body[data-portal-next="on"].wb-floating #workspace.floating #map-shell {
-    height: min(360px, 48dvh) !important;
-    min-height: 300px !important;
+    bottom: calc(var(--phone-nav) + 8px) !important;
+    height: min(300px, 42dvh) !important;
+    min-height: 240px !important;
+  }
+
+  body[data-portal-next="on"].wb-floating #workspace.floating #panel {
+    padding-bottom: calc(var(--phone-nav) + min(300px, 42dvh) + 24px) !important;
   }
 
   body[data-portal-next="on"] .leaflet-control-scale {
@@ -1014,6 +1019,7 @@ body[data-portal-next="on"].wb-view-compare #content td {
 /* Dataset pins: a coloured badge and the Kubai mark for that kind of record. */
 body[data-portal-next="on"].watermelon-atlas .atlas-pin-wrap.is-illustrated .atlas-pin,
 body[data-portal-next="on"].watermelon-atlas .atlas-pin-wrap.is-illustrated .atlas-pin:hover {
+  pointer-events: none;
   border-radius: 999px;
   background: var(--pin, #1f5a3d) !important;
   border: 2px solid #fff !important;
@@ -2492,6 +2498,28 @@ body[data-portal-next="on"] .atlas-popup .pin-card-action {
     max-height: none !important;
     overflow: auto;
     z-index: 910 !important;
+  }
+
+  body[data-portal-next="on"] #map-shell #layer-control[open] > summary {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: #f7faf8;
+    border-bottom: 1px solid rgba(31, 30, 27, 0.08);
+  }
+
+  body[data-portal-next="on"] #filter-drawer .filters label {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    width: 100%;
+  }
+
+  body[data-portal-next="on"] #filter-drawer .filters select {
+    width: 100%;
+    min-width: 0;
+    padding-right: 28px;
   }
 
   body[data-portal-next="on"] #filter-drawer {
