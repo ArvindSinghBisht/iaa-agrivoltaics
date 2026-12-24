@@ -3441,6 +3441,11 @@ body[data-portal-next="on"] #layer-control > summary.layer-control-summary > * {
     line-height: 32px !important;
   }
 
+  body[data-portal-next="on"].wb-view-home:not(.wb-floating) #map .leaflet-bottom.leaflet-right {
+    bottom: 16px !important;
+    right: 6px !important;
+  }
+
   body[data-portal-next="on"] .table-wrap td:first-child {
     display: flex;
     align-items: center;

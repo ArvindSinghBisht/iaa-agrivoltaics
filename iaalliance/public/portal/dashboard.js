@@ -321,7 +321,7 @@ function fitIndiaReference(attempt = 0) {
     typeof matchMedia === "function" && matchMedia("(max-width: 700px)").matches;
   const insets = mapChromeInsets();
   const padTop = phone ? 2 : insets.top;
-  const padBottom = phone ? 12 : Math.max(insets.bottom, 16);
+  const padBottom = phone ? 18 : Math.max(insets.bottom, 16);
   const padLeft = phone ? 4 : insets.left;
   const padRight = phone ? 4 : insets.right;
   const availableY = phone
@@ -2443,6 +2443,15 @@ async function ensureCoverageRollup() {
   state.coverageInflight = { key, promise };
   return promise;
 }
+function cleanDistrictLabel(raw) {
+  const cleaned = String(raw || "")
+    .replace(/\(cid:\d+\)/gi, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!cleaned) return "";
+  const aliases = { ahemdabad: "Ahmedabad", ahmadabad: "Ahmedabad" };
+  return aliases[cleaned.toLowerCase()] || cleaned;
+}
 async function ensureDistrictRollup(stateName) {
   const label = String(stateName || "").trim();
   if (!label) {
@@ -2469,16 +2478,11 @@ async function ensureDistrictRollup(stateName) {
     2000,
   );
   const byDist = new Map();
-  const distAliases = { ahemdabad: "Ahmedabad", ahmadabad: "Ahmedabad" };
   for (const row of items) {
-    const rawDist = String(row.district || "")
-      .replace(/\(cid:\d+\)/gi, "")
-      .replace(/\s+/g, " ")
-      .trim();
-    const cleanedDist = distAliases[rawDist.toLowerCase()] || rawDist;
+    const cleanedDist = cleanDistrictLabel(row.district);
     const shape = districtShape(label, cleanedDist);
     const geoName = shape?.feature?.properties?.district;
-    const name = String(geoName || cleanedDist || "").trim() || "State-level";
+    const name = cleanDistrictLabel(geoName || cleanedDist) || "State-level";
     const key = placeKey(name) || "state-level";
     if (!byDist.has(key)) {
       byDist.set(key, {
@@ -2543,7 +2547,7 @@ async function ensureApproxPoints() {
     if (!APPROX_DATASETS.has(row.dataset_key)) continue;
     const stateName = String(row.state || "").trim();
     if (!stateName || /^india$/i.test(stateName)) continue;
-    const districtName = String(row.district || "").trim();
+    const districtName = cleanDistrictLabel(row.district);
     const shape = districtName ? districtShape(stateName, districtName) : null;
     let center = districtCentroid(shape);
     let approxLevel = "district";
@@ -2721,13 +2725,16 @@ function paintCoverageChoropleth(rollup, { districtMode = false } = {}) {
     for (const [key, entry] of districtShapes) {
       if (!entry?.feature || (sk && !key.startsWith(sk + "|"))) continue;
       const dk = key.slice(sk.length + 1);
-      const raw = lookup.get(dk) || lookup.get(placeKey(dk));
+      const raw =
+        lookup.get(dk) ||
+        lookup.get(placeKey(dk)) ||
+        lookup.get(placeKey(cleanDistrictLabel(entry.feature.properties?.district || dk)));
       const row = visibleRollupRow(raw);
       maxArea = Math.max(maxArea, row.area || 0);
       features.push({
         type: "Feature",
         properties: {
-          name: row.name || entry.feature.properties?.district || dk,
+          name: cleanDistrictLabel(row.name || entry.feature.properties?.district || dk),
           area: row.area,
           total: row.total,
           mapped: row.mapped,
@@ -3668,7 +3675,8 @@ function syncClearSelectionButton() {
   if (clearBtn) {
     clearBtn.hidden = !pinOnly;
     clearBtn.title = "Clear the selected map point";
-    clearBtn.innerHTML = kubai("x", 14) + "Clear selection";
+    clearBtn.setAttribute("aria-label", "Clear selection");
+    clearBtn.innerHTML = kubai("x", 14) + "Clear";
   }
   /* Explore India lives only on the location strip — not duplicated on the map toolbar. */
   const locBtn = $("clear-location");
