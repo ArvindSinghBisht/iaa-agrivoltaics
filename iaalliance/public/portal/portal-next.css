@@ -2735,6 +2735,21 @@ body[data-portal-next="on"] .atlas-popup .pin-card-action {
   }
 }
 
+/* Keep map hover/tap tooltips above zoom controls and wrapped cleanly on small screens. */
+body[data-portal-next="on"] #map .leaflet-tooltip-pane {
+  z-index: 820;
+}
+
+@media (max-width: 700px) {
+  body[data-portal-next="on"] #map .leaflet-tooltip.coverage-tip,
+  body[data-portal-next="on"] #map .leaflet-tooltip.atlas-tip {
+    max-width: calc(100vw - 80px);
+    white-space: normal;
+    line-height: 1.3;
+    text-align: center;
+  }
+}
+
 /* Very narrow phones (<375px): keep icons centered and snug so both switches stay on one line. */
 @media (max-width: 374px) {
   body[data-portal-next="on"] #workspace #map-toolbar .map-options,

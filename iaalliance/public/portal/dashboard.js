@@ -2168,6 +2168,9 @@ function paintApproxPins() {
 function drillMapToState(name) {
   const label = String(name || "").trim();
   if (!label) return;
+  map.eachLayer((layer) => {
+    if (typeof layer.closeTooltip === "function") layer.closeTooltip();
+  });
   filters.state = label;
   filters.district = "";
   if ($("state")) $("state").value = label;
