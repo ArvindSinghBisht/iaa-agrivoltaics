@@ -270,16 +270,35 @@ export async function record(id: string) {
 
 export async function unlocated(f: Partial<Filters>) {
   const snap = await load();
-  return snap.records
-    .filter((r) => match(f, r) && (r.latitude == null || r.longitude == null))
-    .slice(0, 8000)
-    .map((r) => ({
+  const groups = new Map<
+    string,
+    {
+      id: string;
+      dataset_key: string;
+      name: string;
+      state: string | null;
+      district: string | null;
+      count: number;
+    }
+  >();
+  for (const r of snap.records) {
+    if (!match(f, r) || (r.latitude != null && r.longitude != null)) continue;
+    const key = `${r.dataset_key}|${r.state ?? ""}|${r.district ?? ""}`;
+    const existing = groups.get(key);
+    if (existing) {
+      existing.count += 1;
+      continue;
+    }
+    groups.set(key, {
       id: r.id,
       dataset_key: r.dataset_key,
       name: r.name,
       state: r.state,
       district: r.district,
-    }));
+      count: 1,
+    });
+  }
+  return [...groups.values()].slice(0, 10000);
 }
 
 export async function points(f: Partial<Filters>) {

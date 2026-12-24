@@ -1010,8 +1010,8 @@ body[data-portal-next="on"].wb-view-compare #content td {
 }
 
 /* Dataset pins: a coloured badge and the Kubai mark for that kind of record. */
-body[data-portal-next="on"].watermelon-atlas .atlas-pin-wrap.is-illustrated button.atlas-pin,
-body[data-portal-next="on"].watermelon-atlas .atlas-pin-wrap.is-illustrated button.atlas-pin:hover {
+body[data-portal-next="on"].watermelon-atlas .atlas-pin-wrap.is-illustrated .atlas-pin,
+body[data-portal-next="on"].watermelon-atlas .atlas-pin-wrap.is-illustrated .atlas-pin:hover {
   border-radius: 999px;
   background: var(--pin, #1f5a3d) !important;
   border: 2px solid #fff !important;
@@ -1332,7 +1332,10 @@ body[data-portal-next="on"] .registry-actions {
   gap: 4px;
 }
 
-body[data-portal-next="on"] .registry-actions button {
+body[data-portal-next="on"] .registry-actions button,
+body[data-portal-next="on"] .registry-actions a {
+  display: inline-flex;
+  align-items: center;
   min-height: 36px;
   padding: 0 10px;
   border: 0;
@@ -1341,10 +1344,12 @@ body[data-portal-next="on"] .registry-actions button {
   color: #1f1e1b;
   font-size: 13px;
   font-weight: 500;
+  text-decoration: none;
   box-shadow: none;
 }
 
-body[data-portal-next="on"] .registry-actions button:hover {
+body[data-portal-next="on"] .registry-actions button:hover,
+body[data-portal-next="on"] .registry-actions a:hover {
   background: #eceae4;
 }
 
@@ -1379,7 +1384,8 @@ body[data-portal-next="on"] .record-card .metric-grid div {
     flex-direction: column;
   }
 
-  body[data-portal-next="on"] .registry-actions button {
+  body[data-portal-next="on"] .registry-actions button,
+  body[data-portal-next="on"] .registry-actions a {
     min-height: 48px;
     font-size: 15px;
   }

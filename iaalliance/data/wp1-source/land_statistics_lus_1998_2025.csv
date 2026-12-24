@@ -12537,9 +12537,9 @@ agricultural_year,source_state,source_district,row_kind,reporting_area_ha,forest
 2019-20,Telangana,Warangal,district,214451,14250,14668,10003,24671,5303,3516,1720,10539,7444,5468,12912,152079,240466,88387
 2019-20,Telangana,Warangal urban,district,129386,3036,17286,11899,29185,6697,2147,5583,14427,7365,2977,10342,72396,121404,49008
 2019-20,Telangana,Yadadri,district,342643,11817,22347,26259,48606,30660,2091,13030,45781,37666,29882,67548,168891,227472,58581
-2019-20,The Dadra & Nagar Haveli and Daman and Diu,Dadra and Nagar Haveli,district,44271,20352,3751,87,3838,23,,37,60,46,93,139,19882,19916,34
-2019-20,The Dadra & Nagar Haveli and Daman and Diu,Daman,district,2477,,,108,108,,17,15,32,3,108,111,2226,2288,62
-2019-20,The Dadra & Nagar Haveli and Daman and Diu,Diu,district,667,,,76,76,,38,41,79,5,7,12,500,513,13
+2019-20,Dadra and Nagar Haveli and Daman and Diu,Dadra and Nagar Haveli,district,44271,20352,3751,87,3838,23,,37,60,46,93,139,19882,19916,34
+2019-20,Dadra and Nagar Haveli and Daman and Diu,Daman,district,2477,,,108,108,,17,15,32,3,108,111,2226,2288,62
+2019-20,Dadra and Nagar Haveli and Daman and Diu,Diu,district,667,,,76,76,,38,41,79,5,7,12,500,513,13
 2019-20,Tripura,Dhalai,district,231394,185940,16481,4063,20544,139,1181,234,1554,448,199,647,22709,41168,18459
 2019-20,Tripura,Gomati,district,148911,100704,7659,70,7729,38,98,6,142,47,17,64,40272,73510,33238
 2019-20,Tripura,Khowai,district,92005,54319,7751,294,8045,,88,81,169,88,33,121,29351,52248,22897
@@ -13238,9 +13238,9 @@ agricultural_year,source_state,source_district,row_kind,reporting_area_ha,forest
 2020-21,Telangana,Warangal,district,214451,14281,14668,10003,24671,5303,3516,1720,10539,7444,6422,13866,151094,252713,101619
 2020-21,Telangana,Warangal urban,district,129386,2466,17286,11899,29185,6697,2147,5583,14427,3854,,3854,79454,136827,57373
 2020-21,Telangana,Yadadri,district,342643,10995,22347,26259,48606,30660,2091,13030,45781,33847,,33847,203414,286157,82743
-2020-21,The Dadra & Nagar Haveli and Daman and Diu,Dadra and Nagar Haveli,district,44271,20352,3751,87,3838,23,,37,60,46,93,139,19882,19916,34
-2020-21,The Dadra & Nagar Haveli and Daman and Diu,Daman,district,2477,,,108,108,,17,15,32,3,108,111,2226,2288,62
-2020-21,The Dadra & Nagar Haveli and Daman and Diu,Diu,district,667,,,76,76,,38,41,79,5,7,12,500,513,13
+2020-21,Dadra and Nagar Haveli and Daman and Diu,Dadra and Nagar Haveli,district,44271,20352,3751,87,3838,23,,37,60,46,93,139,19882,19916,34
+2020-21,Dadra and Nagar Haveli and Daman and Diu,Daman,district,2477,,,108,108,,17,15,32,3,108,111,2226,2288,62
+2020-21,Dadra and Nagar Haveli and Daman and Diu,Diu,district,667,,,76,76,,38,41,79,5,7,12,500,513,13
 2020-21,Tripura,Dhalai,district,231394,185940,16522,4063,20585,133,1158,225,1516,448,187,635,22718,41431,18713
 2020-21,Tripura,Gomati,district,148911,100704,7649,70,7719,36,96,6,138,47,16,63,40287,73525,33238
 2020-21,Tripura,Khowai,district,92005,54319,7747,294,8041,,86,78,164,88,31,119,29362,52252,22890
@@ -13953,9 +13953,9 @@ agricultural_year,source_state,source_district,row_kind,reporting_area_ha,forest
 2021-22,Telangana,Warangal,district,214451,14281,14668,10003,24671,5303,3516,1720,10539,7444,36237,43681,121279,187644,66365
 2021-22,Telangana,Warangal urban,district,129386,2466,17286,11899,29185,,,,,,788,788,96947,168290,71343
 2021-22,Telangana,Yadadri,district,342643,10995,25019,26259,51278,30660,2091,13030,45781,31175,12600,43775,190814,245011,54197
-2021-22,The Dadra & Nagar Haveli and Daman and Diu,Dadra and Nagar Haveli,district,44271,20352,3751,87,3838,23,,37,60,46,93,139,19882,19916,34
-2021-22,The Dadra & Nagar Haveli and Daman and Diu,Daman,district,2477,,,108,108,,17,15,32,3,108,111,2226,2288,62
-2021-22,The Dadra & Nagar Haveli and Daman and Diu,Diu,district,667,,,76,76,,38,41,79,5,7,12,500,513,13
+2021-22,Dadra and Nagar Haveli and Daman and Diu,Dadra and Nagar Haveli,district,44271,20352,3751,87,3838,23,,37,60,46,93,139,19882,19916,34
+2021-22,Dadra and Nagar Haveli and Daman and Diu,Daman,district,2477,,,108,108,,17,15,32,3,108,111,2226,2288,62
+2021-22,Dadra and Nagar Haveli and Daman and Diu,Diu,district,667,,,76,76,,38,41,79,5,7,12,500,513,13
 2021-22,Tripura,Dhalai,district,231394,185940,15534,4063,19597,133,1136,225,1494,450,200,650,23713,41360,17647
 2021-22,Tripura,Gomati,district,148911,100704,8651,70,8721,36,95,6,137,50,20,70,39279,73399,34120
 2021-22,Tripura,Khowai,district,92005,54319,7758,294,8052,,84,78,162,89,36,125,29347,52163,22816
@@ -14690,9 +14690,9 @@ agricultural_year,source_state,source_district,row_kind,reporting_area_ha,forest
 2022-23,Telangana,Warangal,district,178481,14281,14668,10003,24671,5303,3516,1720,10539,1474,3684,5158,123832,213958,90126
 2022-23,Telangana,Warangal urban,district,165356,2466,17286,11899,29185,,,,,5970,12293,18263,115442,181433,65991
 2022-23,Telangana,Yadadri,district,342643,10995,25019,26259,51278,30660,2091,13030,45781,31175,11368,42543,192046,306161,114115
-2022-23,The Dadra & Nagar Haveli and Daman and Diu,Dadra and Nagar Haveli,district,48025,20614,4022,3850,7872,716,57,21,794,83,19,102,18642,18713,70.75
-2022-23,The Dadra & Nagar Haveli and Daman and Diu,Daman,district,6293,38,3531,153,3684,,70,113,183,789,,789,1600,1663,63.26
-2022-23,The Dadra & Nagar Haveli and Daman and Diu,Diu,district,1261,735,38,33,71,,5,19,24,1,7,8,423,435,12.68
+2022-23,Dadra and Nagar Haveli and Daman and Diu,Dadra and Nagar Haveli,district,48025,20614,4022,3850,7872,716,57,21,794,83,19,102,18642,18713,70.75
+2022-23,Dadra and Nagar Haveli and Daman and Diu,Daman,district,6293,38,3531,153,3684,,70,113,183,789,,789,1600,1663,63.26
+2022-23,Dadra and Nagar Haveli and Daman and Diu,Diu,district,1261,735,38,33,71,,5,19,24,1,7,8,423,435,12.68
 2022-23,Tripura,Dhalai,district,231598,185940,15636,4063,19699,133,1127,225,1485,456,205,661,23813,43343,19530
 2022-23,Tripura,Gomati,district,148831,100704,8708,70,8778,36,94,6,136,51,20,71,39142,71793,32651
 2022-23,Tripura,Khowai,district,91955,54319,7809,294,8103,,83,78,161,90,37,127,29245,51958,22713
@@ -15455,10 +15455,10 @@ agricultural_year,source_state,source_district,row_kind,reporting_area_ha,forest
 2023-24,Telangana,Warangal,district,178481,14281,14668,10003,24671,5303,3516,1720,10539,1428,5991,7419,121571,213965,92394
 2023-24,Telangana,Warangal urban,district,165356,2466,17286,11899,29185,,788,,788,5782,30992,36774,96143,175080,78937
 2023-24,Telangana,Yadadri,district,342643,10995,25019,26259,51278,30660,2091,13030,45781,23409,15791,39200,195389,296968,101579
-2023-24,The Dadra & Nagar Haveli and Daman and Diu,Dadra and Nagar Haveli,district,47951,20614,4058,3883,7941,716,57,21,794,83,19,102,18498,18811,312.77
-2023-24,The Dadra & Nagar Haveli and Daman and Diu,Daman,district,6963,38,4171,153,4324,,69,114,183,842,,842,1576,1640,63.26
-2023-24,The Dadra & Nagar Haveli and Daman and Diu,Diu,district,1270,735,38,33,71,,5,19,24,1,7,8,432,452,20.67
-2023-24,The Dadra & Nagar Haveli and Daman and Diu,The Dadra & Nagar Haveli and Daman and Diu_Total,district,,,,,,,,,,,,,,,
+2023-24,Dadra and Nagar Haveli and Daman and Diu,Dadra and Nagar Haveli,district,47951,20614,4058,3883,7941,716,57,21,794,83,19,102,18498,18811,312.77
+2023-24,Dadra and Nagar Haveli and Daman and Diu,Daman,district,6963,38,4171,153,4324,,69,114,183,842,,842,1576,1640,63.26
+2023-24,Dadra and Nagar Haveli and Daman and Diu,Diu,district,1270,735,38,33,71,,5,19,24,1,7,8,432,452,20.67
+2023-24,Dadra and Nagar Haveli and Daman and Diu,Dadra and Nagar Haveli and Daman and Diu_Total,district,,,,,,,,,,,,,,,
 2023-24,Tripura,Dhalai,district,231596,185940,15632,4063,19695,133,1126,225,1484,456,206,662,23815,43162,19347
 2023-24,Tripura,Gomati,district,148835,100704,8706,70,8776,36,94,6,136,51,22,73,39146,71493,32347
 2023-24,Tripura,Khowai,district,91959,54319,7808,294,8102,,83,78,161,90,39,129,29248,51741,22493
@@ -16218,9 +16218,9 @@ agricultural_year,source_state,source_district,row_kind,reporting_area_ha,forest
 2024-25,Telangana,Warangal,district,178481,14281,14668,10003,24671,5303,3516,1720,10539,1428,6187,7615,121375,207057,85682
 2024-25,Telangana,Warangal urban,district,165356,2466,17286,11899,29185,,788,,788,5782,17568,23350,109567,180460,70893
 2024-25,Telangana,Yadadri,district,342643,10995,25019,26259,51278,30660,2091,13030,45781,23409,16797,40206,194383,289799,95416
-2024-25,The Dadra & Nagar Haveli and Daman and Diu,Dadra and Nagar Haveli,district,47252,20034,4105,3883,7988,716,57,21,794,83,19,102,18332,18405,72.72
-2024-25,The Dadra & Nagar Haveli and Daman and Diu,Daman,district,5985,38,3354,6,3360,,54,5,59,97,39,136,2393,2458,65.05
-2024-25,The Dadra & Nagar Haveli and Daman and Diu,Diu,district,1304,735,38,33,71,,5,19,24,1,7,8,465,487,22
+2024-25,Dadra and Nagar Haveli and Daman and Diu,Dadra and Nagar Haveli,district,47252,20034,4105,3883,7988,716,57,21,794,83,19,102,18332,18405,72.72
+2024-25,Dadra and Nagar Haveli and Daman and Diu,Daman,district,5985,38,3354,6,3360,,54,5,59,97,39,136,2393,2458,65.05
+2024-25,Dadra and Nagar Haveli and Daman and Diu,Diu,district,1304,735,38,33,71,,5,19,24,1,7,8,465,487,22
 2024-25,Tripura,Dhalai,district,231394,185940,15532,4063,19595,133,1126,225,1484,456,206,662,23713,43034,19321
 2024-25,Tripura,Gomati,district,148936,100704,8978,70,9048,36,94,6,136,51,22,73,38975,71305,32330
 2024-25,Tripura,Khowai,district,92005,54319,7977,294,8271,,83,78,161,90,39,129,29125,51487,22362

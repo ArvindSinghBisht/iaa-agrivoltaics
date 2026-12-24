@@ -165,12 +165,21 @@ export function publicMapFeatureCap() {
   return Math.min(10000, Math.max(100, Number.isFinite(n) ? n : 6000));
 }
 
-/** Records with no coordinates, compact enough to place on a district or state centre. */
+/** Records with no coordinates, grouped by place so every dataset stays represented compactly. */
 export async function unlocated(f: Partial<Filters>) {
   const w = where(f);
   return (
     await execute(
-      `SELECT r.id,r.dataset_key,r.name,r.state,r.district FROM wp1.records r${w.sql}${w.sql ? " AND " : " WHERE "}r.latitude IS NULL ORDER BY r.dataset_key,r.id LIMIT 8000`,
+      `SELECT (array_agg(r.id ORDER BY r.id))[1] AS id,
+              r.dataset_key,
+              (array_agg(r.name ORDER BY r.id))[1] AS name,
+              r.state,
+              r.district,
+              count(*)::int AS count
+       FROM wp1.records r${w.sql}${w.sql ? " AND " : " WHERE "}r.latitude IS NULL
+       GROUP BY r.dataset_key, r.state, r.district
+       ORDER BY r.dataset_key, r.state NULLS LAST, r.district NULLS LAST
+       LIMIT 10000`,
       w.values,
     )
   ).rows;

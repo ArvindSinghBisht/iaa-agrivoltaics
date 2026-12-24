@@ -708,6 +708,8 @@ function stateKey(name) {
 const STATE_ALIAS = {
   "dadra and nagar haveli": "dadra and nagar haveli and daman and diu",
   "daman and diu": "dadra and nagar haveli and daman and diu",
+  "the dadra and nagar haveli and daman and diu":
+    "dadra and nagar haveli and daman and diu",
 };
 const DISTRICT_STATE_ALIAS = {
   odisha: "orissa",
@@ -2061,9 +2063,10 @@ async function ensureApproxPoints() {
       (districtName ? placeKey(districtName) : "") +
       "|" +
       approxLevel;
+    const rowCount = Number(row.count) || 1;
     const group = groups.get(groupKey);
     if (group) {
-      group.count += 1;
+      group.count += rowCount;
       continue;
     }
     groups.set(groupKey, {
@@ -2072,7 +2075,7 @@ async function ensureApproxPoints() {
       longitude: center.lng,
       approx: true,
       approxLevel,
-      count: 1,
+      count: rowCount,
     });
   }
   const points = [...groups.values()].map((row) => {
@@ -2435,8 +2438,6 @@ function pinIconName(key) {
       "egg-production": "egg",
       "irrigation-typology": "droplet",
       "land-statistics": "layers",
-      "re-tech-potential": "zap",
-      substations: "zap",
       "utility-solar": "sun",
     }[key] || "map-pin"
   );
@@ -2449,6 +2450,10 @@ const PIN_MARK_SVG = {
     '<path d="M12 21V5"/><path d="M12 7.2c-2.8-.3-4.1-2-3.6-4.2 2.3.3 3.8 1.8 3.6 4.2z"/><path d="M12 7.2c2.8-.3 4.1-2 3.6-4.2-2.3.3-3.8 1.8-3.6 4.2z"/><path d="M12 11.4c-2.8-.3-4.1-2-3.6-4.2 2.3.3 3.8 1.8 3.6 4.2z"/><path d="M12 11.4c2.8-.3 4.1-2 3.6-4.2-2.3.3-3.8 1.8-3.6 4.2z"/><path d="M12 15.6c-2.6-.3-3.8-1.8-3.4-3.8 2.1.3 3.5 1.7 3.4 3.8z"/><path d="M12 15.6c2.6-.3 3.8-1.8 3.4-3.8-2.1.3-3.5 1.7-3.4 3.8z"/>',
   "cold-chain":
     '<path d="M3.5 12.2 11 6.4 18.5 12.2"/><path d="M5.2 11.8V20h11.6v-8.2"/><path d="M19.2 4.2v5M17.1 5.4l4.2 2.6M17.1 8l4.2-2.6"/>',
+  substations:
+    '<path d="M13 2 4.5 13h6.5l-1 9 8.5-11h-6.5z"/>',
+  "re-tech-potential":
+    '<path d="M12 3v3M5.6 5.6l2.1 2.1M18.4 5.6l-2.1 2.1M13 9l-4 6h4l-1 6 5-7h-4z"/>',
 };
 function pinMark(key, size) {
   const drawing = PIN_MARK_SVG[key];
@@ -2502,16 +2507,14 @@ function pinIcon(key, selected) {
       (illustrated ? " is-illustrated" : "") +
       (selected ? " is-selected" : ""),
     html:
-      '<button type="button" class="atlas-pin" style="--pin:' +
+      '<span class="atlas-pin" style="--pin:' +
       pinColor(key) +
       '" title="' +
       e(pinLabel(key)) +
-      '" aria-label="' +
-      e(pinLabel(key)) +
-      '">' +
+      '" aria-hidden="true">' +
       core +
       glyph +
-      '<span class="atlas-pin-pulse" aria-hidden="true"></span></button>',
+      '<span class="atlas-pin-pulse" aria-hidden="true"></span></span>',
     iconSize: [size, size],
     iconAnchor: [size / 2, size / 2],
     popupAnchor: [0, -(size / 2) - 2],
@@ -3716,8 +3719,12 @@ function paintInsights() {
   for (const count of state.summary.counts || []) {
     if (state.hiddenLayers.has(count.dataset_key)) continue;
     if (count.records > 0 && !count.mapped) {
+      const dsTitle = displayTitle(
+        count.dataset_key,
+        state.summary.datasets.find((d) => d.key === count.dataset_key)?.title,
+      );
       gaps.push(
-        count.dataset_key.replace(/-/g, " ") +
+        dsTitle +
           ": " +
           Number(count.records).toLocaleString("en-IN") +
           (count.dataset_key === "food-grains"
@@ -4676,6 +4683,16 @@ async function render(generation = state.request) {
       '</div><div class="sheet-links"><button class="quiet" data-goto="catalogue">Sources & coverage</button><button class="quiet" data-goto="explore">All source records</button></div>';
   }
   if (["explore", "projects"].includes(state.view)) {
+    const ep = new URLSearchParams();
+    if (filters.dataset) ep.set("dataset", filters.dataset);
+    if (filters.state) ep.set("state", filters.state);
+    if (filters.district) ep.set("district", filters.district);
+    if (filters.year) ep.set("year", filters.year);
+    if (filters.q) ep.set("q", filters.q);
+    if (filters.crops?.length) ep.set("crops", filters.crops.join(","));
+    if (filters.season) ep.set("season", filters.season);
+    const exportHref =
+      "/api/v1/wp1/dashboard/export" + (ep.toString() ? "?" + ep.toString() : "");
     content.innerHTML =
       heading(
         state.view === "projects" ? "Projects" : "Records",
@@ -4684,7 +4701,9 @@ async function render(generation = state.request) {
       ) +
       '<div class="registry-bar"><span class="registry-count">' +
       p.total.toLocaleString("en-IN") +
-      ' matching records</span><div class="registry-actions"><button class="quiet" data-action="choose">Filter</button></div></div>' +
+      ' matching records</span><div class="registry-actions"><a class="quiet" href="' +
+      e(exportHref) +
+      '" download="iaalliance-current-view.csv">Export CSV</a><button class="quiet" data-action="choose">Filter</button></div></div>' +
       (filters.dataset === "irrigation-typology"
         ? '<p class="warning">' +
           e(s.datasets.find((d) => d.key === filters.dataset).note) +
@@ -5004,8 +5023,20 @@ function detailFactLabel(key) {
   let text = String(key).replace(/_/g, " ").replace(/\s+/g, " ").trim().toLowerCase();
   if (DETAIL_LABELS[text]) return DETAIL_LABELS[text];
   if (/\blakh$/.test(text)) text = text.replace(/\s*lakh$/, " (lakh)");
+  if (/\bha$/.test(text)) text = text.replace(/\s*ha$/, " (ha)");
+  if (/\bkv$/.test(text)) text = text.replace(/\s*kv$/, " (kV)");
+  if (/\bmva$/.test(text)) text = text.replace(/\s*mva$/, " (MVA)");
+  if (/\bmwp$/.test(text)) text = text.replace(/\s*mwp$/, " (MWp)");
   if (/\bmw$/.test(text)) text = text.replace(/\s*mw$/, " (MW)");
-  text = text.replace(/\bmw\b/g, "MW");
+  if (/\bpct$/.test(text)) text = text.replace(/\s*pct$/, " (%)");
+  text = text
+    .replace(/\bdiscom\b/g, "DISCOM")
+    .replace(/\bkv\b/g, "kV")
+    .replace(/\bmva\b/g, "MVA")
+    .replace(/\bmwp\b/g, "MWp")
+    .replace(/\bmw\b/g, "MW")
+    .replace(/\bac\b/g, "AC")
+    .replace(/\bdc\b/g, "DC");
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 /** Yes/No for source booleans; otherwise the usual display value. */

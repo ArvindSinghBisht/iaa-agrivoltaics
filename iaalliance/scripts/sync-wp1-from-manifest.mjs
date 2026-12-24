@@ -260,6 +260,15 @@ try {
     summary.push({ key: "land-statistics", status: "renamed", rows: renamed.rowCount });
   }
 
+  const normState = await client.query(
+    `update wp1.records
+     set state = 'Dadra and Nagar Haveli and Daman and Diu'
+     where state = 'The Dadra & Nagar Haveli and Daman and Diu'`,
+  );
+  if (normState.rowCount > 0) {
+    summary.push({ key: "land-statistics", status: "normalized-state", rows: normState.rowCount });
+  }
+
   await client.query("commit");
   console.log("sync-wp1:", JSON.stringify(summary));
 } catch (error) {

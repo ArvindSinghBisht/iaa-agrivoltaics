@@ -20,7 +20,7 @@ const schema = z.object({
   season: z.string().max(150).optional(),
   unit: z.string().max(80).optional(),
   limit: z.coerce.number().int().min(1).max(100).default(50),
-  offset: z.coerce.number().int().min(0).max(8000).default(0),
+  offset: z.coerce.number().int().min(0).max(50000).default(0),
 });
 
 type DataSource = typeof repository | typeof snapshot;
@@ -134,7 +134,7 @@ export async function exportView(query: Record<string, string>) {
     const items: Record<string, unknown>[] = [];
     let offset = 0;
     const pageSize = 100;
-    const cap = 8000;
+    const cap = 25000;
     while (items.length < cap) {
       const page = await source.records({
         ...filters,
