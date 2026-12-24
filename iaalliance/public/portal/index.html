@@ -30,7 +30,7 @@
     <link rel="stylesheet" href="/portal/premium-map.css?v=cover8" />
     <link rel="stylesheet" href="/portal/farm-map-typology.css?v=layers2" />
     <link rel="stylesheet" href="/portal/dock-workbench.css?v=cover7" />
-    <link rel="stylesheet" href="/portal/portal-next.css?v=next110" />
+    <link rel="stylesheet" href="/portal/portal-next.css?v=next111" />
     <script type="module" src="/portal/vendor/kubai/element.js"></script>
   </head>
   <body class="field-workbench watermelon-atlas" data-portal-next="on">
@@ -201,7 +201,7 @@
           >District / city<select id="district" name="district">
             <option value="">All locations</option>
           </select></label
-        ><button id="more-filters" class="quiet with-kubai" type="button">
+        ><button id="more-filters" class="quiet with-kubai" type="button" aria-expanded="false" aria-controls="extra-filters">
           <kubai-icon
             name="filter"
             icon-style="line"
@@ -419,7 +419,7 @@
           aria-hidden="true"
         ></div>
         <details id="layer-control">
-          <summary class="with-kubai layer-control-summary">
+          <summary class="with-kubai layer-control-summary" aria-label="Farm map layers">
             <span class="layer-control-title">
               <kubai-icon
                 name="layers"
@@ -488,7 +488,7 @@
               hidden
             ></section>
             <details id="explore-more" class="explore-more">
-              <summary class="with-kubai">
+              <summary class="with-kubai" aria-expanded="false">
                 <kubai-icon
                   name="layers"
                   icon-style="line"
@@ -585,6 +585,6 @@
     <script src="/portal/vendor/leaflet.markercluster.js"></script>
     <script src="/portal/vendor/anime.js"></script>
     <script type="module" src="/portal/motion-kit.js?v=data2"></script>
-    <script type="module" src="/portal/dashboard.js?v=next96"></script>
+    <script type="module" src="/portal/dashboard.js?v=next97"></script>
   </body>
 </html>

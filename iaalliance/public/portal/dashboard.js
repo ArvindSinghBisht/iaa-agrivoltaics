@@ -321,7 +321,7 @@ function fitIndiaReference(attempt = 0) {
     typeof matchMedia === "function" && matchMedia("(max-width: 700px)").matches;
   const insets = mapChromeInsets();
   const padTop = phone ? 2 : insets.top;
-  const padBottom = phone ? 2 : insets.bottom;
+  const padBottom = phone ? 12 : Math.max(insets.bottom, 16);
   const padLeft = phone ? 4 : insets.left;
   const padRight = phone ? 4 : insets.right;
   const availableY = phone
@@ -1653,11 +1653,11 @@ function coverageFilterKey() {
     coverageDataset: coveragePeriodDataset(),
   });
 }
-function setMapCoordinates(text) {
+function setMapCoordinates(text, titleText = text) {
   const coords = $("map-coordinates");
   if (!coords) return;
   coords.textContent = text;
-  coords.title = text;
+  coords.title = titleText;
 }
 function syncMappedCountLabel() {
   const coords = $("map-coordinates");
@@ -1666,12 +1666,23 @@ function syncMappedCountLabel() {
   const visible = visiblePointFeatures().length;
   const filtered = state.view !== "projects" && state.hiddenLayers.size > 0;
   const mode = state.mapMode === "coverage" ? "coverage" : "sites";
+  const mappedShown = filtered ? visible : totals.mapped;
   if (coords && !state.pin) {
     if (mode === "coverage" && state.coverageLoading) {
       setMapCoordinates("Loading place coverage…");
+    } else if (
+      mode === "sites" &&
+      mappedShown === 0 &&
+      totals.byPlace > 0 &&
+      (filters.dataset === "food-grains" || filters.crops?.length || filters.crop)
+    ) {
+      setMapCoordinates(
+        "State-level crop data (no pins) · switch to Coverage",
+        "State-level crop estimates do not have site coordinates. Switch to Coverage or enable a site layer.",
+      );
     } else {
       setMapCoordinates(
-        (filtered ? visible : totals.mapped).toLocaleString("en-IN") +
+        mappedShown.toLocaleString("en-IN") +
           " with coordinates · " +
           totals.byPlace.toLocaleString("en-IN") +
           " by place",
@@ -3867,8 +3878,22 @@ function clearPinSelection() {
   if (state.fitCycle === "at-point" || state.fitCycle === "at-india") {
     state.fitCycle = hasLocationFilter() ? "at-state" : "ready";
   }
+  if ($("context-label")) {
+    $("context-label").textContent =
+      filters.district || filters.state
+        ? "Exploring " + [filters.district, filters.state].filter(Boolean).join(", ")
+        : filters.q
+          ? "Search: " + filters.q
+          : "All of India";
+  }
   syncClearSelectionButton();
+  syncMappedCountLabel();
   syncFitButton();
+  if (state.view === "home" && content && /Location selected/i.test(content.textContent || "")) {
+    content.innerHTML = "";
+  } else if (typeof render === "function" && state.summary) {
+    void render();
+  }
   if (typeof drawMap === "function") drawMap();
 }
 /** Drop pin + place filters and return to the full India map. */
@@ -4373,6 +4398,8 @@ function paintInsights() {
         (districtCompare
           ? "district:" + encodeURIComponent(row.name)
           : "state:" + encodeURIComponent(row.name)) +
+        '" aria-label="' +
+        e(row.name + " — " + value.toLocaleString("en-IN")) +
         '"><span class="compare-bar-label" title="' +
         e(row.name) +
         '">' +
@@ -4522,7 +4549,7 @@ function detailLines(row) {
   ]);
   for (const [key, field] of Object.entries(row.raw || {})) {
     if (!field || skip.has(key) || String(key).startsWith("unnamed_")) continue;
-    lines.push([label(key), field]);
+    lines.push([detailFactLabel(key), field]);
     if (lines.length >= 8) break;
   }
   return lines.filter((pair) => pair[1]);
@@ -4535,7 +4562,7 @@ function detailHtml(row) {
     detailLines(row)
       .map(
         (pair) =>
-          "<p><span>" + e(pair[0]) + "</span><b>" + e(value(pair[1])) + "</b></p>",
+          "<p><span>" + e(pair[0]) + "</span><b>" + e(detailFactValue(pair[1])) + "</b></p>",
       )
       .join("") +
     '<div class="actions"><button type="button" data-open="' +
@@ -5065,6 +5092,7 @@ async function load() {
     state.page = page;
     if (state.pin)
       setMapCoordinates(
+        state.pin.lat.toFixed(2) + "°, " + state.pin.lng.toFixed(2) + "°",
         state.pin.lat.toFixed(4) + "°, " + state.pin.lng.toFixed(4) + "°",
       );
     syncFacets();
@@ -5176,7 +5204,7 @@ function card(row) {
               crop_name: "Crop",
               total_production_lakh: "Production",
               location_accuracy: "Location",
-            }[k] || label(k),
+            }[k] || detailFactLabel(k),
           ) +
           "</small>" +
           e(v) +
@@ -5410,9 +5438,9 @@ async function render(generation = state.request) {
               .map(
                 (k) =>
                   "<div><dt>" +
-                  e(label(k)) +
+                  e(detailFactLabel(k)) +
                   "</dt><dd>" +
-                  e(value(r.raw[k])) +
+                  e(detailFactValue(r.raw[k])) +
                   "</dd></div>",
               )
               .join("") +
@@ -5902,7 +5930,10 @@ map.on("click", async (event) => {
     const { lat, lng } = event.latlng.wrap();
     state.pin = { lat, lng };
     syncClearSelectionButton();
-    setMapCoordinates(lat.toFixed(4) + "°, " + lng.toFixed(4) + "°");
+    setMapCoordinates(
+      lat.toFixed(2) + "°, " + lng.toFixed(2) + "°",
+      lat.toFixed(4) + "°, " + lng.toFixed(4) + "°",
+    );
     if (selectionMarker) map.removeLayer(selectionMarker);
     selectionMarker = L.circleMarker([lat, lng], {
       radius: 9,
@@ -5951,6 +5982,8 @@ $("search").onsubmit = (event) => {
   state.fit = true;
   const box = $("explore-q");
   if (box) box.value = q;
+  if ($("panel")) $("panel").scrollTop = 0;
+  syncClearSelectionButton();
   if (state.view !== "home") selectView("home");
   else load();
 };
@@ -5960,6 +5993,7 @@ $("explore-q").addEventListener("input", () => {
   filters.q = state.explore.q.trim();
   state.explore.listState = "";
   if (filters.q.length >= 2) clearPlaceForSearch();
+  if (!filters.q) syncClearSelectionButton();
   clearTimeout(state.explore.timer);
   state.explore.timer = setTimeout(() => {
     state.offset = 0;
@@ -6048,9 +6082,18 @@ $("refresh").onclick = () => {
   load();
 };
 $("more-filters").onclick = () => {
-  $("extra-filters").hidden = !$("extra-filters").hidden;
+  const extra = $("extra-filters");
+  if (!extra) return;
+  extra.hidden = !extra.hidden;
+  $("more-filters").setAttribute("aria-expanded", extra.hidden ? "false" : "true");
+  syncFocusLayoutMetrics();
   setTimeout(() => map.invalidateSize(), 0);
 };
+$("explore-more")?.addEventListener("toggle", () => {
+  const details = $("explore-more");
+  const summary = details?.querySelector("summary");
+  if (summary) summary.setAttribute("aria-expanded", details.open ? "true" : "false");
+});
 $("map-fit").onclick = fitMap;
 if ($("map-clear-selection"))
   $("map-clear-selection").onclick = () => clearPinSelection();
@@ -6104,6 +6147,13 @@ window.addEventListener("resize", () => {
 window.addEventListener("load", () => {
   syncFocusLayoutMetrics();
 });
+if (typeof ResizeObserver === "function") {
+  const headerObserver = new ResizeObserver(() => syncFocusLayoutMetrics());
+  for (const id of ["siteHeader", "tabs", "location-context"]) {
+    const node = $(id);
+    if (node) headerObserver.observe(node);
+  }
+}
 /* Drag the floating map toolbar, then snap to a corner. */
 $("map-toolbar").onpointerdown = (event) => {
   if (!state.floating || event.target.closest("button, a, input, select, summary"))

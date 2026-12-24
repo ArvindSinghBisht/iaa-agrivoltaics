@@ -1114,15 +1114,16 @@ body[data-portal-next="on"] #layer-control .farm-legend-group {
 
 body[data-portal-next="on"] .map-street-credit {
   position: absolute;
-  left: 8px;
-  bottom: 8px;
+  left: auto;
+  right: 10px;
+  bottom: 36px;
   z-index: 500;
   margin: 0;
   padding: 2px 6px;
   border-radius: 4px;
-  background: rgba(250, 250, 248, 0.88);
+  background: rgba(250, 250, 248, 0.9);
   color: #3d4c44;
-  font-size: 11px;
+  font-size: 10.5px;
   line-height: 1.3;
   pointer-events: none;
 }
@@ -3216,6 +3217,15 @@ body[data-portal-next="on"].watermelon-atlas .iaa-check.crop-chip.on > span.crop
 }
 
 @media (max-width: 700px) {
+  body[data-portal-next="on"] .cl-pills {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  body[data-portal-next="on"] .cl-pills::-webkit-scrollbar {
+    display: none;
+  }
+
   body[data-portal-next="on"] #crop-legend {
     padding: 5px 8px 6px;
     gap: 4px;
@@ -3263,6 +3273,139 @@ body[data-portal-next="on"].watermelon-atlas .iaa-check.crop-chip.on > span.crop
     font-size: 11.5px;
     padding: 5px 6px 5px 4px;
     gap: 5px;
+  }
+}
+
+/* Keep desktop #workspace inside viewport so southern India & islands are never clipped below the fold. */
+@media (min-width: 701px) {
+  body[data-portal-next="on"]:not(.wb-floating) #workspace {
+    height: calc(100dvh - var(--header-offset, 209px) - 8px) !important;
+    min-height: 460px !important;
+    max-height: calc(100dvh - var(--header-offset, 209px) - 8px) !important;
+  }
+
+  body[data-portal-next="on"]:not(.wb-floating) #map-shell {
+    height: 100% !important;
+    min-height: 0 !important;
+  }
+
+  body[data-portal-next="on"]:not(.wb-floating) #map {
+    min-height: 0 !important;
+    flex: 1 1 auto !important;
+  }
+
+  body[data-portal-next="on"]:not(.wb-floating) #panel {
+    height: 100% !important;
+    max-height: 100% !important;
+    overflow: auto !important;
+  }
+
+  body[data-portal-next="on"] #map-toolbar .map-coordinates {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    text-overflow: clip;
+    overflow: visible;
+  }
+}
+
+/* Single-line clean select chevrons on both desktop and mobile in the location/filter drawer. */
+body[data-portal-next="on"] #filter-drawer .filters label {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  position: relative;
+}
+
+body[data-portal-next="on"] #filter-drawer .filters select {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  display: block !important;
+  box-sizing: border-box;
+  min-width: 140px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0 34px 0 12px !important;
+  line-height: 38px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%235c5a52' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 10px center !important;
+  background-size: 14px 14px !important;
+}
+
+body[data-portal-next="on"] #filter-drawer .filters select::-ms-expand {
+  display: none;
+}
+
+/* Cleaner label room in Compare states bar chart. */
+body[data-portal-next="on"] .compare-bar {
+  grid-template-columns: minmax(96px, 40%) 1fr auto;
+}
+
+/* Make Layers summary click target clean for mouse, touch, and accessibility tools. */
+body[data-portal-next="on"] #layer-control > summary.layer-control-summary > * {
+  pointer-events: none;
+}
+
+/* Keep mobile floating-map Layers pill compact and clear zoom controls from scale bar. */
+@media (max-width: 700px) {
+  body[data-portal-next="on"].wb-floating #workspace.floating #layer-control:not([open]) {
+    max-width: 112px !important;
+    padding: 0 !important;
+  }
+
+  body[data-portal-next="on"].wb-floating #workspace.floating #layer-control:not([open]) > summary.layer-control-summary {
+    padding: 7px 10px !important;
+    font-size: 11.5px !important;
+    line-height: 1.15 !important;
+    min-height: 0 !important;
+  }
+
+  body[data-portal-next="on"].wb-floating #workspace.floating #layer-control:not([open]) .layer-control-title {
+    font-size: 0 !important;
+    gap: 5px !important;
+  }
+
+  body[data-portal-next="on"].wb-floating #workspace.floating #layer-control:not([open]) .layer-control-title kubai-icon {
+    font-size: 14px !important;
+  }
+
+  body[data-portal-next="on"].wb-floating #workspace.floating #layer-control:not([open]) .layer-control-title::after {
+    content: "Layers";
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  body[data-portal-next="on"].wb-floating #workspace.floating .leaflet-bottom.leaflet-right {
+    bottom: 6px !important;
+    right: 6px !important;
+  }
+
+  body[data-portal-next="on"].wb-floating #workspace.floating .leaflet-top.leaflet-right {
+    top: 6px !important;
+    right: 6px !important;
+    bottom: auto !important;
+  }
+
+  body[data-portal-next="on"].wb-floating #workspace.floating .leaflet-control-zoom a {
+    width: 32px !important;
+    height: 32px !important;
+    line-height: 32px !important;
+  }
+
+  body[data-portal-next="on"] .table-wrap td:first-child {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  body[data-portal-next="on"] .table-wrap td {
+    max-width: 180px;
+    white-space: normal;
+    word-break: break-word;
   }
 }
 

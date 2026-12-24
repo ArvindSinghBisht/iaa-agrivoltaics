@@ -16,16 +16,48 @@ export type Filters = {
   limit: number;
   offset: number;
 };
+const DISTRICT_ALIASES: Record<string, string> = {
+  ahemdabad: "Ahmedabad",
+  ahmadabad: "Ahmedabad",
+};
+function normalizeDistrictName(raw: unknown): string {
+  const cleaned = String(raw || "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!cleaned) return "";
+  return DISTRICT_ALIASES[cleaned.toLowerCase()] || cleaned;
+}
+function districtFilterVariants(raw: string): string[] {
+  const canon = normalizeDistrictName(raw);
+  const low = canon.toLowerCase();
+  const variants = new Set<string>([raw.trim(), canon]);
+  for (const [alias, target] of Object.entries(DISTRICT_ALIASES)) {
+    if (target.toLowerCase() === low) {
+      variants.add(alias);
+      variants.add(alias.charAt(0).toUpperCase() + alias.slice(1));
+    }
+  }
+  return [...variants].filter(Boolean);
+}
 export function where(f: Partial<Filters>, alias = "r") {
   const values: unknown[] = [];
   const parts: string[] = [];
-  for (const key of ["dataset", "state", "district"] as const)
+  for (const key of ["dataset", "state"] as const)
     if (f[key]) {
       values.push(f[key]);
       parts.push(
         `${alias}.${key === "dataset" ? "dataset_key" : key}=$${values.length}`,
       );
     }
+  if (f.district) {
+    const variants = districtFilterVariants(f.district).map((v) =>
+      v.toLowerCase(),
+    );
+    values.push(variants);
+    parts.push(
+      `LOWER(regexp_replace(trim(${alias}.district), '\\s+', ' ', 'g'))=ANY($${values.length}::text[])`,
+    );
+  }
   if (f.year) {
     values.push(f.year);
     /* Undated site and facility rows stay visible: those layers have no year. */
@@ -75,7 +107,9 @@ export function where(f: Partial<Filters>, alias = "r") {
 }
 export async function datasets() {
   return (
-    await execute(`SELECT d.*,count(r.id)::int AS records,count(r.latitude)::int AS mapped_records,
+    await execute(`SELECT d.key,d.title,d.filename,d.theme,d.unit,d.note,d.fields,d.sha256,d.row_count,
+ to_char(d.imported_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS"Z"') AS imported_at,
+ count(r.id)::int AS records,count(r.latitude)::int AS mapped_records,
  count(DISTINCT r.state)::int AS states,count(DISTINCT r.district)::int AS districts,
  min(r.year) AS first_period,max(r.year) AS last_period FROM wp1.datasets d LEFT JOIN wp1.records r ON r.dataset_key=d.key GROUP BY d.key ORDER BY d.title`)
   ).rows;
@@ -104,19 +138,23 @@ export async function facets(f: Partial<Filters>) {
     .map((x) => x.state)
     .filter((name) => name && !/^india$/i.test(String(name).trim()));
   const d = where({ ...base, district: undefined });
-  const districts = (
-    await execute(
-      `SELECT DISTINCT r.district FROM wp1.records r${d.sql}${d.sql ? " AND " : " WHERE "}r.district IS NOT NULL ORDER BY r.district`,
-      d.values,
-    )
-  ).rows
-    .map((x) => x.district)
-    .filter(
-      (name) =>
-        name &&
-        !/^\d+$/.test(String(name).trim()) &&
-        !/^\d+\s*kV\b/i.test(String(name).trim()),
-    );
+  const districts = [
+    ...new Set(
+      (
+        await execute(
+          `SELECT DISTINCT r.district FROM wp1.records r${d.sql}${d.sql ? " AND " : " WHERE "}r.district IS NOT NULL ORDER BY r.district`,
+          d.values,
+        )
+      ).rows
+        .map((x) => normalizeDistrictName(x.district))
+        .filter(
+          (name) =>
+            name &&
+            !/^\d+$/.test(name) &&
+            !/^\d+\s*kV\b/i.test(name),
+        ),
+    ),
+  ].sort((a, b) => a.localeCompare(b));
   const y = where(base);
   const years = (
     await execute(
@@ -146,7 +184,7 @@ export async function records(f: Filters) {
     w.values,
   );
   const rows = await execute(
-    `SELECT r.*,d.title AS dataset_title,d.filename,d.unit,d.note AS dataset_note,d.imported_at FROM wp1.records r JOIN wp1.datasets d ON d.key=r.dataset_key${w.sql} ORDER BY r.dataset_key,r.source_row LIMIT $${w.values.length + 1} OFFSET $${w.values.length + 2}`,
+    `SELECT r.*,d.title AS dataset_title,d.filename,d.unit,d.note AS dataset_note,to_char(d.imported_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS"Z"') AS imported_at FROM wp1.records r JOIN wp1.datasets d ON d.key=r.dataset_key${w.sql} ORDER BY r.dataset_key,r.source_row LIMIT $${w.values.length + 1} OFFSET $${w.values.length + 2}`,
     [...w.values, f.limit, f.offset],
   );
   return {
@@ -159,7 +197,7 @@ export async function records(f: Filters) {
 export async function record(id: string) {
   return (
     await execute(
-      "SELECT r.*,d.title AS dataset_title,d.filename,d.unit,d.note AS dataset_note,d.imported_at FROM wp1.records r JOIN wp1.datasets d ON d.key=r.dataset_key WHERE r.id=$1",
+      `SELECT r.*,d.title AS dataset_title,d.filename,d.unit,d.note AS dataset_note,to_char(d.imported_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS"Z"') AS imported_at FROM wp1.records r JOIN wp1.datasets d ON d.key=r.dataset_key WHERE r.id=$1`,
       [id],
     )
   ).rows[0];
