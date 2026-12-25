@@ -4,6 +4,7 @@ const root = fileURLToPath(new URL(".", import.meta.url));
 const config: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
+  serverExternalPackages: ["exceljs", "unzipper"],
   outputFileTracingRoot: root,
   outputFileTracingIncludes: {
     "/api/v1/wp1/information-layer/**/*": ["./data/*.json"],
