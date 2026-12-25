@@ -2,6 +2,11 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { redactAttributes } from "@/lib/public-redaction";
 import { parseCropList, periodStartYear } from "@/lib/wp1-period";
+import {
+  addCropOutput,
+  rankCropOutput,
+  type CropOutput,
+} from "@/lib/crop-output";
 import type { Filters } from "@/repositories/wp1-data.repository";
 
 type SnapshotDataset = {
@@ -194,6 +199,7 @@ export async function counts(f: Partial<Filters>) {
 
 export async function places(f: Partial<Filters>) {
   const snap = await load();
+  const includeOutput = parseCropList(f.crops, f.crop).length > 0;
   const rows = snap.records.filter((r) =>
     match({ ...f, state: undefined, district: undefined }, r),
   );
@@ -203,18 +209,32 @@ export async function places(f: Partial<Filters>) {
       name: string;
       total: number;
       mapped: number;
-      counts: Map<string, { dataset_key: string; records: number; mapped: number }>;
-    }
+      counts: Map<
+        string,
+        { dataset_key: string; records: number; mapped: number }
+      >;
+    } & CropOutput
   >();
   for (const row of rows) {
     const name = String(row.state || "").trim();
     if (!name || /^india$/i.test(name)) continue;
-    const cur = by.get(name) ?? {
-      name,
-      total: 0,
-      mapped: 0,
-      counts: new Map(),
-    };
+    if (!by.has(name))
+      by.set(name, {
+        name,
+        total: 0,
+        mapped: 0,
+        counts: new Map(),
+      });
+    const cur = by.get(name)!;
+    if (includeOutput && /^\d+(\.\d+)?$/.test(String(row.raw.production))) {
+      addCropOutput(
+        cur,
+        String(row.raw.crop_name || ""),
+        String(row.raw.unit_name || ""),
+        Number(row.raw.production),
+        String(row.raw.is_dummy) === "true",
+      );
+    }
     cur.total += 1;
     if (row.latitude != null) cur.mapped += 1;
     const count = cur.counts.get(row.dataset_key) ?? {
@@ -225,12 +245,11 @@ export async function places(f: Partial<Filters>) {
     count.records += 1;
     if (row.latitude != null) count.mapped += 1;
     cur.counts.set(row.dataset_key, count);
-    by.set(name, cur);
   }
-  return [...by.values()].map((row) => ({
-    name: row.name,
-    total: row.total,
-    mapped: row.mapped,
+  const places = [...by.values()];
+  if (includeOutput) rankCropOutput(places);
+  return places.map((row) => ({
+    ...row,
     counts: [...row.counts.values()],
   }));
 }

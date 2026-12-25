@@ -90,11 +90,10 @@ const state = {
   districtRollupState: "",
   /** Geo district highlighted after a Coverage district click. */
   coverageDistrict: "",
-  /** Active legend cross-highlight: { kind: "crop" | "bin", value } | null. */
+  cropMap: null,
+  cropMetric: "",
   cropHighlight: null,
   cropHighlightLocked: null,
-  cropLegendLastFeatures: [],
-  cropLegendLastBins: [],
   /** Mandis / cold-chain placed on district centroids (approx). */
   approxPoints: [],
   approxReady: false,
@@ -1893,18 +1892,11 @@ function visibleRollupRow(row) {
   }
   const total = counts.reduce((sum, c) => sum + Number(c.records || 0), 0);
   const mapped = counts.reduce((sum, c) => sum + Number(c.mapped || 0), 0);
-  const production = counts.reduce(
-    (sum, c) => sum + Number(c.production || 0),
-    0,
-  );
-  const cropFiltered = Boolean(filters.crops?.length || filters.crop);
   return {
     name: row.name,
     total,
     mapped,
-    production,
-    top_crop: row.top_crop || null,
-    area: cropFiltered && production > 0 ? production : areaListedCount(total, mapped),
+    area: areaListedCount(total, mapped),
     counts,
   };
 }
@@ -1977,9 +1969,9 @@ const CROP_QUICK_PICKS = ["Wheat", "Rice", "Cotton", "Sugarcane", "Soybean", "Gr
  */
 const CROP_ICON_SVG = {
   Rice:
-    '<path d="M5.5 21C6.5 13 10.5 6.8 15.8 5.4c1.6-.4 2.9 0 3.7.8"/><path d="M12.6 8.3c-.6 1.5-.3 3 .5 3.6s2-.4 2.5-1.8c.5-1.3.2-2.7-.6-3.1-.7-.4-1.9.1-2.4 1.3z" fill="currentColor" fill-opacity="0.18"/><path d="M16.2 10.4c-.6 1.5-.3 3 .5 3.5s2-.3 2.5-1.7c.5-1.3.2-2.6-.6-3.1-.7-.3-1.8.1-2.4 1.3z" fill="currentColor" fill-opacity="0.18"/><path d="M12.2 14.5c-.4 1.3-.1 2.6.6 3s1.7-.3 2.1-1.5c.4-1.1.1-2.3-.6-2.7-.6-.3-1.7.1-2.1 1.2z" fill="currentColor" fill-opacity="0.18"/><path d="M6.8 16.2c3.2-.6 5.6.4 7.2 2.4"/>',
+    '<path d="M5 22C5 9 11 1 19 6M5 21Q3 16 2 14M6 17Q9 13 12 13"/><path d="M10 6Q14 8 11 12Q8 10 10 6ZM15 5Q19 7 16 11Q13 9 15 5ZM19 6Q23 7 21 12Q18 11 19 6ZM17 13Q21 15 18 19Q15 17 17 13ZM12 15Q16 16 14 20Q11 19 12 15Z" fill="currentColor" fill-opacity=".2"/>',
   Wheat:
-    '<path d="M12 21.2V4"/><path d="M12 3.2v1.6M9.6 4.4 12 6.8l2.4-2.4"/><path d="M12 9.4c-2.6-.3-4.1-1.8-3.8-4.1 2.4.2 3.9 1.7 3.8 4.1z" fill="currentColor" fill-opacity="0.18"/><path d="M12 9.4c2.6-.3 4.1-1.8 3.8-4.1-2.4.2-3.9 1.7-3.8 4.1z" fill="currentColor" fill-opacity="0.18"/><path d="M12 13.6c-2.8-.3-4.3-1.9-3.9-4.3 2.5.3 4 1.8 3.9 4.3z" fill="currentColor" fill-opacity="0.18"/><path d="M12 13.6c2.8-.3 4.3-1.9 3.9-4.3-2.5.3-4 1.8-3.9 4.3z" fill="currentColor" fill-opacity="0.18"/><path d="M12 17.8c-2.6-.3-4-1.8-3.7-4 2.3.2 3.8 1.6 3.7 4z" fill="currentColor" fill-opacity="0.18"/><path d="M12 17.8c2.6-.3 4-1.8 3.7-4-2.3.2-3.8 1.6-3.7 4z" fill="currentColor" fill-opacity="0.18"/>',
+    '<path d="M5 21 17 9"/><path d="M9 17Q3 16 4 10Q10 11 9 17ZM13 13Q7 12 8 6Q14 7 13 13ZM17 9Q11 8 12 2Q18 3 17 9ZM9 17Q10 23 16 22Q15 16 9 17ZM13 13Q14 19 20 18Q19 12 13 13ZM17 9Q18 15 22 13Q22 9 17 9Z" fill="currentColor" fill-opacity=".18"/><path d="M17 9Q15 3 22 2Q22 8 17 9Z"/>',
   Maize:
     '<path d="M8.6 12.6C8.6 7.4 10.2 4 12 4s3.4 3.4 3.4 8.6c0 3.1-1.2 5.2-3.4 5.2s-3.4-2.1-3.4-5.2z" fill="currentColor" fill-opacity="0.18"/><path d="M12 5.4v11.8M9.3 9.4h5.4M9 12.8h6"/><path d="M12 20.6c-3.8-1-6.2-4.1-6.5-8.4 2.7.9 4.8 3.1 6.5 6.4 1.7-3.3 3.8-5.5 6.5-6.4-.3 4.3-2.7 7.4-6.5 8.4z" fill="currentColor" fill-opacity="0.12"/>',
   Barley:
@@ -2005,7 +1997,7 @@ const CROP_ICON_SVG = {
   "Other Pulses":
     '<path d="M4.2 12.2c1.8 5.2 6.2 7.8 11.4 6.5 3.1-.8 5-3.2 5.2-6.8-4.2 1.2-10.2 1.6-16.6.3z" fill="currentColor" fill-opacity="0.18"/><path d="M4.2 12.2 2.8 9.2"/><circle cx="8.6" cy="14" r="1.45" fill="currentColor" fill-opacity="0.28"/><circle cx="12.8" cy="14.3" r="1.45" fill="currentColor" fill-opacity="0.28"/><circle cx="16.9" cy="13.5" r="1.3" fill="currentColor" fill-opacity="0.28"/>',
   Groundnut:
-    '<path d="M14.6 5.2c2.1-1.6 5-.4 5.2 2.2.2 2.2-1.2 3.9-2.8 4.9-1.2.8-2.1 1.6-2.5 2.7-.8 2.2-2.8 4.4-5.4 4.3-2.8-.1-4.8-2.5-4.3-5.1.4-2 2.1-3.3 3.9-4.1 1.3-.6 2.2-1.2 3-2.2.8-1 1.7-1.9 2.9-2.7z" fill="currentColor" fill-opacity="0.18"/><path d="M8.8 12.8l3.1 2.6M13.5 8.1l2.8 2.4M7.4 15.6l1.8 1.5"/>',
+    '<path d="M7 10C10 9 9 5 13 3A5.8 5.8 0 0 1 21 10C20 13 16 13 15 16C14 20 11 22 7 21A5.8 5.8 0 0 1 7 10Z" fill="currentColor" fill-opacity=".18"/><path d="m6 14 4 4m-4 0 4-4m3-7 4 4m-4 0 4-4"/>',
   Castorseed:
     '<circle cx="12" cy="12" r="5.6" fill="currentColor" fill-opacity="0.18"/><path d="M12 3.2v3.2M12 17.6v3.2M3.2 12h3.2M17.6 12h3.2M5.8 5.8l2.2 2.2M16 16l2.2 2.2M18.2 5.8 16 8M8 16l-2.2 2.2"/><path d="M12 8.2V12l3.1 1.9M12 12l-3.1 1.9"/>',
   Sesamum:
@@ -2013,7 +2005,7 @@ const CROP_ICON_SVG = {
   Nigerseed:
     '<path d="M12 21.2v-7.4M12 18.6l-3.2-1.8M12 18.6l3.2-1.8"/><circle cx="12" cy="9.4" r="2.3" fill="currentColor" fill-opacity="0.3"/><path d="M12 3.4v3.4M12 12v3.4M6 9.4h3.4M14.6 9.4H18M7.8 5.2l2.3 2.3M13.9 11.3l2.3 2.3M16.2 5.2l-2.3 2.3M10.1 11.3l-2.3 2.3"/>',
   Soybean:
-    '<path d="M5.6 18.2C6.8 11.2 11.2 6.8 18.2 5.6c.8 4.8-1.5 9.6-5.2 11.8-2.3 1.4-4.9 1.7-7.4.8z" fill="currentColor" fill-opacity="0.18"/><circle cx="10" cy="14.2" r="1.5" fill="currentColor" fill-opacity="0.28"/><circle cx="13.1" cy="11.2" r="1.5" fill="currentColor" fill-opacity="0.28"/><circle cx="15.8" cy="8.5" r="1.2" fill="currentColor" fill-opacity="0.28"/><path d="M5.6 18.2 3.4 20.4M8.8 10.1 7.6 9M12.1 7.1l-.9-1.2"/>',
+    '<path d="M3 21 5 18C3 15 4 12 7 11C7 8 9 6 12 6Q15 2 22 2Q22 9 18 12C18 15 16 17 13 17C11 21 7 21 5 18Z" fill="currentColor" fill-opacity=".14"/><circle cx="8" cy="15.5" r="1.6"/><circle cx="12.5" cy="11.5" r="1.6"/><circle cx="17" cy="7" r="1.5"/>',
   Sunflower:
     '<path d="M12 3.2c1.1 0 1.8 1.4 1.8 3.1 1.4-1.1 2.9-1.2 3.7-.4.8.8.7 2.3-.4 3.7 1.7 0 3.1.7 3.1 1.8s-1.4 1.8-3.1 1.8c1.1 1.4 1.2 2.9.4 3.7-.8.8-2.3.7-3.7-.4 0 1.7-.7 3.1-1.8 3.1s-1.8-1.4-1.8-3.1c-1.4 1.1-2.9 1.2-3.7.4-.8-.8-.7-2.3.4-3.7-1.7 0-3.1-.7-3.1-1.8s1.4-1.8 3.1-1.8c-1.1-1.4-1.2-2.9-.4-3.7.8-.8 2.3-.7 3.7.4 0-1.7.7-3.1 1.8-3.1z" fill="currentColor" fill-opacity="0.14"/><circle cx="12" cy="11.4" r="3.9" fill="currentColor" fill-opacity="0.26"/><path d="M10.4 10.6h.1M13.6 10.6h.1M12 12.6h.1" stroke-width="2.1"/>',
   "Rapeseed & Mustard":
@@ -2023,16 +2015,16 @@ const CROP_ICON_SVG = {
   Safflower:
     '<path d="M12 17.2v4"/><path d="M7.6 11.8c.2 3.2 2.1 5.4 4.4 5.4s4.2-2.2 4.4-5.4H7.6z" fill="currentColor" fill-opacity="0.18"/><path d="M5.6 12.6l2-.2M16.4 12.4l2 .2M8.2 11.6 6.8 6.4M10.4 11.6l-.8-6.4M12 11.6V4M13.6 11.6l.8-6.4M15.8 11.6l1.4-5.2"/>',
   Sugarcane:
-    '<path d="M8.6 21V5.6M14.8 21V3.8" stroke-width="2.6"/><path d="M6.8 9.2h3.6M6.8 14h3.6M6.8 18.2h3.6M13 7.6h3.6M13 12.2h3.6M13 16.8h3.6"/><path d="M14.8 10.6c2.6-1.8 4.9-2.2 6.8-1.2-1.8 1.9-3.9 3.2-6.8 3.6" fill="currentColor" fill-opacity="0.16"/>',
+    '<path d="M6 21 8 6L12 7 10 22ZM14 20 14 9H18V20Z" fill="currentColor" fill-opacity=".18"/><path d="m7.5 11 4 .6m-4.6 4.7 4 .6M14 14H18M16 9Q14 3 8 2M16 9Q17 3 22 3Q21 7 16 9ZM8 7Q6 4 2 5Q4 8 8 7"/>',
   Cotton:
-    '<path d="M12 17.4V21"/><path d="M7.6 14.2c-1.8-.3-3-1.9-2.6-3.7.4-1.8 2.1-2.8 3.8-2.3.5-2.2 2.3-3.5 4.2-3.5s3.7 1.3 4.2 3.5c1.7-.5 3.4.5 3.8 2.3.4 1.8-.8 3.4-2.6 3.7H7.6z" fill="currentColor" fill-opacity="0.18"/><path d="M6.2 13.8 9 17.2l3-2.1 3 2.1 2.8-3.4"/>',
+    '<path d="M12 22V16M4 13Q6 19 12 18Q18 19 20 13L15 14L12 11L9 14Z" fill="currentColor" fill-opacity=".22"/><path d="M5 13C.5 10 3 4 7.5 6C8.5 1 15.5 1 16.5 6C21 4 23.5 10 19 13M7.5 6Q10 7 9 10M16.5 6Q14 7 15 10"/>',
   Jute:
     '<path d="M8.4 4.2c1.2 4.6 1.8 10.6 0 16.8M12 3.2v18M15.6 4.2c-1.2 4.6-1.8 10.6 0 16.8"/><path d="M7.6 12.4h8.8M8.4 10.8l7.2 3.2" stroke-width="2"/><path d="M10.2 6.4 12 3.8l1.8 2.6"/>',
   Mesta:
     '<path d="M12 6.6a2.6 2.6 0 0 1 2.5 2.1 2.6 2.6 0 0 1 2.6 3.5 2.6 2.6 0 0 1-1.6 3.9 2.6 2.6 0 0 1-3.5 1.8 2.6 2.6 0 0 1-3.5-1.8 2.6 2.6 0 0 1-1.6-3.9 2.6 2.6 0 0 1 2.6-3.5A2.6 2.6 0 0 1 12 6.6z" fill="currentColor" fill-opacity="0.18"/><path d="M12 12.2 17.4 6.8"/><circle cx="17.8" cy="6.2" r="1.1" fill="currentColor"/><circle cx="15.2" cy="5.8" r=".8" fill="currentColor"/><circle cx="18.2" cy="8.8" r=".8" fill="currentColor"/>',
 };
 function cropColor(name) {
-  if (CROP_COLORS[name]) return CROP_COLORS[name];
+  if (Object.hasOwn(CROP_COLORS, name)) return CROP_COLORS[name];
   const palette = ["#0E7C6B", "#C97A0A", "#2563A8", "#6D4596", "#B43463", "#1E6F78", "#B84A27"];
   let h = 0;
   const s = String(name || "");
@@ -2040,7 +2032,7 @@ function cropColor(name) {
   return palette[h % palette.length];
 }
 function cropIconSvg(name, size = 16) {
-  const drawing = CROP_ICON_SVG[name] || CROP_ICON_SVG.Wheat;
+  const drawing = Object.hasOwn(CROP_ICON_SVG, name) ? CROP_ICON_SVG[name] : CROP_ICON_SVG.Wheat;
   return (
     '<svg class="crop-svg" width="' +
     size +
@@ -2051,9 +2043,12 @@ function cropIconSvg(name, size = 16) {
     "</svg>"
   );
 }
-function cropIconBadge(name, size = 14) {
+function cropIconBadge(name, size = 18) {
+  const family = CROP_GROUPS.find((g) => g.crops.includes(name))?.id;
+  const motion = name === "Cotton" || name === "Sunflower" ? "bloom" :
+    family === "pulses" || name === "Soybean" || name === "Groundnut" ? "pod" : "sway";
   return (
-    '<span class="crop-badge" style="--crop:' +
+    `<span class="crop-badge" data-motion="${motion}" style="--crop:` +
     cropColor(name) +
     '" aria-hidden="true">' +
     cropIconSvg(name, size) +
@@ -2065,320 +2060,177 @@ function hexToRgb(hex) {
   if (!m) return [30, 110, 92];
   return [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)];
 }
-function cropRampStepColor(cropName, stepIndex, totalSteps = 5) {
-  const weights = totalSteps === 5 ? [0.18, 0.36, 0.56, 0.78, 1] : [0.22, 0.5, 0.76, 1];
-  const t = weights[Math.min(weights.length - 1, Math.max(0, stepIndex))];
-  const target = hexToRgb(cropColor(cropName));
-  const base = [240, 244, 240];
-  const rgb = base.map((c, i) => Math.round(c + (target[i] - c) * t));
-  return "rgb(" + rgb.join(",") + ")";
+function selectedCrops() {
+  return filters.crops?.length ? filters.crops : filters.crop ? [filters.crop] : [];
 }
-function cropRampColor(cropName, value, max) {
-  if (!value || !max) return "#dce8df";
-  const t = Math.min(1, Math.max(0.18, Math.sqrt(value / max)));
-  const target = hexToRgb(cropColor(cropName));
-  const base = [240, 244, 240];
-  const rgb = base.map((c, i) => Math.round(c + (target[i] - c) * t));
-  return "rgb(" + rgb.join(",") + ")";
+
+function cropMapModel(lookup) {
+  const names = state.hiddenLayers.has("food-grains") ? [] : selectedCrops();
+  const units = new Map();
+  let sample = false;
+  for (const row of lookup.values()) {
+    if (row.crop_sample) sample = true;
+    for (const [crop, unit] of Object.entries(row.crop_units || {})) {
+      if (names.includes(crop)) units.set(crop, unit);
+    }
+  }
+  // Never rank bales against tonnes. Switch between the individual maps instead.
+  const mixed = new Set(units.values()).size > 1;
+  const crop = mixed && names.includes(state.cropMetric) ? state.cropMetric :
+    mixed ? names.find((name) => units.has(name)) : names.length === 1 ? names[0] : null;
+  const unit = (crop ? units.get(crop) : units.values().next().value) || "";
+  return { names, crop, unit, mixed, sample, bins: [], features: [] };
 }
-function formatTonnesShort(val) {
-  const n = Number(val || 0);
-  if (!Number.isFinite(n) || n <= 0) return "0";
-  if (n >= 100) return Math.round(n).toLocaleString("en-IN");
-  if (n >= 10) return n.toLocaleString("en-IN", { maximumFractionDigits: 1 });
-  return n.toLocaleString("en-IN", { maximumFractionDigits: 2 });
+
+function formatOutput(value) {
+  return value.toLocaleString("en-IN", { maximumFractionDigits: 2 });
 }
-function computeCropBins(features, cropName) {
-  const vals = (features || [])
-    .map((f) => Number(f.properties?.area || 0))
-    .filter((v) => v > 0)
+
+// Split the observed values into up to five groups. Keep ties together and
+// label the actual extents so small samples never produce empty colour bands.
+function outputBins(features, crop) {
+  const values = features.map((f) => f.properties.output).filter(Number.isFinite)
     .sort((a, b) => a - b);
-  if (!vals.length) return [];
-  if (vals.length === 1) {
-    return [
-      {
-        index: 0,
-        min: vals[0],
-        max: vals[0],
-        count: 1,
-        color: cropColor(cropName),
-      },
-    ];
-  }
-  const count = Math.min(5, vals.length);
-  const minVal = vals[0];
-  const maxVal = vals[vals.length - 1];
-  const edges = [minVal];
-  for (let i = 1; i < count; i++) {
-    const pos = (i / count) * (vals.length - 1);
-    const lo = Math.floor(pos);
-    const hi = Math.ceil(pos);
-    const raw = vals[lo] + (vals[hi] - vals[lo]) * (pos - lo);
-    edges.push(raw);
-  }
-  edges.push(maxVal);
   const bins = [];
-  for (let i = 0; i < count; i++) {
-    const lo = edges[i];
-    const hi = edges[i + 1];
-    const n = vals.filter((v) =>
-      i === count - 1 ? v >= lo && v <= hi : v >= lo && v < hi,
-    ).length;
-    bins.push({
-      index: i,
-      min: lo,
-      max: hi,
-      count: n,
-      color: cropRampStepColor(cropName, i, count),
-    });
+  for (let start = 0; start < values.length;) {
+    let end = start + Math.ceil((values.length - start) / (5 - bins.length));
+    while (end < values.length && values[end] === values[end - 1]) end++;
+    bins.push({ min: values[start], max: values[end - 1] });
+    start = end;
   }
+  const rgb = hexToRgb(cropColor(crop));
+  bins.forEach((bin, i) => {
+    const t = bins.length === 1 ? 1 : 0.22 + (0.78 * i) / (bins.length - 1);
+    bin.color = `rgb(${rgb.map((c) => Math.round(249 + (c - 249) * t)).join(",")})`;
+    bin.label = bin.min === bin.max ? formatOutput(bin.min) :
+      `${formatOutput(bin.min)}–${formatOutput(bin.max)}`;
+  });
   return bins;
 }
-function cropBinIndex(value, bins) {
-  if (!value || !bins?.length) return -1;
-  for (let i = 0; i < bins.length; i++) {
-    const b = bins[i];
-    if (i === bins.length - 1) return i;
-    if (value < b.max) return i;
+
+function groupCropFeatures(model, features) {
+  model.features = features;
+  if (!model.names.length) return;
+  if (model.crop) model.bins = outputBins(features, model.crop);
+  for (const { properties: p } of features) {
+    const bin = model.crop ? model.bins.findIndex((b) => p.output <= b.max) : -1;
+    p.group = !Number.isFinite(p.output) ? "none" : model.crop ? `bin-${bin}` : p.top_crop;
+    p.shade = p.group === "none" ? "#e3e8e5" :
+      model.crop ? model.bins[bin].color : cropColor(p.top_crop);
   }
-  return bins.length - 1;
 }
+
 function restyleCoverageHighlight() {
   if (!coverageLayer) return;
-  const active = filters.crops?.length
-    ? filters.crops
-    : filters.crop
-      ? [filters.crop]
-      : [];
-  const hl = state.cropHighlight;
-  const bins = state.cropLegendLastBins || [];
+  const group = state.cropHighlight;
   coverageLayer.eachLayer((layer) => {
-    const props = layer.feature?.properties || {};
-    const area = Number(props.area || 0);
-    if (!hl || !active.length) {
-      coverageLayer.resetStyle(layer);
-      return;
-    }
-    const topCrop = props.top_crop || active[0];
-    let match = false;
-    if (hl.kind === "crop") match = area > 0 && topCrop === hl.value;
-    else if (hl.kind === "bin") match = area > 0 && cropBinIndex(area, bins) === hl.value;
-    if (match) {
-      const binIdx = active.length === 1 ? cropBinIndex(area, bins) : -1;
-      layer.setStyle({
-        color: "#0e3b38",
-        weight: 2.1,
-        opacity: 1,
-        fillColor:
-          binIdx >= 0 && bins[binIdx]
-            ? bins[binIdx].color
-            : coverageFillColor(area, state.cropLegendLastMax || area, topCrop),
-        fillOpacity: basemapMode === "satellite" ? 0.56 : 0.92,
-      });
-      layer.bringToFront();
-    } else {
-      layer.setStyle({
-        color: "#6b7d75",
-        weight: 0.65,
-        opacity: 0.35,
-        fillOpacity: basemapMode === "satellite" ? 0.08 : 0.14,
-      });
-    }
+    coverageLayer.resetStyle(layer);
+    if (!group) return;
+    const match = layer.feature.properties.group === group;
+    layer.setStyle(match ? {
+      color: "#0e3b38", weight: 2.2, opacity: 1,
+      fillOpacity: basemapMode === "satellite" ? 0.6 : 0.95,
+    } : { weight: 0.6, opacity: 0.3, fillOpacity: 0.1 });
+    if (match) layer.bringToFront();
   });
 }
-function paintCropLegend(features = [], maxProd = 0) {
-  const el = $("crop-legend");
-  if (!el) return;
-  const wasHidden = el.hidden;
-  const active = filters.crops?.length
-    ? [...filters.crops]
-    : filters.crop
-      ? [filters.crop]
-      : [];
-  const allCrops = state.summary?.facets?.crops || [];
-  const show =
-    state.mapMode === "coverage" &&
-    !state.floating &&
-    (active.length > 0 || state.explore.task === "crops") &&
-    allCrops.length > 0;
-  el.hidden = !show;
-  if (show) {
-    if (Array.isArray(features) && features.length > 0) {
-      state.cropLegendLastFeatures = features;
-      if (maxProd > 0) state.cropLegendLastMax = maxProd;
-    }
-  } else {
-    state.cropHighlight = null;
-    state.cropHighlightLocked = null;
-    if (!wasHidden) {
-      requestAnimationFrame(() => {
-        map.invalidateSize({ pan: false });
-        if (!filters.state && !state.pin && state.mapMode === "coverage") {
-          fitIndiaReference();
-        }
-      });
-    }
-    return;
-  }
-  const sourceFeatures = features.length ? features : state.cropLegendLastFeatures || [];
-  const hl = state.cropHighlightLocked;
 
-  if (active.length === 1) {
-    const crop = active[0];
-    const bins = computeCropBins(sourceFeatures, crop);
-    state.cropLegendLastBins = bins;
-    const statesWithData = sourceFeatures.filter((f) => Number(f.properties?.area || 0) > 0).length;
-    const swatches = bins.length
-      ? '<div class="cl-bins" style="grid-template-columns:repeat(' +
-        bins.length +
-        ', minmax(0, 1fr))" role="group" aria-label="' +
-        e(crop) +
-        ' output tiers in Lakh Tonnes">' +
-        bins
-          .map((b, idx) => {
-            const on = hl?.kind === "bin" && hl.value === idx;
-            const label =
-              idx === 0
-                ? formatTonnesShort(b.min)
-                : formatTonnesShort(b.max);
-            return (
-              '<button type="button" class="cl-bin' +
-              (on ? " is-active" : "") +
-              '" data-crop-bin="' +
-              idx +
-              '" aria-pressed="' +
-              (on ? "true" : "false") +
-              '" title="' +
-              formatTonnesShort(b.min) +
-              " – " +
-              formatTonnesShort(b.max) +
-              " Lakh Tonnes (" +
-              b.count +
-              (b.count === 1 ? " state" : " states") +
-              ')"><span class="cl-bin-bar" style="background:' +
-              b.color +
-              '"></span><span class="cl-bin-tick">' +
-              label +
-              "</span></button>"
-            );
-          })
-          .join("") +
-        "</div>"
-      : '<span class="cl-empty">No state records match the current filters.</span>';
-    el.dataset.mode = "single";
-    el.innerHTML =
-      '<div class="cl-top">' +
-      '<div class="cl-title">' +
-      cropIconBadge(crop, 14) +
-      "<strong>" +
-      e(crop) +
-      "</strong>" +
-      '<span class="cl-meta">' +
-      statesWithData +
-      (statesWithData === 1 ? " state" : " states") +
-      " · Lakh Tonnes</span></div>" +
-      '<div class="cl-actions">' +
-      '<button type="button" class="cl-btn" data-crop-open="1">+ Crops</button>' +
-      '<button type="button" class="cl-btn is-quiet" data-crop-clear="1">Clear</button>' +
-      "</div></div>" +
-      swatches;
-  } else if (active.length > 1) {
-    state.cropLegendLastBins = [];
-    const leadCounts = new Map(active.map((name) => [name, 0]));
-    for (const f of sourceFeatures) {
-      const area = Number(f.properties?.area || 0);
-      const top = f.properties?.top_crop;
-      if (area > 0 && top && leadCounts.has(top)) {
-        leadCounts.set(top, (leadCounts.get(top) || 0) + 1);
-      }
-    }
-    const sorted = [...active].sort(
-      (a, b) => (leadCounts.get(b) || 0) - (leadCounts.get(a) || 0),
-    );
-    const pills = sorted
-      .map((name) => {
-        const count = leadCounts.get(name) || 0;
-        const on = hl?.kind === "crop" && hl.value === name;
-        return (
-          '<span class="cl-pill' +
-          (on ? " is-active" : "") +
-          (count === 0 ? " is-zero" : "") +
-          '" style="--crop:' +
-          cropColor(name) +
-          '">' +
-          '<button type="button" class="cl-pill-main" data-crop-focus="' +
-          encodeURIComponent(name) +
-          '" aria-pressed="' +
-          (on ? "true" : "false") +
-          '" title="' +
-          (count > 0
-            ? "Leading crop in " + count + (count === 1 ? " state" : " states") + " · tap to isolate"
-            : "Selected crop — outranked by another selected crop in every state") +
-          '">' +
-          cropIconBadge(name, 13) +
-          '<span class="cl-pill-name">' +
-          e(name) +
-          '</span><span class="cl-pill-count">' +
-          count +
-          "</span></button>" +
-          '<button type="button" class="cl-pill-x" data-crop-remove="' +
-          encodeURIComponent(name) +
-          '" aria-label="Remove ' +
-          e(name) +
-          '">×</button></span>'
-        );
-      })
-      .join("");
-    el.dataset.mode = "multi";
-    el.innerHTML =
-      '<div class="cl-top">' +
-      '<div class="cl-title"><strong>Leading crop</strong><span class="cl-meta">' +
-      active.length +
-      " selected · tap to isolate</span></div>" +
-      '<div class="cl-actions">' +
-      '<button type="button" class="cl-btn" data-crop-open="1">+ Crops</button>' +
-      '<button type="button" class="cl-btn is-quiet" data-crop-clear="1">Clear</button>' +
-      "</div></div>" +
-      '<div class="cl-pills" role="group" aria-label="Selected crops">' +
-      pills +
-      "</div>";
-  } else {
-    state.cropLegendLastBins = [];
-    const quick = CROP_QUICK_PICKS.filter((name) => allCrops.includes(name));
-    el.dataset.mode = "empty";
-    el.innerHTML =
-      '<div class="cl-top">' +
-      '<div class="cl-title"><strong>Quick pick crop</strong><span class="cl-meta">Colours states by output</span></div>' +
-      "</div>" +
-      '<div class="cl-pills" role="group" aria-label="Popular crops">' +
-      quick
-        .map(
-          (name) =>
-            '<span class="cl-pill" style="--crop:' +
-            cropColor(name) +
-            '"><button type="button" class="cl-pill-main" data-crop-toggle="' +
-            encodeURIComponent(name) +
-            '">' +
-            cropIconBadge(name, 13) +
-            '<span class="cl-pill-name">' +
-            e(name) +
-            "</span></button></span>",
-        )
-        .join("") +
-      "</div>";
+function updateLegendHighlight(group, lock = false) {
+  if (lock) state.cropHighlightLocked = group;
+  if (state.cropHighlight !== group) {
+    state.cropHighlight = group;
+    restyleCoverageHighlight();
   }
-
-  if (wasHidden) {
-    requestAnimationFrame(() => {
-      map.invalidateSize({ pan: false });
-      if (!filters.state && !state.pin && state.mapMode === "coverage") {
-        fitIndiaReference();
-      }
-    });
+  const legend = $("crop-legend");
+  const info = $("crop-detail");
+  if (!info) return;
+  info.textContent = info.dataset.hint;
+  for (const button of legend.querySelectorAll("[data-highlight]")) {
+    button.setAttribute("aria-pressed", String(button.dataset.highlight === state.cropHighlightLocked));
+    if (button.dataset.highlight === group) info.textContent = button.title;
   }
 }
-function coverageFillColor(value, max, cropName = "") {
-  if (cropName) return cropRampColor(cropName, value, max);
+
+function cropScale(model) {
+  const { names, features, bins, crop, unit, mixed, sample } = model;
+  const groups = new Map();
+  for (const { properties: p } of features) {
+    if (!groups.has(p.group)) groups.set(p.group, []);
+    groups.get(p.group).push(p.name);
+  }
+  const count = features.length - (groups.get("none")?.length || 0);
+  const items = crop ? bins.map((b, i) => [`bin-${i}`, b.label, b.color]) :
+    names.map((name) => [name, name, cropColor(name)]);
+  if (groups.has("none")) items.push(["none", "No data", "#e3e8e5"]);
+  const { yearFrom, yearTo } = filters;
+  const period = filters.year || (yearFrom && yearTo ? `${yearFrom}–${yearTo}` :
+    yearFrom ? `From ${yearFrom}` : yearTo ? `Through ${yearTo}` : "All years");
+  const description = [
+    crop ? `${crop} output` : "Leading crop",
+    unit, `${count} ${count === 1 ? "state" : "states"}`,
+    period, sample ? "Sample data" : "",
+  ].filter(Boolean).join(" · ");
+  const hint = count ? "Select a colour to highlight states" : "No output matches these filters";
+  const picker = mixed ? `<div class="crop-units" role="group" aria-label="Different units: map one crop"><span>Different units<span> · map one crop</span></span>
+    ${names.map((name) => `<button type="button" data-metric="${e(name)}" aria-pressed="${name === crop}">${e(name)}</button>`).join("")}
+    </div>` : "";
+  const controls = items.map(([id, label, color]) => {
+    const places = (groups.get(id) || []).sort();
+    const title = `${label}${crop && id !== "none" ? " " + unit : ""}: ${places.join(", ") || "No leading states"}`;
+    return `<button type="button" class="crop-band" data-highlight="${e(id)}" style="--shade:${color}"
+      aria-label="${e(label)}, ${places.length} ${places.length === 1 ? "state" : "states"}"
+      title="${e(title)}" aria-pressed="${id === state.cropHighlightLocked}" ${places.length ? "" : "disabled"}>
+      <span>${e(label).replace("–", "–<wbr>")}</span><b>${places.length}</b></button>`;
+  }).join("");
+  return `${picker}<div class="crop-caption"><strong>${e(description)}</strong>
+    <span id="crop-detail" role="status" data-hint="${hint}">${hint}</span></div>
+    <div class="crop-scale" role="group" aria-label="${e(description)}">${controls}</div>`;
+}
+
+function paintCropLegend() {
+  const el = $("crop-legend");
+  const model = state.cropMap;
+  const all = state.summary?.facets?.crops || [];
+  const show = model && state.view === "home" && state.mapMode === "coverage" &&
+    !state.hiddenLayers.has("food-grains") &&
+    (model.names.length || (state.explore.task === "crops" && all.length));
+  el.hidden = !show;
+  if (!show) {
+    updateLegendHighlight(null, true);
+    return;
+  }
+  const active = model.names;
+  const picks = [...new Set([...CROP_QUICK_PICKS.filter((name) => all.includes(name)), ...active])];
+  const html = `<div class="crop-shortcuts">
+    <strong>Quick picks</strong>
+    <div class="crop-picks" role="group" aria-label="Quick crop picks">
+      ${picks.map((name) => `<button type="button" class="quick-crop" style="--crop:${cropColor(name)}"
+        data-crop-toggle="${encodeURIComponent(name)}" aria-pressed="${active.includes(name)}">
+        ${cropIconBadge(name, 20)}<span>${e(name)}</span></button>`).join("")}
+    </div>
+    <button type="button" data-crop-open aria-controls="explore-crop-panel">${kubai("list", 16)}All crops</button>
+    ${active.length ? '<button type="button" data-crop-clear>Clear</button>' : ""}
+    </div>${active.length ? cropScale(model) : ""}`;
+  el.dataset.mode = !active.length ? "empty" : model.mixed ? "mixed" : model.crop ? "single" : "multi";
+  if (el._rendered === html) return;
+  el._rendered = html;
+  const focus = el.contains(document.activeElement) ? document.activeElement?.dataset : null;
+  const offsets = [".crop-picks", ".crop-units", ".crop-scale"].map((selector) =>
+    [selector, el.querySelector(selector)?.scrollLeft || 0]);
+  el.innerHTML = html;
+  for (const [selector, left] of offsets) {
+    const strip = el.querySelector(selector);
+    if (strip) strip.scrollLeft = left;
+  }
+  if (focus) {
+    const button = [...el.querySelectorAll("button")].find((b) =>
+      Object.keys(focus).some((key) => key !== "tapBound" && b.dataset[key] === focus[key]));
+    (button || el.querySelector("[data-crop-open]")).focus({ preventScroll: true });
+  }
+  updateLegendHighlight(state.cropHighlightLocked);
+}
+
+function coverageFillColor(value, max) {
   if (!value || !max) return "#dce8df";
   const t = Math.min(1, Math.sqrt(value / max));
   const stops = [
@@ -2403,7 +2255,9 @@ function rollupFromPlaces(places) {
         name: row.name,
         total: Number(row.total || 0),
         mapped: Number(row.mapped || 0),
-        production: Number(row.production || 0),
+        crop_units: row.crop_units,
+        crop_production: row.crop_production,
+        crop_sample: row.crop_sample,
         top_crop: row.top_crop || null,
         area: areaListedCount(row.total, row.mapped),
         counts: row.counts || [],
@@ -2426,7 +2280,7 @@ async function ensureCoverageRollup() {
       let places = null;
       const datedOnly = coveragePeriodDataset();
       if (
-        !datedOnly &&
+        !datedOnly && !filters.state && !filters.district &&
         Array.isArray(state.summary?.places) &&
         state.coverageSummaryKey === key
       ) {
@@ -2648,15 +2502,11 @@ function paintApproxPins() {
     const color = pinColor(row.dataset_key);
     const illustrated = portalNext();
     const approxSize = illustrated ? 26 : 16;
-    const activeCropList = filters.crops?.length
-      ? filters.crops
-      : filters.crop
-        ? [filters.crop]
-        : [];
+    const activeCropList = selectedCrops();
     const activeCrops = activeCropList.join(", ");
     const leadCrop =
       row.dataset_key === "food-grains" && activeCropList.length
-        ? state.coverageRollup?.get(stateKey(row.state || ""))?.top_crop || activeCropList[0]
+        ? state.cropMap?.crop || state.coverageRollup?.get(stateKey(row.state || ""))?.top_crop || ""
         : "";
     const pinColorFinal = leadCrop ? cropColor(leadCrop) : color;
     const pinRow =
@@ -2736,6 +2586,8 @@ function drillMapToState(name) {
 function paintCoverageChoropleth(rollup, { districtMode = false } = {}) {
   clearCoverageLayer();
   const lookup = rollup instanceof Map ? rollup : new Map();
+  const model = cropMapModel(lookup);
+  state.cropMap = model;
   let maxArea = 0;
   const features = [];
   if (districtMode) {
@@ -2769,7 +2621,11 @@ function paintCoverageChoropleth(rollup, { districtMode = false } = {}) {
     }
     for (const [key, shape] of stateShapes) {
       if (!shape?.feature) continue;
-      const row = visibleRollupRow(lookup.get(key));
+      const source = lookup.get(key);
+      const row = visibleRollupRow(source);
+      const crop = model.crop || source?.top_crop;
+      const output = model.names.length && crop ? source?.crop_production?.[crop] : undefined;
+      if (model.names.length) row.area = output ?? 0;
       maxArea = Math.max(maxArea, row.area || 0);
       features.push({
         type: "Feature",
@@ -2778,8 +2634,8 @@ function paintCoverageChoropleth(rollup, { districtMode = false } = {}) {
           area: row.area,
           total: row.total,
           mapped: row.mapped,
-          production: row.production || 0,
-          top_crop: row.top_crop || null,
+          output,
+          top_crop: crop,
           key,
           level: "state",
         },
@@ -2787,14 +2643,8 @@ function paintCoverageChoropleth(rollup, { districtMode = false } = {}) {
       });
     }
   }
-  const activeCropList = filters.crops?.length
-    ? filters.crops
-    : filters.crop
-      ? [filters.crop]
-      : [];
-  const legendBins =
-    activeCropList.length === 1 ? computeCropBins(features, activeCropList[0]) : [];
-  paintCropLegend(features, activeCropList.length ? maxArea : 0);
+  groupCropFeatures(model, features);
+  paintCropLegend();
   if (!features.length) return;
   coverageSvgRenderer ??= L.svg({ padding: 0.5, pane: "iaaBase" });
   coverageLayer = L.geoJSON(
@@ -2804,58 +2654,35 @@ function paintCoverageChoropleth(rollup, { districtMode = false } = {}) {
       renderer: coverageSvgRenderer,
       style(feature) {
         const area = Number(feature.properties?.area || 0);
-        const topCrop = activeCropList.length
-          ? feature.properties?.top_crop || activeCropList[0]
-          : "";
         const selected =
           feature.properties?.level === "district" &&
           state.coverageDistrict &&
           placeKey(feature.properties?.name) === placeKey(state.coverageDistrict);
-        const binIdx =
-          activeCropList.length === 1 && area > 0 && legendBins.length
-            ? cropBinIndex(area, legendBins)
-            : -1;
-        const fillColor =
-          binIdx >= 0 && legendBins[binIdx]
-            ? legendBins[binIdx].color
-            : coverageFillColor(area, maxArea, area && topCrop ? topCrop : "");
+        const fillColor = feature.properties.shade || coverageFillColor(area, maxArea);
+        const hasOutput = Number.isFinite(feature.properties.output);
         return {
           color: selected ? "#9a3412" : "#0e3b38",
           weight: selected ? 2.6 : area ? 1.15 : 0.55,
           opacity: selected ? 1 : area ? 0.8 : 0.3,
           fillColor,
-          fillOpacity: coverageFillOpacity(area, selected),
+          fillOpacity: hasOutput ? (basemapMode === "satellite" ? 0.54 : 0.91) :
+            coverageFillOpacity(area, selected),
         };
       },
       onEachFeature(feature, layer) {
         const props = feature.properties || {};
-        const title =
-          activeCropList.length && Number(props.production || 0) > 0
-            ? activeCropList.length === 1
-              ? String(props.name || "Place") +
-                " · " +
-                formatTonnesShort(props.production) +
-                " Lakh Tonnes (" +
-                activeCropList[0] +
-                ")"
-              : String(props.name || "Place") +
-                " · Leading: " +
-                (props.top_crop || activeCropList[0]) +
-                " · " +
-                formatTonnesShort(props.production) +
-                " Lakh Tonnes"
-            : String(props.name || "Place") +
-              " · " +
-              Number(props.area || 0).toLocaleString("en-IN") +
-              " by place · " +
-              Number(props.mapped || 0).toLocaleString("en-IN") +
-              " with coordinates";
-        layer.bindTooltip(title, {
+        const place = props.name || "Place";
+        const title = model.names.length
+          ? Number.isFinite(props.output)
+            ? `${place} · ${model.crop ? "" : "Leading: "}${props.top_crop} · ${formatOutput(props.output)} ${model.unit}${model.sample ? " · Sample data" : ""}`
+            : `${place} · No output data`
+          : `${place} · ${props.area.toLocaleString("en-IN")} by place · ${props.mapped.toLocaleString("en-IN")} with coordinates`;
+        layer.bindTooltip(e(title), {
           sticky: true,
           opacity: 0.95,
           className: "coverage-tip",
         });
-        const restyle = () => coverageLayer?.resetStyle(layer);
+        const restyle = () => state.cropHighlight ? restyleCoverageHighlight() : coverageLayer?.resetStyle(layer);
         const emphasize = () => {
           layer.setStyle({
             color: "#0e3b38",
@@ -2863,7 +2690,7 @@ function paintCoverageChoropleth(rollup, { districtMode = false } = {}) {
             opacity: 1,
             fillOpacity: Math.min(
               basemapMode === "satellite" ? 0.5 : 0.94,
-              (layer.options.fillOpacity || coverageFillOpacity(area, false)) + 0.12,
+              (layer.options.fillOpacity ?? coverageFillOpacity(props.area, false)) + 0.12,
             ),
           });
           layer.bringToFront();
@@ -2898,10 +2725,11 @@ function paintCoverageChoropleth(rollup, { districtMode = false } = {}) {
       },
     },
   ).addTo(map);
+  if (state.cropHighlight) restyleCoverageHighlight();
   const host = $("map");
   if (host)
     host.dataset.coverageStates = String(
-      features.filter((f) => Number(f.properties?.area || 0) > 0).length,
+      features.filter((f) => model.names.length ? Number.isFinite(f.properties.output) : f.properties.area > 0).length,
     );
 }
 async function setMapMode(mode) {
@@ -3372,7 +3200,9 @@ function paintFarmLegend() {
               : mapped
                 ? "is-landmark"
                 : "is-place";
-          const hint = mapped
+          const hint = filters.dataset === "food-grains" && d.key !== "food-grains"
+            ? "Enable to leave crop filters"
+            : mapped
             ? mapped.toLocaleString("en-IN") +
               " coords" +
               (byPlace
@@ -3390,7 +3220,7 @@ function paintFarmLegend() {
             '" style="--pin:' +
             pinColor(d.key) +
             '">' +
-            (portalNext() ? pinMark(d.key, 12) : "") +
+            (portalNext() ? pinMark(d.key, 18) : "") +
             '</span><span class="farm-legend-copy"><strong>' +
             e(displayTitle(d.key, d.title)) +
             "</strong><em>" +
@@ -3417,17 +3247,32 @@ function paintFarmLegend() {
       );
     })
     .join("");
-  const modeNote =
-    state.mapMode === "coverage"
-      ? '<p class="farm-legend-note">Coverage colours places by records listed there, including rows without coordinates. Darker means more by-place records. Open a state for district fills. Rows without coordinates use the district or state centre.</p>' +
-        '<div class="coverage-ramp" aria-label="Coverage colour scale"><span>Fewer</span><i></i><span>More by place</span></div>'
+  const model = state.cropMap;
+  const max = Math.max(0, ...(model?.features || []).map((f) => f.properties.area));
+  const modeNote = state.mapMode === "coverage" && model?.names.length
+    ? `<p class="farm-legend-note">${model.crop
+        ? `Darker shades show more ${e(model.crop)} output${model.unit ? " in " + e(model.unit) : ""}.`
+        : "Each colour identifies the selected crop with the highest output in that state."}
+        Grey means no output data.${model.sample ? " State estimates are sample data." : ""}</p>`
+    : state.mapMode === "coverage"
+      ? `<p class="farm-legend-note">Darker areas have more records listed by place. Open a state to explore it.</p>
+        ${max ? `<div class="coverage-ramp" aria-label="Records by place"><span>0</span><i></i><span>${max.toLocaleString("en-IN")} records</span></div>` : ""}`
       : '<p class="farm-legend-note">' +
         (filters.state || filters.district
           ? "Sites show coordinates. Other rows use the district or state centre and are marked approximate."
           : "Sites show coordinates. Choose a state to see records without coordinates at the district or state centre.") +
         "</p>";
-  $("map-legend").innerHTML =
-    '<div class="farm-legend">' + modeNote + (html || "") + "</div>";
+  const legend = $("map-legend");
+  const focused = legend.contains(document.activeElement) ? document.activeElement.dataset.layer : null;
+  const drawer = $("layer-control");
+  const scroll = drawer.scrollTop;
+  const markup = '<div class="farm-legend">' + modeNote + html + "</div>";
+  if (legend._rendered !== markup) {
+    legend._rendered = markup;
+    legend.innerHTML = markup;
+    drawer.scrollTop = scroll;
+    if (focused) [...legend.querySelectorAll("[data-layer]")].find((i) => i.dataset.layer === focused)?.focus({ preventScroll: true });
+  }
 }
 function ensureClusterGroup() {
   if (markers && typeof markers.addLayers === "function") return markers;
@@ -3579,6 +3424,8 @@ function drawMap() {
     }
   } else {
     clearCoverageLayer();
+    state.cropMap = null;
+    paintCropLegend();
     if (mapShouldShowStates()) drawStateOverview(points);
     else drawDetailClusters(points);
     paintApproxPins();
@@ -3991,7 +3838,7 @@ function applyPortalNextUrl() {
   const districtName = (params.get("district") || "").trim();
   const year = (params.get("year") || "").trim();
   const q = (params.get("q") || "").trim();
-  const crop = (params.get("crop") || "").trim();
+  const crops = (params.get("crops") || params.get("crop") || "").split(",").map((s) => s.trim()).filter(Boolean);
   const mode = params.get("mode");
   if (stateName) filters.state = stateName;
   if (stateName && districtName) {
@@ -4007,8 +3854,8 @@ function applyPortalNextUrl() {
     if ($("query")) $("query").value = q;
     if ($("explore-q")) $("explore-q").value = q;
   }
-  if (crop) {
-    filters.crops = [crop];
+  if (crops.length) {
+    filters.crops = [...new Set(crops)];
     filters.dataset = "food-grains";
     state.explore.task = "crops";
   }
@@ -4021,7 +3868,8 @@ function syncPortalNextUrl() {
   if (filters.district) params.set("district", filters.district);
   if (filters.year) params.set("year", filters.year);
   if (filters.q) params.set("q", filters.q);
-  if (filters.crops?.length === 1) params.set("crop", filters.crops[0]);
+  const crops = selectedCrops();
+  if (crops.length) params.set(crops.length === 1 ? "crop" : "crops", crops.join(","));
   if (state.mapMode === "sites") params.set("mode", "sites");
   const query = params.toString();
   const next = location.pathname + (query ? "?" + query : "") + location.hash;
@@ -4157,7 +4005,7 @@ function cropYearOptions(selected) {
 function paintCropPanel() {
   const panel = $("explore-crop-panel");
   if (!panel) return;
-  const on = state.explore.task === "crops";
+  const on = state.explore.task === "crops" || selectedCrops().length > 0;
   panel.hidden = !on;
   if (!on) {
     panel.innerHTML = "";
@@ -4165,7 +4013,10 @@ function paintCropPanel() {
   }
   const crops = state.summary?.facets?.crops || [];
   const cropSet = new Set(crops);
-  const selected = new Set(filters.crops || []);
+  const selected = new Set(selectedCrops());
+  const search = $("crop-search")?.value || "";
+  const focusedChip = panel.contains(document.activeElement) ? document.activeElement.dataset.explore : null;
+  const searchFocused = document.activeElement === $("crop-search");
   const used = new Set();
   const renderChip = (name) => {
     const active = selected.has(name);
@@ -4179,7 +4030,7 @@ function paintCropPanel() {
       '" aria-pressed="' +
       (active ? "true" : "false") +
       '">' +
-      cropIconBadge(name, 14) +
+      cropIconBadge(name) +
       '<span class="crop-chip-label">' +
       e(name) +
       "</span></button>"
@@ -4217,7 +4068,8 @@ function paintCropPanel() {
     (selected.size
       ? '<button type="button" class="quiet" data-explore="crops-clear">Clear</button>'
       : '<span class="small muted">Pick one or more</span>') +
-    '</div><div class="explore-crop-groups">' +
+    `</div><label class="crop-search">${kubai("search", 16)}<input type="search" id="crop-search" aria-label="Find a crop" placeholder="Find a crop…" value="${e(search)}"></label>
+    <p id="crop-no-match" hidden>No matching crops</p><div class="explore-crop-groups">` +
     groupsHtml +
     '</div><div class="explore-year-range" role="group" aria-label="Year range">' +
     '<label>From<select id="crop-year-from">' +
@@ -4226,11 +4078,18 @@ function paintCropPanel() {
     '<label>To<select id="crop-year-to">' +
     cropYearOptions(filters.yearTo) +
     "</select></label></div>";
-  const activeChip = panel.querySelector(".iaa-check.on");
+  searchCropPanel();
+  if (searchFocused) $("crop-search").focus({ preventScroll: true });
+  const activeChip = panel.querySelector(".iaa-check.on:not([hidden])");
   const groupsWrap = panel.querySelector(".explore-crop-groups");
   if (activeChip && groupsWrap) {
-    const top = activeChip.offsetTop - groupsWrap.offsetTop - 8;
+    const top = activeChip.offsetTop - groupsWrap.offsetTop - 32;
     if (top > 0) groupsWrap.scrollTop = top;
+  }
+  if (focusedChip) {
+    const chip = [...panel.querySelectorAll(".crop-chip")].find((b) => b.dataset.explore === focusedChip);
+    chip?.focus({ preventScroll: true });
+    if (chip && groupsWrap) groupsWrap.scrollTop = chip.offsetTop - groupsWrap.offsetTop - 36;
   }
   paintCropLegend();
 }
@@ -5134,8 +4993,7 @@ async function load() {
     if (!filters.district) state.coverageDistrict = "";
     if (state.coverageFilterKey !== coverageFilterKey()) {
       state.districtRollupCache = new Map();
-    }
-    if (state.coverageFilterKey !== coverageFilterKey()) {
+      state.cropHighlight = state.cropHighlightLocked = null;
       state.coverageRollup = null;
       state.coverageInflight = null;
       state.coverageToken += 1;
@@ -5230,6 +5088,8 @@ async function load() {
           : "Run npm run setup with your database connection, then use Refresh data.",
       );
     showError(error);
+  } finally {
+    if (generation === state.request) $("crop-legend").removeAttribute("aria-busy");
   }
 }
 function sourceLine(row) {
@@ -6111,7 +5971,7 @@ for (const key of [
       filters.season = "";
       filters.unit = "";
     }
-    if (key === "crop" && filters.crop) filters.crops = [];
+    if (key === "crop") filters.crops = [];
     if (key === "year" && filters.year) {
       filters.yearFrom = "";
       filters.yearTo = "";
@@ -6349,33 +6209,42 @@ $("map-toolbar")?.addEventListener("dblclick", (event) => {
   placeDefaultFloatPip($("map-shell"));
   requestAnimationFrame(() => map.invalidateSize());
 });
-$("map-legend").onchange = (event) => {
-  const groupId = event.target.dataset.groupToggle;
-  if (groupId) {
-    const group = FARM_MAP_GROUPS.find((g) => g.id === groupId);
-    if (!group) return;
-    for (const key of group.keys) {
-      if (event.target.checked) state.hiddenLayers.delete(key);
-      else state.hiddenLayers.add(key);
-    }
-  } else {
-    const key = event.target.dataset.layer;
-    if (!key) return;
-    event.target.checked
-      ? state.hiddenLayers.delete(key)
-      : state.hiddenLayers.add(key);
+async function setLayerVisibility(keys, visible) {
+  for (const key of keys) {
+    if (visible) state.hiddenLayers.delete(key);
+    else state.hiddenLayers.add(key);
+  }
+  const active = (state.summary?.datasets || []).map((d) => d.key)
+    .filter((key) => !state.hiddenLayers.has(key));
+  state.explore.active = new Set(active);
+  if (!state.explore.active.has(state.explore.reading))
+    state.explore.reading = active[0] || "";
+  state.explore.focus = "";
+  state.explore.task = active.length === 1 && active[0] === "food-grains" ? "crops" : "";
+  state.approxReady = false;
+  // The crop query excludes every other dataset. Reload it when the user
+  // enables another layer so its checked box actually shows records.
+  if (visible && keys.some((key) => key !== "food-grains") &&
+      (filters.dataset === "food-grains" || selectedCrops().length)) {
+    filters.dataset = filters.crop = filters.yearFrom = filters.yearTo = filters.season = filters.unit = "";
+    filters.crops = [];
+    state.offset = 0;
+    return load();
   }
   drawMap();
   paintInsights();
-  syncMappedCountLabel();
-  refreshExplore();
-  state.approxReady = false;
+  await refreshExplore();
   ensureApproxPoints()
     .then(() => {
       drawMap();
       paintInsights();
     })
     .catch(() => {});
+}
+$("map-legend").onchange = (event) => {
+  const { groupToggle, layer } = event.target.dataset;
+  const keys = layer ? [layer] : FARM_MAP_GROUPS.find((g) => g.id === groupToggle)?.keys;
+  if (keys) setLayerVisibility(keys, event.target.checked).catch(showError);
 };
 $("explore-time")?.addEventListener("click", (event) => {
   const yearBtn = event.target.closest("[data-year]");
@@ -6406,6 +6275,9 @@ document.addEventListener("change", (event) => {
   if (input.id === "crop-year-from" || input.id === "crop-year-to") {
     filters.yearFrom = $("crop-year-from")?.value || "";
     filters.yearTo = $("crop-year-to")?.value || "";
+    if (filters.yearFrom && filters.yearTo && yearSortValue(filters.yearFrom) > yearSortValue(filters.yearTo)) {
+      [filters.yearFrom, filters.yearTo] = [filters.yearTo, filters.yearFrom];
+    }
     filters.year = "";
     filters.dataset = "food-grains";
     state.explore.task = "crops";
@@ -6518,9 +6390,9 @@ document.addEventListener("click", async (event) => {
         );
         if (task.id === "crops") {
           filters.dataset = "food-grains";
-          filters.crop = "";
         } else {
           filters.dataset = "";
+          filters.crop = "";
           filters.crops = [];
           filters.yearFrom = "";
           filters.yearTo = "";
@@ -6530,41 +6402,12 @@ document.addEventListener("click", async (event) => {
         state.fit = true;
         await load();
         return;
-      } else if (kind === "crops-clear") {
-        filters.crops = [];
-        filters.crop = "";
-        state.offset = 0;
-        state.fit = true;
-        await load();
-        return;
-      } else if (kind === "crop") {
-        if (!picked) return;
-        const next = new Set(filters.crops || []);
-        if (next.has(picked)) next.delete(picked);
-        else next.add(picked);
-        filters.crops = [...next];
-        filters.crop = "";
-        filters.dataset = "food-grains";
-        state.explore.task = "crops";
-        state.offset = 0;
-        state.fit = true;
-        await load();
+      } else if (kind === "crops-clear" || kind === "crop") {
+        await changeCrops(kind === "crop" ? picked : "");
         return;
       } else if (kind === "layer") {
-        state.explore.task = "";
-        filters.crops = [];
-        filters.yearFrom = "";
-        filters.yearTo = "";
-        if (state.explore.active.has(picked)) state.explore.active.delete(picked);
-        else state.explore.active.add(picked);
-        if (!state.explore.active.has(state.explore.reading))
-          state.explore.reading = [...state.explore.active][0] || "";
-        state.explore.listState = "";
-        state.explore.focus = "";
-        state.hiddenLayers = new Set(
-          [...keys].filter((key) => !state.explore.active.has(key)),
-        );
-        drawMap();
+        await setLayerVisibility([picked], state.hiddenLayers.has(picked));
+        return;
       } else if (kind === "read") {
         state.explore.reading = picked;
         state.explore.listState = "";
@@ -6731,110 +6574,100 @@ function syncLayerControlForViewport() {
   if (narrow || state.floating) layers.open = false;
   else if (!layers.dataset.userToggled) layers.open = true;
 }
-$("crop-legend")?.addEventListener("click", async (event) => {
-  const clearBtn = event.target.closest("[data-crop-clear]");
-  if (clearBtn) {
-    state.cropHighlight = null;
-    state.cropHighlightLocked = null;
-    filters.crops = [];
-    filters.crop = "";
-    state.offset = 0;
-    state.fit = true;
-    await load();
-    return;
-  }
-  const openBtn = event.target.closest("[data-crop-open]");
-  if (openBtn) {
-    state.explore.task = "crops";
-    if (!filters.dataset) filters.dataset = "food-grains";
-    paintCropPanel();
-    const panel = $("explore-crop-panel");
-    if (panel) revealPanelBlock(panel);
-    return;
-  }
-  const removeBtn = event.target.closest("[data-crop-remove]");
-  if (removeBtn) {
-    const picked = decodeURIComponent(removeBtn.dataset.cropRemove || "");
-    if (!picked) return;
-    const next = (filters.crops || (filters.crop ? [filters.crop] : [])).filter(
-      (c) => c !== picked,
-    );
-    if (state.cropHighlightLocked?.value === picked) state.cropHighlightLocked = null;
-    state.cropHighlight = state.cropHighlightLocked;
-    filters.crops = next;
-    filters.crop = "";
-    state.offset = 0;
-    state.fit = true;
-    await load();
-    return;
-  }
-  const binBtn = event.target.closest("[data-crop-bin]");
-  if (binBtn) {
-    const idx = Number(binBtn.dataset.cropBin);
-    if (!Number.isFinite(idx)) return;
-    const same =
-      state.cropHighlightLocked?.kind === "bin" && state.cropHighlightLocked.value === idx;
-    state.cropHighlightLocked = same ? null : { kind: "bin", value: idx };
-    state.cropHighlight = state.cropHighlightLocked;
-    restyleCoverageHighlight();
-    paintCropLegend();
-    return;
-  }
-  const focusBtn = event.target.closest("[data-crop-focus]");
-  if (focusBtn) {
-    const picked = decodeURIComponent(focusBtn.dataset.cropFocus || "");
-    if (!picked) return;
-    const same =
-      state.cropHighlightLocked?.kind === "crop" &&
-      state.cropHighlightLocked.value === picked;
-    state.cropHighlightLocked = same ? null : { kind: "crop", value: picked };
-    state.cropHighlight = state.cropHighlightLocked;
-    restyleCoverageHighlight();
-    paintCropLegend();
-    return;
-  }
-  const toggleBtn = event.target.closest("[data-crop-toggle]");
-  if (!toggleBtn) return;
-  const picked = decodeURIComponent(toggleBtn.dataset.cropToggle || "");
-  if (!picked) return;
-  const next = new Set(filters.crops || (filters.crop ? [filters.crop] : []));
-  if (next.has(picked)) next.delete(picked);
+async function changeCrops(picked) {
+  const next = new Set(selectedCrops());
+  if (!picked) next.clear();
+  else if (next.has(picked)) next.delete(picked);
   else next.add(picked);
-  state.cropHighlight = null;
-  state.cropHighlightLocked = null;
   filters.crops = [...next];
   filters.crop = "";
   filters.dataset = "food-grains";
   state.explore.task = "crops";
+  state.explore.reading = "food-grains";
+  state.explore.active = new Set(["food-grains"]);
+  state.hiddenLayers = new Set(state.summary.datasets.map((d) => d.key).filter((k) => k !== "food-grains"));
+  if (picked && state.mapMode === "sites") {
+    state.mapMode = "coverage";
+    syncMapModeButtons();
+  }
+  state.cropHighlight = state.cropHighlightLocked = null;
+  state.cropMetric = "";
   state.offset = 0;
   state.fit = true;
+  $("crop-legend").setAttribute("aria-busy", "true");
   await load();
+  if (picked && next.has(picked)) {
+    const button = [...cropLegend.querySelectorAll("[data-crop-toggle]")].find(
+      (b) => b.dataset.cropToggle === encodeURIComponent(picked));
+    const strip = button?.parentElement;
+    if (strip && strip.scrollWidth > strip.clientWidth) {
+      const x = button.getBoundingClientRect().left - strip.getBoundingClientRect().left;
+      if (x < 0 || x + button.offsetWidth > strip.clientWidth)
+        strip.scrollLeft += x - (strip.clientWidth - button.offsetWidth) / 2;
+    }
+  }
+}
+
+const cropLegend = $("crop-legend");
+cropLegend.addEventListener("click", (event) => {
+  const button = event.target.closest("button");
+  if (!button) return;
+  const data = button.dataset;
+  if ("cropClear" in data) return changeCrops();
+  if ("cropToggle" in data) return changeCrops(decodeURIComponent(data.cropToggle));
+  if ("cropOpen" in data) {
+    const panel = $("explore-crop-panel");
+    revealPanelBlock(panel);
+    panel.scrollIntoView({ block: "nearest" });
+    $("crop-search")?.focus({ preventScroll: true });
+    $("crop-search")?.select();
+  } else if (data.metric) {
+    state.cropMetric = data.metric;
+    state.cropHighlight = state.cropHighlightLocked = null;
+    drawMap();
+  } else if (data.highlight) {
+    updateLegendHighlight(data.highlight === state.cropHighlightLocked ? null : data.highlight, true);
+  }
 });
-$("crop-legend")?.addEventListener("pointerover", (event) => {
+function previewCropGroup(event) {
   if (event.pointerType === "touch" || state.cropHighlightLocked) return;
-  const binBtn = event.target.closest("[data-crop-bin]");
-  if (binBtn) {
-    const idx = Number(binBtn.dataset.cropBin);
-    if (Number.isFinite(idx)) {
-      state.cropHighlight = { kind: "bin", value: idx };
-      restyleCoverageHighlight();
-    }
-    return;
-  }
-  const focusBtn = event.target.closest("[data-crop-focus]");
-  if (focusBtn) {
-    const picked = decodeURIComponent(focusBtn.dataset.cropFocus || "");
-    if (picked) {
-      state.cropHighlight = { kind: "crop", value: picked };
-      restyleCoverageHighlight();
-    }
-  }
+  const button = event.target.closest("[data-highlight]");
+  if (button && !button.disabled) updateLegendHighlight(button.dataset.highlight);
+}
+function leaveCropGroup(event) {
+  if (event.target.closest("[data-highlight]")?.contains(event.relatedTarget)) return;
+  updateLegendHighlight(state.cropHighlightLocked);
+}
+cropLegend.addEventListener("pointerover", previewCropGroup);
+cropLegend.addEventListener("focusin", previewCropGroup);
+cropLegend.addEventListener("pointerout", leaveCropGroup);
+cropLegend.addEventListener("focusout", leaveCropGroup);
+cropLegend.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") updateLegendHighlight(null, true);
 });
-$("crop-legend")?.addEventListener("pointerleave", (event) => {
-  if (event.pointerType === "touch") return;
-  state.cropHighlight = state.cropHighlightLocked;
-  restyleCoverageHighlight();
+// A taller scale or a collapsed picker changes the Leaflet canvas, not the shell.
+new ResizeObserver(() => {
+  map.invalidateSize({ pan: false });
+  if (!filters.state && !filters.q && !state.pin && state.mapMode === "coverage" && !state.floating)
+    fitIndiaReference();
+}).observe(cropLegend);
+
+function searchCropPanel() {
+  const query = $("crop-search")?.value.trim().toLowerCase() || "";
+  const panel = $("explore-crop-panel");
+  for (const chip of panel.querySelectorAll(".crop-chip")) {
+    chip.hidden = !chip.textContent.toLowerCase().includes(query);
+  }
+  for (const group of panel.querySelectorAll(".crop-group")) {
+    group.hidden = !group.querySelector(".crop-chip:not([hidden])");
+  }
+  const empty = $("crop-no-match");
+  if (empty) empty.hidden = !query || !!panel.querySelector(".crop-chip:not([hidden])");
+}
+$("explore-crop-panel").addEventListener("input", (event) => {
+  if (event.target.id === "crop-search") searchCropPanel();
 });
+
 $("layer-control")?.addEventListener("toggle", () => {
   const layers = $("layer-control");
   layers.dataset.userToggled = "1";

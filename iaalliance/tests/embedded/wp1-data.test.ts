@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { embeddedDatabase } from "./database";
 import { importWP1 } from "../../src/services/wp1-import";
 import * as service from "../../src/services/wp1-dashboard";
+import * as snapshot from "../../src/repositories/wp1-snapshot.repository";
 import { GET as summaryRoute } from "../../src/app/api/v1/wp1/dashboard/summary/route";
 import { GET as recordRoute } from "../../src/app/api/v1/wp1/dashboard/records/route";
 import { GET as detailRoute } from "../../src/app/api/v1/wp1/dashboard/records/[id]/route";
@@ -66,6 +67,33 @@ test(
             ) <= s.total,
             true,
           );
+        },
+      );
+      await t.test(
+        "Crop legends retain units in database and snapshot mode",
+        async () => {
+          const query = { dataset: "food-grains", year: "2015-16" };
+          const { places } = await service.overview({
+            ...query,
+            crops: "Rice,Cotton",
+          });
+          const offline = await snapshot.places({
+            ...query,
+            crops: ["Rice", "Cotton"],
+          });
+          for (const rows of [places, offline]) {
+            const cotton = rows.find((p) => p.name === "Gujarat");
+            assert.equal(cotton?.crop_units?.Cotton, "Lakh Bales");
+            assert.equal(cotton?.crop_production?.Cotton, 84.01);
+            assert.equal(cotton?.crop_sample, true);
+            assert.ok(rows.some((p) => p.crop_units?.Rice === "Lakh Tonnes"));
+            assert.ok(rows.every((p) => !p.top_crop));
+          }
+          const sameUnits = await service.overview({
+            ...query,
+            crops: "Wheat,Rice",
+          });
+          assert.ok(sameUnits.places.some((p) => p.top_crop === "Wheat"));
         },
       );
       await t.test(

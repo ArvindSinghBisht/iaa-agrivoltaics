@@ -1,6 +1,11 @@
 import { execute, pool } from "@/infrastructure/database/connection";
 import type { PoolClient } from "pg";
 import { parseCropList, periodStartYear } from "@/lib/wp1-period";
+import {
+  addCropOutput,
+  rankCropOutput,
+  type CropOutput,
+} from "@/lib/crop-output";
 export type Filters = {
   dataset?: string;
   state?: string;
@@ -285,15 +290,13 @@ export async function places(f: Partial<Filters>) {
       total: number;
       mapped: number;
       production: number;
-      top_crop?: string | null;
-      crop_production?: Record<string, number>;
       counts: {
         dataset_key: string;
         records: number;
         mapped: number;
         production: number;
       }[];
-    }
+    } & CropOutput
   >();
   for (const row of rows) {
     const name = String(row.state || "").trim();
@@ -322,25 +325,27 @@ export async function places(f: Partial<Filters>) {
       await execute(
         `SELECT r.state,
                 r.raw->>'crop_name' AS crop,
-                coalesce(sum(CASE WHEN r.raw->>'production' ~ '^[0-9]+(\\.[0-9]+)?$' THEN (r.raw->>'production')::double precision ELSE 0 END), 0)::double precision AS production
+                r.raw->>'unit_name' AS unit,
+                bool_or(r.raw->>'is_dummy' = 'true') AS sample,
+                sum((r.raw->>'production')::numeric)::double precision AS production
          FROM wp1.records r${w.sql}${w.sql ? " AND " : " WHERE "}r.state IS NOT NULL AND r.raw->>'crop_name' IS NOT NULL
-         GROUP BY r.state, r.raw->>'crop_name'`,
+           AND r.raw->>'production' ~ '^[0-9]+(\\.[0-9]+)?$'
+         GROUP BY r.state, r.raw->>'crop_name', r.raw->>'unit_name'`,
         w.values,
       )
-    ).rows as { state: string; crop: string; production: number }[];
+    ).rows as {
+      state: string;
+      crop: string;
+      unit: string;
+      sample: boolean;
+      production: number;
+    }[];
     for (const cr of cropRows) {
       const cur = by.get(String(cr.state || "").trim());
       if (!cur) continue;
-      cur.crop_production ??= {};
-      const val = Number(cr.production || 0);
-      cur.crop_production[cr.crop] = val;
-      if (
-        !cur.top_crop ||
-        val > (cur.crop_production[cur.top_crop] ?? -1)
-      ) {
-        cur.top_crop = cr.crop;
-      }
+      addCropOutput(cur, cr.crop, cr.unit, cr.production, cr.sample);
     }
+    rankCropOutput([...by.values()]);
   }
   return [...by.values()];
 }

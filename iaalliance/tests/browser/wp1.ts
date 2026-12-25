@@ -82,6 +82,95 @@ try {
   checks.push(
     "Compact header keeps the map, location and navigation accessible",
   );
+  const legend = page.locator("#crop-legend");
+  const settled = page.locator("#crop-legend:not([aria-busy])");
+  const wheat = legend.locator('[data-crop-toggle="Wheat"]');
+  await wheat.hover();
+  const gesture = () =>
+    wheat.locator("svg").evaluate((svg) => getComputedStyle(svg).animationName);
+  assert.equal(await gesture(), "atlas-sway");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  assert.equal(await gesture(), "none");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await wheat.click();
+  await settled.waitFor();
+  const caption = legend.locator(".crop-caption");
+  assert.match(await caption.innerText(), /Wheat output · Lakh Tonnes/);
+  assert.match(await caption.innerText(), /Sample data/);
+  const ranges = legend.locator('[data-highlight^="bin-"]');
+  const counts = (await ranges.locator("b").allInnerTexts()).map(Number);
+  assert.ok(counts.length > 0 && counts.length <= 5 && counts.every(Boolean));
+  assert.equal(
+    counts.reduce((a, b) => a + b, 0),
+    Number(await page.locator("#map").getAttribute("data-coverage-states")),
+  );
+  const band = ranges.first();
+  await band.press("Enter");
+  assert.equal(await band.getAttribute("aria-pressed"), "true");
+  assert.equal(
+    await legend.locator("#crop-detail").innerText(),
+    await band.getAttribute("title"),
+  );
+  await band.press("Escape");
+  assert.equal(await band.getAttribute("aria-pressed"), "false");
+  await legend.locator('[data-crop-toggle="Rice"]').click();
+  await settled.waitFor();
+  assert.match(await caption.innerText(), /Leading crop/);
+  assert.equal(await legend.locator('[data-highlight="Rice"]').count(), 1);
+  await legend.locator('[data-crop-toggle="Cotton"]').click();
+  await settled.waitFor();
+  await legend.locator('[data-metric="Cotton"]').click();
+  assert.match(await caption.innerText(), /Cotton output · Lakh Bales/);
+  assert.equal(await legend.locator('[data-highlight="Rice"]').count(), 0);
+  await legend.locator("[data-crop-clear]").click();
+  await settled.waitFor();
+  checks.push(
+    "Crop icons respect reduced motion; ranges, pinned highlights and units agree with the map",
+  );
+  await page.setViewportSize({ width: 320, height: 844 });
+  await legend.locator("[data-crop-open]").click();
+  const search = page.locator("#crop-search");
+  await search.fill("missing crop");
+  assert.ok(await page.locator("#crop-no-match").isVisible());
+  await search.fill("sun");
+  assert.equal(await page.locator(".crop-chip:visible").count(), 1);
+  await page.locator('[data-explore="crop:Sunflower"]').click();
+  await settled.waitFor();
+  assert.match(await caption.innerText(), /Sunflower output/);
+  assert.ok(
+    await legend
+      .locator(".crop-scale")
+      .evaluate((scale) => scale.scrollWidth <= scale.clientWidth),
+    "Every output band should fit without scrolling on a narrow phone",
+  );
+  assert.ok(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  );
+  await page.locator("#map-mode-sites").click();
+  await legend.waitFor({ state: "hidden" });
+  await page.locator("#map-mode-coverage").click();
+  await legend.waitFor();
+  await page.setViewportSize({ width: 1440, height: 960 });
+  await page.locator("#layer-control summary").click();
+  const egg = page.locator('#map-legend [data-layer="egg-production"]');
+  const eggPanel = page.locator('[data-explore="layer:egg-production"]');
+  await egg.check();
+  await page
+    .locator('[data-explore="layer:egg-production"][aria-pressed="true"]')
+    .waitFor({ state: "attached" });
+  await legend.waitFor({ state: "hidden" });
+  await egg.uncheck();
+  await legend.waitFor();
+  assert.equal(await eggPanel.getAttribute("aria-pressed"), "false");
+  await page.locator("#layer-control summary").click();
+  await page.waitForFunction(() =>
+    document.getElementById("status")?.textContent?.includes("2,892 matching"),
+  );
+  checks.push(
+    "Mobile crop search, Sites and Coverage, and the two layer selectors stay synchronized",
+  );
   await page.getByRole("button", { name: "Projects", exact: true }).click();
   await page
     .getByRole("heading", { name: "Agrivoltaic sites", exact: true })
