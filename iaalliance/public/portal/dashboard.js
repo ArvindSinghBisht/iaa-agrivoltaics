@@ -5616,6 +5616,9 @@ async function selectView(view) {
     if (on) revealTab(b);
   });
   if (view === "projects") {
+    if (previous !== "projects") state.mapModeBeforeProjects = state.mapMode;
+    state.mapMode = "sites";
+    syncMapModeButtons();
     filters.dataset =
       state.summary?.datasets.find((d) => d.theme === "Projects")?.key || "";
     filters.crop = "";
@@ -5625,6 +5628,11 @@ async function selectView(view) {
   } else if (previous === "projects") {
     /* Projects auto-scopes the map to agrivoltaics — drop that lock when leaving. */
     filters.dataset = "";
+    if (state.mapModeBeforeProjects) {
+      state.mapMode = state.mapModeBeforeProjects;
+      state.mapModeBeforeProjects = "";
+      syncMapModeButtons();
+    }
     state.coverageRollup = null;
     state.coverageFilterKey = "";
     state.coverageSummaryKey = "";
