@@ -40,9 +40,9 @@ try {
   await page.goto("http://127.0.0.1:4321/portal/index.html");
   await page.getByRole("heading", { name: "Find a place" }).waitFor();
   await page.waitForFunction(() =>
-    document.getElementById("status")?.textContent?.includes("7,052 matching"),
+    document.getElementById("status")?.textContent?.includes("2,892 matching"),
   );
-  checks.push("Overview renders all 7,052 PostgreSQL records");
+  checks.push("Overview renders the default 2,892 food-grain records");
   await page.getByRole("button", { name: "Projects", exact: true }).click();
   await page
     .getByRole("heading", { name: "Agrivoltaic sites", exact: true })
@@ -97,6 +97,12 @@ try {
   if (!(await page.locator("#dataset").isVisible()))
     await page.locator("#more-filters").click();
   await page.locator("#dataset").selectOption("egg-production");
+  await page.locator("#layer-control").evaluate((el) => {
+    (el as HTMLDetailsElement).open = true;
+  });
+  await page.locator('#layer-control input[data-layer="egg-production"]').check({
+    force: true,
+  });
   await page.waitForFunction(() =>
     document.getElementById("status")?.textContent?.includes("5,099 matching"),
   );
@@ -112,6 +118,9 @@ try {
   await page.waitForFunction(() =>
     document.getElementById("status")?.textContent?.startsWith("1 matching"),
   );
+  await page.waitForFunction(() =>
+    document.getElementById("content")?.innerText?.includes("1404.19"),
+  );
   assert.match(await page.locator("#content").innerText(), /1404.19/);
   checks.push(
     "Livestock dataset, state, district and year filters render exact source value",
@@ -122,7 +131,7 @@ try {
   await filtersOpen();
   await page.getByRole("button", { name: "Reset", exact: true }).click();
   await page.waitForFunction(() =>
-    document.getElementById("status")?.textContent?.includes("7,052 matching"),
+    document.getElementById("status")?.textContent?.includes("2,892 matching"),
   );
   if (await page.locator("#filter-drawer").isVisible())
     await page.locator("#close-filters").click();
@@ -174,7 +183,7 @@ try {
   await page.locator('[data-view="home"]').click();
   await page.getByRole("heading", { name: "Find a place" }).waitFor();
   await page.waitForFunction(() =>
-    document.getElementById("status")?.textContent?.includes("7,052 matching"),
+    document.getElementById("status")?.textContent?.includes("2,892 matching"),
   );
   checks.push("API failure shows error and recovers without sample fallback");
   await page.locator("#map-toggle").click();

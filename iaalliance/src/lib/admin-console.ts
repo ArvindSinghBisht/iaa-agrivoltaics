@@ -15,9 +15,10 @@ export function hostedSurface() {
   );
 }
 
-/** Hosted app platforms — never accept shared ADMIN_USERNAME/PASSWORD login. */
+/** Hosted app platforms — never accept shared ADMIN_USERNAME/PASSWORD login.
+ * Vercel sets VERCEL. A published Grok app sets CURSOR_APP_ID and does not set VERCEL. */
 export function hostedPlatform() {
-  return !!process.env.VERCEL;
+  return !!(process.env.VERCEL || process.env.CURSOR_APP_ID);
 }
 
 /**

@@ -11,3 +11,11 @@ export function insertOpsApiRateLimits(
     tx,
   );
 }
+
+export function deleteExpiredApiRateLimits(tx?: PoolClient) {
+  return execute(
+    `DELETE FROM ops.api_rate_limits WHERE window_start < now() - interval '10 minutes'`,
+    [],
+    tx,
+  );
+}

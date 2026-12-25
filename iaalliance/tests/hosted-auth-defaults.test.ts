@@ -5,6 +5,7 @@ import {
   adminConsoleEnabled,
   passwordAdminAuthAllowed,
 } from "../src/lib/admin-console";
+import { passwordAdminAuthAllowed as passwordLoginAllowed } from "../src/lib/admin-auth.js";
 
 const env = process.env as Record<string, string | undefined>;
 
@@ -39,6 +40,7 @@ test("Production refuses local password auth unless a private install opts in", 
   const prev = {
     NODE_ENV: env.NODE_ENV,
     VERCEL: env.VERCEL,
+    CURSOR_APP_ID: env.CURSOR_APP_ID,
     AUTH_MODE: env.AUTH_MODE,
     ALLOW_PRODUCTION_LOCAL_AUTH: env.ALLOW_PRODUCTION_LOCAL_AUTH,
     OIDC_JWKS_URL: env.OIDC_JWKS_URL,
@@ -48,6 +50,7 @@ test("Production refuses local password auth unless a private install opts in", 
   try {
     setEnv("NODE_ENV", "production");
     setEnv("VERCEL", undefined);
+    setEnv("CURSOR_APP_ID", undefined);
     setEnv("AUTH_MODE", "local");
     setEnv("ALLOW_PRODUCTION_LOCAL_AUTH", undefined);
     setEnv("OIDC_JWKS_URL", undefined);
@@ -56,6 +59,34 @@ test("Production refuses local password auth unless a private install opts in", 
     assert.equal(authenticationMode(), "oidc");
     setEnv("ALLOW_PRODUCTION_LOCAL_AUTH", "true");
     assert.equal(authenticationMode(), "local");
+  } finally {
+    for (const [key, value] of Object.entries(prev)) setEnv(key, value);
+  }
+});
+
+test("Published Grok production refuses local password auth and shared admin login", () => {
+  const prev = {
+    NODE_ENV: env.NODE_ENV,
+    VERCEL: env.VERCEL,
+    CURSOR_APP_ID: env.CURSOR_APP_ID,
+    AUTH_MODE: env.AUTH_MODE,
+    ALLOW_PRODUCTION_LOCAL_AUTH: env.ALLOW_PRODUCTION_LOCAL_AUTH,
+    OIDC_JWKS_URL: env.OIDC_JWKS_URL,
+    OIDC_ISSUER: env.OIDC_ISSUER,
+    OIDC_AUDIENCE: env.OIDC_AUDIENCE,
+  };
+  try {
+    setEnv("NODE_ENV", "production");
+    setEnv("VERCEL", undefined);
+    setEnv("CURSOR_APP_ID", "app_test");
+    setEnv("AUTH_MODE", "local");
+    setEnv("ALLOW_PRODUCTION_LOCAL_AUTH", "true");
+    setEnv("OIDC_JWKS_URL", undefined);
+    setEnv("OIDC_ISSUER", undefined);
+    setEnv("OIDC_AUDIENCE", undefined);
+    assert.equal(authenticationMode(), "oidc");
+    assert.equal(passwordAdminAuthAllowed(), false);
+    assert.equal(passwordLoginAllowed(), false);
   } finally {
     for (const [key, value] of Object.entries(prev)) setEnv(key, value);
   }

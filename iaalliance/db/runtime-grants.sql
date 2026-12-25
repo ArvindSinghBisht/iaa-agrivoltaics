@@ -103,7 +103,7 @@ GRANT SELECT,INSERT,UPDATE ON mon.releases TO iaa_app;
 GRANT SELECT ON mon.approved_return_versions TO iaa_app;
 GRANT SELECT,INSERT ON ops.audit_events TO iaa_app;
 GRANT SELECT,INSERT,UPDATE ON ops.notifications TO iaa_app;
-GRANT SELECT,INSERT,UPDATE ON ops.api_rate_limits TO iaa_app;
+GRANT SELECT,INSERT,UPDATE,DELETE ON ops.api_rate_limits TO iaa_app;
 GRANT SELECT,INSERT,UPDATE ON content.queries TO iaa_app;
 GRANT SELECT,INSERT ON content.query_responses TO iaa_app;
 GRANT SELECT,INSERT,UPDATE ON mon.beneficiaries TO iaa_app;

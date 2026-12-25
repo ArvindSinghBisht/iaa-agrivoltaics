@@ -7,7 +7,7 @@ On your Windows machine, use your working `.env` and run `npm ci` then `npm run 
 ## Authentication on shared hosts
 
 - **Private single-operator installs** may use `AUTH_MODE=local` with strong administrator credentials.
-- **Shared or public production** (Render, Vercel, and similar) should use `AUTH_MODE=oidc` with a real identity provider. Production forces OIDC unless a private install sets `ALLOW_PRODUCTION_LOCAL_AUTH=true`. Hosted production ignores that flag and always uses OIDC.
+- **Shared or public production** (Render, Vercel, a published Grok app, and similar) should use `AUTH_MODE=oidc` with a real identity provider. Production forces OIDC unless a private install sets `ALLOW_PRODUCTION_LOCAL_AUTH=true`. Hosted production ignores that flag and always uses OIDC. A published Grok app is hosted because the platform sets `CURSOR_APP_ID`.
 - Leave the interactive `/backend` console off in production (`ENABLE_ADMIN_CONSOLE` unset or `false`). Enabling it on hosted surfaces requires `ENABLE_ADMIN_CONSOLE=true`, `ALLOW_HOSTED_ADMIN_CONSOLE=true`, and `AUTH_MODE=oidc`. Shared `ADMIN_USERNAME`/`ADMIN_PASSWORD` login remains local-only and is refused on hosted platforms.
 
 ## Render

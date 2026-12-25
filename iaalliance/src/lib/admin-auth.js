@@ -40,7 +40,7 @@ function safeEqualStr(a, b) {
 
 /** Shared password admin auth is refused on hosted platforms. */
 export function passwordAdminAuthAllowed() {
-  return !process.env.VERCEL;
+  return !process.env.VERCEL && !process.env.CURSOR_APP_ID;
 }
 
 export function adminConfigured() {

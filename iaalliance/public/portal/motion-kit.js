@@ -13,7 +13,7 @@ let anime = window.anime || null;
 async function loadMotion() {
   if (reduced) return;
   try {
-    const mod = await import("https://cdn.jsdelivr.net/npm/motion@12.23.12/+esm");
+    const mod = await import("/portal/vendor/motion.js");
     motionPress = mod.press || mod.default?.press || null;
     motionAnimate = mod.animate || mod.default?.animate || null;
   } catch {

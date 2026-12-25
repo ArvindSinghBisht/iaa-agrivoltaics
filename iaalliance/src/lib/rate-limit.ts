@@ -1,5 +1,5 @@
 import * as repository from "@/repositories/rate-limit.repository";
-import { createHash } from "node:crypto";
+import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 
 import { ApiError } from "./http";
 import { InfrastructureError } from "./errors";
@@ -46,7 +46,48 @@ function parseTrustedClientIp(raw: string) {
   return candidate.slice(0, 200);
 }
 
+const RATE_COOKIE = "iaa_rl";
+const rateCookieSecret = randomBytes(32);
+
+function signRateId(id: string) {
+  return createHmac("sha256", rateCookieSecret).update(id).digest("base64url");
+}
+
+function readCookie(header: string | null, name: string) {
+  for (const part of String(header || "").split(";")) {
+    const index = part.indexOf("=");
+    if (index < 0) continue;
+    if (part.slice(0, index).trim() === name) return part.slice(index + 1).trim();
+  }
+  return "";
+}
+
+/** A browser keeps this cookie, so changing User-Agent does not open a new bucket. */
+export function verifiedRateLimitId(req: Request) {
+  const raw = readCookie(req.headers.get("cookie"), RATE_COOKIE);
+  const dot = raw.lastIndexOf(".");
+  if (dot < 16) return "";
+  const id = raw.slice(0, dot);
+  const sig = raw.slice(dot + 1);
+  if (!/^[A-Za-z0-9_-]{16,64}$/.test(id) || !sig) return "";
+  const expected = signRateId(id);
+  const left = Buffer.from(sig);
+  const right = Buffer.from(expected);
+  if (left.length !== right.length || !timingSafeEqual(left, right)) return "";
+  return id;
+}
+
+export function rateLimitCookieHeader(req: Request) {
+  if (verifiedRateLimitId(req)) return "";
+  const id = randomBytes(16).toString("base64url");
+  const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
+  return `${RATE_COOKIE}=${id}.${signRateId(id)}; Path=/; Max-Age=86400; HttpOnly; SameSite=Lax${secure}`;
+}
+
 export function clientIdentity(req: Request) {
+  const cookieId = verifiedRateLimitId(req);
+  if (cookieId) return "ck:" + cookieId;
+
   const header = process.env.TRUSTED_CLIENT_IP_HEADER?.trim().toLowerCase();
   const fp = softFingerprint(req);
 
@@ -104,6 +145,15 @@ function enforceMemoryLimit(bucket: string, limit: number, message: string) {
     for (const [key, value] of memoryBuckets) {
       if (now - value.start > 60_000) memoryBuckets.delete(key);
     }
+    /* Rotated fingerprints can fill the map inside one minute. Drop the
+       oldest buckets so the process memory stays bounded. */
+    if (memoryBuckets.size > 5000) {
+      const oldest = [...memoryBuckets.entries()].sort(
+        (a, b) => a[1].start - b[1].start,
+      );
+      for (const [key] of oldest.slice(0, memoryBuckets.size - 4000))
+        memoryBuckets.delete(key);
+    }
   }
   if (entry.n > limit) throw new ApiError(429, "RATE_LIMIT", message);
 }
@@ -111,7 +161,20 @@ function enforceMemoryLimit(bucket: string, limit: number, message: string) {
 function hostedRateLimitSurface() {
   // Hosted app platforms only — bare NODE_ENV=production (local smoke /
   // private VPS) keeps an in-memory fallback so offline checks still work.
-  return !!process.env.VERCEL;
+  return !!(process.env.VERCEL || process.env.CURSOR_APP_ID);
+}
+
+let lastRateLimitPrune = 0;
+
+async function pruneExpiredRateLimits() {
+  const now = Date.now();
+  if (now - lastRateLimitPrune < 60_000) return;
+  lastRateLimitPrune = now;
+  try {
+    await repository.deleteExpiredApiRateLimits();
+  } catch {
+    /* Cleanup is best-effort. A missing DELETE grant must not block requests. */
+  }
 }
 
 async function enforceLimit(
@@ -122,6 +185,7 @@ async function enforceLimit(
   try {
     const r = (await repository.insertOpsApiRateLimits([bucket], undefined))
       .rows[0];
+    await pruneExpiredRateLimits();
     if (r.requests > limit) throw new ApiError(429, "RATE_LIMIT", message);
   } catch (error) {
     if (error instanceof ApiError) throw error;
@@ -142,6 +206,22 @@ async function enforceLimit(
   }
 }
 
+async function enforceClientAndGlobal(
+  prefix: string,
+  identity: string,
+  clientLimit: number,
+  globalLimit: number,
+  clientMessage: string,
+  globalMessage: string,
+) {
+  await enforceLimit(rateBucket(prefix, identity), clientLimit, clientMessage);
+  await enforceLimit(
+    rateBucket(prefix + "-global", "all"),
+    globalLimit,
+    globalMessage,
+  );
+}
+
 /**
  * Throttle planning assessment traffic (token-gated GET/HEAD reads and
  * POST writes under /wp2/assessments). OPTIONS stays unlimited.
@@ -151,10 +231,13 @@ export async function publicPlanningLimit(req: Request) {
   const path = new URL(req.url).pathname;
   if (!path.includes("/wp2/assessments")) return;
   const identity = clientIdentity(req);
-  await enforceLimit(
-    rateBucket("planning", identity),
+  await enforceClientAndGlobal(
+    "planning",
+    identity,
     Number(process.env.PUBLIC_PLANNING_REQUESTS_PER_MINUTE || 20),
+    Number(process.env.PUBLIC_PLANNING_GLOBAL_PER_MINUTE || 120),
     "Too many planning requests; retry in one minute",
+    "Planning requests are busy; retry in one minute",
   );
 }
 
@@ -214,10 +297,13 @@ export async function publicShadingLimit(req: Request) {
 export async function publicAuthLoginLimit(req: Request) {
   if (req.method !== "POST") return;
   const identity = clientIdentity(req);
-  await enforceLimit(
-    rateBucket("auth-login", identity),
+  await enforceClientAndGlobal(
+    "auth-login",
+    identity,
     Number(process.env.AUTH_LOGIN_REQUESTS_PER_MINUTE || 20),
+    Number(process.env.AUTH_LOGIN_GLOBAL_PER_MINUTE || 60),
     "Too many login attempts; retry in one minute",
+    "Sign-in is busy; retry in one minute",
   );
 }
 
@@ -227,10 +313,13 @@ export async function publicAuthLoginLimit(req: Request) {
 export async function publicHeavyReadLimit(req: Request) {
   if (req.method !== "GET" && req.method !== "HEAD") return;
   const identity = clientIdentity(req);
-  await enforceLimit(
-    rateBucket("public-heavy", identity),
+  await enforceClientAndGlobal(
+    "public-heavy",
+    identity,
     Number(process.env.PUBLIC_HEAVY_READS_PER_MINUTE || 20),
+    Number(process.env.PUBLIC_HEAVY_READS_GLOBAL_PER_MINUTE || 200),
     "Too many export or file requests; retry in one minute",
+    "Export and file requests are busy; retry in one minute",
   );
 }
 
@@ -249,19 +338,26 @@ export async function publicReadLimit(req: Request) {
   )
     return;
   const identity = clientIdentity(req);
-  await enforceLimit(
-    rateBucket("public-read", identity),
+  /* Soft fingerprints can be rotated, so a shared ceiling caps public reads. */
+  await enforceClientAndGlobal(
+    "public-read",
+    identity,
     Number(process.env.PUBLIC_READ_REQUESTS_PER_MINUTE || 360),
+    Number(process.env.PUBLIC_READ_GLOBAL_PER_MINUTE || 6000),
     "Too many requests; retry in one minute",
+    "The atlas is busy; retry in one minute",
   );
 }
 
 /** Persist admin login attempts in ops.api_rate_limits when DB is available. */
 export async function publicAdminLoginLimit(req: Request) {
   const identity = clientIdentity(req);
-  await enforceLimit(
-    rateBucket("admin-login", identity),
+  await enforceClientAndGlobal(
+    "admin-login",
+    identity,
     Number(process.env.ADMIN_LOGIN_REQUESTS_PER_MINUTE || 10),
+    Number(process.env.ADMIN_LOGIN_GLOBAL_PER_MINUTE || 30),
     "Too many login attempts; retry in one minute",
+    "Admin sign-in is busy; retry in one minute",
   );
 }

@@ -7,6 +7,7 @@ import {
   publicHeavyReadLimit,
   publicPlanningLimit,
   publicReadLimit,
+  rateLimitCookieHeader,
 } from "@/lib/rate-limit";
 export type RequestContext = {
   request: Request;
@@ -187,6 +188,8 @@ export function route(options: RouteOptions, action: Action) {
     } catch {
       /* Rejected origins never get access headers. */
     }
+    const rateCookie = rateLimitCookieHeader(request);
+    if (rateCookie) output.headers.append("set-cookie", rateCookie);
     return output;
   };
 }

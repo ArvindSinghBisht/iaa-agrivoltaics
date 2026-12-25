@@ -7,6 +7,41 @@ import { admin, audit } from "@/lib/governance";
 import { ApiError, uuid, pageQuery } from "@/lib/http";
 import { definition, insertResource, resourceInput } from "./resources";
 import { digest } from "./monitoring-validation";
+
+/** Reject a workbook whose zip directory declares more than 20 MB uncompressed. */
+export function assertXlsxArchive(bytes: Buffer) {
+  const end = Math.max(0, bytes.length - 22 - 65535);
+  let eocd = -1;
+  for (let i = bytes.length - 22; i >= end; i--) {
+    if (bytes.readUInt32LE(i) === 0x06054b50) {
+      eocd = i;
+      break;
+    }
+  }
+  if (eocd < 0)
+    throw new ApiError(415, "FILE_SIGNATURE", "Workbook is not a readable zip archive");
+  const entries = bytes.readUInt16LE(eocd + 10);
+  const directory = bytes.readUInt32LE(eocd + 16);
+  if (entries > 200 || directory >= bytes.length)
+    throw new ApiError(413, "WORKBOOK_SIZE", "Workbook archive is too large");
+  let offset = directory;
+  let uncompressed = 0;
+  for (let i = 0; i < entries; i++) {
+    if (offset + 46 > bytes.length || bytes.readUInt32LE(offset) !== 0x02014b50)
+      throw new ApiError(415, "FILE_SIGNATURE", "Workbook is not a readable zip archive");
+    const size = bytes.readUInt32LE(offset + 24);
+    if (size === 0xffffffff)
+      throw new ApiError(413, "WORKBOOK_SIZE", "Workbook archive is too large");
+    uncompressed += size;
+    if (uncompressed > 20_000_000)
+      throw new ApiError(413, "WORKBOOK_SIZE", "Workbook archive is too large");
+    offset +=
+      46 +
+      bytes.readUInt16LE(offset + 28) +
+      bytes.readUInt16LE(offset + 30) +
+      bytes.readUInt16LE(offset + 32);
+  }
+}
 export function parseCsv(s: string) {
   const rows: string[][] = [];
   let row: string[] = [],
@@ -101,6 +136,7 @@ export async function runImport(a: Actor, input: unknown) {
     );
   let rows: unknown[][];
   if (f.mime_type.includes("spreadsheetml")) {
+    assertXlsxArchive(f.content);
     const workbook = new ExcelJS.Workbook();
     await workbook.xlsx.load(f.content);
     const sheet = workbook.getWorksheet(p.sheet);
