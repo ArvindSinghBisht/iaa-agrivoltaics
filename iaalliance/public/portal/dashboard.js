@@ -2710,7 +2710,7 @@ function drillMapToState(name) {
   filters.district = "";
   if ($("state")) $("state").value = label;
   if ($("district")) $("district").value = "";
-  if ($("context-label")) $("context-label").textContent = "Exploring " + label;
+  if ($("context-label")) $("context-label").textContent = label;
   state.explore.listState = label;
   state.explore.showAllState = true;
   state.explore.focus = "";
@@ -3476,7 +3476,7 @@ function drawStateOverview(points) {
       if ($("state")) $("state").value = row.name;
       if ($("district")) $("district").value = "";
       if ($("context-label"))
-        $("context-label").textContent = "Exploring " + row.name;
+        $("context-label").textContent = row.name;
       state.explore.listState = row.name;
       state.explore.showAllState = true;
       state.explore.focus = "";
@@ -3716,7 +3716,7 @@ function syncClearSelectionButton() {
     clearBtn.setAttribute("aria-label", "Clear selection");
     clearBtn.innerHTML = kubai("x", 14) + "Clear";
   }
-  /* Explore India lives only on the location strip — not duplicated on the map toolbar. */
+  /* Location filters reset in the header; point selection resets on the map. */
   const locBtn = $("clear-location");
   if (locBtn) locBtn.hidden = !locationOn;
 }
@@ -3933,7 +3933,7 @@ function clearPinSelection() {
   if ($("context-label")) {
     $("context-label").textContent =
       filters.district || filters.state
-        ? "Exploring " + [filters.district, filters.state].filter(Boolean).join(", ")
+        ? [filters.district, filters.state].filter(Boolean).join(", ")
         : filters.q
           ? "Search: " + filters.q
           : "All of India";
@@ -5143,8 +5143,7 @@ async function load() {
     }
     $("context-label").textContent =
       filters.district || filters.state
-        ? "Exploring " +
-          [filters.district, filters.state].filter(Boolean).join(", ")
+        ? [filters.district, filters.state].filter(Boolean).join(", ")
         : filters.q
           ? "Search: " + filters.q
           : state.pin
@@ -5646,7 +5645,7 @@ async function selectView(view) {
       ? location.pathname + location.search + "#" + view
       : "#" + view,
   );
-  $("filter-drawer").hidden = true;
+  if (!$("filter-drawer").hidden) toggleFilters(false);
   if ($("panel")) $("panel").scrollTop = 0;
   if (content) content.scrollTop = 0;
   if ($("explore-shell")) $("explore-shell").hidden = view !== "home";
@@ -6202,6 +6201,11 @@ if ($("clear-location"))
 $("map-toggle").onclick = () => setFloatingMap(!state.floating);
 document.addEventListener("keydown", (event) => {
   if (event.key !== "Escape") return;
+  if (!$("filter-drawer").hidden && !document.querySelector("dialog[open]")) {
+    toggleFilters(false);
+    $("change-location").focus();
+    return;
+  }
   /* While floating, Esc docks so the list returns beside the map. */
   if (state.floating) {
     try {
@@ -6217,21 +6221,24 @@ document.addEventListener("keydown", (event) => {
     !!document.querySelector("#map .leaflet-popup");
   if (popupOpen) map.closePopup();
 });
-let phoneMapBox = "";
+let stackedMapBox = "";
 new ResizeObserver(() => {
   map.invalidateSize({ pan: false });
   if (!portalNext()) return;
   const narrow =
-    typeof matchMedia === "function" && matchMedia("(max-width: 700px)").matches;
-  if (!narrow) return;
+    typeof matchMedia === "function" && matchMedia("(max-width: 900px)").matches;
+  if (!narrow) {
+    stackedMapBox = "";
+    return;
+  }
   const size = map.getSize();
   if (size.y < 80 || size.x < 80) {
-    phoneMapBox = "";
+    stackedMapBox = "";
     return;
   }
   const key = size.x + "x" + size.y;
-  if (key === phoneMapBox) return;
-  phoneMapBox = key;
+  if (key === stackedMapBox) return;
+  stackedMapBox = key;
   if (filters.district || filters.q || state.pin) return;
   if (filters.state && !state.pin) {
     ensureZoomToState(filters.state, 3);
@@ -6442,8 +6449,7 @@ document.addEventListener("click", async (event) => {
       return;
     }
     if (b.dataset.action === "choose") {
-      $("filter-drawer").hidden = false;
-      map.invalidateSize();
+      toggleFilters(true);
       return;
     }
     if (
@@ -6853,14 +6859,23 @@ load();
 
 function toggleFilters(open) {
   $("filter-drawer").hidden = !open;
+  $("change-location").setAttribute("aria-expanded", String(open));
   map.invalidateSize();
   if (open) $("state").focus();
 }
+// Dismiss the location popover before activating a map tool or a record outside it.
+document.addEventListener("click", (event) => {
+  if ($("filter-drawer").hidden) return;
+  if (!event.target.closest("#filter-drawer, #change-location")) {
+    toggleFilters(false);
+  }
+}, true);
 if ($("choose-location"))
   $("choose-location").onclick = () => toggleFilters(true);
-$("change-location").onclick = () => toggleFilters(true);
+$("change-location").onclick = () => toggleFilters($("filter-drawer").hidden);
 $("close-filters").onclick = () => {
   toggleFilters(false);
+  $("change-location").focus();
   if (filters.state) {
     if (portalNext()) {
       ensureZoomToState(filters.state);
@@ -7370,7 +7385,10 @@ for (const id of ["explore-dynamic", "content"]) {
 }
 const placeLabel = $("context-label");
 if (placeLabel) {
-  new MutationObserver(() => playEnter(placeLabel)).observe(placeLabel, {
+  new MutationObserver(() => {
+    $("change-location").title = `Change location: ${placeLabel.textContent}`;
+    playEnter(placeLabel);
+  }).observe(placeLabel, {
     characterData: true,
     childList: true,
     subtree: true,

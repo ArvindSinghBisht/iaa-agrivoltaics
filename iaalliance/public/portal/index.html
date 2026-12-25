@@ -30,7 +30,7 @@
     <link rel="stylesheet" href="/portal/premium-map.css?v=cover8" />
     <link rel="stylesheet" href="/portal/farm-map-typology.css?v=layers2" />
     <link rel="stylesheet" href="/portal/dock-workbench.css?v=cover7" />
-    <link rel="stylesheet" href="/portal/portal-next.css?v=next115" />
+    <link rel="stylesheet" href="/portal/portal-next.css?v=next116" />
     <script type="module" src="/portal/vendor/kubai/element.js"></script>
   </head>
   <body class="field-workbench watermelon-atlas" data-portal-next="on">
@@ -43,11 +43,97 @@
           width="1655"
           height="1042"
           alt="India Agrivoltaics Alliance"
-      /></a>
-      <div class="wm-status" role="status" aria-live="polite" aria-label="Data status">
-        <span class="on"><i></i> Live map</span>
-      </div>
-      <div class="header-cta">
+        />
+        <span class="atlas-title">Field Atlas<small>Live map</small></span>
+      </a>
+      <nav id="tabs" aria-label="Main jobs">
+        <button data-view="home" class="active with-kubai">
+          <kubai-icon
+            name="map"
+            icon-style="line"
+            size="16"
+            trigger="parent"
+            aria-hidden="true"
+          ></kubai-icon>
+          Explore
+        </button>
+        <button data-view="explore" class="with-kubai" hidden>
+          <kubai-icon
+            name="list"
+            icon-style="line"
+            size="16"
+            trigger="parent"
+            aria-hidden="true"
+          ></kubai-icon>
+          All records
+        </button>
+        <button data-view="projects" class="with-kubai">
+          <kubai-icon
+            name="layout-dashboard"
+            icon-style="line"
+            size="16"
+            trigger="parent"
+            aria-hidden="true"
+          ></kubai-icon>
+          Projects
+        </button>
+        <button data-view="district" class="with-kubai" hidden>
+          <kubai-icon
+            name="globe"
+            icon-style="line"
+            size="16"
+            trigger="parent"
+            aria-hidden="true"
+          ></kubai-icon>
+          Location profile
+        </button>
+        <button data-view="catalogue" class="with-kubai" hidden>
+          <kubai-icon
+            name="layers"
+            icon-style="line"
+            size="16"
+            trigger="parent"
+            aria-hidden="true"
+          ></kubai-icon>
+          Data catalogue
+        </button>
+        <button data-view="shading" class="with-kubai">
+          <kubai-icon
+            name="sun"
+            icon-style="line"
+            size="16"
+            trigger="parent"
+            aria-hidden="true"
+          ></kubai-icon>
+          Plan layout
+        </button>
+        <button data-view="knowledge" class="with-kubai">
+          <kubai-icon
+            name="book-open"
+            icon-style="line"
+            size="16"
+            trigger="parent"
+            aria-hidden="true"
+          ></kubai-icon>
+          Guide
+        </button>
+        <button
+          data-view="compare"
+          class="with-kubai tab-compare"
+          id="tab-compare"
+          hidden
+        >
+          <kubai-icon
+            name="git-compare-arrows"
+            icon-style="line"
+            size="16"
+            trigger="parent"
+            aria-hidden="true"
+          ></kubai-icon>
+          Compare <span id="compare-count"></span>
+        </button>
+      </nav>
+      <div class="atlas-tools">
         <form id="search">
           <input
             id="query"
@@ -55,10 +141,10 @@
             type="search"
             inputmode="search"
             aria-label="Search all source records"
-            placeholder="Search place, project, crop…"
+            placeholder="Search…"
             maxlength="200"
             autocomplete="off"
-          /><button type="submit" class="with-kubai">
+          /><button type="submit" class="with-kubai" aria-label="Search" title="Search">
             <kubai-icon
               name="search"
               icon-style="line"
@@ -66,10 +152,36 @@
               trigger="parent"
               aria-hidden="true"
             ></kubai-icon>
-            Search
           </button>
         </form>
-        <button id="help-toggle" class="quiet with-kubai" type="button">
+        <div id="location-context">
+          <button
+            id="change-location"
+            class="quiet with-kubai"
+            type="button"
+            aria-labelledby="location-action context-label"
+            aria-controls="filter-drawer"
+            aria-expanded="false"
+            title="Change location"
+          >
+            <kubai-icon name="map-pin" icon-style="line" size="17" trigger="parent" aria-hidden="true"></kubai-icon>
+            <span id="location-action" hidden>Change location:</span>
+            <span id="context-label">All of India</span>
+          </button>
+          <button
+            id="clear-location"
+            class="quiet with-kubai"
+            type="button"
+            aria-label="Clear location and explore India"
+            title="Clear location and explore India"
+            hidden
+          >
+            <kubai-icon name="x" icon-style="line" size="16" trigger="parent" aria-hidden="true"></kubai-icon>
+          </button>
+        </div>
+      </div>
+      <div class="header-cta">
+        <button id="help-toggle" aria-label="Help" title="Help" class="quiet with-kubai" type="button">
           <kubai-icon
             name="circle-help"
             icon-style="line"
@@ -77,7 +189,7 @@
             trigger="parent"
             aria-hidden="true"
           ></kubai-icon>
-          Help
+          <span>Help</span>
         </button>
         <a href="/backend/" class="admin-link with-kubai">
           <kubai-icon
@@ -91,93 +203,6 @@
         </a>
       </div>
     </header>
-    <nav id="tabs" aria-label="Main jobs">
-      <button data-view="home" class="active with-kubai">
-        <kubai-icon
-          name="map"
-          icon-style="line"
-          size="16"
-          trigger="parent"
-          aria-hidden="true"
-        ></kubai-icon>
-        Explore
-      </button>
-      <button data-view="explore" class="with-kubai" hidden>
-        <kubai-icon
-          name="list"
-          icon-style="line"
-          size="16"
-          trigger="parent"
-          aria-hidden="true"
-        ></kubai-icon>
-        All records
-      </button>
-      <button data-view="projects" class="with-kubai">
-        <kubai-icon
-          name="layout-dashboard"
-          icon-style="line"
-          size="16"
-          trigger="parent"
-          aria-hidden="true"
-        ></kubai-icon>
-        Projects
-      </button>
-      <button data-view="district" class="with-kubai" hidden>
-        <kubai-icon
-          name="globe"
-          icon-style="line"
-          size="16"
-          trigger="parent"
-          aria-hidden="true"
-        ></kubai-icon>
-        Location profile
-      </button>
-      <button data-view="catalogue" class="with-kubai" hidden>
-        <kubai-icon
-          name="layers"
-          icon-style="line"
-          size="16"
-          trigger="parent"
-          aria-hidden="true"
-        ></kubai-icon>
-        Data catalogue
-      </button>
-      <button data-view="shading" class="with-kubai">
-        <kubai-icon
-          name="sun"
-          icon-style="line"
-          size="16"
-          trigger="parent"
-          aria-hidden="true"
-        ></kubai-icon>
-        Plan layout
-      </button>
-      <button data-view="knowledge" class="with-kubai">
-        <kubai-icon
-          name="book-open"
-          icon-style="line"
-          size="16"
-          trigger="parent"
-          aria-hidden="true"
-        ></kubai-icon>
-        Guide
-      </button>
-      <button
-        data-view="compare"
-        class="with-kubai tab-compare"
-        id="tab-compare"
-        hidden
-      >
-        <kubai-icon
-          name="git-compare-arrows"
-          icon-style="line"
-          size="16"
-          trigger="parent"
-          aria-hidden="true"
-        ></kubai-icon>
-        Compare <span id="compare-count"></span>
-      </button>
-    </nav>
     <div id="filter-drawer" hidden>
       <div class="drawer-heading">
         <strong>Choose what the map shows</strong>
@@ -255,36 +280,6 @@
           </select></label
         >
       </div>
-    </div>
-    <div id="location-context">
-      <span class="context-dot"></span>
-      <span id="context-label">All of India</span>
-      <button class="quiet with-kubai" id="change-location" type="button">
-        <kubai-icon
-          name="locate"
-          icon-style="line"
-          size="15"
-          trigger="parent"
-          aria-hidden="true"
-        ></kubai-icon>
-        Change location
-      </button>
-      <button
-        class="quiet with-kubai"
-        id="clear-location"
-        type="button"
-        title="Clear location filters and explore all of India"
-        hidden
-      >
-        <kubai-icon
-          name="globe"
-          icon-style="line"
-          size="15"
-          trigger="parent"
-          aria-hidden="true"
-        ></kubai-icon>
-        Explore India
-      </button>
     </div>
     <main id="workspace" tabindex="-1">
       <section id="map-shell" aria-label="Interactive location map">
@@ -585,6 +580,6 @@
     <script src="/portal/vendor/leaflet.markercluster.js"></script>
     <script src="/portal/vendor/anime.js"></script>
     <script type="module" src="/portal/motion-kit.js?v=data3"></script>
-    <script type="module" src="/portal/dashboard.js?v=next107"></script>
+    <script type="module" src="/portal/dashboard.js?v=next108"></script>
   </body>
 </html>

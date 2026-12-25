@@ -3,11 +3,367 @@
  * Revert: set data-portal-next="off" on <body> and remove this stylesheet.
  */
 
-body[data-portal-next="on"] .admin-link,
-body[data-portal-next="on"] .header-cta .admin-link {
-  display: inline-flex !important;
+/* One workbench header. Keep the workspace and header on the same gutters. */
+#siteHeader.site-header {
+  flex: none;
+  height: auto;
+  min-height: 0;
+  gap: clamp(12px, 1.6vw, 28px);
+  padding: 12px 16px;
+  background: #fff;
+  border-bottom: 1px solid #dce4de;
+  z-index: 1000;
+}
+
+#siteHeader .brand {
+  gap: 14px;
+}
+
+#siteHeader .atlas-title {
+  display: block;
+  padding-left: 14px;
+  border-left: 1px solid #dce4de;
+  color: #153d2c;
+  font: 600 19px/1.15 var(--sans);
+  letter-spacing: -0.5px;
+}
+
+#siteHeader .atlas-title small {
+  display: flex;
   align-items: center;
   gap: 6px;
+  margin-top: 3px;
+  color: #496557;
+  font: 500 12px/1.25 var(--sans);
+  letter-spacing: 0;
+}
+
+.atlas-title small::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  background: #228458;
+  border-radius: 50%;
+}
+
+#siteHeader .atlas-tools,
+#siteHeader .header-cta,
+#siteHeader #location-context {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+}
+
+#siteHeader .atlas-tools {
+  margin-left: auto;
+  justify-content: flex-end;
+}
+
+#siteHeader .header-cta {
+  flex: none;
+}
+
+#siteHeader #location-context {
+  flex: 0 1 auto;
+  flex-wrap: nowrap;
+  max-width: min(20vw, 300px);
+  height: auto;
+  gap: 2px;
+  padding: 0;
+  border: none;
+  animation: none;
+}
+
+#siteHeader #context-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: inherit;
+}
+
+#siteHeader #change-location,
+#siteHeader #clear-location,
+#siteHeader #help-toggle,
+#siteHeader .admin-link {
+  justify-content: center;
+  min-height: 42px;
+  padding: 0 12px;
+  gap: 7px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  font: 500 14px/1.2 var(--sans);
+  color: #30483e;
+  background: transparent;
+}
+
+#siteHeader .admin-link {
+  display: inline-flex !important;
+  align-items: center;
+  border-color: #d5ded7;
+}
+
+#siteHeader #change-location {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  color: #154d34;
+  border-color: #d5e3d8;
+  background: #f5f9f5;
+}
+
+#siteHeader #change-location::after {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin: -3px 2px 0 4px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+
+#siteHeader #change-location[aria-expanded="true"]::after {
+  transform: rotate(225deg);
+  margin-top: 3px;
+}
+
+#siteHeader #clear-location {
+  flex: none;
+  padding: 0;
+  width: 38px;
+}
+
+#siteHeader #clear-location:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+}
+
+#siteHeader .header-cta > :hover,
+#siteHeader #location-context button:hover,
+#siteHeader #change-location[aria-expanded="true"] {
+  color: #103e2b;
+  background: #e8f2eb;
+}
+
+#siteHeader #search {
+  min-width: 0;
+  width: clamp(160px, 18vw, 300px);
+  min-height: 42px;
+  gap: 0;
+  background: #fff;
+  border-color: #d5ded7;
+  border-radius: 9px;
+}
+
+#siteHeader #query {
+  min-width: 0;
+  width: 100%;
+  padding: 0 0 0 12px;
+  font-size: 14px;
+}
+
+#siteHeader #search button {
+  flex: none;
+  margin: 0;
+  padding: 0;
+  width: 42px;
+  min-height: 40px;
+  color: #174c34;
+  background: transparent;
+  border: 0;
+}
+
+@media (min-width: 701px) {
+  #siteHeader #tabs {
+    position: relative;
+    flex: none;
+    min-width: 0;
+    padding: 0;
+    background: transparent;
+    scrollbar-width: thin;
+  }
+
+  #siteHeader #tabs button {
+    flex: none;
+    font: 500 14px/1.2 var(--sans);
+    padding: 0 13px;
+    color: #405149 !important;
+  }
+
+  #siteHeader #tabs button:hover {
+    background: #f1f5f1 !important;
+  }
+
+  #siteHeader #tabs button.active {
+    background: #e3f1e7 !important;
+    color: #104c30 !important;
+    box-shadow: none !important;
+    font-weight: 600;
+  }
+
+  body[data-portal-next="on"] #workspace {
+    margin: 12px 16px 16px;
+  }
+
+  body[data-portal-next="on"] #filter-drawer {
+    position: fixed;
+    left: auto;
+    right: 16px;
+    border-radius: 12px;
+    box-shadow: 0 10px 32px #132b211f;
+  }
+}
+
+@media (min-width: 701px) and (max-width: 1250px) {
+  #siteHeader #tabs button {
+    padding: 0 8px;
+    font-size: 13px;
+  }
+
+  #siteHeader #help-toggle {
+    width: 42px;
+    padding: 0;
+  }
+
+  #siteHeader #help-toggle span {
+    display: none;
+  }
+}
+
+/* Reserve a second row only when navigation and the current tools need it. */
+@media (min-width: 701px) and (max-width: 999px) {
+  #siteHeader { --header-layout: grid; }
+}
+
+@media (min-width: 701px) and (max-width: 1239px) {
+  body:not(.wb-view-home) #siteHeader { --header-layout: grid; }
+}
+
+@media (min-width: 701px) and (max-width: 1399px) {
+  #siteHeader:has(#tab-compare:not([hidden])) { --header-layout: grid; }
+
+  #siteHeader.site-header {
+    display: var(--header-layout, flex);
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "brand search actions" "nav nav location";
+    row-gap: 6px;
+    padding-block: 8px;
+  }
+
+  #siteHeader .atlas-tools { display: contents; }
+  #siteHeader .brand { grid-area: brand; }
+  #siteHeader #tabs { grid-area: nav; }
+  #siteHeader .header-cta { grid-area: actions; }
+
+  #siteHeader #search {
+    grid-area: search;
+    flex: 0 1 230px;
+    max-width: 100% !important;
+    justify-self: end;
+    margin-left: auto;
+  }
+
+  #siteHeader #location-context {
+    grid-area: location;
+    justify-self: end;
+    min-width: 135px;
+  }
+
+  body.wb-view-home #siteHeader #location-context {
+    margin-left: auto;
+  }
+}
+
+@media (max-width: 700px) {
+  #siteHeader.site-header {
+    flex-wrap: wrap;
+    padding: max(6px, env(safe-area-inset-top)) 12px 10px;
+    gap: 6px;
+    overflow: visible;
+  }
+
+  #siteHeader .brand {
+    gap: 8px;
+  }
+
+  #siteHeader .logo {
+    height: 32px;
+  }
+
+  #siteHeader .atlas-title {
+    padding-left: 8px;
+    font-size: 16px;
+  }
+
+  #siteHeader .atlas-title small {
+    font-size: 11px;
+    margin-top: 1px;
+  }
+
+  #siteHeader .header-cta {
+    margin-left: auto;
+    gap: 4px;
+  }
+
+  #siteHeader #help-toggle,
+  #siteHeader .admin-link,
+  #siteHeader #clear-location,
+  #siteHeader #change-location {
+    min-height: 44px;
+    padding: 0 8px;
+    font-size: 13px;
+    gap: 5px;
+  }
+
+  #siteHeader #help-toggle,
+  #siteHeader #clear-location {
+    width: 44px;
+  }
+
+  #siteHeader #help-toggle span {
+    display: none;
+  }
+
+  #siteHeader .atlas-tools {
+    order: 2;
+    flex-basis: 100%;
+  }
+
+  #siteHeader #search {
+    display: flex;
+    flex: 1 1 0;
+  }
+
+  #siteHeader #search button {
+    min-height: 42px;
+    width: 44px;
+  }
+
+  #siteHeader #query {
+    font-size: 16px;
+    padding-left: 9px;
+  }
+
+  #siteHeader #location-context {
+    max-width: 50%;
+  }
+
+  #siteHeader #context-label {
+    flex: 0 1 auto;
+  }
+
+  #siteHeader #change-location:has(+ #clear-location:not([hidden]))::after {
+    display: none;
+  }
+}
+
+@media (max-width: 355px) {
+  #siteHeader .atlas-title {
+    display: none;
+  }
 }
 
 body[data-portal-next="on"] .record-card .source-line {
@@ -165,58 +521,6 @@ body[data-portal-next="on"].wb-view-compare #content td {
 }
 
 @media (max-width: 760px) {
-  body[data-portal-next="on"] header.site-header {
-    gap: 8px;
-    padding-left: 8px;
-    padding-right: 8px;
-  }
-
-  body[data-portal-next="on"] header.site-header .logo {
-    height: 36px;
-  }
-
-  body[data-portal-next="on"].wb-view-home header.site-header #search,
-  body[data-portal-next="on"] header.site-header #search {
-    display: flex !important;
-    flex: 1 1 auto;
-    min-width: 0;
-    width: auto;
-    margin: 0;
-  }
-
-  body[data-portal-next="on"] header.site-header #query {
-    flex: 1 1 auto;
-    min-width: 0;
-    width: 100%;
-    font-size: 16px;
-  }
-
-  body[data-portal-next="on"] header.site-header #search button {
-    flex: none;
-    min-width: 44px;
-    padding: 0 10px;
-  }
-
-  body[data-portal-next="on"] #tabs {
-    padding-left: 8px;
-    padding-right: 8px;
-    gap: 4px;
-  }
-
-  body[data-portal-next="on"] #tabs button {
-    padding: 8px 8px;
-    font-size: 12px;
-  }
-
-  body[data-portal-next="on"] #tabs kubai-icon {
-    display: none;
-  }
-
-  body[data-portal-next="on"] header.site-header #help-toggle {
-    font-size: 13px;
-    padding: 8px 10px;
-  }
-
   body[data-portal-next="on"] #map-toolbar .map-options {
     flex-wrap: wrap;
     overflow: visible;
@@ -345,58 +649,6 @@ body[data-portal-next="on"].wb-view-compare #content td {
 @media (max-width: 760px) {
   body[data-portal-next="on"] {
     scroll-padding-top: 112px;
-  }
-
-  body[data-portal-next="on"] header.site-header {
-    flex-wrap: wrap !important;
-    align-items: center;
-    height: auto !important;
-    overflow: visible !important;
-    row-gap: 8px;
-  }
-
-  body[data-portal-next="on"] header.site-header .brand {
-    order: 1;
-  }
-
-  body[data-portal-next="on"] header.site-header .header-cta {
-    display: contents;
-  }
-
-  body[data-portal-next="on"] header.site-header #help-toggle {
-    order: 2;
-    margin-left: auto;
-    margin-right: 0;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    min-height: 44px;
-    min-width: 44px;
-    padding: 0 12px;
-    border: 1px solid rgba(31, 30, 27, 0.08);
-    border-radius: 8px;
-    background: #fafaf8;
-    color: #3f4a43;
-    font-size: 14px;
-    font-weight: 500;
-    white-space: nowrap;
-  }
-
-  body[data-portal-next="on"] header.site-header .admin-link {
-    order: 2;
-    margin-left: 0;
-    min-height: 44px;
-    padding: 0 10px;
-    white-space: nowrap;
-  }
-
-  body[data-portal-next="on"] header.site-header #search,
-  body[data-portal-next="on"].wb-view-home header.site-header #search {
-    order: 3;
-    flex: 1 1 100%;
-    width: 100% !important;
-    max-width: none !important;
   }
 
   body[data-portal-next="on"] #tabs button,
@@ -533,52 +785,6 @@ body[data-portal-next="on"].wb-view-compare #content td {
     scroll-padding-bottom: var(--phone-nav);
   }
 
-  body[data-portal-next="on"] header.site-header {
-    padding: max(8px, env(safe-area-inset-top, 0px)) 12px 8px !important;
-    row-gap: 8px;
-    background: #f7f6f1;
-  }
-
-  body[data-portal-next="on"] header.site-header .logo {
-    height: 32px;
-  }
-
-  body[data-portal-next="on"] header.site-header #help-toggle {
-    min-height: 44px;
-    min-width: 44px;
-    padding: 0 12px;
-    font-size: 14px;
-  }
-
-  body[data-portal-next="on"] header.site-header .admin-link {
-    min-height: 44px;
-    min-width: 44px;
-    padding: 0 10px;
-    font-size: 14px;
-  }
-
-  body[data-portal-next="on"] header.site-header #search {
-    min-height: 48px;
-    height: 48px;
-    border-radius: 16px;
-    overflow: hidden;
-    background: #fff;
-  }
-
-  body[data-portal-next="on"] header.site-header #query {
-    min-height: 48px;
-    padding: 0 14px;
-    font-size: 16px;
-  }
-
-  body[data-portal-next="on"] header.site-header #search button {
-    min-width: 48px;
-    min-height: 48px;
-    height: 48px;
-    padding: 0 14px;
-    font-size: 15px;
-  }
-
   body[data-portal-next="on"] #tabs {
     position: fixed;
     left: 0;
@@ -629,52 +835,6 @@ body[data-portal-next="on"].wb-view-compare #content td {
     background: #e7f0e4;
     color: #163226;
     box-shadow: none !important;
-  }
-
-  body[data-portal-next="on"] #location-context {
-    min-height: 44px;
-    height: auto;
-    padding: 4px 12px;
-    gap: 8px;
-    font-size: 14px;
-  }
-
-  body[data-portal-next="on"] #location-context {
-    flex-wrap: nowrap;
-  }
-
-  body[data-portal-next="on"] #context-label {
-    flex: 1 1 auto;
-    min-width: 7.5rem;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-size: 15px;
-  }
-
-  body[data-portal-next="on"] #location-context:has(#clear-location:not([hidden])) {
-    flex-wrap: wrap;
-    row-gap: 2px;
-    padding-top: 6px;
-    padding-bottom: 6px;
-  }
-
-  body[data-portal-next="on"] #location-context:has(#clear-location:not([hidden])) #context-label {
-    flex: 1 1 calc(100% - 24px);
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  body[data-portal-next="on"] #location-context #change-location,
-  body[data-portal-next="on"] #location-context #clear-location:not([hidden]) {
-    display: inline-flex !important;
-    align-items: center;
-    flex: none;
-    min-height: 44px;
-    padding: 0 10px;
-    font-size: 14px;
   }
 
   body[data-portal-next="on"] #map-toolbar {
@@ -1004,18 +1164,11 @@ body[data-portal-next="on"].wb-view-compare #content td {
 }
 
 @media (max-width: 360px) {
-  body[data-portal-next="on"] #location-context {
-    flex-wrap: nowrap;
-  }
-
   body[data-portal-next="on"] #tabs button {
     font-size: 10px;
     min-width: 56px;
   }
 
-  body[data-portal-next="on"] header.site-header #search button .kubai-icon {
-    margin: 0;
-  }
 }
 
 /* Dataset pins: a coloured badge and the Kubai mark for that kind of record. */
@@ -2287,53 +2440,12 @@ body[data-portal-next="on"] .atlas-popup .pin-card-action {
     z-index: 920;
   }
 
-  body[data-portal-next="on"] header.site-header,
-  body[data-portal-next="on"] #location-context {
-    flex: 0 0 auto !important;
-    flex-shrink: 0 !important;
-  }
-
-  body[data-portal-next="on"] header.site-header {
-    height: auto !important;
-    overflow: visible !important;
-  }
-
   /* The rise animation leaves a transform, which traps fixed panels inside the map. */
   body[data-portal-next="on"] #map-shell,
   body[data-portal-next="on"] #panel,
   body[data-portal-next="on"] #location-context {
     animation: none !important;
     transform: none !important;
-  }
-
-  body[data-portal-next="on"] #location-context {
-    flex-wrap: nowrap;
-    min-height: 48px;
-    padding: 2px 12px;
-  }
-
-  body[data-portal-next="on"] #location-context:has(#clear-location:not([hidden])) {
-    flex-wrap: wrap;
-    row-gap: 6px;
-    column-gap: 8px;
-    padding: 8px 12px;
-  }
-
-  body[data-portal-next="on"] #location-context:has(#clear-location:not([hidden])) #context-label {
-    flex: 1 1 calc(100% - 24px);
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  body[data-portal-next="on"] #location-context:has(#clear-location:not([hidden])) #change-location,
-  body[data-portal-next="on"] #location-context:has(#clear-location:not([hidden])) #clear-location:not([hidden]) {
-    flex: 1 1 0;
-    justify-content: center;
-    width: auto;
-    min-width: 0;
-    white-space: nowrap;
   }
 
   body[data-portal-next="on"] #map-toolbar {
@@ -2617,7 +2729,7 @@ body[data-portal-next="on"] .atlas-popup .pin-card-action {
     position: fixed !important;
     left: 8px !important;
     right: 8px !important;
-    top: calc(var(--header-offset, 160px) + 168px) !important;
+    top: calc(var(--header-offset, 112px) + 6px) !important;
     bottom: calc(var(--phone-nav) + 8px) !important;
     width: auto !important;
     max-width: none !important;
@@ -2669,19 +2781,6 @@ body[data-portal-next="on"] .atlas-popup .pin-card-action {
 }
 
 @media (max-width: 360px) {
-  body[data-portal-next="on"] #location-context {
-    padding-left: 8px;
-    padding-right: 8px;
-    gap: 6px;
-  }
-
-  body[data-portal-next="on"] #location-context #change-location,
-  body[data-portal-next="on"] #location-context #clear-location:not([hidden]) {
-    padding: 0 6px;
-    font-size: 12px;
-    gap: 4px;
-  }
-
   body[data-portal-next="on"] #map-toolbar #map-clear-selection:not([hidden]) {
     width: 48px;
     min-width: 48px;
@@ -2721,10 +2820,6 @@ body[data-portal-next="on"] .atlas-popup .pin-card-action {
     padding: 4px 0;
   }
 
-  body[data-portal-next="on"] #filter-drawer {
-    top: calc(var(--header-offset, 160px) + 168px) !important;
-  }
-
   body[data-portal-next="on"].wb-view-home:not(.wb-floating):has(.leaflet-popup) #panel {
     max-height: 0 !important;
     min-height: 0 !important;
@@ -2734,7 +2829,7 @@ body[data-portal-next="on"] .atlas-popup .pin-card-action {
   }
 }
 
-/* Phone map bar: keep readable segmented toggles with centered icons and a compact Fit action. */
+/* Keep both mode switches and map actions on one phone toolbar. */
 @media (max-width: 700px) {
   body[data-portal-next="on"] #workspace #map-toolbar,
   body[data-portal-next="on"].wb-floating #workspace.floating #map-toolbar {
@@ -2751,7 +2846,7 @@ body[data-portal-next="on"] .atlas-popup .pin-card-action {
   body[data-portal-next="on"].wb-floating #workspace.floating #map-toolbar .map-options {
     display: flex !important;
     flex: 1 1 100% !important;
-    flex-wrap: wrap !important;
+    flex-wrap: nowrap !important;
     align-items: center;
     justify-content: space-between;
     min-width: 0;
@@ -2775,8 +2870,8 @@ body[data-portal-next="on"] .atlas-popup .pin-card-action {
   body[data-portal-next="on"] #workspace #map-toolbar .map-actions,
   body[data-portal-next="on"].wb-floating #workspace.floating #map-toolbar .map-actions {
     display: flex !important;
-    flex: 1 1 100% !important;
-    width: 100% !important;
+    flex: none !important;
+    width: auto !important;
     flex-wrap: nowrap !important;
     align-items: center;
     gap: 6px !important;
@@ -2793,13 +2888,14 @@ body[data-portal-next="on"] .atlas-popup .pin-card-action {
     flex: 1 1 0 !important;
     grid-column: auto;
     grid-row: auto;
-    gap: 5px !important;
+    flex-direction: column;
+    gap: 3px !important;
     width: auto !important;
     min-width: 0 !important;
-    min-height: 36px !important;
-    height: 36px !important;
-    padding: 0 8px !important;
-    font-size: 12px !important;
+    min-height: 42px !important;
+    height: 42px !important;
+    padding: 0 1px !important;
+    font-size: 11px !important;
     line-height: 1 !important;
     white-space: nowrap !important;
   }
@@ -2813,14 +2909,14 @@ body[data-portal-next="on"] .atlas-popup .pin-card-action {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-    flex: 1 1 0 !important;
-    gap: 5px !important;
-    width: auto !important;
+    flex: none !important;
+    gap: 0 !important;
+    width: 42px !important;
     min-width: 0 !important;
-    min-height: 36px !important;
-    height: 36px !important;
-    padding: 0 8px !important;
-    font-size: 12px !important;
+    min-height: 44px !important;
+    height: 44px !important;
+    padding: 0 !important;
+    font-size: 0 !important;
     line-height: 1 !important;
     white-space: nowrap !important;
     border-radius: 9px !important;
@@ -2899,6 +2995,20 @@ body[data-portal-next="on"] #crop-legend {
 body[data-portal-next="on"] #crop-legend[hidden],
 body[data-portal-next="on"].wb-floating #crop-legend {
   display: none !important;
+}
+
+@container atlas-map (min-width: 825px) {
+  body[data-portal-next="on"] #crop-legend[data-mode="empty"] {
+    flex-direction: row;
+    align-items: center;
+    gap: 20px;
+  }
+
+  #crop-legend[data-mode="empty"] .cl-title {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
 }
 
 body[data-portal-next="on"] .cl-top {
@@ -3288,9 +3398,9 @@ body[data-portal-next="on"].watermelon-atlas .iaa-check.crop-chip.on > span.crop
 /* Keep desktop #workspace inside viewport so southern India & islands are never clipped below the fold. */
 @media (min-width: 701px) {
   body[data-portal-next="on"]:not(.wb-floating) #workspace {
-    height: calc(100dvh - var(--header-offset, 209px) - 8px) !important;
+    height: calc(100dvh - var(--header-offset, 72px) - 28px) !important;
     min-height: 460px !important;
-    max-height: calc(100dvh - var(--header-offset, 209px) - 8px) !important;
+    max-height: calc(100dvh - var(--header-offset, 72px) - 28px) !important;
   }
 
   body[data-portal-next="on"]:not(.wb-floating) #map-shell {
@@ -3307,6 +3417,21 @@ body[data-portal-next="on"].watermelon-atlas .iaa-check.crop-chip.on > span.crop
     height: 100% !important;
     max-height: 100% !important;
     overflow: auto !important;
+  }
+
+  /* On tablets the panel stacks underneath, so it needs its own share of the height. */
+  @media (max-width: 900px) {
+    body[data-portal-next="on"]:not(.wb-floating) #workspace {
+      padding: 0;
+    }
+
+    body[data-portal-next="on"]:not(.wb-floating) #map-shell {
+      flex: 0 0 63%;
+    }
+
+    body[data-portal-next="on"]:not(.wb-floating) #panel {
+      min-height: 0;
+    }
   }
 
   body[data-portal-next="on"] #map-toolbar .map-coordinates {
@@ -3496,19 +3621,15 @@ body[data-portal-next="on"] #map .leaflet-tooltip-pane {
   }
 }
 
-/* Very narrow phones (<375px): keep icons centered and snug so both switches stay on one line. */
+/* Preserve the tap area on narrow phones even when Clear selection appears. */
 @media (max-width: 374px) {
   body[data-portal-next="on"] #workspace #map-toolbar .map-options,
   body[data-portal-next="on"].wb-floating #workspace.floating #map-toolbar .map-options {
     gap: 4px !important;
   }
 
-  body[data-portal-next="on"] #workspace #map-toolbar .basemap-switch button,
-  body[data-portal-next="on"] #workspace #map-toolbar .map-mode-switch button,
-  body[data-portal-next="on"].wb-floating #workspace.floating #map-toolbar .basemap-switch button,
-  body[data-portal-next="on"].wb-floating #workspace.floating #map-toolbar .map-mode-switch button {
-    padding: 0 7px !important;
-    gap: 3px !important;
-    font-size: 11px !important;
+  body[data-portal-next="on"] #workspace #map-toolbar .map-options button:is(#map-streets, #map-basemap, #map-mode-coverage, #map-mode-sites) {
+    font-size: 0 !important;
+    gap: 0 !important;
   }
 }

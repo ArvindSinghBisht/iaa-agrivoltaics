@@ -43,6 +43,45 @@ try {
     document.getElementById("status")?.textContent?.includes("2,892 matching"),
   );
   checks.push("Overview renders the default 2,892 food-grain records");
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [1440, 1280, 1024, 768, 390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    const layout = await page.evaluate(() => ({
+      adminRight: document.querySelector(".admin-link")!.getBoundingClientRect()
+        .right,
+      mapTop: document.querySelector("#map-shell")!.getBoundingClientRect().top,
+      panelHeight: document.querySelector("#panel")!.clientHeight,
+      locationWidth: document.querySelector("#change-location")!.clientWidth,
+      searchRight: document.querySelector("#search")!.getBoundingClientRect()
+        .right,
+      locationLeft: document
+        .querySelector("#location-context")!
+        .getBoundingClientRect().left,
+      tabsTop: document.querySelector("#tabs")!.getBoundingClientRect().top,
+      actionsTop: document.querySelector("#map-toggle")!.getBoundingClientRect()
+        .top,
+      basemapTop: document
+        .querySelector("#map-streets")!
+        .getBoundingClientRect().top,
+    }));
+    assert.ok(Math.abs(width - layout.adminRight) <= 20, `Admin at ${width}`);
+    assert.ok(layout.locationWidth >= 100, `Location at ${width}`);
+    assert.ok(layout.mapTop <= (width >= 1000 ? 96 : 135), `Map at ${width}`);
+    assert.ok(layout.panelHeight > 150, `Results at ${width}`);
+    if (width <= 700) {
+      assert.ok(layout.tabsTop > 700);
+      assert.ok(layout.searchRight <= layout.locationLeft);
+      assert.ok(Math.abs(layout.actionsTop - layout.basemapTop) < 5);
+    }
+  }
+  await filtersOpen();
+  await page.keyboard.press("Escape");
+  assert.equal(await page.locator("#filter-drawer").isVisible(), false);
+  assert.equal(await page.locator("#change-location:focus").count(), 1);
+  await page.setViewportSize({ width: 1440, height: 960 });
+  checks.push(
+    "Compact header keeps the map, location and navigation accessible",
+  );
   await page.getByRole("button", { name: "Projects", exact: true }).click();
   await page
     .getByRole("heading", { name: "Agrivoltaic sites", exact: true })
@@ -69,6 +108,7 @@ try {
     .first()
     .click();
   await page.locator("#record-dialog[open]").waitFor();
+  assert.equal(await page.locator("#filter-drawer").isVisible(), false);
   assert.match(
     await page.locator("#record-content").innerText(),
     /capacity \(mw\)/i,
@@ -100,12 +140,15 @@ try {
   await page.locator("#layer-control").evaluate((el) => {
     (el as HTMLDetailsElement).open = true;
   });
-  await page.locator('#layer-control input[data-layer="egg-production"]').check({
-    force: true,
-  });
+  await page
+    .locator('#layer-control input[data-layer="egg-production"]')
+    .check({
+      force: true,
+    });
   await page.waitForFunction(() =>
     document.getElementById("status")?.textContent?.includes("5,099 matching"),
   );
+  await filtersOpen();
   await page.locator("#state").selectOption("Chhattisgarh");
   await page.waitForFunction(
     () => !!document.querySelector('#district option[value="Durg"]'),
@@ -164,7 +207,9 @@ try {
   }))
     await page.locator('[name="' + name + '"]').fill(value);
   await page.getByText("4.00 m", { exact: true }).waitFor();
-  checks.push("Shading updates from the inputs and renders the backend calculation");
+  checks.push(
+    "Shading updates from the inputs and renders the backend calculation",
+  );
   await page.route("**/api/v1/wp1/dashboard/summary*", (route) =>
     route.fulfill({
       status: 503,
