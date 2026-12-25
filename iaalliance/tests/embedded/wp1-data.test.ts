@@ -14,13 +14,13 @@ test(
     const db = await embeddedDatabase();
     try {
       await t.test(
-        "Imports all seven original CSVs and is idempotent",
+        "Imports all eleven source CSVs and is idempotent",
         async () => {
           const rows = await importWP1();
-          assert.equal(rows.length, 7);
+          assert.equal(rows.length, 11);
           assert.equal(
             rows.reduce((a, r) => a + r.records, 0),
-            7052,
+            36448,
           );
           assert.ok(rows.every((r) => r.changed));
           const again = await importWP1();
@@ -35,18 +35,28 @@ test(
           );
           assert.equal(res.status, 200);
           const s = await res.json();
-          assert.equal(s.total, 7052);
-          assert.equal(s.datasets.length, 7);
-          assert.equal(
-            s.datasets.find((d: { key: string }) => d.key === "agrivoltaics")
-              .records,
-            39,
-          );
-          assert.equal(
-            s.datasets.find((d: { key: string }) => d.key === "egg-production")
-              .records,
-            5099,
-          );
+          assert.equal(s.total, 36448);
+          assert.equal(s.datasets.length, 11);
+          const expectedCounts: Record<string, number> = {
+            agrivoltaics: 39,
+            "cold-chain": 394,
+            "egg-production": 5099,
+            "food-grains": 2892,
+            fpos: 903,
+            "irrigation-typology": 37,
+            "land-statistics": 16286,
+            mandis: 85,
+            "re-tech-potential": 36,
+            substations: 6210,
+            "utility-solar": 4467,
+          };
+          for (const [key, count] of Object.entries(expectedCounts)) {
+            assert.equal(
+              s.datasets.find((d: { key: string }) => d.key === key)?.records,
+              count,
+              `unexpected record count for ${key}`,
+            );
+          }
           assert.ok(s.mapped > 0 && s.mapped < s.total);
           assert.ok(Array.isArray(s.places) && s.places.length > 10);
           assert.equal(
@@ -69,8 +79,9 @@ test(
           assert.equal(response.status, 200);
           const p = await response.json();
           assert.ok(p.items.length);
-          assert.equal(p.items[0].raw.production, "914.13");
+          assert.equal(p.items[0].raw.production, "127.98");
           assert.equal(p.items[0].raw.unit_name, "Lakh Tonnes");
+          assert.equal(p.items[0].raw.is_dummy, "true");
           const second = await service.records({
             dataset: "egg-production",
             limit: "20",
@@ -87,7 +98,7 @@ test(
           assert.equal(bad.status, 400);
           const badOffset = await recordRoute(
             new Request(
-              "http://localhost/api/v1/wp1/dashboard/records?offset=50000",
+              "http://localhost/api/v1/wp1/dashboard/records?offset=100000",
             ),
           );
           assert.equal(badOffset.status, 400);
