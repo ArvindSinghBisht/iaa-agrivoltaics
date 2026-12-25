@@ -1,0 +1,335 @@
+/* Keep labels, counts and disclosure controls aligned in the narrow Explore panel. */
+.record-browser {
+  --forest: #17513b;
+  --edge: #dce4dd;
+  --secondary: #54675c;
+  color: #1d3026;
+  font-size: 13px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.state-choice > small {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.state-choice > kubai-icon {
+  color: #417459;
+}
+
+.record-browser :is(svg, kubai-icon) {
+  flex: none;
+}
+
+.record-heading, .record-page, .record-tools, .record-note, .record-filter,
+.record-collections > *, .record-groups summary, .record-options,
+.record-row, .record-copy small, .record-copy small span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.record-heading, .record-page, .record-tools {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.record-browser .record-heading h3 {
+  flex: 1 0 min(100%, 104px);
+  font-size: 18px;
+  line-height: 1.2;
+  font-weight: 600;
+  margin: 0;
+  letter-spacing: -.025em;
+}
+
+.record-heading {
+  margin: 0 0 12px;
+}
+
+.record-heading .inspire-back {
+  margin: 0;
+  padding: 6px 8px;
+  font-size: 12px;
+}
+
+.record-heading > span, .record-tools, .record-note, .record-page {
+  font-size: 12px;
+  color: var(--secondary);
+}
+
+.record-browser :is(.record-collections, .record-body) button:where(:not(.actions button)) {
+  min-width: 0;
+  padding: 0;
+  font: inherit;
+  font-weight: 500;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  box-shadow: none;
+  color: var(--forest);
+  background: transparent;
+  cursor: pointer;
+  white-space: normal;
+  text-align: left;
+}
+
+.record-browser :is(button, summary):focus-visible, .record-filter:focus-within {
+  outline: 2px solid var(--forest);
+  outline-offset: -2px;
+}
+
+.record-browser .record-collections > :is(button[data-collection], div) {
+  width: 100%;
+  padding: 6px 8px;
+  min-height: 44px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: #283e31;
+  border: 1px solid transparent;
+}
+
+.record-browser .record-collections > :is(button[aria-pressed="true"], div) {
+  background: #eaf3eb;
+  color: var(--forest);
+  border: 1px solid #a9c9b2;
+  border-radius: 9px;
+  font-weight: 600;
+}
+
+.record-symbol {
+  --mark: #316d52;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 30px;
+  height: 30px;
+  color: var(--mark);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--mark) 10%, white);
+}
+
+.record-symbol:is([data-symbol="Dairy"], [data-symbol="Marine & fisheries"]) { --mark: #226b91; }
+.record-symbol[data-symbol="Meat & poultry"] { --mark: #ab5141; }
+.record-symbol:is([data-symbol="clock"], [data-symbol="Irradiation"]) { --mark: #985409; }
+.record-symbol[data-symbol="Mixed sectors"] { --mark: #70469c; }
+
+.record-groups summary b, .record-collections b {
+  margin-left: auto;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 12px;
+  color: #425347;
+  background: #eef1ec;
+  font-weight: 600;
+  flex: none;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+.record-collections [aria-pressed="true"] b, .record-collections > div b {
+  color: white;
+  background: var(--forest);
+}
+
+.record-browser .record-note {
+  margin: 9px 2px;
+  gap: 5px;
+}
+
+.record-browser .record-filter {
+  border-radius: 9px;
+  background: #fff;
+  padding: 0 10px;
+  border: 1px solid var(--edge);
+  color: var(--secondary);
+  margin: 12px 0 8px;
+}
+
+.record-browser .record-filter input[type="search"] {
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  color: inherit;
+  background: transparent;
+  box-shadow: none;
+  padding: 5px 0;
+  font: inherit;
+  outline: 0;
+  border: 0;
+}
+
+.record-options {
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 3px;
+  background: #edede8;
+  border-radius: 9px;
+  font-size: 12px;
+}
+
+.record-browser .record-options button[data-group] {
+  flex: 1 0 auto;
+  justify-content: center;
+  min-height: 32px;
+  padding: 2px 7px;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  color: #525c54;
+}
+
+.record-browser .record-options button[aria-pressed="true"] {
+  background: #fff;
+  color: var(--forest);
+  font-weight: 600;
+  box-shadow: 0 1px 3px #1435251a;
+}
+
+.record-browser .record-tools, .record-browser .record-page {
+  min-height: 36px;
+  padding: 0 3px;
+  margin: 3px 0;
+}
+
+.record-tools button[hidden] {
+  display: none !important;
+}
+
+.record-tools button, .record-page button, .record-rest button {
+  min-height: 34px;
+}
+
+.record-browser .record-groups > * {
+  margin: 0 0 8px;
+  padding: 0;
+  border: 1px solid var(--edge);
+  border-radius: 11px;
+  background: white;
+}
+
+.record-browser .record-groups summary {
+  list-style: none;
+  min-height: 47px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 14px;
+  color: #1e3d2e;
+}
+
+.record-groups summary::-webkit-details-marker { display: none; }
+.record-groups summary strong { font-weight: 600; }
+.record-groups summary > svg, .record-row > svg { color: #657b6d; }
+.record-groups details[open] > summary {
+  border-bottom: 1px solid var(--edge);
+  border-radius: 10px 10px 0 0;
+  background: #f5f8f4;
+}
+
+.record-groups details[open] > summary > svg, .record-row[aria-expanded="true"] > svg {
+  transform: rotate(90deg);
+}
+
+.record-browser .record-groups ul {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.record-groups li + li {
+  border-top: 1px solid #eef0ec;
+}
+
+.record-browser .record-groups .record-row[data-record] {
+  justify-content: space-between;
+  width: 100%;
+  min-height: 46px;
+  padding: 9px 11px;
+  color: #203327;
+}
+
+.record-copy { min-width: 0; }
+.record-row .record-copy strong { font-size: 14px; font-weight: 500; line-height: 1.35; }
+
+.record-row .record-copy small {
+  flex-wrap: wrap;
+  margin-top: 4px;
+  gap: 4px 12px;
+  color: var(--secondary);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.record-copy small span { gap: 4px; }
+.record-status[data-icon="check"] { color: #1d7146; }
+.record-status[data-icon="clock"] { color: #91510c; }
+.record-rest { text-align: center; font-size: 12px; }
+.record-browser .record-groups .inspire-detail {
+  margin: 0;
+  border: 0;
+  border-radius: 0 0 10px 10px;
+}
+
+.record-browser .inspire-detail .actions { flex-wrap: wrap; }
+.record-browser .inspire-detail p { font-size: 12px; }
+.record-browser .inspire-detail p b { text-align: right; }
+.record-browser .record-collections button[aria-pressed="false"]:hover, .record-browser .record-groups summary:hover,
+.record-browser .record-groups button[data-record]:is(:hover, [aria-expanded="true"]) {
+  background: #eef5ef;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .record-groups summary > svg, .record-row > svg { transition: transform .16s; }
+  .record-browser :is(button, summary):is(:hover, :focus-visible) .record-symbol > svg {
+    animation: atlas-bloom .55s ease-in-out;
+  }
+}
+
+@media (max-width: 700px) {
+  /* Keep the first groups above the bottom nav. The crop scale and a map
+     popup still need the usual map height, so those states stay unchanged. */
+  body[data-portal-next="on"].wb-view-home:not(.wb-floating):not(:has(.leaflet-popup, #crop-legend:not([hidden]))):has(.record-browser) #map-shell {
+    flex: 0 0 auto;
+    height: min(28dvh, 210px) !important;
+    min-height: 168px !important;
+    max-height: 210px !important;
+  }
+
+  body[data-portal-next="on"].wb-view-home:not(.wb-floating):not(:has(.leaflet-popup, #crop-legend:not([hidden]))):has(.record-browser) #map {
+    min-height: 140px !important;
+  }
+
+  body[data-portal-next="on"].wb-view-home:not(.wb-floating):not(:has(.leaflet-popup, #crop-legend:not([hidden]))) #panel:has(.record-browser) {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
+  }
+
+  .record-collections {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .record-browser .record-collections > :is(button[data-collection], div) {
+    width: auto;
+    flex: 1 1 9.5rem;
+    min-height: 40px;
+  }
+
+  .record-heading .inspire-back { min-height: 38px; }
+  .record-heading h3 { order: -1; }
+  .record-heading > span { order: -1; }
+  .record-browser .record-filter input[type="search"] { font-size: 16px; }
+  .record-browser .record-options button[data-group] { min-height: 38px; }
+  .record-tools button, .record-page button, .record-rest button { min-height: 40px; }
+}
+
+@media (max-width: 360px) {
+  body[data-portal-next="on"].wb-view-home:not(.wb-floating):not(:has(.leaflet-popup, #crop-legend:not([hidden]))):has(.record-browser) #map-shell {
+    height: 168px !important;
+    min-height: 156px !important;
+    max-height: 168px !important;
+  }
+}

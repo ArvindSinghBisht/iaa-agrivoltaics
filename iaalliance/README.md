@@ -10,6 +10,10 @@ Map layers are grouped like a farm map: **Areas** (production), **Water** (irrig
 
 Current interface: a location sheet beside an interactive national map, organised around practical questions. See docs/FIELD_ATLAS_LAYOUT.md. This replaces the earlier premium/guided visual editions while retaining the data and API workflow.
 
+In **Explore**, choose a state, then select a collection by its icon and count. The largest collection opens first. Cold-chain projects can be grouped by sector, district or status; other collections offer fields such as crop, season and year when useful. The list filter searches loaded records without changing the map. For collections over 100 records, **Load more** adds the next page and updates the groups. The collection total always refers to the whole selection. **Expand all** reveals all loaded rows.
+
+The grouping labels in `public/portal/record-list.js` combine spelling variants for display only. Each record retains its own ID, even when two names match. Open a row and choose **View source record** to see the original fields.
+
 # Premium map workspace
 
 See docs/PREMIUM_UI.md for the new visual edition and the longitude-wrapping fix. Run instructions and the PostgreSQL-backed source-data workflow below remain applicable.

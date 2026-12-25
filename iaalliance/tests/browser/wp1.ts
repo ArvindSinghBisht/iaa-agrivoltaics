@@ -171,6 +171,89 @@ try {
   checks.push(
     "Mobile crop search, Sites and Coverage, and the two layer selectors stay synchronized",
   );
+  const results = page.locator("#explore-dynamic");
+  await page.locator('[data-explore="task:infra"]').click();
+  await results.locator('[data-explore="state:Maharashtra"]').click();
+  await results.locator('[data-group="Sector"][aria-pressed="true"]').waitFor();
+  const groups = results.locator(".record-groups summary");
+  const records = results.locator("[data-record]");
+  const find = results.getByRole("searchbox", {
+    name: "Filter this collection",
+  });
+  assert.equal(await groups.count(), 6);
+  assert.equal(await groups.locator(".record-symbol svg").count(), 6);
+  assert.deepEqual(await groups.locator("b").allTextContents(), [
+    "32",
+    "32",
+    "5",
+    "4",
+    "2",
+    "2",
+  ]);
+  await results.locator("[data-expand]").click();
+  assert.equal(await records.count(), 77);
+  assert.equal(
+    await records.evaluateAll(
+      (buttons) =>
+        new Set(buttons.map((button) => button.getAttribute("data-record")))
+          .size,
+    ),
+    77,
+  );
+  await results.locator('[data-group="Status"]').click();
+  assert.deepEqual(await groups.locator("b").allTextContents(), ["57", "20"]);
+  await groups.first().press("Space");
+  assert.equal(await records.first().isVisible(), false);
+  await groups.first().press("Enter");
+  await results.locator(".record-rest button").click();
+  assert.equal(await results.locator("[data-record]:visible").count(), 57);
+  await results.locator('[data-group="District"]').click();
+  await find.fill("Elaf");
+  assert.equal(await records.count(), 2);
+  assert.deepEqual(await groups.locator("strong").allInnerTexts(), [
+    "Navi Mumbai",
+    "Raigad",
+  ]);
+  await find.fill("no matching company");
+  await results.getByText(/No matches/).waitFor();
+  await find.fill("Freshtrop");
+  await records.first().press("Enter");
+  await results.locator(".inspire-detail [data-open]").click();
+  await page.locator("#record-dialog[open]").waitFor();
+  assert.match(await page.locator("#record-content").innerText(), /Freshtrop/);
+  await page.locator("#close-dialog").click();
+  await find.fill("");
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    await results.locator('[data-group="Sector"]').click();
+    await results.locator(".record-heading").evaluate((heading) => {
+      heading.scrollIntoView({ block: "start" });
+    });
+    assert.ok(await results.evaluate((el) => el.scrollWidth <= el.clientWidth));
+    const firstGroup = await results.locator(".record-groups summary").first().boundingBox();
+    const nav = await page.locator("#tabs").boundingBox();
+    assert.ok(
+      firstGroup && nav && firstGroup.y + firstGroup.height <= nav.y,
+      `First sector group stays above the phone nav at ${width}`,
+    );
+    await results.locator('[data-group="District"]').click();
+  }
+  checks.push(
+    "All 77 Maharashtra cold-chain records remain distinct, searchable and accessible by sector, status or district",
+  );
+  await page.setViewportSize({ width: 1440, height: 960 });
+  await page.locator('[data-explore="task:orgs"]').click();
+  await results.locator("[data-next]").click();
+  await results.locator(".record-page").waitFor({ state: "detached" });
+  await results.locator("[data-expand]").click();
+  assert.equal(await records.count(), 105);
+  await results.locator(".inspire-back").click();
+  await results.locator('[data-explore="state:Maharashtra"]').waitFor();
+  await page.locator('[data-explore="task:crops"]').click();
+  await page.waitForFunction(() =>
+    document.getElementById("status")?.textContent?.includes("2,892 matching"),
+  );
+  checks.push("Loading the next page regroups all 105 farmer organisations");
   await page.getByRole("button", { name: "Projects", exact: true }).click();
   await page
     .getByRole("heading", { name: "Agrivoltaic sites", exact: true })

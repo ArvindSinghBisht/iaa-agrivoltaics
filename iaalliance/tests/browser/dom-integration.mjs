@@ -20,7 +20,8 @@ try{
  w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};w.HTMLDialogElement.prototype.close=function(){this.open=false;};
  w.eval(await readFile('public/portal/vendor/leaflet.js','utf8'));const wrapped=w.L.latLng(40.89376983155764,-279.1599403002295).wrap();assert.ok(wrapped.lng>=-180&&wrapped.lng<=180);assert.ok(Math.abs(wrapped.lng-80.8400596997705)<0.00001);checks.push('Wrapped map longitude resolves to a valid geographic coordinate');
  w.eval((await readFile('public/portal/api.js','utf8')).replaceAll('export ','')+'\nglobalThis.__api={api,escape,label,value};');
- w.eval((await readFile('public/portal/dashboard.js','utf8')).replace(/^import[^\n]+\n/,'const {api,escape:e,label,value}=globalThis.__api;\n'));
+ w.eval((await readFile('public/portal/record-list.js','utf8')).replace(/^import[^\n]+\n/,'const {api,escape:e,value}=globalThis.__api;\n').replaceAll('export ','')+'\nglobalThis.__renderRecords=renderRecords;');
+ w.eval((await readFile('public/portal/dashboard.js','utf8')).replace(/^(?:import[^\n]+\n)+/,'const {api,escape:e,label,value}=globalThis.__api;\nconst renderRecords=globalThis.__renderRecords;\n'));
  const text=()=>doc.getElementById('content').textContent;
  const click=sel=>{const el=doc.querySelector(sel);assert.ok(el,sel);el.click();};
  const select=async(id,value)=>{const el=doc.getElementById(id);el.value=value;el.dispatchEvent(new w.Event('change',{bubbles:true}));};
