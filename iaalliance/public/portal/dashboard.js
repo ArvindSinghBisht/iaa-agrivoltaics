@@ -83,6 +83,7 @@ const state = {
   coverageLoading: false,
   coverageToken: 0,
   coverageFilterKey: "",
+  coverageSummaryKey: "",
   coverageInflight: null,
   /** Per-district totals while a state is selected in Coverage. */
   districtRollup: null,
@@ -2409,8 +2410,9 @@ function rollupFromPlaces(places) {
 }
 /** Load per-state totals so Coverage can colour places without inventing pins. */
 async function ensureCoverageRollup() {
-  if (state.coverageRollup) return state.coverageRollup;
   const key = coverageFilterKey();
+  if (state.coverageRollup && state.coverageFilterKey === key)
+    return state.coverageRollup;
   if (state.coverageInflight && state.coverageInflight.key === key)
     return state.coverageInflight.promise;
   const token = ++state.coverageToken;
@@ -2423,7 +2425,7 @@ async function ensureCoverageRollup() {
       if (
         !datedOnly &&
         Array.isArray(state.summary?.places) &&
-        coverageFilterKey() === key
+        state.coverageSummaryKey === key
       ) {
         places = state.summary.places;
       } else {
@@ -2755,7 +2757,10 @@ function paintCoverageChoropleth(rollup, { districtMode = false } = {}) {
       });
     }
   } else {
-    if (!stateShapes.size) return;
+    if (!stateShapes.size) {
+      paintCropLegend();
+      return;
+    }
     for (const [key, shape] of stateShapes) {
       if (!shape?.feature) continue;
       const row = visibleRollupRow(lookup.get(key));
@@ -2900,12 +2905,17 @@ async function setMapMode(mode) {
       (state.coverageRollup && state.coverageFilterKey === coverageFilterKey()))
   ) {
     syncMapModeButtons();
+    syncPortalNextUrl();
     return;
   }
   state.mapMode = next;
   syncMapModeButtons();
+  syncPortalNextUrl();
   if (next === "coverage") {
-    if (state.coverageFilterKey !== coverageFilterKey()) {
+    if (
+      state.coverageFilterKey !== coverageFilterKey() ||
+      !state.coverageRollup?.size
+    ) {
       state.coverageRollup = null;
       state.coverageToken += 1;
     }
@@ -2913,13 +2923,18 @@ async function setMapMode(mode) {
     state.coverageLoading = false;
     await ensureCoverageRollup();
     if (filters.state) await ensureDistrictRollup(filters.state);
-    if (state.mapMode === "coverage") drawMap();
+    if (state.mapMode === "coverage") {
+      drawMap();
+      paintCropLegend();
+    }
     paintInsights();
+    syncMappedCountLabel();
   } else {
     clearCoverageLayer();
     await ensureApproxPoints();
     drawMap();
     paintInsights();
+    syncMappedCountLabel();
   }
 }
 function buildStateAggregates(points) {
@@ -5087,6 +5102,7 @@ async function load() {
     ]);
     if (generation !== state.request) return;
     state.summary = summary;
+    state.coverageSummaryKey = coverageFilterKey();
     ensureExplore();
     /* A #projects link should open the agrivoltaic list, the same as the tab. */
     if (state.view === "projects" && !filters.dataset) {
@@ -5585,6 +5601,10 @@ async function selectView(view) {
   } else if (previous === "projects") {
     /* Projects auto-scopes the map to agrivoltaics — drop that lock when leaving. */
     filters.dataset = "";
+    state.coverageRollup = null;
+    state.coverageFilterKey = "";
+    state.coverageSummaryKey = "";
+    state.coverageToken += 1;
   }
   history.replaceState(
     null,

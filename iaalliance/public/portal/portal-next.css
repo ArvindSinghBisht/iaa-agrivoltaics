@@ -2403,16 +2403,21 @@ body[data-portal-next="on"] .atlas-popup .pin-card-action {
     flex-direction: column;
   }
 
+  body[data-portal-next="on"].wb-view-home:not(.wb-floating) #workspace {
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
   body[data-portal-next="on"].wb-view-home:not(.wb-floating) #map-shell {
-    flex: 1 1 auto;
+    flex: 1 0 auto;
     height: auto !important;
     min-height: 0 !important;
     max-height: none !important;
   }
 
   body[data-portal-next="on"].wb-view-home:not(.wb-floating) #map {
-    flex: 1 1 auto;
-    min-height: 0 !important;
+    flex: 1 0 auto;
+    min-height: 200px !important;
     height: auto !important;
   }
 
