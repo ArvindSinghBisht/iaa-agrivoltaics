@@ -2448,7 +2448,7 @@ async function ensureCoverageRollup() {
       state.coverageFilterKey = key;
       return state.coverageRollup;
     } finally {
-      if (state.coverageInflight?.promise === promise) {
+      if (state.coverageInflight?.token === token) {
         state.coverageInflight = null;
       }
       if (token === state.coverageToken || !state.coverageInflight) {
@@ -2457,7 +2457,7 @@ async function ensureCoverageRollup() {
       syncMappedCountLabel();
     }
   })();
-  state.coverageInflight = { key, promise };
+  state.coverageInflight = { key, token, promise };
   return promise;
 }
 function cleanDistrictLabel(raw) {
