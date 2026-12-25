@@ -242,6 +242,56 @@ try {
     "All 77 Maharashtra cold-chain records remain distinct, searchable and accessible by sector, status or district",
   );
   await page.setViewportSize({ width: 1440, height: 960 });
+  await results.locator(".inspire-back").click();
+  await results.locator('[data-explore="state:Maharashtra"]').click();
+  await page.waitForFunction(
+    () => document.getElementById("context-label")?.textContent === "Maharashtra",
+  );
+  const gujarat = page.locator('#map path[data-state="Gujarat"]').first();
+  await gujarat.waitFor();
+  const samples: number[] = [];
+  const sampleZoom = async () => {
+    samples.push(
+      await page.locator(".leaflet-control-scale-line").evaluate((line) =>
+        line.getBoundingClientRect().width,
+      ),
+    );
+  };
+  const hit = await gujarat.evaluate((path) => {
+    const mapBox = document.getElementById("map")!.getBoundingClientRect();
+    const box = path.getBoundingClientRect();
+    for (let y = Math.max(box.top, mapBox.top + 8); y < Math.min(box.bottom, mapBox.bottom - 8); y += 6) {
+      for (let x = Math.max(box.left, mapBox.left + 8); x < Math.min(box.right, mapBox.right - 8); x += 6) {
+        const top = document.elementFromPoint(x, y);
+        if (top === path) return { x, y };
+      }
+    }
+    return null;
+  });
+  assert.ok(hit, "Gujarat stays visible and clickable while Maharashtra is open");
+  await page.mouse.click(hit.x, hit.y);
+  for (let i = 0; i < 6; i++) {
+    await sampleZoom();
+    await page.waitForTimeout(120);
+  }
+  await page.waitForFunction(
+    () => document.getElementById("context-label")?.textContent === "Gujarat",
+  );
+  await results.locator("h3", { hasText: "Gujarat" }).waitFor();
+  assert.ok(
+    new Set(samples.map((width) => Math.round(width))).size > 2,
+    "The map camera moves through the state change",
+  );
+  await page.locator("#map-fit").click();
+  await page.waitForTimeout(1100);
+  checks.push(
+    "Clicking Gujarat from the Maharashtra map opens Gujarat, and the camera animates",
+  );
+  await results.locator(".inspire-back").click();
+  await results.locator('[data-explore="state:Maharashtra"]').click();
+  await page.waitForFunction(
+    () => document.getElementById("context-label")?.textContent === "Maharashtra",
+  );
   await page.locator('[data-explore="task:orgs"]').click();
   await results.locator("[data-next]").click();
   await results.locator(".record-page").waitFor({ state: "detached" });

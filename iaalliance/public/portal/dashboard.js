@@ -306,14 +306,127 @@ function mapChromeInsets() {
   consider(map.getContainer().querySelector(".leaflet-control-zoom"));
   return insets;
 }
-function fitIndiaReference(attempt = 0) {
+let cameraFlying = false;
+let cameraTarget = "";
+let cameraFlightToken = 0;
+let zoomAnimationBeforeFlight = null;
+let zoomSnapBeforeFlight = null;
+
+/* Leaflet CSS zoom transitions cancel flyTo. Keep them off while the camera is travelling. */
+function holdMapZoomAnimation() {
+  if (zoomAnimationBeforeFlight == null)
+    zoomAnimationBeforeFlight = map.options.zoomAnimation;
+  if (zoomSnapBeforeFlight == null) zoomSnapBeforeFlight = map.options.zoomSnap;
+  map.options.zoomAnimation = false;
+  /* stop() snaps zoom and can schedule a CSS zoom on the next frame. */
+  map.options.zoomSnap = 0;
+}
+
+function releaseMapZoomAnimation() {
+  if (zoomAnimationBeforeFlight == null && zoomSnapBeforeFlight == null) return;
+  if (zoomAnimationBeforeFlight != null)
+    map.options.zoomAnimation = zoomAnimationBeforeFlight;
+  if (zoomSnapBeforeFlight != null) map.options.zoomSnap = zoomSnapBeforeFlight;
+  zoomAnimationBeforeFlight = null;
+  zoomSnapBeforeFlight = null;
+}
+
+function cancelMapZoomAnimation() {
+  if (map._animatingZoom && typeof map._onZoomTransitionEnd === "function")
+    map._onZoomTransitionEnd();
+}
+
+function flightDuration(fromZoom, toZoom, fromCenter, toCenter) {
+  const zoomDelta = Math.abs(toZoom - fromZoom);
+  const pan = Math.min(1, map.distance(fromCenter, toCenter) / 900000);
+  return Math.min(1.15, Math.max(0.62, 0.46 + zoomDelta * 0.18 + pan * 0.22));
+}
+
+function afterCamera(fn) {
+  if (!cameraFlying) {
+    fn();
+    return;
+  }
+  const token = cameraFlightToken;
+  const wait = () => {
+    if (token !== cameraFlightToken) return;
+    if (cameraFlying) {
+      setTimeout(wait, 40);
+      return;
+    }
+    fn();
+  };
+  setTimeout(wait, 40);
+}
+
+function flyCamera(center, zoom, key) {
+  const token = ++cameraFlightToken;
+  holdMapZoomAnimation();
+  cancelMapZoomAnimation();
+  const fromZoom = map.getZoom();
+  const fromCenter = map.getCenter();
+  const duration = flightDuration(fromZoom, zoom, fromCenter, center);
+  const prevViscosity = map.options.maxBoundsViscosity;
+  cameraFlying = true;
+  cameraTarget = key;
+  map.options.maxBoundsViscosity = 0;
+  let flightStarted = false;
+  const markStart = () => {
+    if (token === cameraFlightToken) flightStarted = true;
+  };
+  map.once("movestart", markStart);
+  map.flyTo(center, zoom, { duration, easeLinearity: 0.2 });
+  const finish = () => {
+    if (token !== cameraFlightToken) return;
+    cameraFlying = false;
+    map.options.maxBoundsViscosity = prevViscosity;
+    map.off("movestart", markStart);
+    releaseMapZoomAnimation();
+  };
+  const onMoveEnd = () => {
+    if (token !== cameraFlightToken) return;
+    /* Measurement fits queue a moveend before the flight starts. Ignore that one. */
+    if (!flightStarted || map._animatingZoom) {
+      map.once("moveend", onMoveEnd);
+      return;
+    }
+    finish();
+  };
+  map.once("moveend", onMoveEnd);
+  setTimeout(finish, Math.round(duration * 1000) + 180);
+}
+
+function fitIndiaReference(attempt = 0, { animate = mapMotion(), settled = false } = {}) {
   const size = map.getSize();
   if (!size || size.y < 80 || size.x < 80) {
     if (attempt < 8)
-      setTimeout(() => fitIndiaReference(attempt + 1), 140);
+      setTimeout(() => fitIndiaReference(attempt + 1, { animate, settled }), 140);
     return;
   }
-  const animated = mapMotion();
+  if (animate && !settled) {
+    if (cameraFlying && cameraTarget === "india") return;
+    const fromCenter = map.getCenter();
+    const fromZoom = map.getZoom();
+    holdMapZoomAnimation();
+    cancelMapZoomAnimation();
+    cameraFlying = true;
+    cameraTarget = "india";
+    fitIndiaReference(0, { animate: false, settled: true });
+    const targetCenter = map.getCenter();
+    const targetZoom = map.getZoom();
+    if (
+      Math.abs(targetZoom - fromZoom) < 0.05 &&
+      map.distance(fromCenter, targetCenter) < 1200
+    ) {
+      cameraFlying = false;
+      releaseMapZoomAnimation();
+      return;
+    }
+    map.setView(fromCenter, fromZoom, { animate: false });
+    flyCamera(targetCenter, targetZoom, "india");
+    return;
+  }
+  const animated = false;
   /* Fit India tightly from top to bottom of the open map frame on both desktop and mobile. */
   const phone =
     typeof matchMedia === "function" && matchMedia("(max-width: 700px)").matches;
@@ -365,7 +478,7 @@ function fitIndiaReference(attempt = 0) {
       (westX + eastX) / 2 - (padLeft + availableX / 2),
       (northY + southY) / 2 - (padTop + availableY / 2),
     ],
-    { animate: animated, duration: 0.45 },
+    { animate: false },
   );
   const fitted = map.getZoom();
   map.options.minZoom = Math.min(4.4, fitted);
@@ -991,13 +1104,24 @@ function paintStateVeil(shape) {
     [85, 180],
     [85, -180],
   ];
+  const veilOpacity = basemapMode === "satellite" ? 0.32 : 0.4;
   stateVeil = L.polygon([world, ...holes], {
     pane: "iaaVeil",
     stroke: false,
     fillColor: "#e7efe9",
-    fillOpacity: 0.78,
+    fillOpacity: mapMotion() ? 0 : veilOpacity,
     interactive: false,
   }).addTo(map);
+  if (mapMotion() && window.anime) {
+    const veil = { opacity: 0 };
+    window.anime({
+      targets: veil,
+      opacity: veilOpacity,
+      duration: 480,
+      easing: "easeOutCubic",
+      update: () => stateVeil?.setStyle({ fillOpacity: veil.opacity }),
+    });
+  }
 }
 function paintHighlight(shape) {
   clearStateHighlight();
@@ -1145,8 +1269,47 @@ function shapeInsidePaddedView(bounds, pad) {
   );
 }
 /** Fit a state/district outline inside the visible map frame (below toolbar). */
-function fitShapeBounds(bounds, { maxZoom = 8, attempt = 0 } = {}) {
+function fitShapeBounds(bounds, { maxZoom = 8, attempt = 0, animate = mapMotion(), settled = false, lock = true, key = "" } = {}) {
   if (!bounds) return;
+  if (animate && !settled) {
+    const ready = map.getSize();
+    if ((!ready || ready.x < 80 || ready.y < 80) && attempt < 8) {
+      setTimeout(
+        () => fitShapeBounds(bounds, { maxZoom, attempt: attempt + 1, animate, key }),
+        140,
+      );
+      return;
+    }
+    if (cameraFlying && key && cameraTarget === key) return;
+    const fromCenter = map.getCenter();
+    const fromZoom = map.getZoom();
+    const alreadyFramed = shapeInsidePaddedView(bounds, areaFitPadding());
+    holdMapZoomAnimation();
+    cancelMapZoomAnimation();
+    cameraFlying = true;
+    cameraTarget = key || "shape";
+    fitShapeBounds(bounds, { maxZoom, animate: false, settled: true, lock: false, key });
+    const targetCenter = map.getCenter();
+    const targetZoom = map.getZoom();
+    const settledClose =
+      Math.abs(targetZoom - fromZoom) < 0.05 &&
+      map.distance(fromCenter, targetCenter) < 1200;
+    /* A finished fit should not bounce for a small correction. */
+    const smallCorrection =
+      alreadyFramed &&
+      Math.abs(targetZoom - fromZoom) < 0.4 &&
+      map.distance(fromCenter, targetCenter) < 90000;
+    if (settledClose || smallCorrection) {
+      if (!settledClose)
+        map.setView(fromCenter, fromZoom, { animate: false });
+      cameraFlying = false;
+      releaseMapZoomAnimation();
+      return;
+    }
+    map.setView(fromCenter, fromZoom, { animate: false });
+    flyCamera(targetCenter, targetZoom, key || "shape");
+    return;
+  }
   /* Kill any in-flight India pan/zoom so a stale transition cannot undo this fit. */
   const prevZoomAnim = map.options.zoomAnimation;
   map.options.zoomAnimation = false;
@@ -1155,7 +1318,7 @@ function fitShapeBounds(bounds, { maxZoom = 8, attempt = 0 } = {}) {
   const ready = map.getSize();
   if ((!ready || ready.x < 80 || ready.y < 80) && attempt < 8) {
     setTimeout(
-      () => fitShapeBounds(bounds, { maxZoom, attempt: attempt + 1 }),
+      () => fitShapeBounds(bounds, { maxZoom, attempt: attempt + 1, animate: false, settled, lock, key }),
       140,
     );
     return;
@@ -1220,6 +1383,7 @@ function fitShapeBounds(bounds, { maxZoom = 8, attempt = 0 } = {}) {
     map.options.maxBoundsViscosity = prevViscosity;
     map.options.zoomAnimation = prevZoomAnim;
   }
+  if (!lock) return;
   const lockedCenter = map.getCenter();
   const lockedZoom = map.getZoom();
   const token = ++fitShapeBounds._lock;
@@ -1227,6 +1391,7 @@ function fitShapeBounds(bounds, { maxZoom = 8, attempt = 0 } = {}) {
     if (token !== fitShapeBounds._lock) return;
     /* A pin or open card chosen after the state fit owns the camera. */
     if (state.pin || document.querySelector("#map .leaflet-popup")) return;
+    if (cameraFlying) return;
     if (Math.abs(map.getZoom() - lockedZoom) <= 0.2) return;
     map.options.zoomAnimation = false;
     map.stop();
@@ -1240,7 +1405,10 @@ fitShapeBounds._lock = 0;
 function showArea(shape, maxZoom) {
   paintHighlight(shape);
   if (!shape?.bounds) return;
-  fitShapeBounds(shape.bounds, { maxZoom: maxZoom ?? 7.2 });
+  const key = filters.district
+    ? `${filters.state}|${filters.district}`
+    : filters.state || "shape";
+  fitShapeBounds(shape.bounds, { maxZoom: maxZoom ?? 7.2, key });
 }
 function holdArea(shape) {
   paintHighlight(shape);
@@ -1393,6 +1561,8 @@ function zoomToState(name) {
 function ensureZoomToState(name, attempts = 10) {
   const label = String(name || "").trim();
   if (!label || state.pin) return;
+  if (cameraFlying && (cameraTarget === label || cameraTarget === filters.state))
+    return;
   map.invalidateSize({ pan: false });
   const zoomBefore = map.getZoom();
   if (zoomToState(label)) {
@@ -1401,7 +1571,7 @@ function ensureZoomToState(name, attempts = 10) {
     /* PiP may still be settling — one more fit if the camera barely moved. */
     if (map.getZoom() <= zoomBefore + 0.25 && attempts > 0) {
       setTimeout(() => {
-        if (state.pin) return;
+        if (state.pin || filters.state !== label || cameraFlying) return;
         map.invalidateSize({ pan: false });
         zoomToState(label);
         state.fitCycle = "at-state";
@@ -1858,6 +2028,81 @@ function paintSitesHover() {
       },
     },
   ).addTo(map);
+}
+let neighborLayer = null;
+function clearNeighborStates() {
+  if (neighborLayer) {
+    if (map.hasLayer(neighborLayer)) map.removeLayer(neighborLayer);
+    neighborLayer = null;
+  }
+}
+/** While one state is open, keep the other states on the map and clickable. */
+function paintNeighborStates() {
+  clearNeighborStates();
+  if (!filters.state || !stateShapes.size) return;
+  const current = stateKey(filters.state);
+  const features = [];
+  for (const [key, shape] of stateShapes) {
+    if (!shape?.feature || key === current) continue;
+    features.push({
+      type: "Feature",
+      properties: {
+        name: sitesPlaceName(shape.feature.properties?.name || key),
+        level: "state",
+      },
+      geometry: shape.feature.geometry,
+    });
+  }
+  if (!features.length) return;
+  neighborLayer = L.geoJSON(
+    { type: "FeatureCollection", features },
+    {
+      pane: "iaaBase",
+      renderer: L.svg({ padding: 0.5, pane: "iaaBase" }),
+      style: {
+        color: "#3f5d52",
+        weight: 1.15,
+        opacity: 0.72,
+        fillColor: "#cfe0d4",
+        fillOpacity: basemapMode === "satellite" ? 0.16 : 0.28,
+      },
+      onEachFeature(feature, layer) {
+        const name = feature.properties?.name || "State";
+        layer.bindTooltip(`Explore ${e(name)}`, {
+          sticky: true,
+          opacity: 0.95,
+          className: "coverage-tip",
+        });
+        const rest = () => neighborLayer?.resetStyle(layer);
+        layer.on("mouseover", () => {
+          layer.setStyle({
+            color: "#0e3b38",
+            weight: 2.2,
+            opacity: 1,
+            fillOpacity: basemapMode === "satellite" ? 0.28 : 0.46,
+          });
+          layer.bringToFront();
+          coverageLayer?.bringToFront();
+          sitesHoverLayer?.bringToFront();
+        });
+        layer.on("mouseout", rest);
+        layer.on("click", (event) => {
+          L.DomEvent.stop(event);
+          drillMapToState(name);
+        });
+      },
+    },
+  ).addTo(map);
+  neighborLayer.eachLayer((layer) => {
+    const path = layer.getElement?.();
+    const name = layer.feature?.properties?.name;
+    if (path && name) {
+      path.setAttribute("data-state", name);
+      path.classList.add("state-neighbor");
+    }
+  });
+  coverageLayer?.bringToFront();
+  sitesHoverLayer?.bringToFront();
 }
 function clearApproxLayer() {
   if (approxLayer) {
@@ -2562,11 +2807,11 @@ function drillMapToState(name) {
   load().then(() => {
     map.invalidateSize({ pan: false });
     ensureZoomToState(label);
-    setTimeout(() => {
+    afterCamera(() => {
       if (state.pin || filters.state !== label) return;
       map.invalidateSize({ pan: false });
       ensureZoomToState(label, 2);
-    }, 220);
+    });
     if (portalNext()) revealPanelBlock($("explore-dynamic"));
   });
 }
@@ -3416,6 +3661,15 @@ function drawMap() {
     else drawDetailClusters(points);
     paintApproxPins();
     paintSitesHover();
+  }
+
+  if (
+    filters.state &&
+    (state.mapMode === "sites" || mapDrawMode === "coverage-district")
+  ) {
+    paintNeighborStates();
+  } else {
+    clearNeighborStates();
   }
 
   paintFarmLegend();
@@ -4731,7 +4985,7 @@ async function load() {
     drawMap();
     syncClearSelectionButton();
     document.body.classList.add("is-ready");
-    setTimeout(() => {
+    afterCamera(() => {
       map.invalidateSize();
       if (!filters.state && !filters.district && !state.pin && !filters.q)
         fitIndiaReference();
@@ -4739,7 +4993,7 @@ async function load() {
         fitMappedSearch();
       else if (filters.state && !filters.district && !state.pin)
         ensureZoomToState(filters.state, 3);
-    }, 0);
+    });
     await refreshExplore();
     paintTimeScrubber();
     paintInsights();

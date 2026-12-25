@@ -598,6 +598,16 @@ h3 {
 #map path.leaflet-interactive:focus-visible {
   outline: none;
 }
+#map path.state-neighbor {
+  cursor: pointer;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #map path.state-neighbor {
+    transition:
+      fill-opacity 180ms ease,
+      stroke-opacity 180ms ease;
+  }
+}
 .coverage-ramp {
   display: flex;
   align-items: center;
