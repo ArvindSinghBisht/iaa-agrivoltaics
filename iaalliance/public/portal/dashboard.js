@@ -674,6 +674,7 @@ let stateHighlight = null;
 let stateVeil = null;
 /** Coverage choropleth layer (GeoJSON fills by state/district). */
 let coverageLayer = null;
+let coverageSvgRenderer = null;
 /** Sites-mode hover targets so a state or district can highlight along its border. */
 let sitesHoverLayer = null;
 /** Approximate place pins (district centroids). */
@@ -1763,6 +1764,8 @@ function clearCoverageLayer() {
     if (map.hasLayer(coverageLayer)) map.removeLayer(coverageLayer);
     coverageLayer = null;
   }
+  const host = $("map");
+  if (host) delete host.dataset.coverageStates;
 }
 function clearSitesHover() {
   if (sitesHoverLayer) {
@@ -2439,7 +2442,8 @@ async function ensureCoverageRollup() {
         );
         places = sum.places || [];
       }
-      if (token !== state.coverageToken) return state.coverageRollup;
+      if (token !== state.coverageToken && key !== coverageFilterKey())
+        return state.coverageRollup;
       state.coverageRollup = rollupFromPlaces(places);
       state.coverageFilterKey = key;
       return state.coverageRollup;
@@ -2790,11 +2794,12 @@ function paintCoverageChoropleth(rollup, { districtMode = false } = {}) {
     activeCropList.length === 1 ? computeCropBins(features, activeCropList[0]) : [];
   paintCropLegend(features, activeCropList.length ? maxArea : 0);
   if (!features.length) return;
+  coverageSvgRenderer ??= L.svg({ padding: 0.5, pane: "iaaBase" });
   coverageLayer = L.geoJSON(
     { type: "FeatureCollection", features },
     {
       pane: "iaaBase",
-      renderer: L.svg({ padding: 0.5 }),
+      renderer: coverageSvgRenderer,
       style(feature) {
         const area = Number(feature.properties?.area || 0);
         const topCrop = activeCropList.length
@@ -2922,6 +2927,11 @@ async function setMapMode(mode) {
     state.districtRollup = null;
     state.coverageLoading = false;
     await ensureCoverageRollup();
+    if (state.mapMode !== "coverage") return;
+    if (!state.coverageRollup?.size) {
+      await ensureCoverageRollup();
+      if (state.mapMode !== "coverage") return;
+    }
     if (filters.state) await ensureDistrictRollup(filters.state);
     if (state.mapMode === "coverage") {
       drawMap();
@@ -5153,6 +5163,16 @@ async function load() {
     }
     if (filters.district) state.coverageDistrict = filters.district;
     if (state.mapMode === "sites" || filters.state) await ensureApproxPoints();
+    if (generation !== state.request) return;
+    if (
+      state.mapMode === "coverage" &&
+      (!state.coverageRollup?.size ||
+        state.coverageFilterKey !== coverageFilterKey())
+    ) {
+      await ensureCoverageRollup();
+      if (filters.state) await ensureDistrictRollup(filters.state);
+      if (generation !== state.request) return;
+    }
     drawMap();
     syncClearSelectionButton();
     document.body.classList.add("is-ready");
