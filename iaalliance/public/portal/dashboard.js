@@ -2414,7 +2414,7 @@ function rollupFromPlaces(places) {
 /** Load per-state totals so Coverage can colour places without inventing pins. */
 async function ensureCoverageRollup() {
   const key = coverageFilterKey();
-  if (state.coverageRollup && state.coverageFilterKey === key)
+  if (state.coverageRollup?.size && state.coverageFilterKey === key)
     return state.coverageRollup;
   if (state.coverageInflight && state.coverageInflight.key === key)
     return state.coverageInflight.promise;
@@ -2448,9 +2448,11 @@ async function ensureCoverageRollup() {
       state.coverageFilterKey = key;
       return state.coverageRollup;
     } finally {
-      if (token === state.coverageToken) {
-        state.coverageLoading = false;
+      if (state.coverageInflight?.promise === promise) {
         state.coverageInflight = null;
+      }
+      if (token === state.coverageToken || !state.coverageInflight) {
+        state.coverageLoading = false;
       }
       syncMappedCountLabel();
     }
@@ -2922,6 +2924,7 @@ async function setMapMode(mode) {
       !state.coverageRollup?.size
     ) {
       state.coverageRollup = null;
+      state.coverageInflight = null;
       state.coverageToken += 1;
     }
     state.districtRollup = null;
@@ -5134,6 +5137,7 @@ async function load() {
     }
     if (state.coverageFilterKey !== coverageFilterKey()) {
       state.coverageRollup = null;
+      state.coverageInflight = null;
       state.coverageToken += 1;
       state.coverageFilterKey = coverageFilterKey();
     }
@@ -5624,6 +5628,7 @@ async function selectView(view) {
     state.coverageRollup = null;
     state.coverageFilterKey = "";
     state.coverageSummaryKey = "";
+    state.coverageInflight = null;
     state.coverageToken += 1;
   }
   history.replaceState(
