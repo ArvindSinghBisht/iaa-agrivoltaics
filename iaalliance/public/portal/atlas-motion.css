@@ -1,0 +1,130 @@
+/* One motion system for the Field Atlas.
+   Short feedback, longer settles, and no movement when the visitor asks for less. */
+:root {
+  --atlas-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --atlas-fast: 140ms;
+  --atlas-base: 220ms;
+  --atlas-settle: 320ms;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .leaflet-zoom-anim .leaflet-zoom-animated {
+    transition: transform 0.38s var(--atlas-ease);
+  }
+
+  #map .leaflet-tile-pane .leaflet-layer {
+    transition: opacity var(--atlas-settle) var(--atlas-ease);
+  }
+
+  .watermelon-atlas #map path.leaflet-interactive,
+  #map path.leaflet-interactive {
+    transition:
+      fill var(--atlas-base) var(--atlas-ease),
+      fill-opacity var(--atlas-base) var(--atlas-ease),
+      stroke var(--atlas-fast) var(--atlas-ease),
+      stroke-opacity var(--atlas-base) var(--atlas-ease),
+      stroke-width var(--atlas-fast) var(--atlas-ease);
+  }
+
+  #map.atlas-pins-enter .leaflet-marker-pane,
+  #map.atlas-pins-enter .marker-cluster {
+    animation: atlas-settle-in var(--atlas-settle) var(--atlas-ease);
+  }
+
+  #map-toolbar button,
+  #tabs button,
+  .explore-tasks button,
+  .inspire-row,
+  .record-collections button,
+  .record-groups summary {
+    transition:
+      background-color var(--atlas-fast) var(--atlas-ease),
+      color var(--atlas-fast) var(--atlas-ease),
+      border-color var(--atlas-fast) var(--atlas-ease),
+      box-shadow var(--atlas-fast) var(--atlas-ease);
+  }
+
+  .inspire-row:hover,
+  .watermelon-atlas .explore-tasks button:hover,
+  .explore-tasks button:hover,
+  .watermelon-atlas #map-toolbar button:hover,
+  #map-toolbar button:hover {
+    transform: none;
+  }
+
+  .watermelon-atlas .explore-tasks button:hover,
+  .explore-tasks button:hover {
+    box-shadow: none;
+  }
+
+  #context-label.iaa-enter,
+  #explore-dynamic.iaa-enter,
+  #content.iaa-enter {
+    animation: atlas-settle-in var(--atlas-settle) var(--atlas-ease);
+  }
+
+  #layer-control[open] > :not(summary) {
+    animation: atlas-settle-in var(--atlas-settle) var(--atlas-ease);
+  }
+
+  #filter-drawer:not([hidden]) {
+    animation: atlas-settle-in var(--atlas-base) var(--atlas-ease);
+  }
+
+  .watermelon-atlas #record-dialog[open],
+  .watermelon-atlas #help-dialog[open],
+  dialog[open] {
+    animation: atlas-dialog-in 280ms var(--atlas-ease);
+  }
+
+  .watermelon-atlas #record-dialog[open]::backdrop,
+  .watermelon-atlas #help-dialog[open]::backdrop,
+  dialog[open]::backdrop {
+    animation: atlas-backdrop-in var(--atlas-base) var(--atlas-ease);
+  }
+
+  .leaflet-tooltip.atlas-tip,
+  .leaflet-popup {
+    animation: atlas-settle-in var(--atlas-base) var(--atlas-ease);
+  }
+}
+
+@keyframes atlas-settle-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes atlas-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes atlas-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .leaflet-zoom-anim .leaflet-zoom-animated,
+  #map .leaflet-tile-pane .leaflet-layer,
+  .watermelon-atlas #map path.leaflet-interactive,
+  #map path.leaflet-interactive {
+    transition: none;
+  }
+}

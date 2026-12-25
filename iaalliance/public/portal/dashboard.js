@@ -1,5 +1,5 @@
 import { api, clearApiCache, escape as e, label, value } from "./api.js?v=data3";
-import { renderRecords } from "./record-list.js?v=1";
+import { renderRecords } from "./record-list.js?v=2";
 const $ = (id) => document.getElementById(id);
 /** Review layout pack. Set data-portal-next="off" on the body to restore the previous behaviour. */
 function portalNext() {
@@ -79,6 +79,11 @@ const state = {
   fitCycle: "ready",
   /** sites = pins only; coverage = state fills for area-listed records. */
   mapMode: "coverage",
+  /** Mode to restore after a place search switches the map to Sites. */
+  mapModeBeforeSearch: "",
+  /** Layer and crop filters to restore when Coverage returns after Sites opened mapped layers. */
+  sitesLayerRestore: null,
+  sitesRevealLoading: false,
   /** Cached per-state totals for Coverage mode (null until loaded). */
   coverageRollup: null,
   coverageLoading: false,
@@ -105,6 +110,7 @@ const state = {
     listState: "",
     showAllState: false,
     task: "",
+    searchScroll: false,
     generation: 0,
     areaPick: 0,
     ready: false,
@@ -222,6 +228,9 @@ map.getPane("iaaVeil").style.pointerEvents = "none";
 map.createPane("iaaSelection");
 map.getPane("iaaSelection").style.zIndex = "650";
 let indiaMask = null;
+/* Default canvas padding is too small: a zoom-out scales the mask inward and
+   neighbouring tiles show around India until the canvas redraws. */
+const indiaMaskRenderer = L.canvas({ pane: "iaaMask", padding: 1.5 });
 /** Cover everything outside the India outline so neighbors do not show. */
 function paintIndiaOnlyMask(indiaGeo) {
   if (indiaMask) {
@@ -258,6 +267,7 @@ function paintIndiaOnlyMask(indiaGeo) {
   if (!holes.length) return;
   indiaMask = L.polygon([world, ...holes], {
     pane: "iaaMask",
+    renderer: indiaMaskRenderer,
     stroke: false,
     /* Match Vercel Map paper outside the country outline. */
     fillColor: "#e7efe9",
@@ -309,6 +319,8 @@ function mapChromeInsets() {
 let cameraFlying = false;
 let cameraTarget = "";
 let cameraFlightToken = 0;
+let cameraFlightDone = Promise.resolve();
+let cameraFlightSize = null;
 let zoomAnimationBeforeFlight = null;
 let zoomSnapBeforeFlight = null;
 
@@ -367,25 +379,49 @@ function flyCamera(center, zoom, key) {
   const fromCenter = map.getCenter();
   const duration = flightDuration(fromZoom, zoom, fromCenter, center);
   const prevViscosity = map.options.maxBoundsViscosity;
+  const size = map.getSize();
   cameraFlying = true;
   cameraTarget = key;
+  cameraFlightSize = size ? { x: size.x, y: size.y } : null;
+  map.options.zoomSnap = 0;
   map.options.maxBoundsViscosity = 0;
   let flightStarted = false;
+  let settledFlight = false;
+  let finishTimer = 0;
+  let resolveFlight = () => {};
+  cameraFlightDone = new Promise((resolve) => {
+    resolveFlight = resolve;
+  });
   const markStart = () => {
     if (token === cameraFlightToken) flightStarted = true;
   };
   map.once("movestart", markStart);
   map.flyTo(center, zoom, { duration, easeLinearity: 0.2 });
-  const finish = () => {
-    if (token !== cameraFlightToken) return;
-    cameraFlying = false;
-    map.options.maxBoundsViscosity = prevViscosity;
+  const finish = (fromTimeout = false) => {
+    if (settledFlight) return;
+    if (token === cameraFlightToken && !fromTimeout) {
+      const arrived =
+        Math.abs(map.getZoom() - zoom) < 0.05 &&
+        map.getCenter().distanceTo(L.latLng(center)) < 2500;
+      if (!arrived) {
+        map.once("moveend", onMoveEnd);
+        return;
+      }
+    }
+    settledFlight = true;
+    if (finishTimer) window.clearTimeout(finishTimer);
+    map.off("moveend", onMoveEnd);
     map.off("movestart", markStart);
-    releaseMapZoomAnimation();
+    if (token === cameraFlightToken) {
+      cameraFlying = false;
+      map.options.maxBoundsViscosity = prevViscosity;
+      releaseMapZoomAnimation();
+    }
+    resolveFlight();
   };
   const onMoveEnd = () => {
     if (token !== cameraFlightToken) return;
-    /* Measurement fits queue a moveend before the flight starts. Ignore that one. */
+    /* Size changes can queue a moveend before the flight has landed. */
     if (!flightStarted || map._animatingZoom) {
       map.once("moveend", onMoveEnd);
       return;
@@ -393,100 +429,125 @@ function flyCamera(center, zoom, key) {
     finish();
   };
   map.once("moveend", onMoveEnd);
-  setTimeout(finish, Math.round(duration * 1000) + 180);
+  finishTimer = window.setTimeout(() => finish(true), Math.round(duration * 1000) + 180);
+  return cameraFlightDone;
 }
 
-function fitIndiaReference(attempt = 0, { animate = mapMotion(), settled = false } = {}) {
+function waitForMapLayout() {
+  return new Promise((resolve) => {
+    requestAnimationFrame(() => requestAnimationFrame(resolve));
+  });
+}
+
+/** Coverage and Sites change the map height when the crop legend hides or returns. */
+async function refitCountryMap() {
+  if (filters.state || filters.district || String(filters.q || "").trim() || state.pin) return;
+  map.invalidateSize({ pan: false });
+  /* Snap to the new frame so Coverage and Sites never sit on the previous camera. */
+  await fitIndiaReference(0, { animate: false });
+}
+
+function indiaFlightMatchesSize() {
   const size = map.getSize();
-  if (!size || size.y < 80 || size.x < 80) {
-    if (attempt < 8)
-      setTimeout(() => fitIndiaReference(attempt + 1, { animate, settled }), 140);
-    return;
-  }
-  if (animate && !settled) {
-    if (cameraFlying && cameraTarget === "india") return;
-    const fromCenter = map.getCenter();
-    const fromZoom = map.getZoom();
-    holdMapZoomAnimation();
-    cancelMapZoomAnimation();
-    cameraFlying = true;
-    cameraTarget = "india";
-    fitIndiaReference(0, { animate: false, settled: true });
-    const targetCenter = map.getCenter();
-    const targetZoom = map.getZoom();
-    if (
-      Math.abs(targetZoom - fromZoom) < 0.05 &&
-      map.distance(fromCenter, targetCenter) < 1200
-    ) {
-      cameraFlying = false;
-      releaseMapZoomAnimation();
-      return;
-    }
-    map.setView(fromCenter, fromZoom, { animate: false });
-    flyCamera(targetCenter, targetZoom, "india");
-    return;
-  }
-  const animated = false;
-  /* Fit India tightly from top to bottom of the open map frame on both desktop and mobile. */
+  return Boolean(
+    cameraFlightSize &&
+      size &&
+      cameraFlightSize.x === size.x &&
+      cameraFlightSize.y === size.y,
+  );
+}
+
+/** Country frame for the current map size, without moving the camera to measure it. */
+function indiaFitTarget() {
+  const size = map.getSize();
+  if (!size || size.y < 80 || size.x < 80) return null;
   const phone =
     typeof matchMedia === "function" && matchMedia("(max-width: 700px)").matches;
   const insets = mapChromeInsets();
   const padTop = phone ? 2 : insets.top > 12 ? insets.top : 2;
   const padBottom = phone ? 18 : 2;
-  const padLeft = phone ? 4 : 4;
-  const padRight = phone ? 4 : 4;
+  const padLeft = 4;
+  const padRight = 4;
   const availableY = Math.max(size.y - padTop - padBottom, 80);
   const availableX = Math.max(size.x - padLeft - padRight, 80);
-  if (size.y < 80 || size.x < 80) return;
   const north = indiaBounds.getNorth();
   const south = indiaBounds.getSouth();
   const west = indiaBounds.getWest();
   const east = indiaBounds.getEast();
-  const center = indiaBounds.getCenter();
-  const prevZoomAnim = map.options.zoomAnimation;
-  const prevSnap = map.options.zoomSnap;
-  const prevViscosity = map.options.maxBoundsViscosity;
-  map.options.zoomAnimation = false;
-  map.options.zoomSnap = 0;
-  map.options.minZoom = 2;
-  map.options.maxBoundsViscosity = 0;
-  map.setMaxBounds(null);
-  map.stop();
-  map.fitBounds(indiaBounds, {
-    padding: [0, 0],
-    animate: false,
-    maxZoom: 8,
-  });
-  const vSpan =
-    map.latLngToContainerPoint([south, center.lng]).y -
-    map.latLngToContainerPoint([north, center.lng]).y;
-  const hSpan =
-    map.latLngToContainerPoint([center.lat, east]).x -
-    map.latLngToContainerPoint([center.lat, west]).x;
-  let scale = 1;
+  const mid = indiaBounds.getCenter();
+  const zoom0 = Math.max(map.getZoom() || 4, 2);
+  const northPt = map.project([north, mid.lng], zoom0);
+  const southPt = map.project([south, mid.lng], zoom0);
+  const westPt = map.project([mid.lat, west], zoom0);
+  const eastPt = map.project([mid.lat, east], zoom0);
+  const vSpan = Math.abs(southPt.y - northPt.y);
+  const hSpan = Math.abs(eastPt.x - westPt.x);
+  let scale = Infinity;
   if (vSpan > 0) scale = Math.min(scale, availableY / vSpan);
   if (hSpan > 0) scale = Math.min(scale, availableX / hSpan);
-  if (scale > 0 && scale !== 1) {
-    map.setZoom(map.getZoom() + Math.log2(scale), { animate: false });
-  }
-  const northY = map.latLngToContainerPoint([north, center.lng]).y;
-  const southY = map.latLngToContainerPoint([south, center.lng]).y;
-  const westX = map.latLngToContainerPoint([center.lat, west]).x;
-  const eastX = map.latLngToContainerPoint([center.lat, east]).x;
-  map.panBy(
-    [
-      (westX + eastX) / 2 - (padLeft + availableX / 2),
-      (northY + southY) / 2 - (padTop + availableY / 2),
-    ],
-    { animate: false },
+  if (!Number.isFinite(scale) || scale <= 0) scale = 1;
+  const zoom = zoom0 + Math.log2(scale);
+  const northFit = map.project([north, mid.lng], zoom);
+  const southFit = map.project([south, mid.lng], zoom);
+  const westFit = map.project([mid.lat, west], zoom);
+  const eastFit = map.project([mid.lat, east], zoom);
+  const frameX = padLeft + availableX / 2;
+  const frameY = padTop + availableY / 2;
+  const centerPoint = L.point(
+    (westFit.x + eastFit.x) / 2 - (frameX - size.x / 2),
+    (northFit.y + southFit.y) / 2 - (frameY - size.y / 2),
   );
-  const fitted = map.getZoom();
-  map.options.minZoom = Math.min(4.4, fitted);
-  indiaMaxBounds = indiaBounds.pad(0.8);
-  map.setMaxBounds(indiaMaxBounds);
-  map.options.maxBoundsViscosity = prevViscosity;
-  map.options.zoomSnap = prevSnap;
-  map.options.zoomAnimation = prevZoomAnim;
+  return { center: map.unproject(centerPoint, zoom), zoom };
+}
+
+function fitIndiaReference(attempt = 0, { animate = mapMotion(), settled = false } = {}) {
+  const size = map.getSize();
+  if (!size || size.y < 80 || size.x < 80) {
+    if (attempt < 8) {
+      return new Promise((resolve) => {
+        setTimeout(() => {
+          resolve(fitIndiaReference(attempt + 1, { animate, settled }));
+        }, 140);
+      });
+    }
+    return Promise.resolve();
+  }
+  if (!animate || settled) {
+    const target = indiaFitTarget();
+    if (!target) return Promise.resolve();
+    if (cameraFlying) {
+      cameraFlightToken += 1;
+      cameraFlying = false;
+      map.stop();
+      releaseMapZoomAnimation();
+    }
+    map.options.minZoom = Math.min(4.4, target.zoom);
+    indiaMaxBounds = indiaBounds.pad(0.8);
+    map.setMaxBounds(indiaMaxBounds);
+    const prevSnap = map.options.zoomSnap;
+    map.options.zoomSnap = 0;
+    map.setView(target.center, target.zoom, { animate: false });
+    map.options.zoomSnap = prevSnap;
+    return Promise.resolve();
+  }
+  if (animate && !settled) {
+    if (cameraFlying && cameraTarget === "india" && indiaFlightMatchesSize())
+      return cameraFlightDone;
+    const target = indiaFitTarget();
+    if (!target) return Promise.resolve();
+    const fromCenter = map.getCenter();
+    const fromZoom = map.getZoom();
+    map.options.minZoom = Math.min(4.4, target.zoom);
+    if (
+      Math.abs(target.zoom - fromZoom) < 0.05 &&
+      map.distance(fromCenter, target.center) < 1200
+    ) {
+      if (cameraFlying && cameraTarget === "india") return cameraFlightDone;
+      return Promise.resolve();
+    }
+    return flyCamera(target.center, target.zoom, "india");
+  }
+  return Promise.resolve();
 }
 async function loadPortalBasemap() {
   try {
@@ -709,6 +770,7 @@ const streetTiles = L.tileLayer(
     maxZoom: 19,
     /* India street tiles stop at 17. Deeper zooms return “Map data not yet available”. */
     maxNativeZoom: 17,
+    bounds: indiaBounds,
     attribution: ESRI_ATTR,
   },
 );
@@ -718,12 +780,8 @@ function siteStreetsOn() {
 }
 function syncStreetBasemap() {
   const streets = siteStreetsOn();
-  if (streets) {
-    if (!map.hasLayer(streetTiles)) streetTiles.addTo(map);
-    streetTiles.bringToBack();
-  } else if (map.hasLayer(streetTiles)) {
-    map.removeLayer(streetTiles);
-  }
+  if (streets) showTileLayer(streetTiles);
+  else hideTileLayer(streetTiles);
   applyBasemapLandStyle();
   const credit = $("map-street-credit");
   if (credit) credit.hidden = !streets && basemapMode !== "satellite";
@@ -756,12 +814,8 @@ function setBasemapMode(mode) {
   frame.classList.toggle("satellite", mode === "satellite");
   frame.classList.remove("terrain");
   frame.dataset.basemap = mode;
-  if (mode === "satellite") {
-    satelliteTiles.addTo(map);
-    satelliteTiles.bringToBack();
-  } else if (map.hasLayer(satelliteTiles)) {
-    map.removeLayer(satelliteTiles);
-  }
+  if (mode === "satellite") showTileLayer(satelliteTiles);
+  else hideTileLayer(satelliteTiles);
   syncStreetBasemap();
   coverageLayer?.eachLayer((layer) => coverageLayer.resetStyle(layer));
   const pressed = {
@@ -861,6 +915,70 @@ const prefersReducedMotion =
   matchMedia("(prefers-reduced-motion: reduce)").matches;
 function mapMotion() {
   return !prefersReducedMotion;
+}
+function motionAllowed() {
+  return !(
+    typeof matchMedia === "function" &&
+    matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
+const tileFadeTimers = new WeakMap();
+function showTileLayer(layer) {
+  const pending = tileFadeTimers.get(layer);
+  if (pending) {
+    clearTimeout(pending);
+    tileFadeTimers.delete(layer);
+  }
+  if (!map.hasLayer(layer)) {
+    if (motionAllowed()) layer.setOpacity(0);
+    layer.addTo(map);
+  }
+  layer.bringToBack();
+  if (!motionAllowed()) {
+    layer.setOpacity(1);
+    return;
+  }
+  requestAnimationFrame(() => {
+    if (map.hasLayer(layer)) layer.setOpacity(1);
+  });
+}
+function hideTileLayer(layer) {
+  if (!map.hasLayer(layer)) return;
+  const pending = tileFadeTimers.get(layer);
+  if (pending) clearTimeout(pending);
+  if (!motionAllowed()) {
+    map.removeLayer(layer);
+    layer.setOpacity(1);
+    return;
+  }
+  layer.setOpacity(0);
+  const timer = window.setTimeout(() => {
+    tileFadeTimers.delete(layer);
+    if (Number(layer.options.opacity) === 0 && map.hasLayer(layer)) {
+      map.removeLayer(layer);
+      layer.setOpacity(1);
+    }
+  }, 340);
+  tileFadeTimers.set(layer, timer);
+}
+function waitForMotion(ms) {
+  if (!motionAllowed()) return Promise.resolve();
+  return new Promise((resolve) => window.setTimeout(resolve, ms));
+}
+async function fadeCoverageAway() {
+  if (!coverageLayer || !motionAllowed()) return;
+  coverageLayer.eachLayer((layer) => {
+    layer.setStyle({ fillOpacity: 0, opacity: 0 });
+  });
+  await waitForMotion(220);
+}
+function settleMapMarks(kind) {
+  const host = map.getContainer();
+  host.classList.remove("atlas-pins-enter");
+  if (!motionAllowed() || kind !== "sites") return;
+  void host.offsetWidth;
+  host.classList.add("atlas-pins-enter");
+  window.setTimeout(() => host.classList.remove("atlas-pins-enter"), 360);
 }
 function clearStateHighlight() {
   if (stateHighlight) {
@@ -1749,11 +1867,132 @@ function clusterBadgeIcon(cluster) {
     iconAnchor: L.point(size / 2, size / 2),
   });
 }
+/** A place search lists every matching collection, so the map and counts follow that list. */
+function searchShowsAllLayers() {
+  return String(filters.q || "").trim().length >= 2;
+}
+function defaultCropLayerOnly() {
+  const keys = (state.summary?.datasets || []).map((dataset) => dataset.key);
+  if (!keys.includes("food-grains") || !state.hiddenLayers.size) return false;
+  return keys.every((key) =>
+    key === "food-grains"
+      ? !state.hiddenLayers.has(key)
+      : state.hiddenLayers.has(key),
+  );
+}
+/** A drilled place with no records in the default crop layer still lists the records it does have. */
+function placeShowsAllLayers() {
+  if (!(filters.state || filters.district) || !defaultCropLayerOnly()) return false;
+  const counts = state.summary?.counts || [];
+  const visible = counts
+    .filter((row) => !state.hiddenLayers.has(row.dataset_key))
+    .reduce((sum, row) => sum + Number(row.records || 0), 0);
+  if (visible > 0) return false;
+  return counts.some((row) => Number(row.records || 0) > 0);
+}
+function browseShowsAllLayers() {
+  return searchShowsAllLayers() || placeShowsAllLayers();
+}
+function approxMatchesSearch(row) {
+  const q = String(filters.q || "").trim().toLowerCase();
+  if (q.length < 2) return true;
+  if (Number(state.summary?.total || 0) === 0) return false;
+  const hay = [row.name, row.state, row.district, row.dataset_key]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+  return hay.includes(q);
+}
+function datasetHidden(key) {
+  if (state.view === "projects" || browseShowsAllLayers()) return false;
+  return state.hiddenLayers.has(key);
+}
+function coordinateLayerKeys() {
+  return (state.summary?.counts || [])
+    .filter((row) => Number(row.mapped || 0) > 0)
+    .map((row) => row.dataset_key);
+}
+function loadedMappedLayerKeys() {
+  const keys = new Set();
+  for (const feature of state.points || []) {
+    const key = feature.properties?.dataset_key;
+    if (key) keys.add(key);
+  }
+  return keys;
+}
+function rememberSitesLayers() {
+  if (state.sitesLayerRestore) return;
+  state.sitesLayerRestore = {
+    hidden: [...state.hiddenLayers],
+    active: [...state.explore.active],
+    reading: state.explore.reading,
+    task: state.explore.task,
+    dataset: filters.dataset,
+    crop: filters.crop,
+    crops: [...(filters.crops || [])],
+    coverageRollup: state.coverageRollup,
+    coverageFilterKey: state.coverageFilterKey,
+  };
+}
+/** Sites has nothing to pin while only crop or other unmapped layers are on. */
+async function revealMappedLayersForSites() {
+  if (state.view === "projects" || state.mapMode !== "sites") return false;
+  if (visiblePointFeatures().length > 0) return false;
+  const mapped = coordinateLayerKeys();
+  if (!mapped.length) return false;
+  rememberSitesLayers();
+  const keys = (state.summary?.datasets || []).map((dataset) => dataset.key);
+  state.hiddenLayers = new Set(keys.filter((key) => !mapped.includes(key)));
+  state.explore.active = new Set(mapped.filter((key) => keys.includes(key)));
+  state.explore.reading = state.explore.active.has("agrivoltaics")
+    ? "agrivoltaics"
+    : [...state.explore.active][0] || "";
+  state.explore.task = "";
+  const loaded = loadedMappedLayerKeys();
+  const needsReload =
+    mapped.some((key) => !loaded.has(key)) ||
+    filters.dataset === "food-grains" ||
+    Boolean(filters.crop) ||
+    Boolean(filters.crops?.length);
+  if (!needsReload) {
+    state.approxReady = false;
+    return false;
+  }
+  if (state.sitesRevealLoading) return false;
+  filters.dataset = "";
+  filters.crop = "";
+  filters.crops = [];
+  state.approxReady = false;
+  state.offset = 0;
+  state.sitesRevealLoading = true;
+  try {
+    await load();
+  } finally {
+    state.sitesRevealLoading = false;
+  }
+  return true;
+}
+async function restoreLayersAfterSites() {
+  const saved = state.sitesLayerRestore;
+  if (!saved) return false;
+  state.sitesLayerRestore = null;
+  state.hiddenLayers = new Set(saved.hidden);
+  state.explore.active = new Set(saved.active);
+  state.explore.reading = saved.reading;
+  state.explore.task = saved.task;
+  filters.dataset = saved.dataset;
+  filters.crop = saved.crop;
+  filters.crops = [...saved.crops];
+  state.approxReady = false;
+  state.offset = 0;
+  await load();
+  return true;
+}
 function visiblePointFeatures() {
   const list = [];
   for (const feature of state.points || []) {
     const props = feature.properties;
-    if (state.view !== "projects" && state.hiddenLayers.has(props.dataset_key)) continue;
+    if (datasetHidden(props.dataset_key)) continue;
     const lat = Number(feature.geometry.coordinates[1]);
     const lng = Number(feature.geometry.coordinates[0]);
     if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue;
@@ -1765,7 +2004,7 @@ function visiblePointFeatures() {
 function visibleDatasetKeys() {
   const keys = (state.summary?.datasets || []).map((d) => d.key);
   if (!keys.length) return null;
-  if (!state.hiddenLayers.size) return null;
+  if (browseShowsAllLayers() || !state.hiddenLayers.size) return null;
   return new Set(keys.filter((key) => !state.hiddenLayers.has(key)));
 }
 function recordHasLocation(row) {
@@ -1776,7 +2015,7 @@ function areaListedCount(total, mapped) {
 }
 /** Keep chrome counts aligned with what the map actually draws. */
 function visibleSummaryTotals() {
-  const ignoreHidden = state.view === "projects";
+  const ignoreHidden = state.view === "projects" || browseShowsAllLayers();
   const counts = (state.summary?.counts || []).filter(
     (row) => ignoreHidden || !state.hiddenLayers.has(row.dataset_key),
   );
@@ -1915,7 +2154,8 @@ function revealPanelBlock(node) {
   const panel = $("panel");
   if (!panel || !node) return;
   const top = node.getBoundingClientRect().top - panel.getBoundingClientRect().top + panel.scrollTop;
-  panel.scrollTop = Math.max(0, top - 8);
+  const gap = window.matchMedia("(max-width: 700px)").matches ? 14 : 8;
+  panel.scrollTop = Math.max(0, top - gap);
 }
 function clearCoverageLayer() {
   if (coverageLayer) {
@@ -2113,7 +2353,7 @@ function clearApproxLayer() {
 function visibleRollupRow(row) {
   if (!row) return { total: 0, mapped: 0, area: 0, name: "", counts: [] };
   const counts = (row.counts || []).filter(
-    (c) => !state.hiddenLayers.has(c.dataset_key),
+    (c) => !datasetHidden(c.dataset_key),
   );
   if (!row.counts?.length) {
     return {
@@ -2721,10 +2961,13 @@ function paintApproxPins() {
   let drawn = 0;
   const stacks = new Map();
   for (const row of state.approxPoints) {
-    if (state.hiddenLayers.has(row.dataset_key)) continue;
+    if (datasetHidden(row.dataset_key)) continue;
     if (filters.dataset && row.dataset_key !== filters.dataset) continue;
     if (filters.state && row.state && stateKey(filters.state) !== stateKey(row.state))
       continue;
+    if (filters.district && row.district && placeKey(row.district) !== placeKey(filters.district))
+      continue;
+    if (!approxMatchesSearch(row)) continue;
     const stackKey =
       Number(row.latitude).toFixed(4) + "," + Number(row.longitude).toFixed(4);
     const stackIndex = stacks.get(stackKey) || 0;
@@ -2979,6 +3222,35 @@ async function setMapMode(mode) {
   syncMapModeButtons();
   syncPortalNextUrl();
   if (next === "coverage") {
+    /* Drop site pins first so the shorter Coverage frame can refit immediately. */
+    clearMapLayers();
+    /* Bring the crop legend back and fit the shorter map before Coverage redraws. */
+    const legendRollup = state.coverageRollup?.size
+      ? state.coverageRollup
+      : state.sitesLayerRestore?.coverageRollup;
+    if (!filters.state && !filters.district && legendRollup?.size) {
+      if (!state.coverageRollup?.size) {
+        state.coverageRollup = legendRollup;
+        state.coverageFilterKey =
+          state.sitesLayerRestore?.coverageFilterKey || state.coverageFilterKey;
+      }
+      if (state.sitesLayerRestore) {
+        state.hiddenLayers = new Set(state.sitesLayerRestore.hidden);
+        state.explore.active = new Set(state.sitesLayerRestore.active);
+        state.explore.reading = state.sitesLayerRestore.reading;
+        state.explore.task = state.sitesLayerRestore.task;
+      }
+      state.cropMap = cropMapModel(legendRollup);
+      paintCropLegend();
+      /* Fit before the browser paints the shorter map on the Sites camera. */
+      await refitCountryMap();
+      if (state.mapMode !== "coverage") return;
+    }
+    if (await restoreLayersAfterSites()) {
+      await waitForMapLayout();
+      if (state.mapMode === "coverage") await refitCountryMap();
+      return;
+    }
     if (
       state.coverageFilterKey !== coverageFilterKey() ||
       !state.coverageRollup?.size
@@ -3002,12 +3274,32 @@ async function setMapMode(mode) {
     }
     paintInsights();
     syncMappedCountLabel();
+    await waitForMapLayout();
+    if (state.mapMode === "coverage") await refitCountryMap();
   } else {
+    /* Hide the crop legend and finish the taller-map fit before pins replace coverage. */
+    paintCropLegend();
+    /* Fit the taller map before pins replace the coverage colours. */
+    await refitCountryMap();
+    if (state.mapMode !== "sites") return;
+    await fadeCoverageAway();
+    if (state.mapMode !== "sites") return;
     clearCoverageLayer();
+    if (await revealMappedLayersForSites()) {
+      await waitForMapLayout();
+      if (state.mapMode === "sites") await refitCountryMap();
+      return;
+    }
+    if (state.mapMode !== "sites") return;
     await ensureApproxPoints();
+    if (state.mapMode !== "sites") return;
     drawMap();
+    settleMapMarks("sites");
     paintInsights();
     syncMappedCountLabel();
+    await waitForMapLayout();
+    if (state.mapMode === "sites") await refitCountryMap();
+    await refreshExplore();
   }
 }
 function buildStateAggregates(points) {
@@ -3740,7 +4032,19 @@ function fitMappedSearch() {
     return;
   }
   const points = visiblePointFeatures();
-  if (!points.length) return;
+  if (!points.length) {
+    if (!filters.state && !filters.district) fitIndiaReference();
+    return;
+  }
+  /* Coverage fill hides the basemap once the search zooms in. Pins belong on Sites. */
+  if (state.mapMode !== "sites") {
+    if (!state.mapModeBeforeSearch) state.mapModeBeforeSearch = state.mapMode;
+    void setMapMode("sites").then(() => {
+      if (String(filters.q || "").trim() !== q) return;
+      fitMappedSearch();
+    });
+    return;
+  }
   if (points.length === 1) {
     const point = points[0];
     const show = () => {
@@ -3751,11 +4055,6 @@ function fitMappedSearch() {
         autoPan: false,
       });
     };
-    /* Coverage fill can hide the basemap at site zoom. Sites shows the pin. */
-    if (state.mapMode !== "sites") {
-      void setMapMode("sites").then(show);
-      return;
-    }
     show();
     return;
   }
@@ -3764,7 +4063,8 @@ function fitMappedSearch() {
   map.invalidateSize({ pan: false });
   map.fitBounds(bounds.pad(0.18), {
     maxZoom: 11,
-    padding: [36, 36],
+    paddingTopLeft: [28, 28],
+    paddingBottomRight: [56, 40],
     animate: mapMotion(),
   });
 }
@@ -4482,7 +4782,7 @@ function paintInsights() {
   if (!box || !state.summary) return;
   const gaps = [...(state.summary.gaps || [])];
   for (const count of state.summary.counts || []) {
-    if (state.hiddenLayers.has(count.dataset_key)) continue;
+    if (datasetHidden(count.dataset_key)) continue;
     if (count.records > 0 && !count.mapped) {
       const dsTitle = displayTitle(
         count.dataset_key,
@@ -4910,10 +5210,21 @@ async function paintAllForState(name, generation) {
     exploreBackToStates(filters.district ? "All areas" : "All states"),
   );
 }
+function restoreMapModeAfterSearch() {
+  if (searchShowsAllLayers() || !state.mapModeBeforeSearch) return false;
+  const restore = state.mapModeBeforeSearch;
+  state.mapModeBeforeSearch = "";
+  if (state.mapMode === restore) return false;
+  state.mapMode = restore;
+  syncMapModeButtons();
+  syncPortalNextUrl();
+  return true;
+}
 async function load() {
   const generation = ++state.request;
   notice.hidden = true;
   $("status").textContent = "Fetching backend records…";
+  restoreMapModeAfterSearch();
   try {
     const [summary, features, page] = await Promise.all([
       api("summary", filterParams()),
@@ -4982,17 +5293,24 @@ async function load() {
       if (filters.state) await ensureDistrictRollup(filters.state);
       if (generation !== state.request) return;
     }
+    if (state.mapMode === "sites" && state.view !== "projects") {
+      const reloaded = await revealMappedLayersForSites();
+      if (reloaded || generation !== state.request) return;
+    }
     drawMap();
     syncClearSelectionButton();
     document.body.classList.add("is-ready");
     afterCamera(() => {
-      map.invalidateSize();
-      if (!filters.state && !filters.district && !state.pin && !filters.q)
-        fitIndiaReference();
-      else if (filters.q && !filters.state && !filters.district && !state.pin)
-        fitMappedSearch();
-      else if (filters.state && !filters.district && !state.pin)
-        ensureZoomToState(filters.state, 3);
+      requestAnimationFrame(() => {
+        if (generation !== state.request) return;
+        map.invalidateSize({ pan: false });
+        if (!filters.state && !filters.district && !state.pin && !filters.q)
+          fitIndiaReference();
+        else if (filters.q && !filters.state && !filters.district && !state.pin)
+          fitMappedSearch();
+        else if (filters.state && !filters.district && !state.pin)
+          ensureZoomToState(filters.state, 3);
+      });
     });
     await refreshExplore();
     paintTimeScrubber();
@@ -5001,10 +5319,14 @@ async function load() {
     syncPortalNextUrl();
     syncExploreLead();
     if (state.view !== "home") syncWorkbenchChrome();
-    if (portalNext() && (filters.q || filters.district) && $("panel")) {
-      revealPanelBlock($("explore-dynamic"));
-    }
     await render(generation);
+    if (portalNext() && (filters.q || filters.district) && $("panel")) {
+      state.explore.searchScroll = Boolean(filters.q);
+      revealPanelBlock($("explore-dynamic"));
+    } else if (portalNext() && state.explore.searchScroll && $("panel") && !filters.q) {
+      state.explore.searchScroll = false;
+      $("panel").scrollTop = 0;
+    }
     if (filters.q && !filters.state && !filters.district && !state.pin) {
       fitMappedSearch();
       setTimeout(() => {
@@ -5883,7 +6205,11 @@ $("search").onsubmit = (event) => {
   if (state.view !== "home") selectView("home");
   else {
     load().then(() => {
-      if ($("panel")) $("panel").scrollTop = 0;
+      if (!portalNext() || filters.q.trim().length < 2) {
+        if ($("panel")) $("panel").scrollTop = 0;
+        return;
+      }
+      revealPanelBlock($("explore-dynamic"));
     });
   }
 };
@@ -5975,6 +6301,7 @@ $("reset").onclick = () => {
   state.explore.q = "";
   state.explore.listState = "";
   state.explore.showAllState = false;
+  state.sitesLayerRestore = null;
   clearMapSelection({ reload: true });
 };
 $("refresh").onclick = () => {
@@ -6154,6 +6481,7 @@ $("map-toolbar")?.addEventListener("dblclick", (event) => {
   requestAnimationFrame(() => map.invalidateSize());
 });
 async function setLayerVisibility(keys, visible) {
+  state.sitesLayerRestore = null;
   for (const key of keys) {
     if (visible) state.hiddenLayers.delete(key);
     else state.hiddenLayers.add(key);
@@ -6320,6 +6648,11 @@ document.addEventListener("click", async (event) => {
       if (kind === "task") {
         const task = EXPLORE_TASKS.find((t) => t.id === picked);
         if (!task) return;
+        state.sitesLayerRestore = null;
+        if (task.id === "crops" && state.mapMode === "sites") {
+          state.mapMode = "coverage";
+          syncMapModeButtons();
+        }
         state.explore.task = task.id;
         state.explore.active = new Set(task.layers.filter((k) => keys.has(k)));
         state.explore.reading = state.explore.active.has(task.reading)
@@ -6504,6 +6837,7 @@ async function changeCrops(picked) {
   if (!picked) next.clear();
   else if (next.has(picked)) next.delete(picked);
   else next.add(picked);
+  state.sitesLayerRestore = null;
   filters.crops = [...next];
   filters.crop = "";
   filters.dataset = "food-grains";
@@ -6573,8 +6907,8 @@ cropLegend.addEventListener("keydown", (event) => {
 // A taller scale or a collapsed picker changes the Leaflet canvas, not the shell.
 new ResizeObserver(() => {
   map.invalidateSize({ pan: false });
-  if (!filters.state && !filters.q && !state.pin && state.mapMode === "coverage" && !state.floating)
-    fitIndiaReference();
+  if (!filters.state && !filters.district && !filters.q && !state.pin && !state.floating)
+    fitIndiaReference(0, { animate: false });
 }).observe(cropLegend);
 
 function searchCropPanel() {
@@ -7155,8 +7489,14 @@ if (placeLabel) {
 mapControl("map-streets", "Map").onclick = () => setBasemapMode("map");
 mapControl("map-basemap", "Satellite").onclick = () => setBasemapMode("satellite");
 if ($("map-terrain")) $("map-terrain").hidden = true;
-$("map-mode-sites")?.addEventListener("click", () => setMapMode("sites"));
-$("map-mode-coverage")?.addEventListener("click", () => setMapMode("coverage"));
+$("map-mode-sites")?.addEventListener("click", () => {
+  state.mapModeBeforeSearch = "";
+  setMapMode("sites");
+});
+$("map-mode-coverage")?.addEventListener("click", () => {
+  state.mapModeBeforeSearch = "";
+  setMapMode("coverage");
+});
 syncMapModeButtons();
 setBasemapMode("map");
 loadPortalBasemap();

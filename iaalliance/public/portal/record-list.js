@@ -146,7 +146,7 @@ export function renderRecords(host, options) {
   root.innerHTML = `<div class="record-heading">${back || ""}
     <h3>${e(title)}</h3><span>${number(total)} ${total === 1 ? "record" : "records"}</span></div>`;
   if (!collections.length) {
-    root.insertAdjacentHTML("beforeend", '<p class="inspire-empty">No matching records in the selected layers.</p>');
+    root.insertAdjacentHTML("beforeend", '<p class="inspire-empty">No matching records.</p>');
     return;
   }
   root.insertAdjacentHTML("beforeend", `

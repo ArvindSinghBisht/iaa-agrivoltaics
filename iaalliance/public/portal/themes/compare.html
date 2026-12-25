@@ -6,7 +6,7 @@
     <title>IAA · Live theme comparison</title>
     <link
       rel="stylesheet"
-      href="https://fonts.bunny.net/css?family=sora:500,600,700|manrope:400,500,600"
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=Sora:wght@500;600;700&display=swap"
     />
     <style>
       :root {
@@ -200,12 +200,6 @@
         ></iframe>
       </section>
     </div>
-    <script>
-      document.getElementById("open-tabs").onclick = () => {
-        for (const theme of ["field", "cartograph", "ledger", "daylight"]) {
-          window.open("/portal/index.html?theme=" + theme, "_blank");
-        }
-      };
-    </script>
+    <script src="/portal/themes/compare.js"></script>
   </body>
 </html>

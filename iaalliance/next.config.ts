@@ -46,6 +46,8 @@ const config: NextConfig = {
     return [
       { source: "/backend", destination: "/backend/index.html" },
       { source: "/portal", destination: "/portal/index.html" },
+      { source: "/portal/themes", destination: "/portal/themes/index.html" },
+      { source: "/portal/themes/", destination: "/portal/themes/index.html" },
     ];
   },
   turbopack: { root },

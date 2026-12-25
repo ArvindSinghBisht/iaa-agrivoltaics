@@ -1686,7 +1686,7 @@ body[data-portal-next="on"] .record-card .actions label {
   }
 
   body[data-portal-next="on"] #content .record-card .actions {
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     gap: 2px;
   }
 
@@ -2588,8 +2588,8 @@ body[data-portal-next="on"] .atlas-popup .pin-card-action {
 
   body[data-portal-next="on"].wb-view-projects:not(.wb-floating) #map {
     flex: none;
-    height: 136px !important;
-    min-height: 136px !important;
+    height: 228px !important;
+    min-height: 228px !important;
   }
 
   body[data-portal-next="on"].wb-view-projects:not(.wb-floating) #panel {
@@ -2822,8 +2822,8 @@ body[data-portal-next="on"] .atlas-popup .pin-card-action {
   }
 
   body[data-portal-next="on"].wb-view-projects:not(.wb-floating) #map {
-    height: 120px !important;
-    min-height: 120px !important;
+    height: 200px !important;
+    min-height: 200px !important;
   }
 
   body[data-portal-next="on"].wb-view-projects:not(.wb-floating) #panel .sub {
@@ -3023,9 +3023,28 @@ body[data-portal-next="on"] .atlas-popup .pin-card-action {
   gap: 7px;
 }
 
+.crop-shortcuts {
+  overflow: hidden;
+  width: 100%;
+}
+
 .crop-picks {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  contain: paint;
   scroll-padding-inline: 6px;
   scroll-snap-type: x proximity;
+}
+
+#crop-legend [data-crop-open],
+#crop-legend [data-crop-clear] {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  background: #fbfcfa;
 }
 
 .crop-shortcuts > strong {

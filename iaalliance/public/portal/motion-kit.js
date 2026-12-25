@@ -77,27 +77,29 @@ export function riseIn(selector, opts = {}) {
   }
   nodes.forEach((n) => {
     n.style.opacity = "0";
-    n.style.transform = "translateY(12px)";
+    n.style.transform = "translateY(8px)";
   });
   anime({
     targets: nodes,
     opacity: [0, 1],
-    translateY: [12, 0],
-    delay: anime.stagger(opts.stagger ?? 45),
-    duration: opts.duration ?? 420,
-    easing: "easeOutCubic",
+    translateY: [8, 0],
+    delay: anime.stagger(opts.stagger ?? 40),
+    duration: opts.duration ?? 320,
+    easing: "cubicBezier(0.22, 1, 0.36, 1)",
   });
 }
 
 export function popDialog(dialog) {
   if (!dialog || reduced || !anime) return;
+  /* The stylesheet already settles an open dialog. A second timeline fights that motion. */
+  if (getComputedStyle(dialog).animationName !== "none") return;
   /* Animate the dialog itself — transforming .detail-sheet breaks Leaflet maps inside it. */
   anime({
     targets: dialog,
     opacity: [0, 1],
-    translateY: [16, 0],
-    duration: 320,
-    easing: "easeOutCubic",
+    translateY: [10, 0],
+    duration: 280,
+    easing: "cubicBezier(0.22, 1, 0.36, 1)",
     complete() {
       dialog.style.removeProperty("opacity");
       dialog.style.removeProperty("transform");
@@ -110,9 +112,9 @@ export function pulsePin(node) {
   if (!node || reduced || !anime) return;
   anime({
     targets: node,
-    scale: [1, 1.14, 1],
-    duration: 420,
-    easing: "easeOutElastic(1, .7)",
+    scale: [1, 1.08, 1],
+    duration: 280,
+    easing: "cubicBezier(0.22, 1, 0.36, 1)",
   });
 }
 
@@ -125,10 +127,10 @@ export function swapPanel(selector = "#explore-dynamic, #content, #location-cont
     anime.remove(nodes);
     anime({
       targets: nodes,
-      opacity: [0.35, 1],
-      translateY: [14, 0],
-      duration: 420,
-      easing: "easeOutCubic",
+      opacity: [0.72, 1],
+      translateY: [6, 0],
+      duration: 280,
+      easing: "cubicBezier(0.22, 1, 0.36, 1)",
     });
     return;
   }
@@ -151,10 +153,10 @@ export function transitionViewChange() {
     anime.remove(shell);
     anime({
       targets: shell,
-      opacity: [0.25, 1],
-      translateY: [18, 0],
-      duration: 460,
-      easing: "easeOutCubic",
+      opacity: [0.78, 1],
+      translateY: [6, 0],
+      duration: 280,
+      easing: "cubicBezier(0.22, 1, 0.36, 1)",
       complete: () => shell.classList.remove("atlas-view-swap"),
     });
   } else if (motionAnimate) {
@@ -170,10 +172,6 @@ export function transitionViewChange() {
   } else {
     setTimeout(() => shell.classList.remove("atlas-view-swap"), 450);
   }
-  riseIn("#tabs button.active, #explore-dynamic .inspire-row, #content > *", {
-    stagger: 30,
-    duration: 380,
-  });
 }
 
 export function transitionStateSwitch() {
@@ -181,20 +179,10 @@ export function transitionStateSwitch() {
     document.body.classList.remove("atlas-area-switching");
     return;
   }
-  swapPanel("#explore-dynamic, #content, #location-context, #context-label");
-  const mapShell = document.getElementById("map-shell");
-  if (mapShell && anime) {
-    anime.remove(mapShell);
-    anime({
-      targets: mapShell,
-      opacity: [0.82, 1],
-      duration: 500,
-      easing: "easeOutCubic",
-    });
-  }
+  swapPanel("#location-context, #context-label");
   window.setTimeout(() => {
     document.body.classList.remove("atlas-area-switching");
-  }, 700);
+  }, 360);
 }
 
 export async function initMotionKit() {
@@ -206,9 +194,6 @@ export async function initMotionKit() {
   });
   const observer = new MutationObserver(() => bindTap(document));
   observer.observe(document.body, { childList: true, subtree: true });
-  document.addEventListener("atlas:list-updated", () =>
-    riseIn(".inspire-row, .iaa-check", { stagger: 40 }),
-  );
   document.addEventListener("atlas:dialog-open", (event) =>
     popDialog(event.detail || document.getElementById("record-dialog")),
   );

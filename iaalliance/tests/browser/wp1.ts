@@ -43,6 +43,92 @@ try {
     document.getElementById("status")?.textContent?.includes("2,892 matching"),
   );
   checks.push("Overview renders the default 2,892 food-grain records");
+  await page.locator("#map-mode-sites").click();
+  await page.waitForFunction(() =>
+    document.getElementById("map-mode-sites")?.getAttribute("aria-pressed") === "true" &&
+    /[1-9][\d,]* with coordinates/.test(
+      document.getElementById("map-coordinates")?.textContent || "",
+    ) &&
+    document.querySelectorAll("#map .marker-cluster, #map .leaflet-marker-icon").length > 0,
+  );
+  assert.match(
+    await page.locator("#map-coordinates").innerText(),
+    /[1-9][\d,]* with coordinates/,
+    "Sites shows mapped records when the crop layer has no coordinates",
+  );
+  const sitesClip = await page.evaluate(() => {
+    const mapEl = document.getElementById("map");
+    const rect = mapEl!.getBoundingClientRect();
+    let minY = Infinity;
+    for (const path of mapEl!.querySelectorAll("path")) {
+      const box = path.getBoundingClientRect();
+      if (box.width < 2 && box.height < 2) continue;
+      minY = Math.min(minY, box.top);
+    }
+    return Math.round(rect.top - minY);
+  });
+  assert.ok(sitesClip <= 0, "Sites keeps the northern outline inside the map");
+  await page.waitForFunction(() => {
+    const mapEl = document.getElementById("map");
+    if (!mapEl) return false;
+    const rect = mapEl.getBoundingClientRect();
+    let minY = Infinity;
+    for (const path of mapEl.querySelectorAll("path")) {
+      const box = path.getBoundingClientRect();
+      if (box.width < 2 && box.height < 2) continue;
+      minY = Math.min(minY, box.top);
+    }
+    return rect.top - minY <= 0;
+  });
+  await page.locator("#map-mode-coverage").click();
+  await page.locator("#crop-legend").waitFor();
+  await page.waitForFunction(() =>
+    document.getElementById("map-mode-coverage")?.getAttribute("aria-pressed") === "true" &&
+    document.getElementById("status")?.textContent?.includes("2,892 matching"),
+  );
+  checks.push("Sites draws mapped pins, and Coverage restores the crop view");
+  const placeSearch = page.getByRole("searchbox", { name: "Search source records" });
+  await placeSearch.fill("Pune");
+  await page.waitForFunction(() =>
+    /Results for/.test(document.getElementById("explore-dynamic")?.textContent || "") &&
+    /[1-9][\d,]* with coordinates/.test(
+      document.getElementById("map-coordinates")?.textContent || "",
+    ),
+  );
+  assert.match(
+    await page.locator("#map-coordinates").innerText(),
+    /[1-9][\d,]* with coordinates/,
+    "Place search counts the matching mapped records",
+  );
+  await page.waitForFunction(
+    () => document.querySelectorAll("#map .leaflet-marker-icon").length > 0,
+  );
+  await placeSearch.fill("");
+  await page.waitForFunction(() =>
+    document.getElementById("status")?.textContent?.includes("2,892 matching"),
+  );
+  await page.waitForFunction(
+    () =>
+      document.getElementById("map-mode-coverage")?.getAttribute("aria-pressed") ===
+      "true",
+  );
+  checks.push("Place search shows matching records on the map and in the counts");
+  await placeSearch.fill("zzzz-no-place");
+  await page.waitForFunction(() =>
+    /No matching records/.test(document.getElementById("explore-dynamic")?.textContent || ""),
+  );
+  await page.waitForFunction(
+    () => document.querySelectorAll("#map .leaflet-marker-icon, #map .approx-place-pin").length === 0,
+  );
+  assert.equal(
+    await page.locator("#map-mode-coverage").getAttribute("aria-pressed"),
+    "true",
+  );
+  await placeSearch.fill("");
+  await page.waitForFunction(() =>
+    document.getElementById("status")?.textContent?.includes("2,892 matching"),
+  );
+  checks.push("A place search with no matches clears map pins and keeps Coverage");
   await page.evaluate(() => document.fonts.ready);
   for (const width of [1440, 1280, 1024, 768, 390, 320]) {
     await page.setViewportSize({ width, height: 844 });
@@ -270,9 +356,9 @@ try {
   });
   assert.ok(hit, "Gujarat stays visible and clickable while Maharashtra is open");
   await page.mouse.click(hit.x, hit.y);
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 12; i++) {
     await sampleZoom();
-    await page.waitForTimeout(120);
+    await page.waitForTimeout(100);
   }
   await page.waitForFunction(
     () => document.getElementById("context-label")?.textContent === "Gujarat",
@@ -286,6 +372,63 @@ try {
   await page.waitForTimeout(1100);
   checks.push(
     "Clicking Gujarat from the Maharashtra map opens Gujarat, and the camera animates",
+  );
+  const coveragePath = page.locator("#map path.leaflet-interactive").first();
+  await coveragePath.waitFor();
+  const fillMotion = await coveragePath.evaluate(
+    (path) => getComputedStyle(path).transitionProperty,
+  );
+  assert.match(fillMotion, /(^|,\s*)fill(,|$)/);
+  await page.locator("#map-basemap").click();
+  await page.waitForFunction(() =>
+    document.getElementById("map")?.classList.contains("satellite"),
+  );
+  await page.waitForTimeout(80);
+  const satelliteOpacity = await page.evaluate(() => {
+    const layer = [...document.querySelectorAll("#map .leaflet-tile-pane .leaflet-layer")].at(-1);
+    return layer ? Number(getComputedStyle(layer).opacity) : 0;
+  });
+  assert.ok(
+    satelliteOpacity > 0,
+    "Satellite imagery fades in instead of appearing only after a hard cut",
+  );
+  await page.waitForTimeout(360);
+  await page.locator(".leaflet-control-zoom-out").click();
+  const maskGaps: number[] = [];
+  for (let i = 0; i < 10; i++) {
+    maskGaps.push(
+      await page.evaluate(() => {
+        const mapEl = document.getElementById("map")!;
+        const canvas = mapEl.querySelector(".leaflet-iaaMask-pane canvas");
+        if (!canvas) return 999;
+        const mapBox = mapEl.getBoundingClientRect();
+        const box = canvas.getBoundingClientRect();
+        return Math.max(
+          box.left - mapBox.left,
+          box.top - mapBox.top,
+          mapBox.right - box.right,
+          mapBox.bottom - box.bottom,
+        );
+      }),
+    );
+    await page.waitForTimeout(40);
+  }
+  assert.ok(
+    maskGaps.every((gap) => gap <= 1),
+    "The India mask keeps covering the map while the view zooms out",
+  );
+  await page.locator("#map-streets").click();
+  await page.waitForFunction(
+    () => !document.getElementById("map")?.classList.contains("satellite"),
+  );
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const reducedFill = await coveragePath.evaluate(
+    (path) => getComputedStyle(path).transitionDuration,
+  );
+  assert.equal(reducedFill, "0s");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  checks.push(
+    "Map fills and the satellite basemap ease between states, and reduced motion stops that",
   );
   await results.locator(".inspire-back").click();
   await results.locator('[data-explore="state:Maharashtra"]').click();
