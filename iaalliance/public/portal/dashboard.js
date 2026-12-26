@@ -4155,13 +4155,25 @@ function clearMapShellInlineBox(shell) {
   document.body.classList.remove("is-free-float-layout", "is-map-dragging");
 }
 function phoneFloatLayout() {
+  if (typeof matchMedia !== "function") return false;
   return (
-    typeof matchMedia === "function" && matchMedia("(max-width: 700px)").matches
+    matchMedia("(max-width: 700px)").matches ||
+    (matchMedia("(max-height: 520px)").matches && innerWidth <= 980)
   );
 }
-/** Compact phone Float height: glanceable map, list keeps the screen. */
+/** Corner Float size on a phone: a small map card, with the list still open beside it. */
+function phoneFloatSize() {
+  const short = innerHeight <= 560;
+  return {
+    w: Math.min(
+      short ? 152 : 168,
+      Math.max(132, Math.round(innerWidth * (short ? 0.42 : 0.44))),
+    ),
+    h: short ? 168 : 208,
+  };
+}
 function phoneFloatHeight() {
-  return innerHeight < 560 ? 148 : 204;
+  return phoneFloatSize().h;
 }
 /** Space below the floating map so it clears the phone tab bar. */
 function floatBottomClearance() {
@@ -4176,11 +4188,12 @@ function floatBottomClearance() {
 function placeDefaultFloatPip(shell) {
   if (!shell) return;
   const narrow = phoneFloatLayout();
+  const phoneSize = phoneFloatSize();
   const w = narrow
-    ? Math.max(240, innerWidth - 24)
+    ? phoneSize.w
     : Math.min(480, Math.max(300, innerWidth - 32));
   const h = narrow
-    ? phoneFloatHeight()
+    ? phoneSize.h
     : Math.min(340, Math.max(240, Math.floor(innerHeight * 0.42)));
   const pad = 16;
   const bottomPad = floatBottomClearance();
@@ -4270,9 +4283,7 @@ function setFloatingMap(on) {
   }
   const hint = document.querySelector(".map-focus-hint");
   if (hint && portalNext()) {
-    const narrow =
-      typeof matchMedia === "function" && matchMedia("(max-width: 700px)").matches;
-    hint.textContent = narrow
+    hint.textContent = phoneFloatLayout()
       ? "Map is floating. Use Dock map to return."
       : "Map is floating — this list has the full width for states and analysis. Drag or resize the map, or press Esc / Dock map to return.";
   }
@@ -6441,8 +6452,21 @@ new ResizeObserver(() => {
   fitIndiaReference();
 }).observe($("map-shell"));
 syncFocusLayoutMetrics();
+let floatUsedPhoneLayout = phoneFloatLayout();
 window.addEventListener("resize", () => {
   syncFocusLayoutMetrics();
+  const phone = phoneFloatLayout();
+  if (state.floating && (phone || phone !== floatUsedPhoneLayout)) {
+    placeDefaultFloatPip($("map-shell"));
+    const hint = document.querySelector(".map-focus-hint");
+    if (hint && portalNext()) {
+      hint.textContent = phone
+        ? "Map is floating. Use Dock map to return."
+        : "Map is floating — this list has the full width for states and analysis. Drag or resize the map, or press Esc / Dock map to return.";
+    }
+    requestAnimationFrame(() => map.invalidateSize({ pan: false }));
+  }
+  floatUsedPhoneLayout = phone;
 });
 window.addEventListener("load", () => {
   syncFocusLayoutMetrics();

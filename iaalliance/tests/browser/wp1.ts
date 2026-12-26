@@ -558,26 +558,55 @@ try {
     const tabs = document.getElementById("tabs")!.getBoundingClientRect();
     const map = document.getElementById("map")!.getBoundingClientRect();
     return {
+      shellW: Math.round(shell.width),
       shellH: Math.round(shell.height),
+      shellRight: Math.round(shell.right),
       shellBottom: Math.round(shell.bottom),
       tabsTop: Math.round(tabs.top),
-      cover: shell.height / innerHeight,
+      cover: (shell.width * shell.height) / (innerWidth * innerHeight),
       mapH: Math.round(map.height),
-      listAbove: Math.round(shell.top),
+      listBeside: Math.round(shell.left),
     };
   });
   assert.ok(
-    phoneFloat.shellH <= 220 && phoneFloat.cover < 0.32,
-    `Phone float stays a compact map, got ${phoneFloat.shellH}px`,
+    phoneFloat.shellW <= 200 && phoneFloat.shellH <= 230 && phoneFloat.cover < 0.16,
+    `Phone float stays a corner map, got ${phoneFloat.shellW}x${phoneFloat.shellH}`,
+  );
+  assert.ok(
+    phoneFloat.shellRight >= 370 && phoneFloat.shellRight <= 390,
+    `Phone float sits on the right, got ${phoneFloat.shellRight}`,
   );
   assert.ok(
     phoneFloat.shellBottom <= phoneFloat.tabsTop + 1,
     "Phone float map clears the tab bar",
   );
-  assert.ok(phoneFloat.mapH >= 110, `Phone float map canvas ${phoneFloat.mapH}`);
+  assert.ok(phoneFloat.mapH >= 120, `Phone float map canvas ${phoneFloat.mapH}`);
   assert.ok(
-    phoneFloat.listAbove > phoneFloat.shellH,
-    "Phone float leaves more list than map",
+    phoneFloat.listBeside > phoneFloat.shellW,
+    "Phone float leaves the list open beside the map",
+  );
+  const coveredByFloat = await page.evaluate(() => {
+    const shell = document.getElementById("map-shell")!.getBoundingClientRect();
+    const nodes = [
+      ...document.querySelectorAll("#panel button, #panel a, #panel h2, #panel h3"),
+    ];
+    const hit = nodes.find((el) => {
+      const box = el.getBoundingClientRect();
+      return (
+        box.width > 24 &&
+        box.height > 12 &&
+        box.bottom > 96 &&
+        box.top < innerHeight - 88 &&
+        box.right > shell.left + 2 &&
+        box.left < shell.right
+      );
+    });
+    return hit ? (hit.textContent || "").trim().replace(/\s+/g, " ").slice(0, 48) : "";
+  });
+  assert.equal(
+    coveredByFloat,
+    "",
+    `Phone float covers list content: ${coveredByFloat}`,
   );
   await page.locator("#map-toggle").click();
   await page.waitForFunction(
