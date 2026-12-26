@@ -211,8 +211,9 @@ const map = L.map("map", {
   maxBoundsViscosity: 0.85,
   zoomSnap: 0.1,
   zoomDelta: 0.5,
+  zoomAnimationThreshold: 12,
   scrollWheelZoom: true,
-  preferCanvas: true,
+  preferCanvas: false,
   worldCopyJump: false,
 }).setView([22.8, 82.0], 5);
 L.control.zoom({ position: "topright" }).addTo(map);
@@ -230,9 +231,11 @@ map.getPane("iaaVeil").style.pointerEvents = "none";
 map.createPane("iaaSelection");
 map.getPane("iaaSelection").style.zIndex = "650";
 let indiaMask = null;
-/* Default canvas padding is too small: a zoom-out scales the mask inward and
-   neighbouring tiles show around India until the canvas redraws. */
-const indiaMaskRenderer = L.canvas({ pane: "iaaMask", padding: 1.5 });
+/* SVG keeps the country mask on a transform during zoom. A canvas this padded
+   was redrawing the coastline on every camera frame. */
+const indiaMaskRenderer = L.svg({ pane: "iaaMask", padding: 1.5 });
+const basemapRenderer = L.svg({ pane: "iaaBase", padding: 0.75 });
+const veilRenderer = L.svg({ pane: "iaaVeil", padding: 1.2 });
 /** Cover everything outside the India outline so neighbors do not show. */
 function paintIndiaOnlyMask(indiaGeo) {
   if (indiaMask) {
@@ -326,13 +329,13 @@ let cameraFlightSize = null;
 let zoomAnimationBeforeFlight = null;
 let zoomSnapBeforeFlight = null;
 
-/* Leaflet CSS zoom transitions cancel flyTo. Keep them off while the camera is travelling. */
+/* Camera moves use Leaflet's CSS zoom so outlines transform instead of redrawing. */
 function holdMapZoomAnimation() {
   if (zoomAnimationBeforeFlight == null)
     zoomAnimationBeforeFlight = map.options.zoomAnimation;
   if (zoomSnapBeforeFlight == null) zoomSnapBeforeFlight = map.options.zoomSnap;
-  map.options.zoomAnimation = false;
-  /* stop() snaps zoom and can schedule a CSS zoom on the next frame. */
+  /* CSS zoom transforms the outlines. flyTo redraws them on every frame. */
+  map.options.zoomAnimation = true;
   map.options.zoomSnap = 0;
 }
 
@@ -398,7 +401,10 @@ function flyCamera(center, zoom, key) {
     if (token === cameraFlightToken) flightStarted = true;
   };
   map.once("movestart", markStart);
-  map.flyTo(center, zoom, { duration, easeLinearity: 0.2 });
+  map.setView(center, zoom, {
+    animate: mapMotion(),
+    duration: Math.min(0.35, duration),
+  });
   const finish = (fromTimeout = false) => {
     if (settledFlight) return;
     if (token === cameraFlightToken && !fromTimeout) {
@@ -573,6 +579,7 @@ async function loadPortalBasemap() {
     /* Vercel Map mode: solid India land fill + outlines (no street tiles). */
     landFill = L.geoJSON(india, {
       ...base,
+      renderer: basemapRenderer,
       style: {
         color: "#8aa394",
         weight: 1.1,
@@ -582,6 +589,7 @@ async function loadPortalBasemap() {
     }).addTo(map);
     L.geoJSON(indiaStates, {
       ...base,
+      renderer: basemapRenderer,
       style: { color: "#8ea0a8", weight: 0.8, opacity: 0.85, fill: false },
       onEachFeature(feature, layer) {
         const key = stateKey(feature.properties?.name || "");
@@ -591,6 +599,7 @@ async function loadPortalBasemap() {
     }).addTo(map);
     L.geoJSON(india, {
       ...base,
+      renderer: basemapRenderer,
       style: { color: "#16324a", weight: 2, fill: false },
     }).addTo(map);
     applyBasemapLandStyle();
@@ -677,8 +686,8 @@ function createMarkerClusterGroup() {
     zoomToBoundsOnClick: false,
     spiderfyOnMaxZoom: true,
     removeOutsideVisibleBounds: true,
-    animate: true,
-    animateAddingMarkers: true,
+    animate: false,
+    animateAddingMarkers: false,
     chunkedLoading: true,
     disableClusteringAtZoom: MAP_PIN_ZOOM,
     maxClusterRadius: highchartsGridRadius,
@@ -730,11 +739,10 @@ function createMarkerClusterGroup() {
       if (canSpiderfy) cluster.spiderfy();
       return;
     }
-    map.flyToBounds(bounds, {
+    map.fitBounds(bounds, {
       padding: [48, 48],
       maxZoom: nextZoom,
-      duration: mapMotion() ? HC_CLUSTER_ANIM_MS / 1000 : 0,
-      easeLinearity: 0.28,
+      animate: mapMotion(),
     });
   });
   return group;
@@ -967,16 +975,8 @@ function hideTileLayer(layer) {
   }, 340);
   tileFadeTimers.set(layer, timer);
 }
-function waitForMotion(ms) {
-  if (!motionAllowed()) return Promise.resolve();
-  return new Promise((resolve) => window.setTimeout(resolve, ms));
-}
 async function fadeCoverageAway() {
-  if (!coverageLayer || !motionAllowed()) return;
-  coverageLayer.eachLayer((layer) => {
-    layer.setStyle({ fillOpacity: 0, opacity: 0 });
-  });
-  await waitForMotion(220);
+  /* Pins should replace coverage immediately. A timed fade held the Sites switch. */
 }
 function settleMapMarks(kind) {
   const host = map.getContainer();
@@ -1231,63 +1231,29 @@ function paintStateVeil(shape) {
   const veilOpacity = basemapMode === "satellite" ? 0.32 : 0.4;
   stateVeil = L.polygon([world, ...holes], {
     pane: "iaaVeil",
+    renderer: veilRenderer,
     stroke: false,
     fillColor: "#e7efe9",
-    fillOpacity: mapMotion() ? 0 : veilOpacity,
+    fillOpacity: veilOpacity,
     interactive: false,
   }).addTo(map);
-  if (mapMotion() && window.anime) {
-    const veil = { opacity: 0 };
-    window.anime({
-      targets: veil,
-      opacity: veilOpacity,
-      duration: 480,
-      easing: "easeOutCubic",
-      update: () => stateVeil?.setStyle({ fillOpacity: veil.opacity }),
-    });
-  }
 }
 function paintHighlight(shape) {
   clearStateHighlight();
   if (!shape) return;
   paintStateVeil(shape);
-  const animated = mapMotion();
   stateHighlight = L.geoJSON(shape.feature, {
     pane: "iaaBase",
+    renderer: basemapRenderer,
     interactive: false,
     style: {
       color: "#0e3b38",
       weight: 2.4,
       fillColor: "#8fe0d3",
-      fillOpacity: animated ? 0 : 0.45,
-      opacity: animated ? 0.35 : 1,
+      fillOpacity: 0.45,
+      opacity: 1,
     },
   }).addTo(map);
-  if (animated && window.anime) {
-    const style = { fill: 0, stroke: 0.35, weight: 2.4 };
-    window.anime({
-      targets: style,
-      fill: 0.45,
-      stroke: 1,
-      weight: 2.8,
-      duration: 520,
-      easing: "easeOutCubic",
-      update: () => {
-        stateHighlight?.setStyle({
-          fillOpacity: style.fill,
-          opacity: style.stroke,
-          weight: style.weight,
-        });
-      },
-      complete: () => {
-        stateHighlight?.setStyle({
-          fillOpacity: 0.45,
-          opacity: 1,
-          weight: 2.4,
-        });
-      },
-    });
-  }
   document.dispatchEvent(
     new CustomEvent("atlas:area-changed", {
       detail: { shape, name: shape.name || filters.state || "" },
@@ -1552,11 +1518,7 @@ function revealPoint(lat, lng, zoom = 11) {
     Math.max(Number(zoom) || 11, MAP_STATE_MAX_ZOOM + 0.5),
     15,
   );
-  if (mapMotion() && typeof map.flyTo === "function") {
-    map.flyTo(point, targetZoom, { duration: 0.7, easeLinearity: 0.28 });
-  } else {
-    map.setView(point, targetZoom, { animate: mapMotion() });
-  }
+  map.setView(point, targetZoom, { animate: mapMotion(), duration: 0.28 });
 }
 function focusPointIdKey(id) {
   return id == null || id === "" ? "" : String(id);
@@ -3895,11 +3857,11 @@ function drawStateOverview(points) {
         row.bounds?.isValid?.() ? row.bounds : L.latLngBounds([row.center]),
       );
       zoomToState(row.name) ||
-        map.flyToBounds(stateBounds, {
+        map.fitBounds(stateBounds, {
           paddingTopLeft: [70, 80],
           paddingBottomRight: [40, 60],
           maxZoom: Math.min(MAP_CLUSTER_DRILL_MAX_ZOOM, 8),
-          duration: mapMotion() ? 0.55 : 0,
+          animate: mapMotion(),
         });
       load();
     });
@@ -5190,11 +5152,7 @@ function focusExploreRecord(row) {
     };
     focusExploreRecord._openPopup = openCard;
     map.once("moveend", openCard);
-    if (mapMotion() && typeof map.flyTo === "function") {
-      map.flyTo(point, zoom, { duration: 0.55, easeLinearity: 0.25 });
-    } else {
-      map.setView(point, zoom, { animate: false });
-    }
+    map.setView(point, zoom, { animate: mapMotion(), duration: 0.28 });
     /* If the camera does not move, moveend may not fire — open the card anyway. */
     clearTimeout(focusExploreRecord._popupFallback);
     focusExploreRecord._popupFallback = setTimeout(() => {

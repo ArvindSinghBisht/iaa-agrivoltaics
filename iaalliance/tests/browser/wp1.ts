@@ -61,6 +61,7 @@ try {
     const rect = mapEl!.getBoundingClientRect();
     let minY = Infinity;
     for (const path of mapEl!.querySelectorAll("path")) {
+      if (path.closest(".leaflet-iaaMask-pane")) continue;
       const box = path.getBoundingClientRect();
       if (box.width < 2 && box.height < 2) continue;
       minY = Math.min(minY, box.top);
@@ -74,6 +75,7 @@ try {
     const rect = mapEl.getBoundingClientRect();
     let minY = Infinity;
     for (const path of mapEl.querySelectorAll("path")) {
+      if (path.closest(".leaflet-iaaMask-pane")) continue;
       const box = path.getBoundingClientRect();
       if (box.width < 2 && box.height < 2) continue;
       minY = Math.min(minY, box.top);
@@ -335,14 +337,11 @@ try {
   );
   const gujarat = page.locator('#map path[data-state="Gujarat"]').first();
   await gujarat.waitFor();
-  const samples: number[] = [];
-  const sampleZoom = async () => {
-    samples.push(
-      await page.locator(".leaflet-control-scale-line").evaluate((line) =>
-        line.getBoundingClientRect().width,
-      ),
+  const scaleWidth = () =>
+    page.locator(".leaflet-control-scale-line").evaluate((line) =>
+      Math.round(line.getBoundingClientRect().width),
     );
-  };
+  const scaleBefore = await scaleWidth();
   const hit = await gujarat.evaluate((path) => {
     const mapBox = document.getElementById("map")!.getBoundingClientRect();
     const box = path.getBoundingClientRect();
@@ -356,29 +355,29 @@ try {
   });
   assert.ok(hit, "Gujarat stays visible and clickable while Maharashtra is open");
   await page.mouse.click(hit.x, hit.y);
-  for (let i = 0; i < 12; i++) {
-    await sampleZoom();
-    await page.waitForTimeout(100);
-  }
   await page.waitForFunction(
     () => document.getElementById("context-label")?.textContent === "Gujarat",
   );
   await results.locator("h3", { hasText: "Gujarat" }).waitFor();
-  assert.ok(
-    new Set(samples.map((width) => Math.round(width))).size > 2,
-    "The map camera moves through the state change",
+  await page.waitForFunction(
+    () => !document.querySelector("#map .leaflet-zoom-anim"),
+  );
+  assert.notEqual(
+    await scaleWidth(),
+    scaleBefore,
+    "The map camera moves to the newly opened state",
   );
   await page.locator("#map-fit").click();
-  await page.waitForTimeout(1100);
+  await page.waitForTimeout(400);
   checks.push(
-    "Clicking Gujarat from the Maharashtra map opens Gujarat, and the camera animates",
+    "Clicking Gujarat from the Maharashtra map opens Gujarat and moves the camera",
   );
   const coveragePath = page.locator("#map path.leaflet-interactive").first();
   await coveragePath.waitFor();
   const fillMotion = await coveragePath.evaluate(
-    (path) => getComputedStyle(path).transitionProperty,
+    (path) => getComputedStyle(path).transitionDuration,
   );
-  assert.match(fillMotion, /(^|,\s*)fill(,|$)/);
+  assert.equal(fillMotion, "0s");
   await page.locator("#map-basemap").click();
   await page.waitForFunction(() =>
     document.getElementById("map")?.classList.contains("satellite"),
@@ -390,7 +389,7 @@ try {
   });
   assert.ok(
     satelliteOpacity > 0,
-    "Satellite imagery fades in instead of appearing only after a hard cut",
+    "Satellite imagery is visible as soon as the basemap switches",
   );
   await page.waitForTimeout(360);
   await page.locator(".leaflet-control-zoom-out").click();
@@ -399,10 +398,10 @@ try {
     maskGaps.push(
       await page.evaluate(() => {
         const mapEl = document.getElementById("map")!;
-        const canvas = mapEl.querySelector(".leaflet-iaaMask-pane canvas");
-        if (!canvas) return 999;
+        const mask = mapEl.querySelector(".leaflet-iaaMask-pane svg, .leaflet-iaaMask-pane canvas");
+        if (!mask) return 999;
         const mapBox = mapEl.getBoundingClientRect();
-        const box = canvas.getBoundingClientRect();
+        const box = mask.getBoundingClientRect();
         return Math.max(
           box.left - mapBox.left,
           box.top - mapBox.top,
@@ -428,7 +427,7 @@ try {
   assert.equal(reducedFill, "0s");
   await page.emulateMedia({ reducedMotion: "no-preference" });
   checks.push(
-    "Map fills and the satellite basemap ease between states, and reduced motion stops that",
+    "Map fills stay still during exploration, and reduced motion keeps those fills still",
   );
   await results.locator(".inspire-back").click();
   await results.locator('[data-explore="state:Maharashtra"]').click();

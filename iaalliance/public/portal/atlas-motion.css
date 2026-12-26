@@ -8,27 +8,8 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .leaflet-zoom-anim .leaflet-zoom-animated {
-    transition: transform 0.38s var(--atlas-ease);
-  }
-
   #map .leaflet-tile-pane .leaflet-layer {
-    transition: opacity var(--atlas-settle) var(--atlas-ease);
-  }
-
-  .watermelon-atlas #map path.leaflet-interactive,
-  #map path.leaflet-interactive {
-    transition:
-      fill var(--atlas-base) var(--atlas-ease),
-      fill-opacity var(--atlas-base) var(--atlas-ease),
-      stroke var(--atlas-fast) var(--atlas-ease),
-      stroke-opacity var(--atlas-base) var(--atlas-ease),
-      stroke-width var(--atlas-fast) var(--atlas-ease);
-  }
-
-  #map.atlas-pins-enter .leaflet-marker-pane,
-  #map.atlas-pins-enter .marker-cluster {
-    animation: atlas-settle-in var(--atlas-settle) var(--atlas-ease);
+    transition: opacity 160ms var(--atlas-ease);
   }
 
   #map-toolbar button,
@@ -121,10 +102,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .leaflet-zoom-anim .leaflet-zoom-animated,
-  #map .leaflet-tile-pane .leaflet-layer,
-  .watermelon-atlas #map path.leaflet-interactive,
-  #map path.leaflet-interactive {
+  #map .leaflet-tile-pane .leaflet-layer {
     transition: none;
   }
 }

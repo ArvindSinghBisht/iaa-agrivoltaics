@@ -755,10 +755,7 @@
 
 .watermelon-atlas #map .leaflet-interactive,
 .watermelon-atlas #map path.leaflet-interactive {
-  transition:
-    fill-opacity 0.35s var(--ease),
-    stroke-opacity 0.35s var(--ease),
-    stroke-width 0.35s var(--ease);
+  transition: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
