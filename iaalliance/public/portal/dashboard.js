@@ -4154,18 +4154,36 @@ function clearMapShellInlineBox(shell) {
   shell.classList.remove("is-free-float");
   document.body.classList.remove("is-free-float-layout", "is-map-dragging");
 }
+function phoneFloatLayout() {
+  return (
+    typeof matchMedia === "function" && matchMedia("(max-width: 700px)").matches
+  );
+}
+/** Compact phone Float height: glanceable map, list keeps the screen. */
+function phoneFloatHeight() {
+  return innerHeight < 560 ? 148 : 204;
+}
+/** Space below the floating map so it clears the phone tab bar. */
+function floatBottomClearance() {
+  if (!phoneFloatLayout()) return 16;
+  const tabs = $("tabs");
+  const nav = tabs
+    ? Math.max(0, innerHeight - tabs.getBoundingClientRect().top)
+    : 68;
+  return Math.ceil(nav) + 8;
+}
 /** Place the floating PiP in the bottom-right with a usable default size. */
 function placeDefaultFloatPip(shell) {
   if (!shell) return;
-  const narrow =
-    typeof matchMedia === "function" && matchMedia("(max-width: 700px)").matches;
+  const narrow = phoneFloatLayout();
   const w = narrow
     ? Math.max(240, innerWidth - 24)
     : Math.min(480, Math.max(300, innerWidth - 32));
   const h = narrow
-    ? Math.min(240, Math.floor(innerHeight * 0.34))
+    ? phoneFloatHeight()
     : Math.min(340, Math.max(240, Math.floor(innerHeight * 0.42)));
   const pad = 16;
+  const bottomPad = floatBottomClearance();
   const header =
     parseFloat(
       getComputedStyle(document.documentElement).getPropertyValue(
@@ -4177,7 +4195,8 @@ function placeDefaultFloatPip(shell) {
   shell.style.right = "auto";
   shell.style.bottom = "auto";
   shell.style.left = Math.max(pad, innerWidth - w - pad) + "px";
-  shell.style.top = Math.max(header + pad, innerHeight - h - pad) + "px";
+  shell.style.top =
+    Math.max(header + pad, innerHeight - h - bottomPad) + "px";
   document.documentElement.style.setProperty("--float-pip-w", w + "px");
   document.documentElement.style.setProperty("--float-pip-h", h + "px");
 }
@@ -4192,14 +4211,15 @@ function snapMapShellToCorner(shell) {
       ),
     ) || 132;
   const pad = 16;
+  const bottomPad = floatBottomClearance();
   const corners = [
     { id: "tl", left: pad, top: header + pad },
     { id: "tr", left: innerWidth - box.width - pad, top: header + pad },
-    { id: "bl", left: pad, top: innerHeight - box.height - pad },
+    { id: "bl", left: pad, top: innerHeight - box.height - bottomPad },
     {
       id: "br",
       left: innerWidth - box.width - pad,
-      top: innerHeight - box.height - pad,
+      top: innerHeight - box.height - bottomPad,
     },
   ];
   let best = corners[0];
@@ -6450,8 +6470,12 @@ $("map-toolbar").onpointerdown = (event) => {
   const move = (ev) => {
     const w = shell.offsetWidth;
     const h = shell.offsetHeight;
+    const bottomPad = floatBottomClearance();
     const nextLeft = Math.max(0, Math.min(innerWidth - w, ev.clientX - dx));
-    const nextTop = Math.max(0, Math.min(innerHeight - h, ev.clientY - dy));
+    const nextTop = Math.max(
+      0,
+      Math.min(innerHeight - h - bottomPad + 16, ev.clientY - dy),
+    );
     shell.style.right = "auto";
     shell.style.bottom = "auto";
     shell.style.left = nextLeft + "px";
@@ -6494,9 +6518,13 @@ $("map-focus-pip-resize")?.addEventListener("pointerdown", (event) => {
       260,
       Math.min(innerWidth - 24, startW + (ev.clientX - startX)),
     );
+    const maxH = phoneFloatLayout()
+      ? phoneFloatHeight()
+      : innerHeight - 24;
+    const minH = phoneFloatLayout() ? 148 : 200;
     const h = Math.max(
-      200,
-      Math.min(innerHeight - 24, startH + (ev.clientY - startY)),
+      minH,
+      Math.min(maxH, startH + (ev.clientY - startY)),
     );
     applySize(w, h);
   };

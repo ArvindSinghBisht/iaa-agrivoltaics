@@ -160,8 +160,66 @@ try {
       assert.ok(layout.tabsTop > 700);
       assert.ok(layout.searchRight <= layout.locationLeft);
       assert.ok(Math.abs(layout.actionsTop - layout.basemapTop) < 5);
+      assert.ok(
+        layout.panelHeight >= 220,
+        `Phone Explore list stays readable at ${width}, got ${layout.panelHeight}`,
+      );
     }
   }
+  for (const size of [
+    { width: 360, height: 640 },
+    { width: 390, height: 667 },
+    { width: 667, height: 375 },
+    { width: 740, height: 360 },
+    { width: 844, height: 390 },
+  ]) {
+    await page.setViewportSize(size);
+    await page.waitForFunction(
+      () => (document.getElementById("map")?.getBoundingClientRect().height || 0) > 80,
+    );
+    const short = await page.evaluate(() => {
+      const panel = document.getElementById("panel")!.getBoundingClientRect();
+      const tabs = document.getElementById("tabs")!.getBoundingClientRect();
+      const map = document.getElementById("map")!.getBoundingClientRect();
+      const state = [
+        ...document.querySelectorAll("#explore-dynamic button"),
+      ].find((button) => /Andhra Pradesh/.test(button.textContent || ""));
+      const row = state?.getBoundingClientRect();
+      const tabsAreBottom = tabs.top > innerHeight / 2;
+      const limit = Math.min(
+        panel.bottom,
+        innerHeight,
+        tabsAreBottom ? tabs.top : innerHeight,
+      );
+      return {
+        mapH: Math.round(map.height),
+        overflowX: document.documentElement.scrollWidth - innerWidth,
+        stateVisible: !!row && row.top >= panel.top - 1 && row.bottom <= limit + 1,
+        panelBottom: Math.round(panel.bottom),
+        tabsTop: Math.round(tabs.top),
+        sideBySide: map.left >= panel.right - 2,
+      };
+    });
+    assert.equal(short.overflowX, 0, `Short screen overflow at ${size.width}x${size.height}`);
+    assert.ok(short.mapH >= 100, `Short screen map at ${size.width}x${size.height}, got ${short.mapH}`);
+    assert.ok(
+      short.stateVisible,
+      `First state stays visible at ${size.width}x${size.height}`,
+    );
+    if (size.width <= 700) {
+      assert.ok(
+        short.panelBottom <= short.tabsTop + 1,
+        `Short phone list clears the tab bar at ${size.width}x${size.height}`,
+      );
+    }
+    if (size.height <= 520) {
+      assert.ok(
+        short.sideBySide,
+        `Landscape phone keeps the list beside the map at ${size.width}x${size.height}`,
+      );
+    }
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
   await filtersOpen();
   await page.keyboard.press("Escape");
   assert.equal(await page.locator("#filter-drawer").isVisible(), false);
@@ -489,6 +547,43 @@ try {
     () => !document.getElementById("workspace")?.classList.contains("floating"),
   );
   assert.match(await page.locator("#map-toggle").innerText(), /Float map/i);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator("#map-toggle").click();
+  await page.locator("#workspace.floating").waitFor();
+  await page.waitForFunction(
+    () => (document.getElementById("map")?.getBoundingClientRect().height || 0) > 80,
+  );
+  const phoneFloat = await page.evaluate(() => {
+    const shell = document.getElementById("map-shell")!.getBoundingClientRect();
+    const tabs = document.getElementById("tabs")!.getBoundingClientRect();
+    const map = document.getElementById("map")!.getBoundingClientRect();
+    return {
+      shellH: Math.round(shell.height),
+      shellBottom: Math.round(shell.bottom),
+      tabsTop: Math.round(tabs.top),
+      cover: shell.height / innerHeight,
+      mapH: Math.round(map.height),
+      listAbove: Math.round(shell.top),
+    };
+  });
+  assert.ok(
+    phoneFloat.shellH <= 220 && phoneFloat.cover < 0.32,
+    `Phone float stays a compact map, got ${phoneFloat.shellH}px`,
+  );
+  assert.ok(
+    phoneFloat.shellBottom <= phoneFloat.tabsTop + 1,
+    "Phone float map clears the tab bar",
+  );
+  assert.ok(phoneFloat.mapH >= 110, `Phone float map canvas ${phoneFloat.mapH}`);
+  assert.ok(
+    phoneFloat.listAbove > phoneFloat.shellH,
+    "Phone float leaves more list than map",
+  );
+  await page.locator("#map-toggle").click();
+  await page.waitForFunction(
+    () => !document.getElementById("workspace")?.classList.contains("floating"),
+  );
+  await page.setViewportSize({ width: 1440, height: 960 });
   checks.push("Map float/dock toggle keeps the map shell usable");
   await page.locator('[data-view="home"]').click();
   await page.getByRole("heading", { name: "Find a place" }).waitFor();

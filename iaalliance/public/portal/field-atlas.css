@@ -1423,14 +1423,15 @@ dialog::backdrop {
   }
   .floating #map-shell {
     width: calc(100vw - 28px);
-    height: 270px;
-    min-height: 240px;
+    height: 204px;
+    min-height: 0;
+    max-height: 204px;
     left: 14px;
     right: 14px;
     bottom: 14px;
   }
   .floating #panel {
-    padding: 24px 22px 310px;
+    padding: 24px 22px 240px;
   }
   .floating #map-toolbar {
     width: auto;

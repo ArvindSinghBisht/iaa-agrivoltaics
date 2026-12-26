@@ -782,8 +782,9 @@
     right: 14px;
     bottom: 14px;
     width: calc(100vw - 28px);
-    height: 270px;
-    min-height: 240px;
+    height: 204px;
+    min-height: 0;
+    max-height: 204px;
   }
   .watermelon-atlas #panel {
     width: 100%;
@@ -792,7 +793,7 @@
     margin-top: 0.65rem;
   }
   .watermelon-atlas #workspace.floating #panel {
-    padding: 1.25rem 1.1rem 19rem;
+    padding: 1.25rem 1.1rem 15rem;
   }
   .watermelon-atlas #location-context {
     margin: 0.35rem 0.65rem 0.65rem;

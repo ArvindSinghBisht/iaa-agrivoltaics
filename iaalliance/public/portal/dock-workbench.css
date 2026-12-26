@@ -332,7 +332,7 @@ body.wb-floating #explore-dynamic .inspire-stats {
   /* Float on phone: list first, compact map PiP. */
   body.wb-floating {
     --float-pip-w: calc(100vw - 24px);
-    --float-pip-h: min(240px, 34vh);
+    --float-pip-h: 204px;
   }
 
   body.wb-floating #workspace.floating #panel,
@@ -349,6 +349,8 @@ body.wb-floating #explore-dynamic .inspire-stats {
     top: auto !important;
     width: auto !important;
     height: var(--float-pip-h) !important;
+    min-height: 0 !important;
+    max-height: var(--float-pip-h) !important;
   }
 
   .map-focus-snap {
