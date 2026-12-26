@@ -1,5 +1,5 @@
-import { api, clearApiCache, escape as e, label, value } from "./api.js?v=data3";
-import { renderRecords } from "./record-list.js?v=2";
+import { api, clearApiCache, escape as e, label, value } from "./api.js?v=data4";
+import { renderRecords } from "./record-list.js?v=3";
 const $ = (id) => document.getElementById(id);
 /** Review layout pack. Set data-portal-next="off" on the body to restore the previous behaviour. */
 function portalNext() {
@@ -68,6 +68,7 @@ const state = {
   request: 0,
   floating: false,
   points: [],
+  pointsKey: "",
   pin: null,
   /** Last opened map record — Fit cycles back here after India. */
   focusPoint: null,
@@ -552,7 +553,7 @@ function fitIndiaReference(attempt = 0, { animate = mapMotion(), settled = false
 }
 async function loadPortalBasemap() {
   try {
-    const [india, indiaStates, indiaDistricts] = await Promise.all([
+    const [india, indiaStates] = await Promise.all([
       fetch("/portal/india-outline.json").then((response) => {
         if (!response.ok) throw new Error("outline");
         return response.json();
@@ -561,11 +562,12 @@ async function loadPortalBasemap() {
         if (!response.ok) throw new Error("states");
         return response.json();
       }),
-      fetch("/portal/india-districts.json").then((response) => {
-        if (!response.ok) throw new Error("districts");
-        return response.json();
-      }),
     ]);
+    /* Start the large district file after the country outlines, so first paint is not competing with it. */
+    const districtsReady = fetch("/portal/india-districts.json").then((response) => {
+      if (!response.ok) throw new Error("districts");
+      return response.json();
+    });
     const base = { pane: "iaaBase", interactive: false };
     paintIndiaOnlyMask(india);
     /* Vercel Map mode: solid India land fill + outlines (no street tiles). */
@@ -592,6 +594,9 @@ async function loadPortalBasemap() {
       style: { color: "#16324a", weight: 2, fill: false },
     }).addTo(map);
     applyBasemapLandStyle();
+    /* Paint India first. District geometry is large and only needed after a state opens. */
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    const indiaDistricts = await districtsReady;
     indexDistricts(indiaDistricts);
     if (state.mapMode === "coverage" && state.coverageRollup) {
       paintCoverageChoropleth(state.coverageRollup);
@@ -3318,6 +3323,8 @@ async function setMapMode(mode) {
     await fadeCoverageAway();
     if (state.mapMode !== "sites") return;
     clearCoverageLayer();
+    await ensureMapFeatures();
+    if (state.mapMode !== "sites") return;
     if (await revealMappedLayersForSites()) {
       await waitForMapLayout();
       if (state.mapMode === "sites") await refitCountryMap();
@@ -5230,7 +5237,11 @@ function focusExploreRecord(row) {
 }
 async function paintAllForState(name, generation) {
   const params = areaFilters(name);
-  const summary = await api("summary", params);
+  const loaded = filterParams();
+  const summary =
+    state.summary && JSON.stringify(params) === JSON.stringify(loaded)
+      ? state.summary
+      : await api("summary", params);
   if (generation !== state.explore.generation) return;
   const visibleKeys = visibleDatasetKeys();
   const counts = (summary.counts || []).filter(
@@ -5253,18 +5264,51 @@ function restoreMapModeAfterSearch() {
   syncPortalNextUrl();
   return true;
 }
+function featuresFilterKey() {
+  return JSON.stringify(filterParams());
+}
+async function ensureMapFeatures() {
+  const key = featuresFilterKey();
+  if (state.pointsKey === key) return state.points || [];
+  const payload = await api("features", filterParams());
+  if (featuresFilterKey() !== key) return state.points || [];
+  state.points = payload.features || [];
+  state.pointsKey = key;
+  return state.points;
+}
 async function load() {
   const generation = ++state.request;
   notice.hidden = true;
   $("status").textContent = "Fetching backend records…";
   restoreMapModeAfterSearch();
   try {
-    const [summary, features, page] = await Promise.all([
+    const featureKey = featuresFilterKey();
+    /* Coverage can colour places from the summary. Pins wait until Sites, a search, or a drilled state needs them. */
+    const needFeaturesNow =
+      state.mapMode === "sites" || Boolean(filters.q || state.pin);
+    const wantStatePins = Boolean(filters.state || filters.district);
+    const featuresRequest =
+      needFeaturesNow || wantStatePins
+        ? api("features", filterParams())
+        : null;
+    const [summary, page, features] = await Promise.all([
       api("summary", filterParams()),
-      api("features", filterParams()),
       api("records", filterParams({ limit: 50, offset: state.offset })),
+      needFeaturesNow ? featuresRequest : Promise.resolve(null),
     ]);
     if (generation !== state.request) return;
+    if (!needFeaturesNow && featuresRequest) {
+      featuresRequest
+        .then((payload) => {
+          if (generation !== state.request || featuresFilterKey() !== featureKey)
+            return;
+          state.points = payload.features || [];
+          state.pointsKey = featureKey;
+          if (state.mapMode === "sites" || filters.state || filters.district)
+            drawMap();
+        })
+        .catch(() => {});
+    }
     state.summary = summary;
     state.coverageSummaryKey = coverageFilterKey();
     state.summaryDistrictKey = coverageFilterKey();
@@ -5303,7 +5347,13 @@ async function load() {
               ", " +
               state.pin.lng.toFixed(4)
             : "All of India";
-    state.points = features.features;
+    if (needFeaturesNow) {
+      state.points = features?.features || [];
+      state.pointsKey = featureKey;
+    } else if (state.pointsKey !== featureKey) {
+      state.points = [];
+      state.pointsKey = "";
+    }
     state.page = page;
     if (state.pin)
       setMapCoordinates(
@@ -6765,6 +6815,10 @@ document.addEventListener("click", async (event) => {
             detail: { state: picked || "" },
           }),
         );
+        if (picked) {
+          if ($("context-label")) $("context-label").textContent = picked;
+          ensureZoomToState(picked);
+        }
         await load();
         if (pick !== state.explore.areaPick) return;
         if (picked) {

@@ -184,14 +184,16 @@ export async function facets(f: Partial<Filters>) {
 }
 export async function records(f: Filters) {
   const w = where(f);
-  const count = await execute(
-    "SELECT count(*)::int AS total FROM wp1.records r" + w.sql,
-    w.values,
-  );
-  const rows = await execute(
-    `SELECT r.*,d.title AS dataset_title,d.filename,d.unit,d.note AS dataset_note,to_char(d.imported_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS"Z"') AS imported_at FROM wp1.records r JOIN wp1.datasets d ON d.key=r.dataset_key${w.sql} ORDER BY r.dataset_key,r.source_row LIMIT $${w.values.length + 1} OFFSET $${w.values.length + 2}`,
-    [...w.values, f.limit, f.offset],
-  );
+  const [count, rows] = await Promise.all([
+    execute(
+      "SELECT count(*)::int AS total FROM wp1.records r" + w.sql,
+      w.values,
+    ),
+    execute(
+      `SELECT r.*,d.title AS dataset_title,d.filename,d.unit,d.note AS dataset_note,to_char(d.imported_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS"Z"') AS imported_at FROM wp1.records r JOIN wp1.datasets d ON d.key=r.dataset_key${w.sql} ORDER BY r.dataset_key,r.source_row LIMIT $${w.values.length + 1} OFFSET $${w.values.length + 2}`,
+      [...w.values, f.limit, f.offset],
+    ),
+  ]);
   return {
     items: rows.rows,
     total: count.rows[0].total,

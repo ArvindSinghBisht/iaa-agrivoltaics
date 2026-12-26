@@ -27,6 +27,7 @@ export type RouteOptions = {
   shadingLimit?: boolean;
   loginLimit?: boolean;
   heavyReadLimit?: boolean;
+  cacheControl?: string;
 };
 type NextContext = { params?: Promise<Record<string, string>> };
 function loopbackHost(hostname: string) {
@@ -180,6 +181,13 @@ export function route(options: RouteOptions, action: Action) {
           : response(result, options.status ?? 200);
       for (const [key, value] of Object.entries(headers))
         out.headers.set(key, value);
+      if (
+        options.cacheControl &&
+        request.method === "GET" &&
+        out.ok &&
+        !(result instanceof Response)
+      )
+        out.headers.set("Cache-Control", options.cacheControl);
       return out;
     });
     try {

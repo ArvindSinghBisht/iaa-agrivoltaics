@@ -10,8 +10,12 @@ const readCache = new Map();
 const inflight = new Map();
 const READ_CACHE_MS = 30000;
 
+let reloadUntil = 0;
+
 export function clearApiCache() {
   readCache.clear();
+  /* Refresh must see a database edit even while the browser still holds a short cache. */
+  reloadUntil = Date.now() + 4000;
 }
 
 function wait(ms) {
@@ -34,7 +38,7 @@ export async function api(path, params = {}, options = {}) {
     let lastError = null;
     for (let attempt = 0; attempt < 3; attempt++) {
       const response = await fetch(url, {
-        cache: "no-store",
+        cache: Date.now() < reloadUntil ? "reload" : "default",
         ...options,
         headers: {
           Accept: "application/json",

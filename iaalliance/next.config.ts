@@ -40,6 +40,15 @@ const config: NextConfig = {
     return [
       { source: "/:path*", headers: security },
       { source: "/", headers: security },
+      {
+        source: "/portal/:path*.:ext(js|css|json|svg|png|jpg|webp|woff2)",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=300, stale-while-revalidate=86400",
+          },
+        ],
+      },
     ];
   },
   async rewrites() {

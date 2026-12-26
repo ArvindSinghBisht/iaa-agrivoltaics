@@ -214,12 +214,33 @@ async function enforceClientAndGlobal(
   clientMessage: string,
   globalMessage: string,
 ) {
-  await enforceLimit(rateBucket(prefix, identity), clientLimit, clientMessage);
-  await enforceLimit(
-    rateBucket(prefix + "-global", "all"),
-    globalLimit,
-    globalMessage,
-  );
+  const clientBucket = rateBucket(prefix, identity);
+  const globalBucket = rateBucket(prefix + "-global", "all");
+  try {
+    const rows = (
+      await repository.insertOpsApiRateLimitPair([clientBucket, globalBucket])
+    ).rows as { bucket: string; requests: number }[];
+    await pruneExpiredRateLimits();
+    const counts = new Map(rows.map((row) => [row.bucket, row.requests]));
+    if ((counts.get(clientBucket) || 0) > clientLimit)
+      throw new ApiError(429, "RATE_LIMIT", clientMessage);
+    if ((counts.get(globalBucket) || 0) > globalLimit)
+      throw new ApiError(429, "RATE_LIMIT", globalMessage);
+  } catch (error) {
+    if (error instanceof ApiError) throw error;
+    const dbUnconfigured =
+      error instanceof InfrastructureError &&
+      error.code === "DATABASE_NOT_CONFIGURED";
+    if (hostedRateLimitSurface() && !dbUnconfigured) {
+      throw new ApiError(
+        503,
+        "RATE_LIMIT_UNAVAILABLE",
+        "Request limiting is temporarily unavailable; retry shortly",
+      );
+    }
+    enforceMemoryLimit(clientBucket, clientLimit, clientMessage);
+    enforceMemoryLimit(globalBucket, globalLimit, globalMessage);
+  }
 }
 
 /**
