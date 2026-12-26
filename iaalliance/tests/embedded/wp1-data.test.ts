@@ -60,6 +60,21 @@ test(
           }
           assert.ok(s.mapped > 0 && s.mapped < s.total);
           assert.ok(Array.isArray(s.places) && s.places.length > 10);
+          assert.equal(s.districts, undefined);
+          const maharashtra = await service.overview({ state: "Maharashtra" });
+          assert.ok(Array.isArray(maharashtra.districts) && maharashtra.districts.length > 5);
+          assert.equal(
+            maharashtra.districts.reduce(
+              (sum: number, row: { total: number }) => sum + row.total,
+              0,
+            ),
+            maharashtra.total,
+          );
+          const offlineDistricts = await snapshot.districts({ state: "Maharashtra" });
+          assert.equal(
+            offlineDistricts.reduce((sum, row) => sum + row.total, 0),
+            maharashtra.total,
+          );
           assert.equal(
             s.places.reduce(
               (sum: number, row: { total: number }) => sum + row.total,

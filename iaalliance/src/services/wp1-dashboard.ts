@@ -71,11 +71,14 @@ async function withData<T>(
 export async function overview(query: Record<string, string>) {
   const f = parseFilters(query);
   return withData(async (source, mode) => {
-    const [datasets, facets, counts, places] = await Promise.all([
+    const [datasets, facets, counts, places, districts] = await Promise.all([
       source.datasets(),
       source.facets(f),
       source.counts(f),
       source.places(f),
+      f.state
+        ? source.districts({ ...f, district: undefined, q: undefined })
+        : Promise.resolve(undefined),
     ]);
     const meta =
       mode === "snapshot" && "meta" in source
@@ -90,6 +93,7 @@ export async function overview(query: Record<string, string>) {
       facets,
       counts,
       places,
+      ...(districts ? { districts } : {}),
       total: counts.reduce((a, x) => a + x.records, 0),
       mapped: counts.reduce((a, x) => a + x.mapped, 0),
       source: meta.source,

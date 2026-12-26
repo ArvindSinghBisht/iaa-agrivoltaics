@@ -135,23 +135,32 @@ export async function facets(f: Partial<Filters>) {
     state: undefined,
     district: undefined,
   });
-  const states = (
-    await execute(
+  const d = where({ ...base, district: undefined });
+  const y = where(base);
+  const [stateRows, districtRows, yearRows, extra] = await Promise.all([
+    execute(
       `SELECT DISTINCT r.state FROM wp1.records r${w.sql}${w.sql ? " AND " : " WHERE "}r.state IS NOT NULL ORDER BY r.state`,
       w.values,
-    )
-  ).rows
+    ),
+    execute(
+      `SELECT DISTINCT r.district FROM wp1.records r${d.sql}${d.sql ? " AND " : " WHERE "}r.district IS NOT NULL ORDER BY r.district`,
+      d.values,
+    ),
+    execute(
+      `SELECT DISTINCT r.year FROM wp1.records r${y.sql}${y.sql ? " AND " : " WHERE "}r.year IS NOT NULL ORDER BY r.year DESC`,
+      y.values,
+    ),
+    execute(
+      `SELECT DISTINCT raw->>'crop_name' AS crop,raw->>'season_name' AS season,raw->>'unit_name' AS unit FROM wp1.records r${y.sql}`,
+      y.values,
+    ),
+  ]);
+  const states = stateRows.rows
     .map((x) => x.state)
     .filter((name) => name && !/^india$/i.test(String(name).trim()));
-  const d = where({ ...base, district: undefined });
   const districts = [
     ...new Set(
-      (
-        await execute(
-          `SELECT DISTINCT r.district FROM wp1.records r${d.sql}${d.sql ? " AND " : " WHERE "}r.district IS NOT NULL ORDER BY r.district`,
-          d.values,
-        )
-      ).rows
+      districtRows.rows
         .map((x) => normalizeDistrictName(x.district))
         .filter(
           (name) =>
@@ -161,17 +170,7 @@ export async function facets(f: Partial<Filters>) {
         ),
     ),
   ].sort((a, b) => a.localeCompare(b));
-  const y = where(base);
-  const years = (
-    await execute(
-      `SELECT DISTINCT r.year FROM wp1.records r${y.sql}${y.sql ? " AND " : " WHERE "}r.year IS NOT NULL ORDER BY r.year DESC`,
-      y.values,
-    )
-  ).rows.map((x) => x.year);
-  const extra = await execute(
-    `SELECT DISTINCT raw->>'crop_name' AS crop,raw->>'season_name' AS season,raw->>'unit_name' AS unit FROM wp1.records r${y.sql}`,
-    y.values,
-  );
+  const years = yearRows.rows.map((x) => x.year);
   return {
     states,
     districts,
@@ -260,6 +259,49 @@ export async function counts(f: Partial<Filters>) {
       w.values,
     )
   ).rows;
+}
+/** Per-district totals for one state, so Coverage does not page every source row. */
+export async function districts(f: Partial<Filters>) {
+  const w = where({ ...f, district: undefined });
+  const rows = (
+    await execute(
+      `SELECT coalesce(nullif(trim(r.district), ''), '') AS district,
+              r.dataset_key,
+              count(*)::int AS records,
+              count(r.latitude)::int AS mapped
+       FROM wp1.records r${w.sql}
+       GROUP BY 1, r.dataset_key
+       ORDER BY 1, r.dataset_key`,
+      w.values,
+    )
+  ).rows as {
+    district: string;
+    dataset_key: string;
+    records: number;
+    mapped: number;
+  }[];
+  const by = new Map<
+    string,
+    {
+      name: string;
+      total: number;
+      mapped: number;
+      counts: { dataset_key: string; records: number; mapped: number }[];
+    }
+  >();
+  for (const row of rows) {
+    const name = String(row.district || "").trim();
+    const cur = by.get(name) ?? { name, total: 0, mapped: 0, counts: [] };
+    cur.total += row.records;
+    cur.mapped += row.mapped;
+    cur.counts.push({
+      dataset_key: row.dataset_key,
+      records: row.records,
+      mapped: row.mapped,
+    });
+    by.set(name, cur);
+  }
+  return [...by.values()];
 }
 /** Per-state totals so Coverage can colour India in one summary request. */
 export async function places(f: Partial<Filters>) {

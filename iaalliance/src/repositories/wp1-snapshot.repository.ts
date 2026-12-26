@@ -197,6 +197,44 @@ export async function counts(f: Partial<Filters>) {
   return [...by.values()];
 }
 
+export async function districts(f: Partial<Filters>) {
+  const snap = await load();
+  const rows = snap.records.filter((r) => match({ ...f, district: undefined }, r));
+  const by = new Map<
+    string,
+    {
+      name: string;
+      total: number;
+      mapped: number;
+      counts: Map<string, { dataset_key: string; records: number; mapped: number }>;
+    }
+  >();
+  for (const row of rows) {
+    const name = String(row.district || "").trim();
+    const cur = by.get(name) ?? {
+      name,
+      total: 0,
+      mapped: 0,
+      counts: new Map(),
+    };
+    cur.total += 1;
+    if (row.latitude != null) cur.mapped += 1;
+    const count = cur.counts.get(row.dataset_key) ?? {
+      dataset_key: row.dataset_key,
+      records: 0,
+      mapped: 0,
+    };
+    count.records += 1;
+    if (row.latitude != null) count.mapped += 1;
+    cur.counts.set(row.dataset_key, count);
+    by.set(name, cur);
+  }
+  return [...by.values()].map((row) => ({
+    ...row,
+    counts: [...row.counts.values()],
+  }));
+}
+
 export async function places(f: Partial<Filters>) {
   const snap = await load();
   const includeOutput = parseCropList(f.crops, f.crop).length > 0;

@@ -90,6 +90,7 @@ const state = {
   coverageToken: 0,
   coverageFilterKey: "",
   coverageSummaryKey: "",
+  summaryDistrictKey: "",
   coverageInflight: null,
   /** Per-district totals while a state is selected in Coverage. */
   districtRollup: null,
@@ -2813,18 +2814,30 @@ async function ensureDistrictRollup(stateName) {
   if (state.districtRollup && state.districtRollupState === label)
     return state.districtRollup;
   if (!districtShapes.size) return null;
-  const items = await fetchRecordPages(
-    filterParams({
-      state: label,
-      dataset: coveragePeriodDataset() || undefined,
-      district: undefined,
-      q: undefined,
-    }),
-    2000,
-  );
+  const datedOnly = coveragePeriodDataset();
+  const rollupParams = filterParams({
+    state: label,
+    dataset: datedOnly || undefined,
+    district: undefined,
+    q: undefined,
+  });
+  let districtRows = null;
+  if (
+    !datedOnly &&
+    !filters.q &&
+    !filters.district &&
+    Array.isArray(state.summary?.districts) &&
+    state.summaryDistrictKey === coverageFilterKey() &&
+    filters.state === label
+  ) {
+    districtRows = state.summary.districts;
+  } else {
+    const summary = await api("summary", rollupParams);
+    if (Array.isArray(summary.districts)) districtRows = summary.districts;
+  }
   const byDist = new Map();
-  for (const row of items) {
-    const cleanedDist = cleanDistrictLabel(row.district);
+  const addDistrict = (rawDistrict, datasetKey, records, mapped) => {
+    const cleanedDist = cleanDistrictLabel(rawDistrict);
     const shape = districtShape(label, cleanedDist);
     const geoName = shape?.feature?.properties?.district;
     const name = cleanDistrictLabel(geoName || cleanedDist) || "State-level";
@@ -2840,12 +2853,32 @@ async function ensureDistrictRollup(stateName) {
       });
     }
     const entry = byDist.get(key);
-    entry.total += 1;
-    if (recordHasLocation(row)) entry.mapped += 1;
-    const dk = row.dataset_key || "record";
+    entry.total += records;
+    entry.mapped += mapped;
+    const dk = datasetKey || "record";
     if (!entry.counts[dk]) entry.counts[dk] = { dataset_key: dk, records: 0, mapped: 0 };
-    entry.counts[dk].records += 1;
-    if (recordHasLocation(row)) entry.counts[dk].mapped += 1;
+    entry.counts[dk].records += records;
+    entry.counts[dk].mapped += mapped;
+  };
+  if (districtRows) {
+    for (const row of districtRows) {
+      for (const count of row.counts || []) {
+        addDistrict(
+          row.name,
+          count.dataset_key,
+          Number(count.records || 0),
+          Number(count.mapped || 0),
+        );
+      }
+      if (!(row.counts || []).length) {
+        addDistrict(row.name, "record", Number(row.total || 0), Number(row.mapped || 0));
+      }
+    }
+  } else {
+    const items = await fetchRecordPages(rollupParams, 2000);
+    for (const row of items) {
+      addDistrict(row.district, row.dataset_key, 1, recordHasLocation(row) ? 1 : 0);
+    }
   }
   for (const entry of byDist.values()) {
     entry.area = areaListedCount(entry.total, entry.mapped);
@@ -5234,6 +5267,7 @@ async function load() {
     if (generation !== state.request) return;
     state.summary = summary;
     state.coverageSummaryKey = coverageFilterKey();
+    state.summaryDistrictKey = coverageFilterKey();
     ensureExplore();
     /* A #projects link should open the agrivoltaic list, the same as the tab. */
     if (state.view === "projects" && !filters.dataset) {
