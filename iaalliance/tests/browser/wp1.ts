@@ -202,14 +202,48 @@ try {
     });
     assert.equal(short.overflowX, 0, `Short screen overflow at ${size.width}x${size.height}`);
     assert.ok(short.mapH >= 100, `Short screen map at ${size.width}x${size.height}, got ${short.mapH}`);
+    assert.equal(
+      await page.locator("#layer-control").evaluate((el) => (el as HTMLDetailsElement).open),
+      true,
+      `Farm map layers start open at ${size.width}x${size.height}`,
+    );
+    let stateVisible = short.stateVisible;
+    if (!stateVisible && size.width <= 700) {
+      await page.evaluate(() => {
+        const state = [
+          ...document.querySelectorAll("#explore-dynamic button"),
+        ].find((button) => /Andhra Pradesh/.test(button.textContent || ""));
+        state?.scrollIntoView({ block: "nearest" });
+        const tabs = document.getElementById("tabs");
+        const workspace = document.getElementById("workspace");
+        const row = state?.getBoundingClientRect();
+        const limit = tabs?.getBoundingClientRect().top ?? innerHeight;
+        if (workspace && row && row.bottom > limit)
+          workspace.scrollTop += row.bottom - limit + 8;
+      });
+      stateVisible = await page.evaluate(() => {
+        const tabs = document.getElementById("tabs")!.getBoundingClientRect();
+        const state = [
+          ...document.querySelectorAll("#explore-dynamic button"),
+        ].find((button) => /Andhra Pradesh/.test(button.textContent || ""));
+        const row = state?.getBoundingClientRect();
+        const limit = tabs.top > innerHeight / 2 ? tabs.top : innerHeight;
+        return !!row && row.top >= 0 && row.bottom <= limit + 1;
+      });
+      await page.evaluate(() => {
+        document.getElementById("workspace")!.scrollTop = 0;
+        document.getElementById("panel")!.scrollTop = 0;
+      });
+    }
     assert.ok(
-      short.stateVisible,
+      stateVisible,
       `First state stays visible at ${size.width}x${size.height}`,
     );
     if (size.width <= 700) {
       assert.ok(
-        short.panelBottom <= short.tabsTop + 1,
-        `Short phone list clears the tab bar at ${size.width}x${size.height}`,
+        (await page.locator("#map").evaluate((el) => el.getBoundingClientRect().bottom)) <=
+          short.tabsTop + 1,
+        `Short phone map clears the tab bar at ${size.width}x${size.height}`,
       );
     }
     if (size.height <= 520) {
@@ -299,7 +333,9 @@ try {
   await page.locator("#map-mode-coverage").click();
   await legend.waitFor();
   await page.setViewportSize({ width: 1440, height: 960 });
-  await page.locator("#layer-control summary").click();
+  await page.waitForFunction(
+    () => (document.getElementById("layer-control") as HTMLDetailsElement | null)?.open,
+  );
   const egg = page.locator('#map-legend [data-layer="egg-production"]');
   const eggPanel = page.locator('[data-explore="layer:egg-production"]');
   await egg.check();

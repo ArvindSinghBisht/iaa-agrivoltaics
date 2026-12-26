@@ -4276,7 +4276,7 @@ function setFloatingMap(on) {
     const narrow =
       typeof matchMedia === "function" && matchMedia("(max-width: 700px)").matches;
     if (portalNext()) {
-      if (!layers.dataset.userToggled) layers.open = false;
+      if (!layers.dataset.userToggled) layers.open = true;
     } else {
       layers.open = !state.floating && !narrow;
     }
@@ -6922,9 +6922,9 @@ function syncLayerControlForViewport() {
   if (!layers) return;
   const narrow =
     typeof matchMedia === "function" && matchMedia("(max-width: 700px)").matches;
-  /* The map is the moment. Layers stay closed until someone opens them. */
+  /* Farm map layers start open. A later Minimize or Open layers choice stays put. */
   if (portalNext()) {
-    if (!layers.dataset.userToggled) layers.open = false;
+    if (!layers.dataset.userToggled) layers.open = true;
     return;
   }
   if (narrow || state.floating) layers.open = false;
@@ -7029,6 +7029,7 @@ $("layer-control")?.addEventListener("toggle", () => {
   const layers = $("layer-control");
   layers.dataset.userToggled = "1";
   layers.setAttribute("aria-expanded", layers.open ? "true" : "false");
+  requestAnimationFrame(() => map.invalidateSize({ pan: false }));
 });
 if ($("layer-control")) {
   $("layer-control").setAttribute(
